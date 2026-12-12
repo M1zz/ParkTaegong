@@ -1,3 +1,3 @@
 // 버전과 빌드 번호는 여기 한 곳에만 둔다. DeployBar 가 배포할 때 고친다.
 MARKETING_VERSION = 2026.50.1
-CURRENT_PROJECT_VERSION = 1
+CURRENT_PROJECT_VERSION = 2
