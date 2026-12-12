@@ -196,8 +196,10 @@ final class GameModel {
         sim.beginCharge()
         guard sim.phase == .charging else { return }
         chargeNotch = 0
-        haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.8 * tuning.cast * tuning.master, sharpness: 0.7)])
-        sound.click(pitch: 900, gain: 0.22, seconds: 0.03)
+        haptics.play([HapticsEngine.Tap(time: 0, intensity: min(1, 1.0 * tuning.cast * tuning.master), sharpness: 0.5),
+                      HapticsEngine.Tap(time: 0.05, intensity: min(1, 0.7 * tuning.cast * tuning.master), sharpness: 0.2)])
+        sound.tone(pitch: 240, gain: 0.45, seconds: 0.09)      // a low knock: the grip taken
+        sound.click(pitch: 900, gain: 0.3, seconds: 0.03)
     }
 
     func dragNotch() {
@@ -330,14 +332,17 @@ extension GameModel {
             sim.rodRaise = 0.6
             holdAt = clock + 1.6
         case "landed":
-            sim.startFight(with: Squid(x: 2.7, depth: 1, weight: 1.2, wariness: 0.5), at: 2.7)
-            sim.reeling = true
+            // Close enough to come straight up, once the scene has had a moment to be built.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in
+                sim.startFight(with: Squid(x: 2.4, depth: 1, weight: 1.2, wariness: 0.5), at: 2.4)
+            }
         case "underwater":
             blindMode = false
             sim.startFight(with: Squid(x: 12, depth: 3, weight: 0.9, wariness: 0.5), at: 12)
             holdAt = clock + 2.5
         case "log":
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
+            log.saves = false
             log.entries = [
                 CatchLog.Entry(date: first, weightKg: 1.2, egiName: "Tideglass 3.5 Normal", fightSeconds: 41, hour: "18:30",
                                memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
@@ -346,6 +351,10 @@ extension GameModel {
                 CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00",
                                memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
             ]
+        case "unlog":
+            // Takes out examples an earlier build wrote into the real log.
+            let first = Date(timeIntervalSince1970: 1_797_000_000)
+            log.entries.removeAll { [0.0, 86_400, 3 * 86_400].contains(first.timeIntervalSince($0.date)) }
         default:
             break
         }

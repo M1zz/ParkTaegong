@@ -212,17 +212,30 @@ struct ActionButton: View {
     let onPress: () -> Void
     let onRelease: () -> Void
     @State private var pressed = false
+    @State private var rippled = true
 
     var body: some View {
         ZStack {
-            // Power ring
+            // What the finger covers has to show around it: a glow that swells while the button is held,
+            // and a ring thrown outward the moment it goes down.
             Circle()
-                .stroke(.black.opacity(0.35), lineWidth: 7)
+                .fill(color.opacity(pressed ? 0.45 : 0))
+                .blur(radius: 18)
+                .scaleEffect(pressed ? 1.9 : 1)
+            Circle()
+                .stroke(.white, lineWidth: 5)
+                .scaleEffect(rippled ? 2.6 : 1)
+                .opacity(rippled ? 0 : (pressed ? 0.9 : 0))
+            // Power ring, outside the finger.
+            Circle()
+                .stroke(.black.opacity(0.35), lineWidth: 10)
+                .padding(-18)
             Circle()
                 .trim(from: 0, to: ring)
                 .stroke(AngularGradient(colors: [.yellow, .orange, .red], center: .center),
-                        style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .padding(-18)
             // Button face: lit from above, darker rim.
             Circle()
                 .fill(RadialGradient(colors: [color.opacity(pressed ? 1 : 0.95), color.opacity(0.55)],
@@ -247,6 +260,10 @@ struct ActionButton: View {
                     if !pressed {
                         pressed = true
                         onPress()
+                        var still = Transaction()
+                        still.disablesAnimations = true
+                        withTransaction(still) { rippled = false }
+                        withAnimation(.easeOut(duration: 0.55)) { rippled = true }
                     }
                 }
                 .onEnded { _ in

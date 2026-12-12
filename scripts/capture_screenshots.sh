@@ -14,16 +14,18 @@ for LANG_CODE in "$@"; do
   OUT="$ROOT/docs/screenshots/raw/$LANG_CODE"
   mkdir -p "$OUT"
   # 이름 : 장면 : 게임 속 시간 : 띄운 뒤 기다릴 초
-  for SHOT in "01-ready:ready:dusk:9" "02-fight:fight:dusk:9" "03-landed:landed:dusk:14" "04-underwater:underwater:day:10" \
+  for SHOT in "01-ready:ready:dusk:20" "02-fight:fight:dusk:9" "03-landed:landed:dusk:18" "04-underwater:underwater:day:10" \
               "05-gear:gear:night:12" "06-detail:detail:night:9" "07-log:log:night:9"; do
     NAME="${SHOT%%:*}"; REST="${SHOT#*:}"; SCENE="${REST%%:*}"; REST="${REST#*:}"; HOUR="${REST%%:*}"; WAIT="${REST#*:}"
+    [ -n "$ONLY" ] && [ "$NAME" != "$ONLY" ] && continue    # ONLY=03-landed 로 한 장만 다시 찍는다
     xcrun simctl terminate "$U" com.leeo.EgingLab 2>/dev/null
     rm -f "$OUT/$NAME.png"
     xcrun simctl launch "$U" com.leeo.EgingLab -scene "$SCENE" -hour "$HOUR" -viewTilt 0.15 \
       -AppleLanguages "($LANG_CODE)" -AppleLocale "$([ "$LANG_CODE" = ko ] && echo ko_KR || echo en_US)" >/dev/null
     sleep "$WAIT"
     xcrun simctl io "$U" screenshot "$OUT/$NAME.png" >/dev/null 2>&1
-    [ -s "$OUT/$NAME.png" ] || FAILED="$FAILED $LANG_CODE/$NAME"
+    # 흰 화면(앱이 아직 안 뜸)은 200KB 에 못 미친다 — 찍은 것으로 치지 않는다.
+    [ "$(stat -f%z "$OUT/$NAME.png" 2>/dev/null || echo 0)" -gt 200000 ] || FAILED="$FAILED $LANG_CODE/$NAME"
   done
 done
 xcrun simctl terminate "$U" com.leeo.EgingLab 2>/dev/null

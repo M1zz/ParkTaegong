@@ -16,9 +16,11 @@ final class CatchLog {
     }
 
     private static let key = "catchLog"
+    /// Off while a staged screenshot fills the log with examples, so they never replace the real one.
+    @ObservationIgnored var saves = true
 
     var entries: [Entry] {
-        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(entries), forKey: Self.key) }
+        didSet { if saves { UserDefaults.standard.set(try? JSONEncoder().encode(entries), forKey: Self.key) } }
     }
 
     init() {
