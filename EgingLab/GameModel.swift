@@ -109,12 +109,14 @@ final class GameModel {
 
     @ObservationIgnored private var wasSurging = false
     @ObservationIgnored private var chargeNotch = 0
+    @ObservationIgnored private var holdAt: Double?
     @ObservationIgnored private var fightTune = 0
     @ObservationIgnored private var calmTune = SoundEngine.calmTunes.randomElement() ?? 0
 
     private func tick(_ dt: Double) {
-        sim.step(dt)
         clock += dt
+        if let holdAt, clock > holdAt { return }    // a staged scene, held still for its photograph
+        sim.step(dt)
 
         // The continuous feel of the line.
         sinceLanding += dt
@@ -316,3 +318,37 @@ enum HapticRecipe {
         }
     }
 }
+
+#if DEBUG
+extension GameModel {
+    /// Sets up a moment of the game for an App Store screenshot: `-scene fight` and so on at launch.
+    func stage(_ scene: String?) {
+        let korean = Locale.current.language.languageCode?.identifier == "ko"
+        switch scene {
+        case "fight":
+            sim.startFight(with: Squid(x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: 16)
+            sim.rodRaise = 0.6
+            holdAt = clock + 1.6
+        case "landed":
+            sim.startFight(with: Squid(x: 2.7, depth: 1, weight: 1.2, wariness: 0.5), at: 2.7)
+            sim.reeling = true
+        case "underwater":
+            blindMode = false
+            sim.startFight(with: Squid(x: 12, depth: 3, weight: 0.9, wariness: 0.5), at: 12)
+            holdAt = clock + 2.5
+        case "log":
+            let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
+            log.entries = [
+                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "Tideglass 3.5 Normal", fightSeconds: 41, hour: "18:30",
+                               memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
+                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "Nightreef 3.5 Normal", fightSeconds: 28, hour: "23:00",
+                               memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
+                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00",
+                               memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
+            ]
+        default:
+            break
+        }
+    }
+}
+#endif

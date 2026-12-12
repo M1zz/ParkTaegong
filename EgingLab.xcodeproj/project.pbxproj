@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -23,13 +23,29 @@
 /* Begin PBXFileReference section */
 		1972CF9380F954838E714488 /* Assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Assets; sourceTree = SOURCE_ROOT; };
 		2BE2BA1164A5100CE550EF2D /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
-		35A2FF36CA9E98977517BCC6 /* EgingLabTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EgingLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C7B9E43EBD032B4801E68F3A /* EgingLab.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EgingLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35A2FF36CA9E98977517BCC6 /* EgingLabTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EgingLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7B9E43EBD032B4801E68F3A /* EgingLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EgingLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		2E012620CDF680EB79ED76DA /* EgingLabTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = EgingLabTests; sourceTree = "<group>"; };
-		3D9F500320B9E2833DAE4DF7 /* EgingLab */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = EgingLab; sourceTree = "<group>"; };
+		2E012620CDF680EB79ED76DA /* EgingLabTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = EgingLabTests;
+			sourceTree = "<group>";
+		};
+		3D9F500320B9E2833DAE4DF7 /* EgingLab */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = EgingLab;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXGroup section */
@@ -134,6 +150,7 @@
 			);
 			mainGroup = 8D1863CF1DF898B61CE973BE;
 			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (

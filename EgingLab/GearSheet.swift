@@ -4,11 +4,13 @@ import SwiftUI
 struct GearSheet: View {
     let sim: EgingSimulation
     @Bindable var log: CatchLog
+    var catchesFirst = false    // the log above the tackle, for its screenshot
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             List {
+                if catchesFirst { catches }
                 Section {
                     HStack(spacing: 0) {
                         ForEach(GearSlot.allCases) { slot in
@@ -61,29 +63,7 @@ struct GearSheet: View {
                         }
                     }
                 }
-                if !log.entries.isEmpty {
-                    // Written by the game as each squid comes up; the note is the angler's.
-                    Section("조과") {
-                        ForEach($log.entries) { $entry in
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(String(format: "%.2f kg", entry.weightKg))
-                                        .font(.headline.monospacedDigit())
-                                    Spacer()
-                                    Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Text("\(entry.egiName) · \(entry.hour)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                TextField("메모", text: $entry.memo, axis: .vertical)
-                                    .font(.subheadline)
-                            }
-                        }
-                        .onDelete { log.entries.remove(atOffsets: $0) }
-                    }
-                }
+                if !catchesFirst { catches }
             }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }
@@ -96,6 +76,33 @@ struct GearSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private var catches: some View {
+        if !log.entries.isEmpty {
+            // Written by the game as each squid comes up; the note is the angler's.
+            Section("조과") {
+                ForEach($log.entries) { $entry in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(String(format: "%.2f kg", entry.weightKg))
+                                .font(.headline.monospacedDigit())
+                            Spacer()
+                            Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Text("\(entry.egiName) · \(entry.hour)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        TextField("메모", text: $entry.memo, axis: .vertical)
+                            .font(.subheadline)
+                    }
+                }
+                .onDelete { log.entries.remove(atOffsets: $0) }
+            }
+        }
     }
 
     /// One piece of what is on the rod now, drawn large.

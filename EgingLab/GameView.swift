@@ -21,6 +21,10 @@ struct GameView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     private var sim: EgingSimulation { model.sim }
+    #if DEBUG
+    /// `-scene <name>` at launch stages a moment for an App Store screenshot.
+    private var scene: String? { UserDefaults.standard.string(forKey: "scene") }
+    #endif
 
     var body: some View {
         ZStack {
@@ -73,7 +77,15 @@ struct GameView: View {
             }
         }
         .sheet(isPresented: $showGear) {
+            #if DEBUG
+            if scene == "detail" {
+                NavigationStack { GearDetailView(sim: sim, slot: .egi) }.preferredColorScheme(.dark)
+            } else {
+                GearSheet(sim: sim, log: model.log, catchesFirst: scene == "log")
+            }
+            #else
             GearSheet(sim: sim, log: model.log)
+            #endif
         }
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
@@ -81,6 +93,10 @@ struct GameView: View {
         .onAppear {
             sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
             model.start()
+            #if DEBUG
+            model.stage(scene)
+            showGear = ["gear", "detail", "log"].contains(scene ?? "")
+            #endif
         }
         .onChange(of: hour) { _, hour in
             sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)

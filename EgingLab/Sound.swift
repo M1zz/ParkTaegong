@@ -1,6 +1,19 @@
 import AVFoundation
 import os
 
+/// Before iOS 27 the engine connects nodes with a call that has since been replaced. It is reached
+/// through this protocol so that the one old call lives in one marked place.
+private protocol EarlierConnecting {
+    func connectAsBefore(_ node: AVAudioNode, to mixer: AVAudioNode, format: AVAudioFormat?)
+}
+
+extension AVAudioEngine: EarlierConnecting {
+    @available(iOS, deprecated: 27.0)
+    fileprivate func connectAsBefore(_ node: AVAudioNode, to mixer: AVAudioNode, format: AVAudioFormat?) {
+        connect(node, to: mixer, format: format)
+    }
+}
+
 /// Fishing sounds made in code: the whir of the reel as you wind, gear ticks, the bail, drag clicks,
 /// line running through the guides, the splash, the swish of a jerk, a quiet sea, and music: something
 /// slow and healing while you wait, and a driving tune once a squid is on. No audio files. Clicks land on the same frame as their haptic taps.
@@ -233,7 +246,11 @@ final class SoundEngine {
                 return noErr
             }
             engine.attach(node)
-            engine.connect(node, to: engine.mainMixerNode, format: format)
+            if #available(iOS 27.0, *) {
+                try? engine.connectNode(node, to: engine.mainMixerNode, format: format)
+            } else {
+                (engine as any EarlierConnecting).connectAsBefore(node, to: engine.mainMixerNode, format: format)
+            }
             source = node
         }
         // Mixes with other audio and obeys the silent switch, like most games.

@@ -46,8 +46,8 @@ struct SurfaceTexture {
             }
         }
         guard let colorImage = image(colors, size), let normalImage = image(normals, size),
-              let color = try? TextureResource.generate(from: colorImage, options: .init(semantic: .color)),
-              let normal = try? TextureResource.generate(from: normalImage, options: .init(semantic: .normal)) else { return nil }
+              let color = try? TextureResource(image: colorImage, options: .init(semantic: .color)),
+              let normal = try? TextureResource(image: normalImage, options: .init(semantic: .normal)) else { return nil }
         return SurfaceTexture(color: color, normal: normal)
     }
 

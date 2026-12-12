@@ -89,7 +89,7 @@ struct Egi: Identifiable, Equatable {
     }
 
     var specText: String {
-        var rattleText = rattle ? " · 래틀".localized : ""
+        let rattleText = rattle ? " · 래틀".localized : ""
         return String(format: "%.1f호 %@ · %.0fg · %.1f초/m%@".localized, size, typeLabel.localized, weight, secondsPerMeter, rattleText)
     }
 }

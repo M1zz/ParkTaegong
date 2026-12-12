@@ -431,7 +431,7 @@ final class FishingRenderer {
             context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
         }
         guard let cgImage = image.cgImage else { return nil }
-        return try? TextureResource.generate(from: cgImage, options: .init(semantic: .color))
+        return try? TextureResource(image: cgImage, options: .init(semantic: .color))
     }
 
     // MARK: Under the water
