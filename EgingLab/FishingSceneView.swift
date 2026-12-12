@@ -1,0 +1,899 @@
+import Combine
+import RealityKit
+import SwiftUI
+import UIKit
+
+/// The whole fishing spot in 3D. Before the cast you stand on a breakwater with the rod in hand and
+/// watch the lure fly out. When it lands the camera goes under with it and follows it at real size,
+/// seen from the side, so a squid closing in fills the view. In blind mode the camera stays above
+/// the water, as in real fishing. It only reads the simulation; it never changes it.
+///
+/// World axes, in meters: x is distance from the angler, y is up (the surface is y = 0),
+/// and the simulation's flat cross-section is the plane z = 0. Under water the camera sits on +z.
+struct FishingSceneView: UIViewRepresentable {
+    let sim: EgingSimulation
+    let blind: Bool
+    var tilt = 0.0      // -1 looking down at the water ... 1 looking up to the horizon and sky
+
+    func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim) }
+
+    func makeUIView(context: Context) -> ARView {
+        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        context.coordinator.blind = blind
+        context.coordinator.attach(to: view)
+        return view
+    }
+
+    func updateUIView(_ uiView: ARView, context: Context) {
+        context.coordinator.tilt = Float(tilt)
+        context.coordinator.blind = blind
+    }
+
+    static func dismantleUIView(_ uiView: ARView, coordinator: FishingRenderer) {
+        coordinator.detach()
+    }
+}
+
+@MainActor
+final class FishingRenderer {
+    var blind = false
+    var tilt: Float = 0
+    private let sim: EgingSimulation
+    private weak var view: ARView?
+    private var updates: (any Cancellable)?
+    private var time = 0.0
+
+    private let anchor = AnchorEntity(world: .zero)
+    private let camera = PerspectiveCamera()
+    private let sun = DirectionalLight()
+    private let egi = EgiActor()
+    private var lineSegments: [ModelEntity] = []
+    private var hazePlanes: [ModelEntity] = []
+    private var snow: [(entity: ModelEntity, seed: SIMD3<Float>)] = []
+    private var squids: [UUID: SquidState] = [:]
+    private var seaweed: [(entity: ModelEntity, phase: Float)] = []
+    private var islands: [ModelEntity] = []
+    private let sunDisc = ModelEntity(mesh: .generateSphere(radius: 1), materials: [UnlitMaterial()])
+    private let stars = Entity()
+
+    // Above the water
+    private let skyDome = ModelEntity()
+    private let sea = ModelEntity()
+    private let farSea = ModelEntity(mesh: .generatePlane(width: 3000, depth: 3000), materials: [SimpleMaterial()])
+    private let rod = ModelEntity()
+    private let splash = ModelEntity(mesh: .generateSphere(radius: 1), materials: [UnlitMaterial()])
+    private var splashClock = 10.0
+    private var splashSize: Float = 1
+    private var splashHeight: Float = 0.5
+    // The landing: the squid bursts out of the water and swings up to the angler.
+    private var trophy: SquidState?
+    private var lastHooked: UUID?
+    private var landingClock = 0.0
+    private var breach = SIMD3<Float>.zero
+    private var spray: [(entity: ModelEntity, velocity: SIMD3<Float>)] = []
+    private var wasFlying = false
+    private var rodAngle: Float = 0.6
+    private var rodTip = SIMD3<Float>(0, 3, 0)
+    private var gaze = SIMD3<Float>(20, 0.8, 0)
+    /// 0 standing on the breakwater, 1 under water beside the lure.
+    private var dive: Float = 0
+
+    private var focus = SIMD3<Float>.zero
+    private var cameraDistance: Float = 4
+    private var cameraLean: Float = 0.2
+    private var egiPitch: Float = 0
+    private var lastEgiDepth = 0.0
+    private var rodSwing: Float = 0                         // how fast the rod is turning, radians per second
+    private var launch: (from: SIMD3<Float>, at: Float)?    // where and when this cast's lure left the rod
+    private var lineSag: Float = 0
+    private var look: Look?
+
+    /// The angler's eye: standing on a breakwater whose top is 1 m above the water.
+    private static let anglerEye = SIMD3<Float>(-1.2, 2.6, 0)
+    private static let rodLength: Float = 2.6
+    private static let snowBox = SIMD3<Float>(4.5, 3.2, 4)
+
+    /// What the water and lure look like; materials are rebuilt only when this changes.
+    private struct Look: Equatable {
+        let light: Light
+        let water: Water
+        let egi: Egi
+        let depthStep: Int
+    }
+
+    /// One squid on screen: where it is drawn and how it is posed, eased toward what the simulation says.
+    private final class SquidState {
+        let actor: SquidActor
+        let seed: Double
+        var position = SIMD3<Float>.zero
+        var forward = SIMD3<Float>(-1, 0, 0)
+        var placed = false
+        var finPhase = 0.0
+        var breathPhase = 0.0
+        var manner = Manner.idle
+
+        init(actor: SquidActor, seed: Double) {
+            self.actor = actor
+            self.seed = seed
+        }
+    }
+
+    /// Pose values for one way of behaving. Eased between, so a squid never snaps from one to the next.
+    private struct Manner {
+        var finAmp, finSpeed, breathAmp, breathRate, armSpread, armCurl, armWave, flush: Double
+
+        static let idle = Manner(finAmp: 0.3, finSpeed: 3, breathAmp: 0.012, breathRate: 2,
+                                 armSpread: 0.12, armCurl: -0.15, armWave: 0.15, flush: 0)
+        static let following = Manner(finAmp: 0.4, finSpeed: 5, breathAmp: 0.015, breathRate: 3,
+                                      armSpread: 0.05, armCurl: -0.05, armWave: 0.08, flush: 0.5)
+        static let holding = Manner(finAmp: 0.25, finSpeed: 4, breathAmp: 0.03, breathRate: 5,
+                                    armSpread: 0.7, armCurl: -0.9, armWave: 0.05, flush: 0.9)
+        static let spooked = Manner(finAmp: 0.05, finSpeed: 2, breathAmp: 0.05, breathRate: 8,
+                                    armSpread: 0.02, armCurl: -0.1, armWave: 0.3, flush: -1)
+        static let hooked = Manner(finAmp: 0.15, finSpeed: 6, breathAmp: 0.05, breathRate: 6,
+                                   armSpread: 0.6, armCurl: -0.8, armWave: 0.1, flush: 0.2)
+
+        mutating func ease(toward target: Manner, _ k: Double) {
+            finAmp += (target.finAmp - finAmp) * k
+            finSpeed += (target.finSpeed - finSpeed) * k
+            breathAmp += (target.breathAmp - breathAmp) * k
+            breathRate += (target.breathRate - breathRate) * k
+            armSpread += (target.armSpread - armSpread) * k
+            armCurl += (target.armCurl - armCurl) * k
+            armWave += (target.armWave - armWave) * k
+            flush += (target.flush - flush) * k
+        }
+    }
+
+    init(sim: EgingSimulation) {
+        self.sim = sim
+    }
+
+    func attach(to view: ARView) {
+        self.view = view
+        camera.camera.far = 3000
+        anchor.addChild(camera)
+        anchor.addChild(sun)
+        sun.look(at: .zero, from: [0.3, 1.0, 0.5], relativeTo: nil)
+        anchor.addChild(egi.root)
+        buildShore()
+        buildSeabed()
+        buildSurface()
+        buildHaze()
+        buildSnow()
+        buildLine()
+        view.scene.addAnchor(anchor)
+        updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
+            self?.update(event.deltaTime)
+        }
+        update(0)
+    }
+
+    func detach() {
+        updates?.cancel()
+        updates = nil
+    }
+
+    // MARK: Above the water
+
+    private func buildShore() {
+        // Sky: a sphere seen from inside. Its texture runs zenith - horizon - zenith, so it reads
+        // the same whichever way up the sphere's UVs are.
+        let rings = 16, segments = 24
+        var positions: [SIMD3<Float>] = []
+        var uvs: [SIMD2<Float>] = []
+        for i in 0...rings {
+            let polar = Float(i) / Float(rings) * .pi
+            for j in 0...segments {
+                let turn = Float(j) / Float(segments) * 2 * .pi
+                positions.append(SIMD3(sin(polar) * cos(turn), cos(polar), sin(polar) * sin(turn)) * 1500)
+                uvs.append(SIMD2(0.5, Float(i) / Float(rings)))
+            }
+        }
+        var dome = MeshGeometry.grid(rows: rings + 1, cols: segments + 1, positions, uvs, closedAround: true)
+        if simd_dot(dome.normals[segments + 2], dome.positions[segments + 2]) > 0 {
+            dome = .grid(rows: rings + 1, cols: segments + 1, positions, uvs, closedAround: true, flip: true)
+        }
+        skyDome.model = ModelEntity(dome, material: UnlitMaterial()).model
+        anchor.addChild(skyDome)
+
+        // Sea: a patch of moving waves in front of the angler, and flat water out to the horizon.
+        farSea.position.y = -0.15
+        anchor.addChild(farSea)
+        sea.model = ModelEntity(waves(), material: SimpleMaterial()).model
+        anchor.addChild(sea)
+
+        // Breakwater: a concrete deck and wall, with tetrapods piled against it at the waterline.
+        let concreteLook = SurfaceTexture.make(light: [0.6, 0.59, 0.56], dark: [0.46, 0.46, 0.45], cells: 16, relief: 0.7, seed: 3)
+        let concrete: any RealityKit.Material = concreteLook?.material(roughness: 0.95) ?? SimpleMaterial()
+        anchor.addChild(ModelEntity(Scenery.panel(origin: [-7.3, 1, -60], u: [7, 0, 0], v: [0, 0, 120],
+                                                  facing: [0, 1, 0], tile: 2), material: concrete))
+        anchor.addChild(ModelEntity(Scenery.panel(origin: [-0.3, -1.5, -60], u: [0, 2.5, 0], v: [0, 0, 120],
+                                                  facing: [1, 0, 0], tile: 2), material: concrete))
+        if let tetrapod = try? MeshResource.generate(from: MeshResource.Contents(Scenery.tetrapod())) {
+            for _ in 0..<46 {
+                let entity = ModelEntity(mesh: tetrapod, materials: [concrete])
+                let out = random()
+                let height: Float = 0.55 - out * 1.2 + random() * 0.3
+                entity.position = SIMD3<Float>(0.2 + out * 2.2, height, (random() - 0.5) * 30)
+                let axis = SIMD3<Float>(random() - 0.5, random() - 0.5, random() - 0.5)
+                entity.orientation = simd_quatf(angle: random() * 6.28, axis: simd_normalize(axis))
+                entity.scale = SIMD3(repeating: 0.85 + random() * 0.3)
+                anchor.addChild(entity)
+            }
+        }
+
+        // Far islands on the horizon, a low sun at dusk, stars at night.
+        let places: [SIMD3<Float>] = [[1250, 0, -420], [1400, 0, 330], [1100, 0, 60]]
+        for (index, place) in places.enumerated() {
+            let size: Float = 260 + 140 * Float(index)
+            let island = ModelEntity(Scenery.island(seed: index + 1, width: size, height: size * 0.11), material: UnlitMaterial())
+            island.position = place
+            islands.append(island)
+            anchor.addChild(island)
+        }
+        sunDisc.position = [1400, 70, -260]
+        sunDisc.scale = SIMD3(repeating: 34)
+        var glow = UnlitMaterial(color: UIColor(red: 1, green: 0.7, blue: 0.4, alpha: 1))
+        glow.blending = .transparent(opacity: .init(floatLiteral: 0.22))
+        for size in [Float(1.6), 2.6] {
+            let halo = ModelEntity(mesh: .generateSphere(radius: 1), materials: [glow])
+            halo.scale = SIMD3(repeating: size)
+            halo.position.x = -1   // just in front of the disc
+            sunDisc.addChild(halo)
+        }
+        anchor.addChild(sunDisc)
+        let star = MeshResource.generateSphere(radius: 1)
+        let starlight = UnlitMaterial(color: .white)
+        for _ in 0..<160 {
+            let turn = random() * 6.28, lift = 0.06 + random() * 1.3
+            let entity = ModelEntity(mesh: star, materials: [starlight])
+            entity.position = SIMD3(cos(lift) * cos(turn), sin(lift), cos(lift) * sin(turn)) * 1400
+            entity.scale = SIMD3(repeating: 2.2 + pow(random(), 3) * 4)
+            stars.addChild(entity)
+        }
+        anchor.addChild(stars)
+
+        rod.model = ModelEntity(rodShape(load: 0).mesh, material: GameAssets.material(
+            tint: UIColor(red: 0.08, green: 0.09, blue: 0.11, alpha: 1), roughness: 0.25, wet: true)).model
+        anchor.addChild(rod)
+
+        splash.isEnabled = false
+        anchor.addChild(splash)
+        let drop = MeshResource.generateSphere(radius: 0.011)
+        var water = UnlitMaterial(color: .white)
+        water.blending = .transparent(opacity: 0.8)
+        for _ in 0..<110 {
+            let entity = ModelEntity(mesh: drop, materials: [water])
+            entity.isEnabled = false
+            anchor.addChild(entity)
+            spray.append((entity, .zero))
+        }
+    }
+
+    /// Rows run out to sea and columns along the shore, both widening with distance.
+    private static let seaRows: [Float] = (0..<56).map { -0.4 + 0.35 * Float($0) + 0.022 * Float($0 * $0) }
+    private static let seaColumns: [Float] = (-22...22).map { Float($0) * (0.5 + 0.06 * abs(Float($0))) }
+
+    private func waves() -> MeshGeometry {
+        let t = Float(time)
+        var positions: [SIMD3<Float>] = []
+        positions.reserveCapacity(Self.seaRows.count * Self.seaColumns.count)
+        for x in Self.seaRows {
+            for z in Self.seaColumns {
+                let height = 0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t)
+                    + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t)
+                positions.append(SIMD3(x, height, z))
+            }
+        }
+        return .grid(rows: Self.seaRows.count, cols: Self.seaColumns.count, positions,
+                     [SIMD2<Float>](repeating: .zero, count: positions.count), closedAround: false, flip: true)
+    }
+
+    /// The rod from the hand to the tip. It lifts with `rodAngle` and its tip bends over under `load` (0...1).
+    private func rodShape(load: Float) -> (mesh: MeshGeometry, tip: SIMD3<Float>) {
+        // A rod swung fast bends against the swing: its tip trails behind the hand.
+        let trail = SIMD3<Float>(-sin(rodAngle), cos(rodAngle), 0) * max(-0.45, min(0.45, -0.045 * rodSwing))
+        let hand = Self.anglerEye + SIMD3(0.35, -0.55, 0.28)
+        let direction = simd_normalize(SIMD3(cos(rodAngle), sin(rodAngle), -0.1))
+        let count = 14
+        let points: [SIMD3<Double>] = (0..<count).map { i in
+            let along = Float(i) / Float(count - 1)
+            let bend = SIMD3<Float>(0.5, -0.85, 0) * (along * along * load * 0.5) + trail * (along * along)
+            return SIMD3<Double>(hand + (direction * along + bend) * Self.rodLength)
+        }
+        let mesh = MeshGeometry.tube(points, sides: 6) { i in
+            0.011 - 0.0085 * Double(i) / Double(count - 1)
+        }
+        return (mesh, SIMD3<Float>(points[count - 1]))
+    }
+
+    private func updateRod(dt: TimeInterval) {
+        let angle: Float
+        switch sim.phase {
+        case .charging: angle = 0.6 + 1.7 * Float(sim.castPower)   // back over the shoulder
+        case .flying: angle = 0.2
+        // In the water the rod on screen follows the phone: raise it and the rod comes up.
+        case .inWater: angle = 0.3 + 0.5 * Float(sim.rodRaise) + 0.6 * Float(sim.tipLoad)     // a jerk lifts it too
+        case .bite, .fight: angle = 0.6 + 0.6 * Float(sim.rodRaise)
+        case .landed: angle = 1.15                                  // lifted high, the squid swinging under the tip
+        default: angle = 0.6
+        }
+        // The rod has weight: it gathers speed toward where the hand takes it and settles there without a jolt.
+        // The forward whip of the cast is quicker than anything else it does.
+        let stiffness: Float = sim.phase == .flying || sim.phase == .charging ? 420 : 160, step = Float(min(dt, 1.0 / 30))
+        rodSwing += (stiffness * (angle - rodAngle) - 2 * stiffness.squareRoot() * rodSwing) * step
+        rodAngle += rodSwing * step
+        let loaded = sim.phase == .bite || sim.phase == .fight
+        var load = loaded ? Float(sim.tipLoad) : 0
+        if trophy != nil { load = 0.35 + 0.5 * Float(exp(-1.5 * landingClock) * abs(cos(3 * landingClock))) }
+        let shape = rodShape(load: load)
+        rodTip = shape.tip
+        try? rod.model?.mesh.replace(with: MeshResource.Contents(shape.mesh))
+    }
+
+    /// A burst of white water where the lure lands.
+    private func updateSplash(dt: TimeInterval) {
+        let flying = sim.phase == .flying
+        if wasFlying && !flying {
+            splashClock = 0
+            splashSize = 1
+            splashHeight = 0.5
+            splash.position = [Float(sim.egiX), 0, 0]
+        }
+        wasFlying = flying
+        splashClock += dt
+        let t = Float(splashClock / 0.7)
+        splash.isEnabled = t < 1
+        guard t < 1 else { return }
+        splash.scale = SIMD3(0.15 + 0.9 * t, 0.1 * splashHeight + splashHeight * sin(.pi * t), 0.15 + 0.9 * t) * splashSize
+        var foam = UnlitMaterial(color: .white)
+        foam.blending = .transparent(opacity: .init(floatLiteral: 0.85 * (1 - t)))
+        splash.model?.materials = [foam]
+    }
+
+    /// The moment the whole game builds to. After minutes of looking at nothing but water, the surface
+    /// erupts, time slows for a breath, and the squid comes up out of it to hang in front of you.
+    /// Returns where the lure is while the squid hangs from it.
+    private func updateLanding(dt: TimeInterval) -> SIMD3<Float>? {
+        guard case .landed(let record) = sim.phase else {
+            trophy?.actor.root.removeFromParent()
+            trophy = nil
+            landingClock = 0
+            for drop in spray { drop.entity.isEnabled = false }
+            return nil
+        }
+        if landingClock == 0 {
+            // The squid just fought comes out of the water as itself; build one if it was never drawn.
+            if let lastHooked, let fought = squids.removeValue(forKey: lastHooked) {
+                trophy = fought
+            } else if let actor = SquidActor(weightKg: record.weightKg) {
+                trophy = SquidState(actor: actor, seed: 0.3)
+                anchor.addChild(actor.root)
+            }
+            breach = [Float(sim.egiX), 0, 0]
+            splashClock = 0
+            splashSize = 1.5      // a low patch of foam spreading out; the spray does the rest
+            splashHeight = 0.1
+            splash.position = breach
+            for i in spray.indices {
+                let around = Float.random(in: 0..<(2 * .pi)), out = Float.random(in: 0.2...1.8)
+                spray[i].velocity = [out * cos(around) - 0.6, Float.random(in: 2...7.5), out * sin(around)]
+                spray[i].entity.position = breach + SIMD3(0.2 * cos(around), 0, 0.2 * sin(around))
+                spray[i].entity.isEnabled = true
+            }
+        }
+        guard let trophy else { return nil }
+        // The first instant runs slow: the water hangs in the air.
+        let step = dt * (landingClock < 0.22 ? 0.3 : 1)
+        landingClock += step
+        let t = landingClock
+
+        for i in spray.indices where spray[i].entity.isEnabled {
+            spray[i].velocity.y -= 9.8 * Float(step)
+            spray[i].entity.position += spray[i].velocity * Float(step)
+            // Drops stretch into streaks along the way they fly.
+            let speed = simd_length(spray[i].velocity)
+            spray[i].entity.orientation = simd_quatf(from: [0, 1, 0], to: spray[i].velocity / max(speed, 0.001))
+            spray[i].entity.scale = [1, 1 + 0.7 * speed, 1]
+            if spray[i].entity.position.y < 0 { spray[i].entity.isEnabled = false }
+        }
+
+        // Up out of the water, then swinging under the rod tip like the weight it is.
+        let swing = Float(0.75 * exp(-1.1 * t) * cos(3 * t))
+        let hanging = rodTip + 1.45 * SIMD3(sin(swing), -cos(swing), 0)
+        let rise = Float(min(1, t / 0.55))
+        let lure = simd_mix(breach - SIMD3(0, 0.4, 0), hanging, SIMD3(repeating: rise * rise * (3 - 2 * rise)))
+
+        // Arms up on the lure, mantle hanging, thrashing and pumping water until it tires.
+        let thrash = Float(exp(-0.5 * t) * sin(9 * t)) * 0.25
+        trophy.forward = simd_normalize(rodTip - lure + SIMD3(thrash, 0, thrash * 0.6))
+        let shape = trophy.actor.mesh.shape, scale = trophy.actor.root.scale.x
+        trophy.position = lure - trophy.forward * Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
+        trophy.placed = true
+        var manner = Manner.hooked
+        manner.armSpread = 0.75
+        manner.breathAmp = 0.03 + 0.05 * exp(-0.4 * t)
+        manner.flush = 0.5 + 0.5 * sin(4 * t)       // angry: flashing dark
+        trophy.manner.ease(toward: manner, min(1, 8 * dt))
+        trophy.actor.root.isEnabled = true
+        draw(trophy, up: [-1, 0, 0], dt: dt)   // its back to the angler
+        return lure
+    }
+
+    /// A vertical strip of sky color, as a texture.
+    private static func skyTexture(zenith: UIColor, horizon: UIColor) -> TextureResource? {
+        let size = CGSize(width: 4, height: 256)
+        let image = UIGraphicsImageRenderer(size: size, format: .init(for: .init(displayScale: 1))).image { context in
+            let colors = [zenith.cgColor, zenith.cgColor, horizon.cgColor, zenith.cgColor, zenith.cgColor] as CFArray
+            let stops: [CGFloat] = [0, 0.25, 0.5, 0.75, 1]
+            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: stops) else { return }
+            context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+        }
+        guard let cgImage = image.cgImage else { return nil }
+        return try? TextureResource.generate(from: cgImage, options: .init(semantic: .color))
+    }
+
+    // MARK: Under the water
+
+    /// Height of the sand at a point. The simulation's seabed, plus ripples that are only for looks.
+    private func ground(_ x: Float, _ z: Float) -> Float {
+        let ripples = 0.05 * sin(x * 1.3 + z * 0.7) + 0.03 * sin(x * 3.1 - z * 2.3) + 0.04 * sin(z * 1.7 + 1)
+        return -Float(sim.seabedDepth(at: Double(x))) + ripples
+    }
+
+    /// Seeded, so the spot looks the same every time.
+    private var sceneryState: UInt64 = 20261212
+    private func random() -> Float {
+        sceneryState = sceneryState &* 6364136223846793005 &+ 1442695040888963407
+        return Float(sceneryState >> 40) / Float(1 << 24)
+    }
+
+    private func buildSeabed() {
+        let xs = Array(stride(from: Float(-8), through: 76, by: 0.4))
+        let zs = Array(stride(from: Float(-20), through: 5, by: 0.5))
+        var positions: [SIMD3<Float>] = []
+        var uvs: [SIMD2<Float>] = []
+        for x in xs {
+            for z in zs {
+                positions.append(SIMD3(x, ground(x, z), z))
+                uvs.append(SIMD2(x, z) / 1.6)
+            }
+        }
+        let sand = MeshGeometry.grid(rows: xs.count, cols: zs.count, positions, uvs, closedAround: false, flip: true)
+        let sandLook = SurfaceTexture.make(light: [0.78, 0.71, 0.56], dark: [0.52, 0.46, 0.35], cells: 32, ripples: 9,
+                                           relief: 2.2, seed: 1)
+        anchor.addChild(ModelEntity(sand, material: sandLook?.material(roughness: 1) ?? SimpleMaterial()))
+
+        // Scattered rocks give the eye something to judge the lure's movement against.
+        let rockLook = SurfaceTexture.make(light: [0.5, 0.48, 0.44], dark: [0.16, 0.16, 0.17], cells: 8, relief: 3, seed: 2)
+        let rockMaterial: any RealityKit.Material = rockLook?.material(roughness: 0.9) ?? SimpleMaterial()
+        let rockMeshes = (0..<5).compactMap { try? MeshResource.generate(from: MeshResource.Contents(Scenery.rock(seed: $0))) }
+        for i in 0..<110 where !rockMeshes.isEmpty {
+            let x = random() * 74 - 2
+            // Keep the lure's own lane clear.
+            let z = random() < 0.8 ? -0.7 - random() * 8 : 0.7 + random() * 1.2
+            let size = 0.12 + pow(random(), 2) * 0.7
+            let entity = ModelEntity(mesh: rockMeshes[i % rockMeshes.count], materials: [rockMaterial])
+            entity.scale = SIMD3(size * (1 + random() * 0.6), size * (0.6 + random() * 0.4), size * (1 + random() * 0.4))
+            entity.position = SIMD3(x, ground(x, z) + entity.scale.y * 0.15, z)
+            entity.orientation = simd_quatf(angle: random() * 6.28, axis: [0, 1, 0])
+            anchor.addChild(entity)
+        }
+
+        // Seaweed tufts that sway with the swell.
+        var weedMaterial = GameAssets.material(tint: UIColor(red: 0.2, green: 0.33, blue: 0.12, alpha: 1), roughness: 0.6)
+        weedMaterial.faceCulling = .none
+        let weedMeshes = (0..<4).compactMap { try? MeshResource.generate(from: MeshResource.Contents(Scenery.seaweed(seed: $0))) }
+        for i in 0..<70 where !weedMeshes.isEmpty {
+            let x = 3 + random() * 44
+            let z = random() < 0.8 ? -0.8 - random() * 6 : 0.8 + random() * 1.0
+            let entity = ModelEntity(mesh: weedMeshes[i % weedMeshes.count], materials: [weedMaterial])
+            entity.position = SIMD3(x, ground(x, z) - 0.02, z)
+            entity.scale = SIMD3(repeating: 0.7 + random() * 0.8)
+            seaweed.append((entity, random() * 6.28))
+            anchor.addChild(entity)
+        }
+    }
+
+    /// The underside of the surface, bright with daylight.
+    private let surface = ModelEntity(mesh: .generatePlane(width: 200, depth: 80), materials: [UnlitMaterial()])
+
+    private func buildSurface() {
+        surface.orientation = simd_quatf(angle: .pi, axis: [1, 0, 0])   // face down
+        surface.position = [35, -0.2, -15]
+        anchor.addChild(surface)
+    }
+
+    /// Sheets of water color standing behind the lure: things fade the farther back they are.
+    private func buildHaze() {
+        for i in 0..<14 {
+            let z = -0.8 - 0.07 * Float(i * i) - 0.25 * Float(i)
+            let plane = ModelEntity(mesh: .generatePlane(width: 80, height: 40), materials: [UnlitMaterial()])
+            plane.position.z = z
+            hazePlanes.append(plane)
+            anchor.addChild(plane)
+        }
+    }
+
+    /// Drifting specks. They stay put in the water, so they show how fast the lure sinks.
+    private func buildSnow() {
+        let mesh = MeshResource.generateSphere(radius: 0.004)
+        var material = UnlitMaterial(color: .white)
+        material.blending = .transparent(opacity: .init(floatLiteral: 0.45))
+        for i in 0..<70 {
+            let n = Float(i)
+            let seed = SIMD3<Float>(n * 0.618034, n * 0.754878, n * 0.569840)
+            let entity = ModelEntity(mesh: mesh, materials: [material])
+            snow.append((entity, seed - seed.rounded(.down)))
+            anchor.addChild(entity)
+        }
+    }
+
+    private func buildLine() {
+        var material = UnlitMaterial(color: .white)
+        material.blending = .transparent(opacity: .init(floatLiteral: 0.6))
+        let mesh = MeshResource.generateBox(size: 1)
+        for _ in 0..<10 {
+            let segment = ModelEntity(mesh: mesh, materials: [material])
+            lineSegments.append(segment)
+            anchor.addChild(segment)
+        }
+    }
+
+    // MARK: Per-frame update
+
+    private func update(_ dt: TimeInterval) {
+        time += dt
+        let ease = { (rate: Double) in Float(min(1, rate * dt)) }
+
+        let inWater: Bool
+        switch sim.phase {
+        case .inWater, .bite, .fight: inWater = true
+        default: inWater = false
+        }
+        updateRod(dt: dt)
+        let landedLure = updateLanding(dt: dt)
+        updateSplash(dt: dt)
+
+        // Where the lure is: hanging from the rod tip, in the air, or where the simulation has it.
+        var egiPosition: SIMD3<Float>
+        switch sim.phase {
+        case .ready, .charging:
+            egiPosition = rodTip - SIMD3(0, 0.45, 0)
+        case .flying:
+            // The lure rides the tip through the swing and leaves it as the rod comes forward past upright.
+            let t = Float(min(1, sim.flightProgress))
+            if launch == nil, rodAngle < 1.15 || t > 0.25 { launch = (rodTip - SIMD3(0, 0.45, 0), t) }
+            if let launch {
+                let u = (t - launch.at) / (1 - launch.at)
+                let landing = SIMD3<Float>(Float(sim.castDistance), 0, 0)
+                let arc = 2 + 0.12 * Float(sim.castDistance)
+                egiPosition = simd_mix(launch.from, landing, SIMD3(repeating: u)) + SIMD3(0, 4 * u * (1 - u) * arc, 0)
+            } else {
+                egiPosition = rodTip - SIMD3(0, 0.45, 0)
+            }
+        default:
+            egiPosition = SIMD3(Float(sim.egiX), -Float(sim.egiDepth), 0)
+            egiPosition.y = max(egiPosition.y, ground(egiPosition.x, 0) + 0.03)
+        }
+        if sim.phase != .flying { launch = nil }
+        if let landedLure { egiPosition = landedLure }
+
+        // Camera under water: follow the lure, and move in when a squid is on it.
+        let wantDive = inWater && !blind
+        if dive == 0 {
+            focus = egiPosition
+        } else if wantDive {
+            focus += (egiPosition - focus) * ease(5)
+        }
+        let squidClose = sim.phase == .bite || sim.squids.contains {
+            $0.mode == .following && abs($0.x - sim.egiX) < 1.6 && abs($0.depth - sim.egiDepth) < 1.2
+        }
+        // Far enough back that the screen shows about 2 m of water across, whatever its shape.
+        let underFOV: Float = 50
+        let bounds = view?.bounds.size ?? .zero
+        let aspect = bounds.width > 0 && bounds.height > 0 ? Float(bounds.width / bounds.height) : 0.46
+        let heightPerDistance = 2 * tan(underFOV / 2 * .pi / 180)
+        let across: Float = squidClose || sim.phase == .fight ? 1.35 : 1.7
+        let distance = across / (heightPerDistance * aspect)
+        cameraDistance += (distance - cameraDistance) * ease(1.5)
+        // A following squid sits behind the lure (farther out), so lean the view that way.
+        let lean: Float = squidClose ? 0.35 : 0.2
+        cameraLean += (lean - cameraLean) * ease(1.5)
+        var underEye = focus + SIMD3(cameraLean, 0.25, cameraDistance)
+        underEye.y = min(-0.3, max(underEye.y, ground(underEye.x, underEye.z) + 0.25))
+        // The controls cover the lower part of the screen, so the lure sits above the middle.
+        let underGaze = focus + SIMD3(cameraLean, -0.15 * heightPerDistance * cameraDistance, 0)
+
+        // Camera above water: watch the lure fly, then the water where the line goes in.
+        let gazeTarget: SIMD3<Float>
+        switch sim.phase {
+        case .charging: gazeTarget = [20, 2.5, 0]
+        case .flying: gazeTarget = egiPosition * SIMD3(1, 0.35, 1)   // follow it out, but keep the sea in view
+        case .inWater, .bite, .fight: gazeTarget = [min(25, max(6, Float(sim.egiX) * 0.7)), 0, 0]
+        case .landed where trophy != nil: gazeTarget = (trophy?.position ?? egiPosition) + SIMD3(0, 0.12, 0)
+        default: gazeTarget = [20, 0.8, 0]
+        }
+        gaze += (gazeTarget - gaze) * ease(trophy == nil ? 4 : 10)
+
+        // Going under takes a moment; coming back up is quicker.
+        dive = min(1, max(0, dive + Float(dt) * (wantDive ? 1 / 1.3 : -1 / 0.7)))
+        let blend = SIMD3<Float>(repeating: dive * dive * (3 - 2 * dive))
+        var eye = simd_mix(Self.anglerEye, underEye, blend)
+        var fieldOfView = 60 + (underFOV - 60) * blend.x
+        if trophy != nil {
+            // The eruption shakes the view, and the eye snaps in on the squid.
+            let jolt = Float(0.07 * exp(-4 * landingClock))
+            eye += SIMD3(0, sin(Float(time) * 47), cos(Float(time) * 39)) * jolt
+            let punch = Float(min(1, landingClock / 0.2))
+            fieldOfView -= 18 * punch * (1 - blend.x)
+        }
+        // Above the water the angler may hold their head higher or lower.
+        camera.look(at: simd_mix(gaze + SIMD3(0, 6 * tilt, 0), underGaze, blend), from: eye, relativeTo: nil)
+        camera.camera.fieldOfViewInDegrees = fieldOfView
+
+        let under = eye.y < 0
+        skyDome.isEnabled = !under
+        if under {
+            for weed in seaweed {
+                let sway = 0.12 * sin(Float(time) * 1.1 + weed.phase)
+                weed.entity.orientation = simd_quatf(angle: sway, axis: [0, 0, 1]) * simd_quatf(angle: sway * 0.6, axis: [1, 0, 0])
+            }
+        }
+        for plane in hazePlanes { plane.isEnabled = under }
+        for speck in snow { speck.entity.isEnabled = under }
+        if !under {
+            try? sea.model?.mesh.replace(with: MeshResource.Contents(waves()))
+        }
+
+        updateLook(depth: Double(max(0, -eye.y)))
+        for plane in hazePlanes {
+            plane.position.x = eye.x
+            plane.position.y = eye.y
+        }
+        for speck in snow {
+            let box = Self.snowBox
+            let center = focus + SIMD3(0, 0, -1)
+            var offset = speck.seed - center / box
+            offset -= offset.rounded(.down)
+            speck.entity.position = center + (offset - 0.5) * box
+        }
+
+        let egiVisible: Bool
+        switch sim.phase {
+        case .landed: egiVisible = trophy != nil
+        case .lost: egiVisible = false
+        default: egiVisible = true
+        }
+        updateEgi(at: egiPosition, visible: egiVisible, dt: dt)
+        updateLine(visible: egiVisible, eye: eye, dt: dt)
+        updateSquids(egiPosition: egiPosition, lineOut: inWater, dt: dt)
+    }
+
+    /// Water color, haze, and light for the conditions and the camera's depth.
+    private func updateLook(depth: Double) {
+        let next = Look(light: sim.light, water: sim.water, egi: sim.egi, depthStep: Int(depth * 4))
+        guard next != look else { return }
+        let lightChanged = look?.light != next.light || look?.water != next.water || look?.egi != next.egi
+        look = next
+
+        let stained = sim.water == .stained
+        let top: SIMD3<Double> = stained ? [0.2, 0.42, 0.4] : [0.12, 0.45, 0.62]
+        let bottom: SIMD3<Double> = stained ? [0.07, 0.18, 0.17] : [0.03, 0.14, 0.28]
+        let dim: Double, sunlight: Float, ambient: Float
+        switch sim.light {
+        case .day: dim = 1; sunlight = 3500; ambient = 0
+        case .dusk: dim = 0.75; sunlight = 2000; ambient = -0.7
+        case .night: dim = 0.3; sunlight = 500; ambient = -2.5
+        }
+        func color(_ rgb: SIMD3<Double>) -> UIColor {
+            UIColor(red: rgb.x * dim, green: rgb.y * dim, blue: rgb.z * dim, alpha: 1)
+        }
+        let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / EgingSimulation.maxDepth))))
+        view?.environment.background = .color(water)
+
+        var haze = UnlitMaterial(color: water)
+        haze.blending = .transparent(opacity: .init(floatLiteral: stained ? 0.3 : 0.17))
+        for plane in hazePlanes { plane.model?.materials = [haze] }
+        surface.model?.materials = [UnlitMaterial(color: color(simd_mix(top, [1, 1, 1], SIMD3(repeating: 0.45))))]
+
+        if lightChanged {
+            let zenith: SIMD3<Double>, horizon: SIMD3<Double>
+            switch sim.light {
+            case .day: zenith = [0.22, 0.48, 0.9]; horizon = [0.72, 0.86, 0.96]
+            case .dusk: zenith = [0.2, 0.25, 0.5]; horizon = [0.98, 0.6, 0.35]
+            case .night: zenith = [0.01, 0.02, 0.06]; horizon = [0.05, 0.07, 0.15]
+            }
+            func plain(_ rgb: SIMD3<Double>) -> UIColor { UIColor(red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1) }
+            var sky = UnlitMaterial()
+            if let texture = Self.skyTexture(zenith: plain(zenith), horizon: plain(horizon)) {
+                sky.color = .init(tint: .white, texture: .init(texture))
+            }
+            skyDome.model?.materials = [sky]
+            // Islands are hazed toward the horizon color.
+            let haze = UnlitMaterial(color: plain(simd_mix(horizon, zenith * 0.35, SIMD3(repeating: 0.55))))
+            for island in islands { island.model?.materials = [haze] }
+            sunDisc.isEnabled = sim.light == .dusk
+            sunDisc.model?.materials = [UnlitMaterial(color: UIColor(red: 1, green: 0.93, blue: 0.78, alpha: 1))]
+            stars.isEnabled = sim.light == .night
+            // From above, the sea is the water's own color with some of the sky's in it.
+            let seaColor = GameAssets.material(tint: color(simd_mix(top * 0.55, horizon * 0.6, SIMD3(repeating: 0.25))),
+                                               roughness: 0.12, wet: true)
+            sea.model?.materials = [seaColor]
+            farSea.model?.materials = [seaColor]
+            sun.light.intensity = sunlight
+            view?.environment.lighting.intensityExponent = ambient
+            let glow = sim.light == .night ? 2.0 : (sim.light == .dusk ? 0.5 : 0)
+            egi.dress(as: sim.egi, glow: sim.egi.glow * glow)
+        }
+    }
+
+    private func updateEgi(at position: SIMD3<Float>, visible: Bool, dt: TimeInterval) {
+        egi.root.isEnabled = visible
+        let sinkSpeed = dt > 0 ? (sim.egiDepth - lastEgiDepth) / dt : 0
+        lastEgiDepth = sim.egiDepth
+        guard visible else { return }
+
+        // Nose down on the fall, nose up on a jerk, tail up when resting on the sand.
+        let pitch: Float
+        switch sim.phase {
+        case .ready, .charging: pitch = -1.4          // hanging from the tip, nose up
+        case .flying: pitch = -0.3
+        case .inWater where sim.onBottom: pitch = 0.5
+        case .inWater where sim.reeling: pitch = -0.15
+        case .inWater: pitch = Float(min(0.7, max(-0.9, 0.25 + sinkSpeed * 1.5)))
+        default: pitch = 0.1 + 0.15 * Float(sin(time * 9))
+        }
+        egiPitch += (pitch - egiPitch) * Float(min(1, 7 * dt))
+        egi.root.position = position
+        // The nose (+z in the lure's own space) points back at the angler.
+        egi.root.orientation = simd_quatf(angle: egiPitch, axis: [0, 0, 1]) * simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])
+    }
+
+    /// The line from the lure's nose toward the rod tip; it bellies when the lure rests.
+    private func updateLine(visible: Bool, eye: SIMD3<Float>, dt: TimeInterval) {
+        for segment in lineSegments { segment.isEnabled = visible }
+        guard visible else { return }
+        let start = egi.root.convert(position: egi.lineEye, to: nil)
+        let end = rodTip
+        let length = simd_distance(start, end)
+        let sag: Float = sim.phase == .inWater ? (sim.onBottom ? 0.07 : (sim.reeling ? 0 : 0.02)) : 0
+        lineSag += (sag - lineSag) * Float(min(1, 4 * dt))
+        let control = (start + end) / 2 - SIMD3(0, lineSag * length, 0)
+        func point(_ i: Int) -> SIMD3<Float> {
+            // Shorter pieces near the lure, where the curve is on screen.
+            let t = pow(Float(i) / Float(lineSegments.count), 2)
+            return simd_mix(simd_mix(start, control, SIMD3(repeating: t)), simd_mix(control, end, SIMD3(repeating: t)),
+                            SIMD3(repeating: t))
+        }
+        for (i, segment) in lineSegments.enumerated() {
+            let a = point(i), b = point(i + 1)
+            segment.position = (a + b) / 2
+            segment.orientation = simd_quatf(from: [0, 0, 1], to: simd_normalize(b - a))
+            // Thick enough to stay about a pixel wide however far away it is.
+            let width = max(0.003, 0.0012 * simd_distance(segment.position, eye))
+            segment.scale = SIMD3(width, width, simd_distance(a, b))
+        }
+    }
+
+    // MARK: Squid
+
+    private func updateSquids(egiPosition: SIMD3<Float>, lineOut: Bool, dt: TimeInterval) {
+        var present = sim.squids
+        if let hooked = sim.hooked { present.append(hooked) }
+
+        for id in squids.keys where !present.contains(where: { $0.id == id }) {
+            squids.removeValue(forKey: id)?.actor.root.removeFromParent()
+        }
+        lastHooked = sim.hooked?.id ?? lastHooked
+        for squid in present {
+            // Squid far from the camera are neither built nor animated.
+            // A hooked squid stays on the lure wherever the fight takes it.
+            let near = squid.id == sim.hooked?.id || abs(Float(squid.x) - focus.x) < 4.5
+            guard near || squids[squid.id] != nil else { continue }
+            let state = squids[squid.id] ?? makeSquid(squid)
+            guard let state else { continue }
+            state.actor.root.isEnabled = near
+            if near {
+                pose(state, as: squid, egiPosition: egiPosition, lineOut: lineOut, dt: dt)
+            } else {
+                state.placed = false
+            }
+        }
+    }
+
+    private func makeSquid(_ squid: Squid) -> SquidState? {
+        guard let actor = SquidActor(weightKg: squid.weight) else { return nil }
+        let state = SquidState(actor: actor, seed: Double(abs(squid.id.hashValue % 1000)) / 1000)
+        squids[squid.id] = state
+        anchor.addChild(actor.root)
+        return state
+    }
+
+    private func pose(_ state: SquidState, as squid: Squid, egiPosition: SIMD3<Float>, lineOut: Bool, dt: TimeInterval) {
+        let scale = state.actor.root.scale.x
+        let shape = state.actor.mesh.shape
+        let isHooked = sim.hooked?.id == squid.id
+        let isHolding = sim.phase == .bite && squid.x == sim.egiX && squid.depth == sim.egiDepth
+
+        var manner: Manner
+        var forward: SIMD3<Float>
+        var position: SIMD3<Float>
+        var quickness = 5.0
+
+        if isHooked || isHolding {
+            // The arms are on the lure, and the squid pulls away from the angler, mantle first.
+            manner = isHooked ? .hooked : .holding
+            if isHooked { manner.flush = sin(time * 2.3 + state.seed * 6) }
+            let struggle = Float(sin(time * (isHooked ? 6 : 3) + state.seed * 6)) * (isHooked ? 0.25 : 0.1)
+            forward = simd_normalize(SIMD3(-1, 0.12 + struggle, 0))
+            let grip = Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
+            position = egiPosition - forward * grip
+            quickness = 14
+        } else {
+            // Idle squid hang back from the lure's lane and come into it as they close in.
+            var center = SIMD3<Float>(Float(squid.x), -Float(squid.depth), 0)
+            let toEgi = egiPosition - center
+            let gap = lineOut ? simd_length(toEgi) : .infinity
+            center.z = -Float(0.3 + 0.9 * state.seed) * min(1, max(0, gap - 0.8))
+            center.y += 0.03 * Float(sin(time * 0.8 + state.seed * 6))
+            let heading = SIMD3<Float>(state.seed < 0.5 ? -1 : 1, 0.05, 0)
+
+            switch squid.mode {
+            case .following:
+                manner = .following
+                manner.flush = 0.3 + 0.7 * squid.interest
+                forward = simd_normalize(egiPosition - center)
+                // A touch: a quick reach at the lure with the arms opening.
+                let sinceTouch = (1.2 - squid.touchCooldown) / 0.35
+                if squid.touchCooldown > 0, sinceTouch < 1 {
+                    let lunge = Float(sin(Double.pi * sinceTouch))
+                    center += forward * 0.3 * lunge
+                    manner.armSpread += 0.5 * Double(lunge)
+                    quickness = 12
+                }
+            case .spooked:
+                manner = .spooked
+                forward = gap.isFinite ? simd_normalize(egiPosition - center) : heading
+            case .idle:
+                manner = .idle
+                forward = heading
+            }
+            center.y = max(center.y, ground(center.x, center.z) + 0.12)
+            position = center - forward * Float(state.actor.mesh.centerZ) * scale
+        }
+
+        if state.placed {
+            state.position += (position - state.position) * Float(min(1, quickness * dt))
+            state.forward = simd_normalize(state.forward + (forward - state.forward) * Float(min(1, 6 * dt)))
+            state.manner.ease(toward: manner, min(1, 6 * dt))
+        } else {
+            state.position = position
+            state.forward = forward
+            state.manner = manner
+            state.placed = true
+        }
+        draw(state, up: [0, 1, 0], dt: dt)
+    }
+
+    /// Put the squid where its state says and rebuild its body for this frame. `up` is where its back faces.
+    private func draw(_ state: SquidState, up: SIMD3<Float>, dt: TimeInterval) {
+        let root = state.actor.root
+        let right = simd_normalize(simd_cross(up, state.forward))
+        root.position = state.position
+        root.orientation = simd_quatf(simd_float3x3(right, simd_cross(state.forward, right), state.forward))
+
+        state.finPhase += state.manner.finSpeed * dt
+        state.breathPhase += state.manner.breathRate * dt
+        var pose = SquidPose()
+        pose.time = time + state.seed * 10
+        pose.breath = state.manner.breathAmp * sin(state.breathPhase)
+        pose.finPhase = state.finPhase
+        pose.finAmp = state.manner.finAmp
+        pose.armWave = state.manner.armWave
+        pose.armSpread = state.manner.armSpread
+        pose.armCurl = state.manner.armCurl
+        state.actor.update(pose: pose, flush: state.manner.flush)
+    }
+}

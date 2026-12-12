@@ -1,0 +1,619 @@
+import Foundation
+import Observation
+
+// Pure game logic. No UIKit, SwiftUI, or haptics in here so it can be tuned and tested on its own.
+// Units: meters, seconds, kilograms.
+
+struct CatchRecord: Identifiable, Equatable {
+    let id = UUID()
+    let weightKg: Double
+    let egiName: String
+    let fightSeconds: Double
+}
+
+enum Phase: Equatable {
+    case ready
+    case charging
+    case flying     // the lure is in the air, between the cast and the splash
+    case inWater
+    case bite
+    case fight
+    case landed(CatchRecord)
+    case lost(String)
+}
+
+enum SimEvent {
+    case cast
+    case splash
+    case bottomTouch
+    case jerk(rattle: Bool)
+    case touch      // a following squid brushes the egi (pre-bite)
+    case bite
+    case hookset
+    case missed
+    case dragTick
+    case snagFreed
+    case landed
+    case lost
+}
+
+struct Squid: Identifiable {
+    enum Mode { case idle, following, spooked }
+
+    let id = UUID()
+    var x: Double
+    var depth: Double
+    let weight: Double      // kg
+    let wariness: Double    // 0...1, bigger squid are warier
+    var interest: Double = 0
+    var mode: Mode = .idle
+    var spookTime: Double = 0
+    var touchCooldown: Double = 0
+}
+
+@Observable
+final class EgingSimulation {
+
+    // MARK: Loadout and conditions
+
+    var egi: Egi = GearCatalog.egis[1]
+    var rod: Rod = GearCatalog.rods[1]
+    var reel: Reel = GearCatalog.reels[0]
+    var line: Line = GearCatalog.lines[1]
+    private(set) var light: Light = .dusk
+    private(set) var water: Water = .clear
+
+    // MARK: Player inputs
+
+    var reeling = false
+    var handleTurnsPerSecond = 2.2      // how fast the reel handle is being turned while reeling
+    /// How the rod is moving right now: 1 is a hard lift (pulling), -1 a fast drop of the tip (giving line).
+    var rodLift = 0.0
+    /// How high the rod is held: 0 points down the line, 1 is held up high. A raised rod stays bent.
+    var rodRaise = 0.0
+    private var wasLifting = false
+    private var hopSpeed = 0.0      // what is left of the last jerk: m/s up
+    private var dartSpeed = 0.0     // and m/s toward shore
+    var drag = 0.8          // kg
+
+    // MARK: Observable state
+
+    private(set) var phase: Phase = .ready
+    private(set) var castPower = 0.0
+    private(set) var castDistance = 0.0     // where the lure in the air will land
+    private(set) var flightProgress = 0.0   // 0...1 through the flight
+    private(set) var egiX = 0.0         // distance from the angler
+    private(set) var egiDepth = 0.0
+    private(set) var onBottom = false
+    private(set) var count = 0.0        // seconds since splash or last jerk
+    private(set) var tipLoad = 0.0      // 0...1, how much the rod tip is bent
+    private(set) var tension = 0.0      // kg, during the fight
+    private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
+    private(set) var strain = 0.0       // line load over what the squid's arms can take; past 1 they tear
+    private(set) var egiVY = 0.0        // m/s, positive = sinking
+    private(set) var squids: [Squid] = []
+    private(set) var hooked: Squid?
+    private(set) var catches: [CatchRecord] = []
+    private(set) var message = "캐스팅 버튼을 길게 눌렀다 놓으세요"
+
+    @ObservationIgnored var onEvent: ((SimEvent) -> Void)?
+
+    // MARK: Private state
+
+    private var chargeClock = 0.0
+    private var bottomTime = 0.0
+    private var jerkCooldown = 0.0
+    private var tipTarget = 0.0
+    private var biteIndex: Int?
+    private var biteClock = 0.0
+    private var biteWindow = 0.0
+    private var surgeClock = 0.0
+    private var stamina = 1.0
+    private var slackTime = 0.0
+    private var tearTime = 0.0
+    private var forceTime = 0.0     // seconds spent pulling against the squid's surges
+    private var fightClock = 0.0
+    private var payoutAccumulator = 0.0
+
+    /// Every random draw goes through this, so tests can pass a seeded generator.
+    @ObservationIgnored private var rng: any RandomNumberGenerator
+
+    static let maxDistance = 45.0
+    static let maxDepth = 11.0
+
+    init(rng: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
+        self.rng = rng
+        respawnSquids()
+    }
+
+    // MARK: Derived values
+
+    /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
+    var sensitivity: Double { rod.sensitivity * line.sensitivity }
+    var terminalSink: Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor }
+    var reelSpeed: Double { reel.retrievePerTurn * handleTurnsPerSecond }
+    var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
+
+    func seabedDepth(at x: Double) -> Double {
+        min(Self.maxDepth, 1.2 + 0.27 * max(0, x))
+    }
+
+    // MARK: Setup
+
+    func setConditions(light: Light, water: Water) {
+        self.light = light
+        self.water = water
+        respawnSquids()
+    }
+
+    func respawnSquids() {
+        squids = (0..<4).map { _ in makeSquid() }
+    }
+
+    private func makeSquid() -> Squid {
+        let x = random(in: 9...38)
+        let floor = seabedDepth(at: x)
+        let weight = 0.2 + pow(random(in: 0...1), 2.2) * 1.8
+        var wariness = 0.25 + 0.3 * (weight / 2.0) + random(in: 0...0.25)
+        if light == .dusk { wariness *= 0.85 }
+        if light == .day && water == .clear { wariness *= 1.1 }
+        return Squid(x: x,
+                     depth: max(0.5, floor - random(in: 0.4...2.5)),
+                     weight: weight,
+                     wariness: min(0.95, wariness))
+    }
+
+    // MARK: Player actions
+
+    func beginCharge() {
+        guard phase == .ready else { return }
+        chargeClock = 0
+        castPower = 0
+        phase = .charging
+    }
+
+    func releaseCast() {
+        guard phase == .charging else { return }
+        let power = 0.35 + 0.65 * castPower
+        castDistance = min(Self.maxDistance - 2, 34 * power * rod.castFactor * line.castFactor * egi.castFactor)
+        flightProgress = 0
+        egiX = 0
+        egiDepth = 0
+        reeling = false
+        phase = .flying
+        message = "캐스팅!"
+        emit(.cast)
+    }
+
+    private func stepFlight(_ dt: Double) {
+        // Longer casts hang in the air longer.
+        flightProgress += dt / (0.7 + 0.02 * castDistance)
+        egiX = castDistance * min(1, flightProgress)
+        guard flightProgress >= 1 else { return }
+        egiDepth = 0.3
+        egiVY = 0
+        onBottom = false
+        bottomTime = 0
+        count = 0
+        phase = .inWater
+        message = String(format: "%.0fm 착수. 카운트를 세며 바닥을 기다리세요", egiX)
+        emit(.splash)
+    }
+
+    /// Jerk the rod. In open water this works the egi; during a bite it sets the hook.
+    func jerk() {
+        guard jerkCooldown <= 0 else { return }
+        jerkCooldown = 0.25
+        switch phase {
+        case .inWater:
+            onBottom = false
+            bottomTime = 0
+            count = 0
+            // The rod loads, then the egi follows: it is drawn up and in over a moment, not thrown.
+            hopSpeed = 4.0 * rod.jerkPower
+            dartSpeed = 3.0 + 1.2 * egi.dart
+            exciteSquids()
+            emit(.jerk(rattle: egi.rattle))
+        case .bite:
+            startFight()
+        default:
+            break
+        }
+    }
+
+    /// Return to the ready state for the next cast.
+    func nextCast() {
+        phase = .ready
+        reeling = false
+        hooked = nil
+        egiX = 0
+        egiDepth = 0
+        tension = 0
+        tipTarget = 0
+        castPower = 0
+        message = "캐스팅 버튼을 길게 눌렀다 놓으세요"
+    }
+
+    // MARK: Main loop
+
+    func step(_ dt: Double) {
+        jerkCooldown = max(0, jerkCooldown - dt)
+        // A sharp lift of the rod is a jerk, the moment it turns sharp.
+        let lifting = rodLift > 0.5
+        if lifting, !wasLifting { jerk() }
+        wasLifting = lifting
+        switch phase {
+        case .charging:
+            chargeClock += dt
+            // Holding takes the rod back and keeps it there; letting go throws.
+            let back = min(1, chargeClock / 0.55)
+            castPower = back * (2 - back)
+        case .flying:
+            stepFlight(dt)
+        case .inWater:
+            stepWater(dt)
+        case .bite:
+            stepBite(dt)
+        case .fight:
+            stepFight(dt)
+        default:
+            tipTarget = 0
+        }
+        tipLoad += (tipTarget - tipLoad) * min(1, 10 * dt)
+    }
+
+    // MARK: Egi in the water
+
+    private func stepWater(_ dt: Double) {
+        count += dt
+
+        if reeling {
+            egiX -= reelSpeed * dt
+            egiDepth = max(0.3, egiDepth - 0.3 * reelSpeed * dt)
+            egiVY = 0
+            onBottom = false
+            bottomTime = 0
+            tipTarget = 0.35
+            if egiX <= 3 {
+                nextCast()
+                return
+            }
+            hopSpeed = 0
+            dartSpeed = 0
+        } else if rodLift > 0.12 || hopSpeed > 0.2 {
+            // The line is tight to the rod: while the tip rises the egi rises with it, as fast as it is
+            // lifted. A jerk carries on a moment after the hand stops. The egi eases into either.
+            let lift = max(0, rodLift), up = max(4.5 * lift * rod.jerkPower, hopSpeed)
+            onBottom = false
+            bottomTime = 0
+            egiVY += (-up - egiVY) * min(1, 14 * dt)
+            egiX = max(3, egiX - (1.5 * lift + dartSpeed) * dt)
+            // The seabed slopes up toward shore, so keep the egi clear of it as it comes in.
+            egiDepth = max(0.3, min(egiDepth + egiVY * dt, seabedDepth(at: egiX) - 0.05))
+            tipTarget = 0.15 + 0.75 * min(1, up / 4)
+            hopSpeed *= exp(-dt / 0.25)
+            dartSpeed *= exp(-dt / 0.18)
+        } else if !onBottom {
+            egiVY = min(terminalSink, egiVY + 6 * dt)
+            egiDepth += egiVY * dt
+            if egiDepth < 0.3 {
+                egiDepth = 0.3
+                egiVY = max(0, egiVY)
+            }
+            let floor = seabedDepth(at: egiX)
+            if egiDepth >= floor {
+                egiDepth = floor
+                egiVY = 0
+                onBottom = true
+                bottomTime = 0
+                message = String(format: "바닥 착지 (%.0f카운트). 샤크리로 띄우세요", count)
+                emit(.bottomTouch)
+            }
+            tipTarget = 0.15
+        } else {
+            bottomTime += dt
+            tipTarget = 0.04
+            if bottomTime > 5, chance(rate: 0.12, dt: dt) {
+                if random(in: 0...1) < line.snagRecovery {
+                    bottomTime = 0
+                    message = "밑걸림을 뜯어냈습니다. 바닥에 오래 두지 마세요"
+                    emit(.snagFreed)
+                } else {
+                    lose("밑걸림으로 에기를 잃었습니다")
+                    return
+                }
+            }
+        }
+
+        stepSquids(dt)
+    }
+
+    private func exciteSquids() {
+        let appeal = egi.appeal(light: light, water: water)
+        let radius = 6 + 8 * appeal
+        for index in squids.indices where squids[index].mode != .spooked {
+            let dx = squids[index].x - egiX
+            let dy = squids[index].depth - egiDepth
+            guard (dx * dx + dy * dy).squareRoot() < radius else { continue }
+
+            // Wary squid ignore an egi whose color does not suit the conditions.
+            let pull = max(0, appeal - 0.45 * squids[index].wariness)
+            var gain = 0.30 * pull * (0.6 + 0.8 * egi.dart)
+            if egi.rattle {
+                let lowVisibility = water == .stained || light == .night
+                if lowVisibility {
+                    gain *= 1.25
+                } else if squids[index].wariness > 0.6 {
+                    gain *= 0.85   // rattles put off wary squid in clear, bright water
+                }
+            }
+            squids[index].interest = min(1, squids[index].interest + gain)
+        }
+    }
+
+    private func stepSquids(_ dt: Double) {
+        let falling = isFalling
+        for index in squids.indices {
+            var squid = squids[index]
+            // A falling egi holds attention; one lying on the bottom loses it quickly.
+            squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
+            squid.touchCooldown = max(0, squid.touchCooldown - dt)
+
+            switch squid.mode {
+            case .spooked:
+                squid.spookTime -= dt
+                squid.x += (squid.x >= egiX ? 1 : -1) * 0.8 * dt
+                if squid.spookTime <= 0 {
+                    squid.mode = .idle
+                    squid.interest = 0
+                }
+
+            case .idle:
+                if squid.interest > squid.wariness * 0.5 {
+                    squid.mode = .following
+                }
+
+            case .following:
+                if squid.interest < squid.wariness * 0.3 {
+                    squid.mode = .idle
+                } else {
+                    // Close in and hover just behind the egi.
+                    let targetX = egiX + 0.7
+                    let targetDepth = egiDepth + 0.2
+                    let dx = targetX - squid.x
+                    let dy = targetDepth - squid.depth
+                    let gap = (dx * dx + dy * dy).squareRoot()
+                    if gap > 0.05 {
+                        let move = min(gap, 1.5 * dt)
+                        squid.x += dx / gap * move
+                        squid.depth += dy / gap * move
+                    }
+
+                    let ex = egiX - squid.x
+                    let ey = egiDepth - squid.depth
+                    let distance = (ex * ex + ey * ey).squareRoot()
+                    if distance < 1.0 {
+                        if falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
+                            squid.touchCooldown = 1.2
+                            tipLoad += 0.08 * sensitivity
+                            emit(.touch)
+                        }
+                        // Squid take the egi on the fall, or just after it settles.
+                        let window = falling || (onBottom && bottomTime < 2.5)
+                        if window {
+                            let fallQuality = falling ? min(1.7, max(0.45, 0.33 / terminalSink)) : 0.6
+                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 1.2
+                            if chance(rate: rate, dt: dt) {
+                                squids[index] = squid
+                                startBite(index)
+                                return
+                            }
+                        }
+                    }
+                }
+            }
+
+            squid.x = min(Self.maxDistance, max(2, squid.x))
+            squid.depth = min(seabedDepth(at: squid.x) - 0.1, max(0.4, squid.depth))
+            squids[index] = squid
+        }
+    }
+
+    // MARK: Bite
+
+    private func startBite(_ index: Int) {
+        biteIndex = index
+        biteClock = 0
+        biteWindow = 0.9 + 1.6 * (1 - squids[index].wariness)
+        reeling = false
+        phase = .bite
+        emit(.bite)
+    }
+
+    private func stepBite(_ dt: Double) {
+        guard let index = biteIndex, squids.indices.contains(index) else {
+            phase = .inWater
+            return
+        }
+        biteClock += dt
+        // The squid holds the egi and drifts off with it.
+        egiX = min(Self.maxDistance, egiX + 0.25 * dt)
+        egiDepth = min(seabedDepth(at: egiX), egiDepth + 0.05 * dt)
+        squids[index].x = egiX
+        squids[index].depth = egiDepth
+        tipTarget = 0.3 + 0.1 * sin(biteClock * 9)
+
+        if biteClock > biteWindow {
+            squids[index].mode = .spooked
+            squids[index].spookTime = 10
+            squids[index].interest = 0
+            biteIndex = nil
+            phase = .inWater
+            message = "입질을 놓쳤습니다. 오징어가 에기를 놓고 달아났어요"
+            emit(.missed)
+        }
+    }
+
+    // MARK: Fight
+
+    private func startFight() {
+        guard let index = biteIndex, squids.indices.contains(index) else { return }
+        biteIndex = nil
+        engage(squids.remove(at: index))
+    }
+
+    /// Starts a fight with a chosen squid at a given distance. For tests and tuning tools.
+    func startFight(with squid: Squid, at distance: Double) {
+        egiX = distance
+        egiDepth = min(3, seabedDepth(at: distance))
+        biteIndex = nil
+        engage(squid)
+    }
+
+    private func engage(_ squid: Squid) {
+        hooked = squid
+        surge = 0
+        strain = 0
+        surgeClock = 0
+        stamina = 1
+        slackTime = 0
+        tearTime = 0
+        forceTime = 0
+        fightClock = 0
+        payoutAccumulator = 0
+        tension = 0
+        phase = .fight
+        message = "훅셋! 릴링을 유지하고 드랙으로 버티세요"
+        emit(.hookset)
+    }
+
+    private func stepFight(_ dt: Double) {
+        guard let squid = hooked else {
+            nextCast()
+            return
+        }
+        fightClock += dt
+        surgeClock += dt
+        stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
+
+        // Squid pull in jet pulses rather than a steady run.
+        let period = 1.1 + 0.5 * squid.wariness
+        let pulse = pow(max(0, sin(2 * Double.pi * surgeClock / period)), 3)
+        let cushion = rod.action == .regular ? 0.8 : 1.0
+        var raw = squid.weight * (0.25 + 1.5 * pulse * cushion) * stamina
+        if reeling { raw += 0.35 + 0.25 * squid.weight }
+        // Lifting the rod pulls against the squid's whole weight. Dropping the tip gives line,
+        // and the tension falls away to nothing.
+        let lift = max(0, rodLift), give = max(0, -rodLift)
+        raw += lift * (0.5 + 0.4 * squid.weight)
+        raw += rodRaise * 0.25 * (0.4 + squid.weight)     // a rod held high leans on the squid
+        raw *= 1 - give
+
+        var effective = raw
+        if raw > drag {
+            // Drag slips: line pays out and a smooth drag hides the spike.
+            let over = raw - drag
+            let payout = over * 1.2 * dt
+            egiX += payout
+            payoutAccumulator += payout
+            if payoutAccumulator > 0.035 {   // one click of the drag
+                payoutAccumulator = 0
+                emit(.dragTick)
+            }
+            effective = drag + over * (1 - reel.dragSmoothness) * 0.8
+        } else {
+            // Line comes in by winding, and by the sweep of a lifted rod.
+            if reeling { egiX -= reelSpeed * 0.8 * dt }
+            egiX -= lift * 1.2 * dt
+        }
+        surge = pulse
+        tension += (effective - tension) * min(1, 12 * dt)
+        tipTarget = min(1, 0.2 + tension / 2.5)
+        egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - 0.25 * dt))
+
+        // Egi hooks are barbless: slack line lets the squid drop off.
+        if effective < 0.12 {
+            slackTime += dt
+        } else {
+            slackTime = max(0, slackTime - dt)
+        }
+        if slackTime > 1.5 {
+            lose("라인이 느슨해져 오징어가 빠졌습니다")
+            return
+        }
+
+        // Too much pressure tears the tentacles.
+        let tearLimit = 1.0 + 0.9 * squid.weight
+        strain = effective / tearLimit
+        if effective > tearLimit {
+            tearTime += dt
+        } else {
+            tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
+        }
+        if tearTime > 0.7 {
+            lose("너무 강하게 당겨 다리만 올라왔습니다")
+            return
+        }
+
+        // Winding or heaving while the squid jets is pulling against its run: the line cannot take much
+        // of that. Hold through the surge, then pull when it eases.
+        let forcing = pulse > 0.35 && (reeling || lift > 0.3)
+        if forcing {
+            forceTime += dt
+            strain = max(strain, 0.95 + 0.05 * forceTime)
+        } else {
+            forceTime = max(0, forceTime - 0.15 * dt)
+        }
+        if forceTime > 1 {
+            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌습니다")
+            return
+        }
+
+        if egiX >= Self.maxDistance + 25 {
+            lose("라인이 전부 풀려나갔습니다")
+            return
+        }
+
+        if egiX <= 2.5 {
+            let record = CatchRecord(weightKg: squid.weight, egiName: "\(egi.name) \(egi.colorLabel)", fightSeconds: fightClock)
+            catches.insert(record, at: 0)
+            hooked = nil
+            reeling = false
+            tension = 0
+            squids.append(makeSquid())
+            phase = .landed(record)
+            emit(.landed)
+        }
+    }
+
+    // MARK: Helpers
+
+    private func lose(_ reason: String) {
+        if let squid = hooked {
+            // A lost squid goes back into the water, spooked.
+            var returned = squid
+            returned.mode = .spooked
+            returned.spookTime = 15
+            returned.interest = 0
+            squids.append(returned)
+        }
+        hooked = nil
+        reeling = false
+        tension = 0
+        phase = .lost(reason)
+        emit(.lost)
+    }
+
+    private func chance(rate: Double, dt: Double) -> Bool {
+        guard rate > 0 else { return false }
+        return random(in: 0...1) < 1 - exp(-rate * dt)
+    }
+
+    private func random(in range: ClosedRange<Double>) -> Double {
+        Double.random(in: range, using: &rng)
+    }
+
+    private func emit(_ event: SimEvent) {
+        onEvent?(event)
+    }
+}

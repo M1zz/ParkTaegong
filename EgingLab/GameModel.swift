@@ -1,0 +1,316 @@
+import CoreMotion
+import Foundation
+import Observation
+import QuartzCore
+
+/// Display-link driven frame timer.
+final class GameLoop: NSObject {
+    var onTick: ((Double) -> Void)?
+    private var link: CADisplayLink?
+    private var lastTimestamp: CFTimeInterval = 0
+
+    func start() {
+        stop()
+        lastTimestamp = 0
+        let newLink = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        newLink.add(to: .main, forMode: .common)
+        link = newLink
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let dt = lastTimestamp == 0 ? 1.0 / 60.0 : min(link.timestamp - lastTimestamp, 1.0 / 20.0)
+        lastTimestamp = link.timestamp
+        onTick?(dt)
+    }
+}
+
+/// Glue between the simulation, haptics, the frame loop, and motion input.
+@Observable
+final class GameModel {
+    let sim = EgingSimulation()
+    /// Fishing by feel is the game: the camera stays above the water. Turning this off is practice
+    /// mode, where the camera follows the lure under water.
+    var blindMode = true
+    /// Strength of each haptic and sound signal; saved whenever it changes.
+    var tuning = FeelTuning.load() {
+        didSet {
+            tuning.save()
+            sound.volume = tuning.sound
+        }
+    }
+
+    @ObservationIgnored private let haptics = HapticsEngine()
+    @ObservationIgnored private let sound = SoundEngine()
+    @ObservationIgnored private var clock = 0.0
+    @ObservationIgnored private var sinceLanding = Double.infinity
+    @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
+    @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
+    @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
+    @ObservationIgnored private var bailOpen = false
+    @ObservationIgnored private let loop = GameLoop()
+    @ObservationIgnored private let motion = CMMotionManager()
+
+    init() {
+        sim.onEvent = { [weak self] event in
+            self?.handle(event)
+        }
+        loop.onTick = { [weak self] dt in
+            self?.tick(dt)
+        }
+    }
+
+    func start() {
+        haptics.start()
+        sound.volume = tuning.sound
+        sound.start()
+        loop.start()
+        startMotion()
+    }
+
+    func stop() {
+        loop.stop()
+        haptics.stop()
+        sound.stop()
+        motion.stopDeviceMotionUpdates()
+    }
+
+    /// Flick the phone to jerk the rod, or to set the hook on a bite. There is no button for it.
+    private func startMotion() {
+        guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
+        motion.deviceMotionUpdateInterval = 1.0 / 60.0
+        motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
+            guard let self, let acceleration = data?.userAcceleration else { return }
+            let magnitude = (acceleration.x * acceleration.x
+                             + acceleration.y * acceleration.y
+                             + acceleration.z * acceleration.z).squareRoot()
+            // The phone is the rod: tipping its top back toward you lifts, tipping it away drops the tip.
+            let lift = max(-1, min(1, (data?.rotationRate.x ?? 0) / 2.5))
+            self.sim.rodLift += (lift - self.sim.rodLift) * 0.4
+            // A hard snap that is not a drop of the tip jerks too, even with little turn in it.
+            if magnitude > 1.4, lift > -0.2 {
+                self.sim.jerk()
+            }
+            // And where it is held: lying flat the rod points down the line, upright it is held high.
+            if let gravity = data?.gravity {
+                let pitch = atan2(-gravity.y, -gravity.z)
+                let raise = max(0, min(1, (pitch - 0.35) / 0.95))
+                self.sim.rodRaise += (raise - self.sim.rodRaise) * 0.15
+            }
+        }
+    }
+
+    // MARK: Frame update
+
+    @ObservationIgnored private var wasSurging = false
+    @ObservationIgnored private var chargeNotch = 0
+    @ObservationIgnored private var fightTune = 0
+    @ObservationIgnored private var calmTune = SoundEngine.calmTunes.randomElement() ?? 0
+
+    private func tick(_ dt: Double) {
+        sim.step(dt)
+        clock += dt
+
+        // The continuous feel of the line.
+        sinceLanding += dt
+        let frame = Feel.frame(sim, time: clock, tuning: tuning, sinceLanding: sinceLanding)
+        if case .landed = sim.phase, sinceLanding < 3 {
+            // Water running off the squid, and a chime once it is yours.
+            if Double.random(in: 0...1) < 14 * dt * exp(-sinceLanding) {
+                sound.click(pitch: Double.random(in: 1400...3200), gain: 0.06, seconds: 0.03)
+            }
+            if sinceLanding - dt < 2.6, sinceLanding >= 2.6 {
+                sound.tone(pitch: 880, gain: 0.25, seconds: 0.5)
+                sound.tone(pitch: 1320, gain: 0.2, seconds: 0.9)
+            }
+        }
+        // Each jet of a hooked squid starts with a thud, harder the bigger it is.
+        let surging = sim.phase == .fight && sim.surge > 0.3
+        if surging && !wasSurging {
+            let size = sim.hooked?.weight ?? 0.5, slack = max(0, -sim.rodLift)   // a slack line carries nothing
+            haptics.play([HapticsEngine.Tap(time: 0, intensity: min(1, 0.4 + 0.6 * size) * (1 - slack) * tuning.fight * tuning.master,
+                                            sharpness: 0.25)])
+        }
+        wasSurging = surging
+        // Drawing the rod back passes four notches, each higher and harder, so the hand knows how far it has gone.
+        if sim.phase == .charging {
+            let notch = Int(sim.castPower * 4 + 0.02)
+            if notch > chargeNotch {
+                chargeNotch = notch
+                haptics.play([HapticsEngine.Tap(time: 0, intensity: (0.3 + 0.15 * Double(notch)) * tuning.cast * tuning.master,
+                                                sharpness: 0.5)])
+                sound.click(pitch: 1000 + 250 * Double(notch), gain: 0.1 + 0.03 * Double(notch))
+            }
+        }
+        // Something slow and healing until a squid is on; the fight has its own music; the landing has none.
+        switch sim.phase {
+        case .fight: sound.setTune(fightTune)
+        case .landed: sound.setTune(0)
+        default: sound.setTune(calmTune)
+        }
+        haptics.setContinuous(.weight, intensity: frame.weight.intensity, sharpness: frame.weight.sharpness)
+        haptics.setContinuous(.texture, intensity: frame.texture.intensity, sharpness: frame.texture.sharpness)
+        // Line: hissing off the spool in flight, and silent after.
+        sound.setHiss(sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0)
+        let lineOut = sim.phase == .inWater || sim.phase == .bite || sim.phase == .fight
+
+        // The reel turns as fast as the finger turns the handle.
+        crankRate += (crankPending / dt - crankRate) * min(1, 10 * dt)
+        crankPending = 0
+        sim.handleTurnsPerSecond = min(4, crankRate)
+        sim.reeling = crankRate > 0.15
+        sound.setReel(turns: lineOut ? crankRate : 0, load: sim.phase == .fight ? min(1, sim.tension / 2) : 0)
+        // The bail snaps shut on the first turn of the handle after a cast.
+        if sim.phase == .flying { bailOpen = true }
+        if bailOpen, sim.reeling {
+            bailOpen = false
+            sound.click(pitch: 900, gain: 0.3, seconds: 0.05)
+            sound.click(pitch: 2300, gain: 0.2, seconds: 0.03)
+            haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.5 * tuning.reel * tuning.master, sharpness: 0.8)])
+        }
+    }
+
+    /// The player turned the reel handle forward by `turns` (a fraction of one turn).
+    /// Gear ticks follow the finger exactly: one in the hand and the ear every sixth of a turn.
+    func crank(turns: Double) {
+        guard turns > 0 else { return }
+        crankPending += turns
+        gearTurn += turns * 6
+        if gearTurn >= 1 {
+            gearTurn -= gearTurn.rounded(.down)
+            haptics.play(HapticRecipe.reelTick(tuning: tuning))
+            sound.reelClick()
+        }
+    }
+
+    /// The drag knob passed a notch.
+    /// The cast button went down: the hand closes on the rod, and you feel and hear it.
+    func beginCast() {
+        sim.beginCharge()
+        guard sim.phase == .charging else { return }
+        chargeNotch = 0
+        haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.8 * tuning.cast * tuning.master, sharpness: 0.7)])
+        sound.click(pitch: 900, gain: 0.22, seconds: 0.03)
+    }
+
+    func dragNotch() {
+        haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.35 * tuning.drag * tuning.master, sharpness: 1)])
+        sound.click(pitch: 1800, gain: 0.12)
+    }
+
+    // MARK: Event haptics and sounds
+
+    private func handle(_ event: SimEvent) {
+        haptics.play(HapticRecipe.taps(for: event, sensitivity: sim.sensitivity,
+                                       dragSmoothness: sim.reel.dragSmoothness, tuning: tuning))
+        switch event {
+        case .cast:
+            sound.click(pitch: 1100, gain: 0.25, seconds: 0.04)   // the bail flips open
+            sound.burst(gain: 0.3, seconds: 0.25, brightness: 0.9)
+        case .splash:
+            sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
+            sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)
+        case .jerk(let rattle):
+            sound.burst(gain: 0.2, seconds: 0.16, brightness: 0.8)
+            if rattle { sound.click(pitch: 5200, gain: 0.08) }
+        case .hookset:
+            sound.burst(gain: 0.3, seconds: 0.2, brightness: 0.7)
+            // The quiet music gives way to something driving, and not the same one twice running.
+            fightTune = SoundEngine.fightTunes.filter { $0 != fightTune }.randomElement() ?? 1
+            calmTune = SoundEngine.calmTunes.filter { $0 != calmTune }.randomElement() ?? calmTune
+        case .dragTick:
+            // A rough drag clicks lower and harsher than a smooth one.
+            sound.dragClick(smoothness: sim.reel.dragSmoothness)
+        case .landed:
+            // The squid breaks the surface: a deep crash of water with spray on top.
+            sinceLanding = 0
+            sound.burst(gain: 0.9, seconds: 0.9, brightness: 0.06)
+            sound.burst(gain: 0.45, seconds: 0.5, brightness: 0.5)
+            sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)
+        case .lost:
+            sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
+        case .bottomTouch, .touch, .bite, .missed, .snagFreed:
+            break   // under water: felt, not heard
+        }
+    }
+
+    /// Plays one event's haptics with chosen gear values. For the hidden tuning screen.
+    func playTuning(_ event: SimEvent, sensitivity: Double, dragSmoothness: Double) {
+        haptics.play(HapticRecipe.taps(for: event, sensitivity: sensitivity, dragSmoothness: dragSmoothness, tuning: tuning))
+    }
+}
+
+/// Event-to-haptic mapping. The game and the tuning screen both read from here,
+/// so the numbers on the tuning screen are exactly what the game plays.
+/// Rod and line sensitivity scale the faint signals, so better gear reveals more.
+enum HapticRecipe {
+    typealias Tap = HapticsEngine.Tap
+
+    static func taps(for event: SimEvent, sensitivity feel: Double, dragSmoothness: Double,
+                     tuning: FeelTuning = FeelTuning()) -> [Tap] {
+        let (taps, gain) = recipe(for: event, feel: feel, dragSmoothness: dragSmoothness, tuning: tuning)
+        return taps.map { Tap(time: $0.time, intensity: $0.intensity * gain * tuning.master, sharpness: $0.sharpness) }
+    }
+
+    /// One tooth of the reel's gear passing.
+    static func reelTick(tuning: FeelTuning) -> [Tap] {
+        [Tap(time: 0, intensity: 0.18 * tuning.reel * tuning.master, sharpness: 0.9)]
+    }
+
+    /// The taps for an event, and which tuning strength scales them.
+    private static func recipe(for event: SimEvent, feel: Double, dragSmoothness: Double,
+                               tuning: FeelTuning) -> ([Tap], Double) {
+        switch event {
+        case .cast:
+            // The rod snapping forward.
+            return ([Tap(time: 0, intensity: 0.9, sharpness: 0.6), Tap(time: 0.04, intensity: 0.5, sharpness: 0.3)], tuning.cast)
+        case .splash:
+            return ([Tap(time: 0, intensity: 0.3, sharpness: 0.3)], tuning.cast)
+        case .bottomTouch:
+            // A hard little knock, then the line goes dead.
+            return ([Tap(time: 0, intensity: 0.1 + 0.65 * feel, sharpness: 0.85),
+                     Tap(time: 0.07, intensity: 0.3 * feel, sharpness: 0.6)], tuning.line)
+        case .jerk(let rattle):
+            var taps = [Tap(time: 0, intensity: 0.75, sharpness: 0.3)]
+            if rattle {
+                taps.append(Tap(time: 0.05, intensity: 0.35, sharpness: 0.95))
+                taps.append(Tap(time: 0.10, intensity: 0.3, sharpness: 0.95))
+            }
+            return (taps, tuning.jerk)
+        case .touch:
+            // A thin, sharp tick. Only sensitive setups transmit it; the best carry its echo too.
+            guard feel > 0.5 else { return ([], 1) }
+            var taps = [Tap(time: 0, intensity: 0.7 * (feel - 0.35), sharpness: 1)]
+            if feel > 0.75 { taps.append(Tap(time: 0.06, intensity: 0.4 * (feel - 0.5), sharpness: 1)) }
+            return (taps, tuning.bite)
+        case .bite:
+            // No tick at all: weight sliding onto the line.
+            return ([Tap(time: 0, intensity: 0.25 + 0.6 * feel, sharpness: 0.1),
+                     Tap(time: 0.1, intensity: 0.2 + 0.5 * feel, sharpness: 0.05),
+                     Tap(time: 0.22, intensity: 0.1 + 0.4 * feel, sharpness: 0.05)], tuning.bite)
+        case .hookset:
+            return ([Tap(time: 0, intensity: 1.0, sharpness: 0.5),
+                     Tap(time: 0.06, intensity: 0.8, sharpness: 0.2),
+                     Tap(time: 0.14, intensity: 0.5, sharpness: 0.1)], tuning.fight)
+        case .missed:
+            return ([Tap(time: 0, intensity: 0.3, sharpness: 0.1)], tuning.bite)
+        case .dragTick:
+            return ([Tap(time: 0, intensity: 0.4, sharpness: 0.55 + 0.45 * dragSmoothness)], tuning.drag)
+        case .snagFreed:
+            return ([Tap(time: 0, intensity: 0.9, sharpness: 0.8)], tuning.line)
+        case .landed:
+            // It bursts out of the water: one slam, and the weight swinging on the line.
+            return ([Tap(time: 0, intensity: 1.0, sharpness: 0.35),
+                     Tap(time: 0.05, intensity: 1.0, sharpness: 0.15),
+                     Tap(time: 0.14, intensity: 0.8, sharpness: 0.1),
+                     Tap(time: 0.3, intensity: 0.6, sharpness: 0.1)], 1)
+        case .lost:
+            return ([Tap(time: 0, intensity: 0.9, sharpness: 0.9),
+                     Tap(time: 0.2, intensity: 0.3, sharpness: 0.1)], 1)
+        }
+    }
+}

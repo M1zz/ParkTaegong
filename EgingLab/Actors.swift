@@ -1,0 +1,142 @@
+import RealityKit
+import UIKit
+
+// RealityKit entities for the photo-based squid and lure, shared by the play scene and the landing card.
+
+enum GameAssets {
+    /// Files from the project's Assets folder, which is copied into the app bundle as a folder.
+    static func url(_ file: String) -> URL? {
+        Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "Assets")
+    }
+
+    @MainActor private static var textures: [String: TextureResource] = [:]
+
+    @MainActor static func texture(_ file: String) -> TextureResource? {
+        if let cached = textures[file] { return cached }
+        guard let url = url(file), let texture = try? TextureResource.load(contentsOf: url) else { return nil }
+        textures[file] = texture
+        return texture
+    }
+
+    @MainActor static func material(texture file: String? = nil, tint: UIColor = .white, roughness: Float,
+                                    metallic: Float = 0, wet: Bool = false, translucent: Bool = false) -> PhysicallyBasedMaterial {
+        var material = PhysicallyBasedMaterial()
+        if let file, let texture = texture(file) {
+            material.baseColor = .init(tint: tint, texture: .init(texture))
+        } else {
+            material.baseColor = .init(tint: tint)
+        }
+        material.roughness = .init(floatLiteral: roughness)
+        material.metallic = .init(floatLiteral: metallic)
+        if wet {
+            material.clearcoat = .init(floatLiteral: 1)
+            material.clearcoatRoughness = .init(floatLiteral: 0.12)
+        }
+        if translucent {
+            material.blending = .transparent(opacity: .init(floatLiteral: 1))
+            material.faceCulling = .none
+        }
+        return material
+    }
+}
+
+extension MeshResource.Contents {
+    init(_ geometry: MeshGeometry) {
+        var part = MeshResource.Part(id: "part", materialIndex: 0)
+        part.positions = MeshBuffers.Positions(geometry.positions)
+        part.normals = MeshBuffers.Normals(geometry.normals)
+        part.textureCoordinates = MeshBuffers.TextureCoordinates(geometry.uvs)
+        part.triangleIndices = MeshBuffer(geometry.indices)
+        self.init()
+        models = [MeshResource.Model(id: "model", parts: [part])]
+        instances = [MeshResource.Instance(id: "instance", model: "model")]
+    }
+}
+
+extension ModelEntity {
+    convenience init(_ geometry: MeshGeometry, material: any Material) {
+        self.init()
+        if let mesh = try? MeshResource.generate(from: MeshResource.Contents(geometry)) {
+            model = ModelComponent(mesh: mesh, materials: [material])
+        }
+    }
+}
+
+/// A live squid. Its vertices are rebuilt from a pose every frame; there are no bones.
+/// Local axes: +z toward the arms, +y is the back.
+@MainActor
+final class SquidActor {
+    let root = Entity()
+    let mesh: SquidMesh
+    private var parts: [ModelEntity] = []
+    private var materials: [SquidMeshPart.Skin: PhysicallyBasedMaterial]
+
+    /// Mantle 30 cm is roughly a 1 kg squid; length grows with the cube root of weight.
+    static func scale(forWeight kg: Double) -> Float {
+        Float(min(1.35, max(0.55, pow(max(0.05, kg), 1.0 / 3.0))))
+    }
+
+    init?(weightKg: Double) {
+        guard let url = GameAssets.url("squid_aori.json"), let shape = try? SquidShape.load(from: url) else { return nil }
+        mesh = SquidMesh(shape: shape)
+        materials = [
+            .body: GameAssets.material(texture: "squid_aori_body.png", roughness: 0.3, wet: true),
+            .arm: GameAssets.material(texture: "squid_aori_dorsal.jpg", roughness: 0.35, wet: true),
+            .eye: GameAssets.material(texture: "squid_aori_side.jpg", roughness: 0.05, wet: true),
+            .fin: GameAssets.material(texture: "squid_aori_fin.png", roughness: 0.4, wet: true, translucent: true)
+        ]
+        for part in mesh.parts(SquidPose()) {
+            let entity = ModelEntity(part.geometry, material: materials[part.skin] ?? SimpleMaterial())
+            parts.append(entity)
+            root.addChild(entity)
+        }
+        root.scale = SIMD3(repeating: Self.scale(forWeight: weightKg))
+    }
+
+    /// `flush` runs from -1 (blanched) through 0 (calm) to 1 (dark red-brown).
+    func update(pose: SquidPose, flush: Double) {
+        let pale = max(0, -flush), dark = max(0, flush)
+        let tint = UIColor(red: 1.0, green: 0.9 + 0.1 * pale - 0.2 * dark, blue: 0.86 + 0.14 * pale - 0.26 * dark, alpha: 1)
+        for skin in [SquidMeshPart.Skin.body, .arm] {
+            materials[skin]?.baseColor.tint = tint
+        }
+        for (entity, part) in zip(parts, mesh.parts(pose)) {
+            guard var model = entity.model else { continue }
+            if part.skin != .eye {
+                try? model.mesh.replace(with: MeshResource.Contents(part.geometry))
+            }
+            if let material = materials[part.skin] { model.materials = [material] }
+            entity.model = model
+        }
+    }
+}
+
+/// The lure. Local axes: +z is the nose, +y is the back.
+@MainActor
+final class EgiActor {
+    let root = Entity()
+    /// Where the line ties on, in the lure's own space.
+    private(set) var lineEye = SIMD3<Float>(0, 0, 0.05)
+    private var cloth: ModelEntity?
+
+    init() {
+        guard let url = GameAssets.url("egi.json"), let shape = try? EgiShape.load(from: url) else { return }
+        let mesh = EgiMesh(shape: shape)
+        lineEye = SIMD3<Float>(mesh.lineEye)
+        let cloth = ModelEntity(mesh.body, material: GameAssets.material(texture: "egi_cloth.jpg", roughness: 0.75))
+        self.cloth = cloth
+        root.addChild(cloth)
+        root.addChild(ModelEntity(mesh.sinker, material: GameAssets.material(texture: "egi_cloth.jpg", roughness: 0.45, metallic: 0.5)))
+        root.addChild(ModelEntity(mesh.hooks, material: GameAssets.material(tint: UIColor(white: 0.82, alpha: 1), roughness: 0.2, metallic: 0.95)))
+    }
+
+    /// Colors and sizes the lure. `glow` (0...1) makes the cloth shine by itself, for luminous lures at night.
+    func dress(as egi: Egi, glow: Double) {
+        root.scale = SIMD3(repeating: Float(egi.size / 3.5))
+        let color = UIColor(red: egi.body.r, green: egi.body.g, blue: egi.body.b, alpha: 1)
+        var material = GameAssets.material(texture: "egi_cloth.jpg", tint: color, roughness: 0.75)
+        material.emissiveColor = .init(color: color)
+        material.emissiveIntensity = Float(glow)
+        cloth?.model?.materials = [material]
+    }
+}

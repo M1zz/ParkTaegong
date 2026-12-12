@@ -1,0 +1,239 @@
+import SwiftUI
+
+/// Loadout picker. Every item maps to simulation parameters, so swapping gear changes how the game plays and feels.
+struct GearSheet: View {
+    let sim: EgingSimulation
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    HStack(spacing: 0) {
+                        ForEach(GearSlot.allCases) { slot in
+                            NavigationLink {
+                                GearDetailView(sim: sim, slot: slot)
+                            } label: {
+                                worn(slot.picture(sim), slot.name(sim))
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 14, leading: 8, bottom: 12, trailing: 8))
+                    .listRowBackground(LinearGradient(colors: [Color.teal.opacity(0.32), Color.teal.opacity(0.08)],
+                                                      startPoint: .top, endPoint: .bottom))
+                } footer: {
+                    Text("누르면 돌려 보고 튜닝할 수 있습니다")
+                }
+                Section("에기") {
+                    ForEach(GearCatalog.egis) { egi in
+                        row(title: "\(egi.name) · \(egi.colorLabel)",
+                            detail: egi.specText,
+                            picture: .egi(egi),
+                            selected: sim.egi.id == egi.id) {
+                            sim.egi = egi
+                        }
+                    }
+                }
+                Section("로드") {
+                    ForEach(GearCatalog.rods) { rod in
+                        row(title: rod.name, detail: rod.specText, picture: .rod(rod), selected: sim.rod.id == rod.id) {
+                            sim.rod = rod
+                        }
+                    }
+                }
+                Section("릴") {
+                    ForEach(GearCatalog.reels) { reel in
+                        row(title: reel.name, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
+                            sim.reel = reel
+                            sim.drag = min(sim.drag, reel.maxDrag)
+                        }
+                    }
+                }
+                Section("라인") {
+                    ForEach(GearCatalog.lines) { line in
+                        row(title: "\(line.name) \(String(format: "%.1f", line.pe))호",
+                            detail: line.specText,
+                            picture: .line(line),
+                            selected: sim.line.id == line.id) {
+                            sim.line = line
+                        }
+                    }
+                }
+                if !sim.catches.isEmpty {
+                    Section("조과") {
+                        ForEach(sim.catches) { record in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(format: "%.2fkg", record.weightKg))
+                                    .font(.headline)
+                                Text(record.egiName)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            .tint(.white)
+            .background { GearDarkroom().frame(width: 180, height: 124) }
+            .navigationTitle("장비")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("완료") { dismiss() }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    /// One piece of what is on the rod now, drawn large.
+    private func worn(_ item: GearPicture.Item, _ name: String) -> some View {
+        VStack(spacing: 6) {
+            GearPicture(item: item)
+                .aspectRatio(1.5, contentMode: .fit)
+            Text(name)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+    }
+
+    private func row(title: String, detail: String, picture: GearPicture.Item, selected: Bool,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                GearPicture(item: picture)
+                    .frame(width: 84, height: 58)
+                    .background(Color.white.opacity(selected ? 0.14 : 0.06), in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.teal.opacity(selected ? 0.9 : 0), lineWidth: 1.5))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.teal)
+                }
+            }
+        }
+    }
+}
+
+/// A small drawing of one piece of gear, made from its own numbers:
+/// the egi's color and size, how the rod bends, the reel's size, the line's thickness.
+struct GearPicture: View {
+    enum Item {
+        case egi(Egi), rod(Rod), reel(Reel), line(Line)
+    }
+    let item: Item
+
+    var body: some View {
+        // The photograph of the 3D model once it is taken; until then, a quick sketch.
+        if let photo = GearThumbnails.shared.images[item.key] {
+            Color.clear
+                .overlay(Image(uiImage: photo).resizable().scaledToFill())
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+        } else {
+            sketch
+        }
+    }
+
+    private var sketch: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            func at(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: x * w, y: y * h) }
+            switch item {
+            case .egi(let egi):
+                // Head to the left, hooks to the right. Bigger sizes fill more of the frame.
+                let length = min(w * 0.86, h * 2.6) * (0.55 + 0.45 * egi.size / 3.5)
+                let nose = CGPoint(x: (w - length) / 2, y: h * 0.52), tail = CGPoint(x: nose.x + length * 0.88, y: h * 0.44)
+                func along(_ u: Double, _ v: Double) -> CGPoint { CGPoint(x: nose.x + u * length, y: nose.y + v * length) }
+                var body = Path()
+                body.move(to: nose)
+                body.addQuadCurve(to: tail, control: along(0.3, -0.3))
+                body.addQuadCurve(to: nose, control: along(0.35, 0.2))
+                if egi.glow > 0.5 { context.addFilter(.shadow(color: egi.body.color, radius: 7)) }
+                var sinker = Path()
+                sinker.move(to: along(0.1, 0.05))
+                sinker.addLine(to: along(0.16, 0.2))
+                sinker.addLine(to: along(0.26, 0.2))
+                sinker.addLine(to: along(0.3, 0.07))
+                context.fill(sinker, with: .color(Color(white: 0.62)))
+                var hooks = Path()
+                for angle in [-0.9, -0.3, 0.3, 0.9] {
+                    hooks.move(to: tail)
+                    hooks.addQuadCurve(to: CGPoint(x: tail.x + length * 0.1 * cos(angle), y: tail.y + length * 0.12 * sin(angle)),
+                                       control: CGPoint(x: tail.x + length * 0.14, y: tail.y + length * 0.03 * sin(angle)))
+                }
+                context.stroke(hooks, with: .color(Color(white: 0.85)), lineWidth: 1.2)
+                context.fill(body, with: .linearGradient(Gradient(colors: [egi.body.color, egi.body.color, .white.opacity(0.9)]),
+                                                         startPoint: along(0.3, -0.16), endPoint: along(0.3, 0.14)))
+                context.stroke(body, with: .color(.black.opacity(0.35)), lineWidth: 0.8)
+                let eye = along(0.15, -0.045), r = length * 0.035
+                context.fill(Path(ellipseIn: CGRect(x: eye.x - r, y: eye.y - r, width: 2 * r, height: 2 * r)), with: .color(.white))
+                context.fill(Path(ellipseIn: CGRect(x: eye.x - r / 2, y: eye.y - r / 2, width: r, height: r)), with: .color(.black))
+            case .rod(let rod):
+                // Under load: a fast rod bends only at the tip, a regular one all the way down.
+                let fast = rod.action == .fast
+                let grip = at(0.08, 0.86), tip = at(0.94, fast ? 0.34 : 0.5)
+                let c1 = fast ? at(0.5, 0.48) : at(0.34, 0.62), c2 = fast ? at(0.84, 0.18) : at(0.8, 0.14)
+                var blank = Path()
+                blank.move(to: grip)
+                blank.addCurve(to: tip, control1: c1, control2: c2)
+                // The livelier the rod, the brighter its tip.
+                context.stroke(blank, with: .linearGradient(Gradient(colors: [Color(white: 0.75), .teal.opacity(0.4 + 0.6 * rod.sensitivity)]),
+                                                            startPoint: grip, endPoint: tip),
+                               style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                context.stroke(blank.trimmedPath(from: 0, to: 0.2), with: .color(Color(red: 0.72, green: 0.55, blue: 0.36)),
+                               style: StrokeStyle(lineWidth: 5.5, lineCap: .round))
+                for u in [0.38, 0.56, 0.72, 0.86, 0.97] {
+                    guard let p = blank.trimmedPath(from: 0, to: u).currentPoint else { continue }
+                    context.stroke(Path(ellipseIn: CGRect(x: p.x - 2, y: p.y, width: 4, height: 4)), with: .color(.white.opacity(0.85)), lineWidth: 1)
+                }
+            case .reel(let reel):
+                // A spinning reel from the side; a longer retrieve is a bigger reel.
+                let r = min(w, h) * 0.24 * (0.8 + 0.3 * reel.retrievePerTurn), center = at(0.46, 0.58)
+                let metal = Color(white: 0.78), accent = reel.dragSmoothness > 0.8 ? Color(red: 0.95, green: 0.76, blue: 0.3) : Color.teal
+                var foot = Path()
+                foot.move(to: CGPoint(x: center.x, y: center.y - r))
+                foot.addLine(to: CGPoint(x: center.x, y: h * 0.14))
+                foot.move(to: CGPoint(x: center.x - r * 1.3, y: h * 0.14))
+                foot.addLine(to: CGPoint(x: center.x + r * 1.3, y: h * 0.14))
+                context.stroke(foot, with: .color(metal), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                context.fill(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)), with: .color(metal))
+                let spool = CGRect(x: center.x + r * 0.9, y: center.y - r * 0.85, width: r * 0.95, height: r * 1.7)
+                context.fill(Path(roundedRect: spool, cornerRadius: 3), with: .color(accent))
+                context.fill(Path(roundedRect: spool.insetBy(dx: r * 0.2, dy: 0), cornerRadius: 1), with: .color(.white.opacity(0.75)))
+                let knob = CGPoint(x: center.x - r * 1.25, y: center.y + r * 1.05)
+                var handle = Path()
+                handle.move(to: center)
+                handle.addLine(to: knob)
+                context.stroke(handle, with: .color(Color(white: 0.4)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                context.fill(Path(ellipseIn: CGRect(x: knob.x - 4, y: knob.y - 4, width: 8, height: 8)), with: .color(accent))
+                context.fill(Path(ellipseIn: CGRect(x: center.x - 3, y: center.y - 3, width: 6, height: 6)), with: .color(Color(white: 0.4)))
+            case .line(let line):
+                // A spool of braid: the heavier the line, the thicker the band wound on it.
+                let r = min(w, h) * 0.4, center = at(0.5, 0.5), band = r * (0.25 + 0.5 * line.pe)
+                func ring(_ radius: Double) -> Path {
+                    Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+                }
+                context.fill(ring(r), with: .color(Color(white: 0.3)))
+                context.stroke(ring(r * 0.3 + band / 2), with: .color(Color(red: 0.6, green: 0.95, blue: 0.3)), lineWidth: band)
+                context.stroke(ring(r), with: .color(Color(white: 0.8)), lineWidth: 1.5)
+                context.fill(ring(r * 0.14), with: .color(.black))
+            }
+        }
+    }
+}
+
+extension RGB {
+    var color: Color { Color(red: r, green: g, blue: b) }
+}

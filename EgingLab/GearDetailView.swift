@@ -1,0 +1,445 @@
+import Combine
+import RealityKit
+import SwiftUI
+import UIKit
+
+/// The four places gear goes. Each knows how to show, name, and tune what the angler has on.
+enum GearSlot: String, CaseIterable, Identifiable {
+    case egi, rod, reel, line
+    var id: String { rawValue }
+
+    func picture(_ sim: EgingSimulation) -> GearPicture.Item {
+        switch self {
+        case .egi: .egi(sim.egi)
+        case .rod: .rod(sim.rod)
+        case .reel: .reel(sim.reel)
+        case .line: .line(sim.line)
+        }
+    }
+
+    func name(_ sim: EgingSimulation) -> String {
+        switch self {
+        case .egi: sim.egi.name
+        case .rod: sim.rod.name
+        case .reel: sim.reel.name
+        case .line: String(format: "PE %.1f호", sim.line.pe)
+        }
+    }
+
+    func spec(_ sim: EgingSimulation) -> String {
+        switch self {
+        case .egi: sim.egi.specText
+        case .rod: sim.rod.specText
+        case .reel: sim.reel.specText
+        case .line: sim.line.specText
+        }
+    }
+
+    /// What the one tuning slider does, and what each end of it is.
+    var tuning: (title: String, low: String, high: String) {
+        switch self {
+        case .egi: ("싱커 튜닝", "가볍게 · 느린 폴", "무겁게 · 빠른 폴")
+        case .rod: ("초릿대 튜닝", "힘 있게", "예민하게")
+        case .reel: ("드랙 튜닝", "강하게", "부드럽게")
+        case .line: ("리더 튜닝", "가늘게 · 예민", "굵게 · 튼튼")
+        }
+    }
+
+    func tune(_ sim: EgingSimulation) -> Double {
+        switch self {
+        case .egi: sim.egi.tune
+        case .rod: sim.rod.tune
+        case .reel: sim.reel.tune
+        case .line: sim.line.tune
+        }
+    }
+
+    /// Tuning always starts again from the catalog item, so it never piles up.
+    func setTune(_ tune: Double, _ sim: EgingSimulation) {
+        switch self {
+        case .egi: sim.egi = (GearCatalog.egis.first { $0.id == sim.egi.id } ?? sim.egi).tuned(tune)
+        case .rod: sim.rod = (GearCatalog.rods.first { $0.id == sim.rod.id } ?? sim.rod).tuned(tune)
+        case .reel:
+            sim.reel = (GearCatalog.reels.first { $0.id == sim.reel.id } ?? sim.reel).tuned(tune)
+            sim.drag = min(sim.drag, sim.reel.maxDrag)
+        case .line: sim.line = (GearCatalog.lines.first { $0.id == sim.line.id } ?? sim.line).tuned(tune)
+        }
+    }
+
+    /// Step to the next or previous item of this kind in the catalog.
+    func step(_ by: Int, _ sim: EgingSimulation) {
+        func next<Item: Identifiable>(_ items: [Item], after current: Item) -> Item where Item.ID == String {
+            let index = items.firstIndex { $0.id == current.id } ?? 0
+            return items[(index + by + items.count) % items.count]
+        }
+        switch self {
+        case .egi: sim.egi = next(GearCatalog.egis, after: sim.egi)
+        case .rod: sim.rod = next(GearCatalog.rods, after: sim.rod)
+        case .reel:
+            sim.reel = next(GearCatalog.reels, after: sim.reel)
+            sim.drag = min(sim.drag, sim.reel.maxDrag)
+        case .line: sim.line = next(GearCatalog.lines, after: sim.line)
+        }
+    }
+}
+
+/// One piece of gear up close: turn it with a finger, step through the others, tune it.
+struct GearDetailView: View {
+    let sim: EgingSimulation
+    let slot: GearSlot
+
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack {
+                arrow("chevron.left") { slot.step(-1, sim) }
+                GearModelView(item: slot.picture(sim))
+                    .id(modelKey)   // a new model for a new item
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                arrow("chevron.right") { slot.step(1, sim) }
+            }
+            VStack(spacing: 4) {
+                Text(title)
+                    .font(.headline)
+                Text(slot.spec(sim))
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            VStack(spacing: 8) {
+                HStack {
+                    Text(slot.tuning.title)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Button("기본값") { slot.setTune(0, sim) }
+                        .font(.caption)
+                        .disabled(slot.tune(sim) == 0)
+                }
+                Slider(value: Binding(get: { slot.tune(sim) }, set: { slot.setTune($0, sim) }), in: -1...1, step: 0.25)
+                    .tint(.teal)
+                HStack {
+                    Text(slot.tuning.low)
+                    Spacer()
+                    Text(slot.tuning.high)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+            Spacer()
+        }
+        .padding(16)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var title: String {
+        if case .egi = slot { return "\(sim.egi.name) · \(sim.egi.colorLabel)" }
+        if case .line = slot { return "\(sim.line.name) \(slot.name(sim))" }
+        return slot.name(sim)
+    }
+
+    /// The model only changes with the item, not with its tuning.
+    private var modelKey: String {
+        switch slot {
+        case .egi: sim.egi.id
+        case .rod: sim.rod.id
+        case .reel: sim.reel.id
+        case .line: sim.line.id
+        }
+    }
+
+    private func arrow(_ systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.title3.weight(.semibold))
+                .frame(width: 30, height: 60)
+        }
+    }
+}
+
+/// A piece of gear in 3D on a slow turntable. Drag to turn it.
+struct GearModelView: UIViewRepresentable {
+    let item: GearPicture.Item
+
+    func makeCoordinator() -> GearRenderer { GearRenderer() }
+
+    func makeUIView(context: Context) -> ARView {
+        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        view.environment.background = .color(UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1))
+        context.coordinator.attach(to: view, model: GearModel.entity(for: item))
+        return view
+    }
+
+    func updateUIView(_ uiView: ARView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: ARView, coordinator: GearRenderer) {
+        coordinator.detach()
+    }
+}
+
+@MainActor
+final class GearRenderer: NSObject {
+    private let turntable = Entity()
+    private var updates: (any Cancellable)?
+    private var yaw = 0.9
+    private var tilt = 0.25
+    private var dragging = false
+
+    func attach(to view: ARView, model: Entity) {
+        turntable.addChild(GearModel.fitted(model))
+        view.scene.addAnchor(GearModel.studio(around: turntable))
+        view.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
+        updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
+            self?.update(event.deltaTime)
+        }
+        update(0)
+    }
+
+    func detach() {
+        updates?.cancel()
+        updates = nil
+    }
+
+    @objc private func pan(_ gesture: UIPanGestureRecognizer) {
+        let move = gesture.translation(in: gesture.view)
+        gesture.setTranslation(.zero, in: gesture.view)
+        yaw += Double(move.x) * 0.012
+        tilt = min(1.3, max(-1.3, tilt + Double(move.y) * 0.008))
+        dragging = gesture.state == .began || gesture.state == .changed
+    }
+
+    private func update(_ dt: TimeInterval) {
+        if !dragging { yaw += dt * 0.5 }
+        turntable.orientation = simd_quatf(angle: Float(tilt), axis: [1, 0, 0])
+            * simd_quatf(angle: Float(yaw), axis: [0, 1, 0])
+    }
+}
+
+/// The gear as simple solids, in meters. The egi is the same model the game fishes with.
+@MainActor
+enum GearModel {
+    static func entity(for item: GearPicture.Item) -> Entity {
+        switch item {
+        case .egi(let egi):
+            let actor = EgiActor()
+            actor.dress(as: egi, glow: 0.4 * egi.glow)
+            return actor.root
+        case .rod(let rod): return self.rod(rod)
+        case .reel(let reel): return self.reel(reel)
+        case .line(let line): return self.line(line)
+        }
+    }
+
+    /// Whatever its real size, the model is centered and made to fill the view.
+    static func fitted(_ model: Entity, radius: Float = 0.24) -> Entity {
+        let bounds = model.visualBounds(relativeTo: nil)
+        let scale = radius / max(0.001, bounds.boundingRadius)
+        let holder = Entity()
+        model.scale *= SIMD3(repeating: scale)
+        model.position = -bounds.center * scale
+        holder.addChild(model)
+        return holder
+    }
+
+    /// A camera and two lights looking at `subject`.
+    static func studio(around subject: Entity) -> AnchorEntity {
+        let anchor = AnchorEntity(world: .zero)
+        anchor.addChild(subject)
+        let camera = PerspectiveCamera()
+        camera.camera.fieldOfViewInDegrees = 30
+        camera.look(at: .zero, from: [0, 0.25, 0.95], relativeTo: nil)
+        anchor.addChild(camera)
+        for (from, intensity) in [(SIMD3<Float>(0.4, 1.0, 0.6), Float(2600)), (SIMD3<Float>(-0.6, 0.2, 0.5), Float(900))] {
+            let light = DirectionalLight()
+            light.light.intensity = intensity
+            light.look(at: .zero, from: from, relativeTo: nil)
+            anchor.addChild(light)
+        }
+        return anchor
+    }
+
+    private static let metal = GameAssets.material(tint: UIColor(white: 0.8, alpha: 1), roughness: 0.25, metallic: 0.9)
+    private static let dark = GameAssets.material(tint: UIColor(white: 0.12, alpha: 1), roughness: 0.4, metallic: 0.3)
+    private static let braid = GameAssets.material(tint: UIColor(red: 0.6, green: 0.95, blue: 0.3, alpha: 1), roughness: 0.9)
+
+    private static func paint(_ color: UIColor, metallic: Float = 0.6) -> PhysicallyBasedMaterial {
+        GameAssets.material(tint: color, roughness: 0.3, metallic: metallic)
+    }
+
+    /// A closed round bar from `a` to `b`, `r0` thick at one end and `r1` at the other.
+    private static func bar(_ a: SIMD3<Double>, _ b: SIMD3<Double>, _ r0: Double, _ r1: Double,
+                            _ material: any RealityKit.Material) -> ModelEntity {
+        let step = simd_normalize(b - a) * 1e-5, radii = [0, r0, r1, 0]
+        return ModelEntity(MeshGeometry.tube([a, a + step, b - step, b], sides: 24, radius: { radii[$0] },
+                                             toward: abs(step.y) > abs(step.x) ? SIMD3(1, 0, 0) : SIMD3(0, 1, 0)),
+                           material: material)
+    }
+
+    private static func bar(_ a: SIMD3<Double>, _ b: SIMD3<Double>, _ r: Double, _ material: any RealityKit.Material) -> ModelEntity {
+        bar(a, b, r, r, material)
+    }
+
+    /// A thin wire along `points`.
+    private static func wire(_ points: [SIMD3<Double>], _ radius: Double, _ material: any RealityKit.Material) -> ModelEntity {
+        ModelEntity(MeshGeometry.tube(points, sides: 8, radius: { _ in radius }), material: material)
+    }
+
+    /// Grip, reel seat, a tapering blank, and guides that shrink toward the tip.
+    /// Drawn several times thicker than life, or a rod this long would be a hair.
+    private static func rod(_ rod: Rod) -> Entity {
+        let root = Entity(), length = rod.lengthMeters, thick = 3.5
+        let cork = GameAssets.material(tint: UIColor(red: 0.72, green: 0.55, blue: 0.36, alpha: 1), roughness: 0.9)
+        // A livelier rod wears a paler, finer tip.
+        let blank = paint(UIColor(red: 0.08, green: 0.2 + 0.25 * rod.sensitivity, blue: 0.3 + 0.3 * rod.sensitivity, alpha: 1), metallic: 0.4)
+        root.addChild(bar([0, 0, 0], [0, 0, 0.3], 0.012 * thick, cork))
+        root.addChild(bar([0, 0, 0.3], [0, 0, 0.42], 0.011 * thick, dark))
+        root.addChild(bar([0, 0, 0.42], [0, 0, 0.5], 0.012 * thick, cork))
+        let tip = (rod.action == .fast ? 0.0008 : 0.0011) * thick
+        root.addChild(bar([0, 0, 0.5], [0, 0, length], 0.0055 * thick, tip, blank))
+        for i in 0..<8 {
+            let u = Double(i) / 7, z = 0.85 + (length - 0.86) * (1 - (1 - u) * (1 - u))
+            let shaft = (0.0055 + (tip / thick - 0.0055) * (z - 0.5) / (length - 0.5)) * thick
+            let ring = (0.016 - 0.012 * u) * 1.6
+            let circle = (0...16).map { k -> SIMD3<Double> in
+                let angle = Double(k) / 16 * 2 * .pi
+                return SIMD3(ring * cos(angle), -shaft - ring + ring * sin(angle), z)
+            }
+            root.addChild(wire(circle, 0.0025, metal))
+        }
+        // Lying across the view rather than pointing into it.
+        root.orientation = simd_quatf(angle: .pi / 2, axis: [0, 1, 0])
+        return root
+    }
+
+    /// A spinning reel: foot, body, rotor and bail, spool with line on it, handle.
+    private static func reel(_ reel: Reel) -> Entity {
+        let root = Entity()
+        let accent = paint(reel.dragSmoothness > 0.8 ? UIColor(red: 0.95, green: 0.76, blue: 0.3, alpha: 1)
+                                                     : UIColor(red: 0.1, green: 0.65, blue: 0.7, alpha: 1))
+        let body = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [metal])
+        body.scale = [0.62, 1, 1.05]
+        root.addChild(body)
+        root.addChild(bar([0, 0.02, 0], [0, 0.078, 0.004], 0.008, 0.006, metal))
+        root.addChild(bar([0, 0.08, -0.05], [0, 0.08, 0.05], 0.007, metal))
+        root.addChild(bar([0, 0, 0.026], [0, 0, 0.056], 0.031, 0.029, dark))
+        root.addChild(bar([0, 0, 0.056], [0, 0, 0.062], 0.027, accent))
+        root.addChild(bar([0, 0, 0.062], [0, 0, 0.084], 0.0245, braid))
+        root.addChild(bar([0, 0, 0.084], [0, 0, 0.09], 0.029, 0.027, accent))
+        root.addChild(bar([0, 0, 0.09], [0, 0, 0.097], 0.014, 0.011, metal))
+        let bail = (0...20).map { k -> SIMD3<Double> in
+            let angle = Double(k) / 20 * .pi
+            return SIMD3(0.036 * cos(angle), 0.01 * sin(angle), 0.05 + 0.06 * sin(angle))
+        }
+        root.addChild(wire(bail, 0.0016, metal))
+        root.addChild(bar([0.012, 0, 0], [0.042, 0, 0], 0.005, metal))
+        root.addChild(bar([0.042, 0.004, 0], [0.042, -0.058, 0], 0.004, metal))
+        root.addChild(bar([0.036, -0.058, 0], [0.066, -0.058, 0], 0.0095, accent))
+        return root
+    }
+
+    /// A spool of braid; a heavier line fills more of it.
+    private static func line(_ line: Line) -> Entity {
+        let root = Entity()
+        let plastic = GameAssets.material(tint: UIColor(white: 0.2, alpha: 1), roughness: 0.5)
+        root.addChild(bar([0, 0, -0.013], [0, 0, -0.01], 0.04, plastic))
+        root.addChild(bar([0, 0, 0.01], [0, 0, 0.013], 0.04, plastic))
+        root.addChild(bar([0, 0, -0.01], [0, 0, 0.01], 0.016 + 0.022 * line.pe, braid))
+        root.addChild(bar([0, 0, -0.015], [0, 0, 0.015], 0.008, metal))
+        return root
+    }
+}
+
+/// Thumbnails are photographs of the 3D models, taken once each and kept.
+@MainActor
+@Observable
+final class GearThumbnails {
+    static let shared = GearThumbnails()
+    private(set) var images: [String: UIImage] = [:]
+
+    fileprivate func keep(_ image: UIImage, for key: String) { images[key] = image }
+}
+
+extension GearPicture.Item {
+    /// One name per model: tuning does not change how a thing looks.
+    var key: String {
+        switch self {
+        case .egi(let egi): "egi." + egi.id
+        case .rod(let rod): "rod." + rod.id
+        case .reel(let reel): "reel." + reel.id
+        case .line(let line): "line." + line.id
+        }
+    }
+
+    /// How each kind of gear is photographed: turn, tilt, and how large. Long things are shot closer,
+    /// and the rod from its grip end, so it does not come out as a hair.
+    fileprivate var pose: (yaw: Float, tilt: Float, size: Float) {
+        switch self {
+        case .egi: (1.25, 0.15, 0.36)
+        case .rod: (1.2, 0.3, 0.42)
+        case .reel: (0.75, 0.15, 0.27)
+        case .line: (0.6, 0.3, 0.27)
+        }
+    }
+}
+
+/// A small 3D view kept out of sight behind the gear list. It photographs every model in the catalog, one at a time.
+struct GearDarkroom: UIViewRepresentable {
+    func makeCoordinator() -> Photographer { Photographer() }
+
+    func makeUIView(context: Context) -> ARView {
+        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        view.environment.background = .color(UIColor(red: 0.13, green: 0.17, blue: 0.22, alpha: 1))
+        context.coordinator.start(in: view)
+        return view
+    }
+
+    func updateUIView(_ uiView: ARView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: ARView, coordinator: Photographer) {
+        coordinator.stop()
+    }
+
+    @MainActor
+    final class Photographer {
+        private var waiting: [GearPicture.Item] = []
+        private var current: GearPicture.Item?
+        private let stage = Entity()
+        private var frames = 0
+        private var updates: (any Cancellable)?
+        private weak var view: ARView?
+
+        func start(in view: ARView) {
+            self.view = view
+            let catalog = GearCatalog.egis.map(GearPicture.Item.egi) + GearCatalog.rods.map(GearPicture.Item.rod)
+                + GearCatalog.reels.map(GearPicture.Item.reel) + GearCatalog.lines.map(GearPicture.Item.line)
+            waiting = catalog.filter { GearThumbnails.shared.images[$0.key] == nil }
+            view.scene.addAnchor(GearModel.studio(around: stage))
+            updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in self?.frame() }
+            next()
+        }
+
+        func stop() {
+            updates?.cancel()
+            updates = nil
+        }
+
+        private func next() {
+            stage.children.removeAll()
+            current = waiting.isEmpty ? nil : waiting.removeFirst()
+            frames = 0
+            guard let current else { return stop() }
+            stage.addChild(GearModel.fitted(GearModel.entity(for: current), radius: current.pose.size))
+            stage.orientation = simd_quatf(angle: current.pose.tilt, axis: [1, 0, 0]) * simd_quatf(angle: current.pose.yaw, axis: [0, 1, 0])
+        }
+
+        /// A model needs a few frames on the stage before it is really drawn.
+        private func frame() {
+            frames += 1
+            guard frames == 4, let current, let view, view.bounds.width > 0 else { return }
+            view.snapshot(saveToHDR: false) { [weak self] image in
+                if let image { GearThumbnails.shared.keep(image, for: current.key) }
+                self?.next()
+            }
+        }
+    }
+}

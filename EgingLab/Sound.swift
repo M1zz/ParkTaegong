@@ -1,0 +1,316 @@
+import AVFoundation
+import os
+
+/// Fishing sounds made in code: the whir of the reel as you wind, gear ticks, the bail, drag clicks,
+/// line running through the guides, the splash, the swish of a jerk, a quiet sea, and music: something
+/// slow and healing while you wait, and a driving tune once a squid is on. No audio files. Clicks land on the same frame as their haptic taps.
+final class SoundEngine {
+    /// A short sound that rings out by itself.
+    private struct Voice {
+        var gain: Float
+        var decay: Float        // per-sample multiplier
+        var phase: Float = 0
+        var step: Float         // radians per sample; 0 for pure noise
+        var noise: Float        // 0 tone ... 1 noise
+        var smooth: Float       // noise low-pass: 1 is bright, near 0 is a dull rumble
+        var lowpassed: Float = 0
+        var bright: Float = 0   // overtones on the tone: 0 is a pure sine, 1 buzzes
+        var sweep: Float = 1    // per-sample multiplier on the pitch; below 1 it drops, like a drum
+        var music = false       // part of the tune, so it gets the tune's echo when the tune is a calm one
+        var attack: Float = 1   // how fast it swells in, per sample; 1 is at once
+        var level: Float = 0    // how far it has swelled, 0...1
+    }
+
+    /// A tune: a looping step sequence of drums, bass, and a lead running over chords.
+    private struct Tune {
+        var calm = false                            // healing: long soft chords, a few bell notes, an echo
+        var tempo: Float                            // beats per minute; a step is a sixteenth
+        var chords: [(root: Float, minor: Bool)]    // one per bar; root as a MIDI note
+        var kick: [Bool], snare: [Bool], hat: [Bool]            // 16 steps
+        var bass: [Int]                             // semitones above the chord root, -1 rests
+        var lead: [Int]                             // chord tones: 0 root, 1 third, 2 fifth, 3 octave..., -1 rests
+
+        static func steps(_ pattern: String) -> [Bool] { pattern.map { $0 == "x" } }
+        static func notes(_ pattern: String) -> [Int] { pattern.map { $0.wholeNumberValue ?? -1 } }
+
+        static let fight: [Tune] = [
+            // A chase: four on the floor, a galloping bass, arpeggios climbing.
+            Tune(tempo: 152, chords: [(45, true), (41, false), (48, false), (43, false)],
+                 kick: steps("x...x...x...x..x"), snare: steps("....x.......x..."), hat: steps("..x...x...x...x."),
+                 bass: notes("0.00.00.0.00.070"), lead: notes("0123432101234543")),
+            // Surf rock: a backbeat, a walking bass, a twanging lead.
+            Tune(tempo: 172, chords: [(40, true), (43, false), (45, true), (47, false)],
+                 kick: steps("x.....x.x......."), snare: steps("....x.......x.x."), hat: steps("x.x.x.x.x.x.x.x."),
+                 bass: notes("0.0.7.0.5.5.7.7."), lead: notes("3.3.2.1.2.2.3.4.")),
+            // Festival drums: heavy off-beat kicks under a short pentatonic call.
+            Tune(tempo: 138, chords: [(38, true), (38, true), (41, false), (36, false)],
+                 kick: steps("x..x..x.x..x.x.."), snare: steps("......x.......xx"), hat: steps("x.xxx.xxx.xxx.xx"),
+                 bass: notes("0..0..7.0..0.7.5"), lead: notes("3.2.3...4.3.2.0.")),
+        ]
+        static let calm: [Tune] = [
+            // Still water: a chord swells in each bar, and a bell note or two rings out over it.
+            Tune(calm: true, tempo: 60, chords: [(48, false), (43, false), (45, true), (41, false)],
+                 kick: steps("................"), snare: steps("................"), hat: steps("................"),
+                 bass: notes("0..............."), lead: notes("4.....2...3.....")),
+            // Evening tide: slower, the notes falling late in the bar.
+            Tune(calm: true, tempo: 54, chords: [(41, false), (48, false), (43, false), (45, true)],
+                 kick: steps("................"), snare: steps("................"), hat: steps("................"),
+                 bass: notes("0..............."), lead: notes("....3.....4...2.")),
+            // First light: a little brighter, a short tune that climbs and rests.
+            Tune(calm: true, tempo: 64, chords: [(50, false), (45, false), (47, true), (43, false)],
+                 kick: steps("................"), snare: steps("................"), hat: steps("................"),
+                 bass: notes("0.......7......."), lead: notes("2...3...4.......")),
+        ]
+        static let all = fight + calm
+    }
+
+    /// The steady sounds, set from the game every frame.
+    struct Levels {
+        var volume: Float = 0.7
+        var hiss: Float = 0         // line leaving the spool or sliding through the guides
+        var reelTurns: Float = 0    // handle turns per second; 0 is a still reel
+        var reelLoad: Float = 0     // 0 winding slack ... 1 winding against a heavy squid
+        var tune = 0                // which fight tune is playing, counted from 1; 0 is none
+    }
+
+    /// Everything only the audio thread touches.
+    private final class RenderState: @unchecked Sendable {
+        var voices: [Voice] = []
+        private var seaLow: Float = 0, seaSwell: Float = 0, hissNow: Float = 0, hissLow: Float = 0
+        private var turns: Float = 0, load: Float = 0, gear: Float = 0
+        private var seed: UInt32 = 22222   // a tiny generator: nothing on the audio thread may block
+        private var tune = 0, step = 0, untilStep: Float = 0
+        private var echo = [Float](repeating: 0, count: 18_522), echoAt = 0, soft: Float = 0
+
+        init() { voices.reserveCapacity(128) }   // room for every voice, so playing never allocates
+
+        /// Start the sounds of one sixteenth of the tune.
+        private func play(_ tune: Tune, step: Int, sampleRate: Float) {
+            func fade(_ seconds: Float) -> Float { pow(0.001, 1 / (seconds * sampleRate)) }
+            func pitch(_ note: Float) -> Float { 2 * .pi * 440 * pow(2, (note - 69) / 12) / sampleRate }
+            let chord = tune.chords[(step / 16) % tune.chords.count], at = step % 16
+            guard voices.count < 110 else { return }
+            if tune.calm {
+                // Nothing is struck: chords breathe in over most of a second, notes ring for seconds.
+                func swell(_ seconds: Float) -> Float { 1 / (seconds * sampleRate) }
+                let third: Float = chord.minor ? 3 : 4
+                if at == 0 {
+                    for string in 0..<4 {   // no array here: nothing on the audio thread may allocate
+                        let above: Float = string == 0 ? 0 : (string == 1 ? third : (string == 2 ? 7 : 12))
+                        voices.append(Voice(gain: 0.05, decay: fade(6), step: pitch(chord.root + 12 + above),
+                                            noise: 0, smooth: 1, bright: 0.12, music: true, attack: swell(0.8)))
+                    }
+                }
+                if tune.bass[at] >= 0 {
+                    voices.append(Voice(gain: 0.15, decay: fade(4), step: pitch(chord.root - 12 + Float(tune.bass[at])),
+                                        noise: 0, smooth: 1, music: true, attack: swell(0.08)))
+                }
+                if tune.lead[at] >= 0 {
+                    let tone = tune.lead[at]
+                    let note = chord.root + 12 + Float(tone / 3) * 12 + (tone % 3 == 0 ? 0 : (tone % 3 == 1 ? third : 7))
+                    voices.append(Voice(gain: 0.11, decay: fade(3), step: pitch(note), noise: 0, smooth: 1, music: true, attack: swell(0.006)))
+                    voices.append(Voice(gain: 0.025, decay: fade(1.5), step: pitch(note + 12), noise: 0, smooth: 1, music: true, attack: swell(0.006)))
+                }
+                return
+            }
+            if tune.kick[at] {
+                voices.append(Voice(gain: 0.5, decay: fade(0.2), step: pitch(50), noise: 0, smooth: 1, sweep: 0.9997, music: true))
+            }
+            if tune.snare[at] {
+                voices.append(Voice(gain: 0.22, decay: fade(0.13), step: pitch(57), noise: 0.85, smooth: 0.7, music: true))
+            }
+            if tune.hat[at] {
+                voices.append(Voice(gain: 0.05, decay: fade(0.035), step: 0, noise: 1, smooth: 1, music: true))
+            }
+            if tune.bass[at] >= 0 {
+                voices.append(Voice(gain: 0.2, decay: fade(0.22), step: pitch(chord.root - 12 + Float(tune.bass[at])),
+                                    noise: 0, smooth: 1, bright: 0.9, music: true))
+            }
+            if tune.lead[at] >= 0 {
+                // Chord tones going up: root, third, fifth, then the same an octave higher.
+                let third: Float = chord.minor ? 3 : 4, tone = tune.lead[at]
+                let above = Float(tone / 3) * 12 + (tone % 3 == 0 ? 0 : (tone % 3 == 1 ? third : 7))
+                voices.append(Voice(gain: 0.11, decay: fade(0.18),
+                                    step: pitch(chord.root + 24 + above),
+                                    noise: 0, smooth: 1, bright: 0.5, music: true))
+            }
+        }
+
+        func next(_ levels: Levels, sampleRate: Float) -> Float {
+            let hissTarget = levels.hiss
+            seed = seed &* 1664525 &+ 1013904223
+            let white = Float(seed >> 8) / 8_388_608 - 1
+            // Sea: deep filtered noise that swells every few seconds.
+            seaLow += (white - seaLow) * 0.02
+            seaSwell += 2 * .pi * 0.13 / sampleRate
+            var sample = seaLow * (0.35 + 0.25 * sin(seaSwell))
+            // Line hiss: bright noise.
+            hissNow += (hissTarget - hissNow) * 0.001
+            hissLow += (white - hissLow) * 0.5
+            sample += (white - hissLow) * hissNow
+            // Reel: only a faint hum of the gears under the ratchet's ticks, lower and fuller under load.
+            // No noise in it: any hiss here sounds like sweeping dust.
+            turns += (levels.reelTurns - turns) * 0.0008
+            load += (levels.reelLoad - load) * 0.0008
+            if turns > 0.03 {
+                gear += 2 * .pi * (70 + 55 * turns) * (1 - 0.25 * load) / sampleRate
+                if gear > 2 * .pi { gear -= 2 * .pi }
+                let hum = sin(gear) + 0.4 * sin(2 * gear) + 0.3 * load * sin(0.5 * gear)
+                sample += min(1, turns / 2.5) * (0.012 + 0.05 * load) * hum
+            }
+            // Music, counted out in samples so it never drifts.
+            if levels.tune != tune {
+                tune = levels.tune
+                step = 0
+                untilStep = 0
+            }
+            if tune > 0, tune <= Tune.all.count {
+                untilStep -= 1
+                if untilStep <= 0 {
+                    untilStep += sampleRate * 15 / Tune.all[tune - 1].tempo
+                    play(Tune.all[tune - 1], step: step, sampleRate: sampleRate)
+                    step += 1
+                }
+            }
+            var music: Float = 0
+            for i in voices.indices {
+                voices[i].lowpassed += (white - voices[i].lowpassed) * voices[i].smooth
+                var tone = sin(voices[i].phase)
+                if voices[i].bright > 0 {
+                    tone = (tone + voices[i].bright * (0.5 * sin(2 * voices[i].phase) + 0.33 * sin(3 * voices[i].phase))) * 0.7
+                }
+                voices[i].step *= voices[i].sweep
+                voices[i].level += (1 - voices[i].level) * voices[i].attack
+                let sound = voices[i].gain * voices[i].level * (tone * (1 - voices[i].noise) + voices[i].lowpassed * voices[i].noise)
+                if voices[i].music { music += sound } else { sample += sound }
+                voices[i].phase += voices[i].step
+                voices[i].gain *= voices[i].decay
+            }
+            if tune > Tune.fight.count {
+                // Each note comes back, fainter, a little under half a second later, and the top is rounded off.
+                let wet = music + 0.5 * echo[echoAt]
+                echo[echoAt] = wet
+                echoAt = (echoAt + 1) % echo.count
+                soft += (wet - soft) * 0.35
+                sample += 1.3 * soft
+            } else {
+                sample += 1.6 * music     // the fight tune is up front, over the reel and the sea
+            }
+            return sample
+        }
+    }
+
+    private let engine = AVAudioEngine()
+    private var source: AVAudioSourceNode?
+    private let lock = OSAllocatedUnfairLock(initialState: [Voice]())
+    private let levels = OSAllocatedUnfairLock(initialState: Levels())
+    private let sampleRate: Float = 44_100
+
+    /// Starting and stopping audio can block for a moment, so it happens off the main thread, in order.
+    private let queue = DispatchQueue(label: "sound")
+
+    func start() {
+        queue.async { [self] in startEngine() }
+    }
+
+    private func startEngine() {
+        if source == nil {
+            guard let format = AVAudioFormat(standardFormatWithSampleRate: Double(sampleRate), channels: 1) else { return }
+            let render = RenderState()
+            let node = AVAudioSourceNode { [lock, levels, sampleRate] _, _, frameCount, audioBufferList in
+                // Take new voices, then render without holding the lock.
+                lock.withLock { pending in
+                    render.voices.append(contentsOf: pending)
+                    pending.removeAll(keepingCapacity: true)
+                }
+                let now = levels.withLock { $0 }
+                let buffers = UnsafeMutableAudioBufferListPointer(audioBufferList)
+                guard let out = buffers.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
+                for frame in 0..<Int(frameCount) {
+                    out[frame] = max(-1, min(1, render.next(now, sampleRate: sampleRate) * now.volume))
+                }
+                render.voices.removeAll { $0.gain < 0.0005 }
+                return noErr
+            }
+            engine.attach(node)
+            engine.connect(node, to: engine.mainMixerNode, format: format)
+            source = node
+        }
+        // Mixes with other audio and obeys the silent switch, like most games.
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        try? AVAudioSession.sharedInstance().setPreferredIOBufferDuration(0.005)   // a click is heard the moment it is felt
+        try? AVAudioSession.sharedInstance().setActive(true)
+        try? engine.start()
+    }
+
+    func stop() {
+        queue.async { [engine] in engine.pause() }
+    }
+
+    var volume: Double = 0.7 {
+        didSet { levels.withLock { $0.volume = Float(volume) } }
+    }
+
+    /// Steady bright noise: line leaving the spool. 0 is off.
+    func setHiss(_ level: Double) {
+        levels.withLock { $0.hiss = Float(level) }
+    }
+
+    /// The reel being wound: `turns` handle turns per second against `load` (0...1).
+    func setReel(turns: Double, load: Double) {
+        levels.withLock {
+            $0.reelTurns = Float(turns)
+            $0.reelLoad = Float(load)
+        }
+    }
+
+    static let fightTunes = 1...Tune.fight.count
+    static let calmTunes = (Tune.fight.count + 1)...Tune.all.count
+
+    /// Play a tune from its start, or 0 to stop.
+    func setTune(_ tune: Int) {
+        levels.withLock { $0.tune = tune }
+    }
+
+    /// One click of the drag: a steel pawl snapping off a tooth and ringing. A rough drag rings lower.
+    func dragClick(smoothness: Double) {
+        let pitch = 3300 + 900 * smoothness
+        burst(gain: 0.3, seconds: 0.004, brightness: 1)
+        tone(pitch: pitch, gain: 0.26, seconds: 0.035)
+        tone(pitch: pitch * 1.71, gain: 0.14, seconds: 0.022)
+    }
+
+    /// A pitched tick, like a gear tooth or a drag clicker.
+    func click(pitch: Double, gain: Double, seconds: Double = 0.012) {
+        add(Voice(gain: Float(gain), decay: decay(over: seconds), step: Float(2 * Double.pi * pitch) / sampleRate,
+                  noise: 0.35, smooth: 0.9))
+    }
+
+    /// One tooth of the reel's ratchet: a small clear ring, like a fingernail on a steel bell.
+    func reelClick() {
+        tone(pitch: 4186, gain: 0.06, seconds: 0.045)
+        tone(pitch: 4186 * 2.76, gain: 0.02, seconds: 0.02)
+    }
+
+    /// A ringing note.
+    func tone(pitch: Double, gain: Double, seconds: Double) {
+        add(Voice(gain: Float(gain), decay: decay(over: seconds), step: Float(2 * Double.pi * pitch) / sampleRate,
+                  noise: 0, smooth: 1))
+    }
+
+    /// A burst of noise. `brightness` near 1 is a swish through air, near 0 a splash's body.
+    func burst(gain: Double, seconds: Double, brightness: Double) {
+        add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: Float(brightness)))
+    }
+
+    private func add(_ voice: Voice) {
+        lock.withLock { pending in
+            if pending.count < 32 { pending.append(voice) }
+        }
+    }
+
+    /// Per-sample multiplier that fades a sound to a thousandth over `seconds`.
+    private func decay(over seconds: Double) -> Float {
+        Float(pow(0.001, 1 / (seconds * Double(sampleRate))))
+    }
+}
