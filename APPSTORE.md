@@ -1,0 +1,165 @@
+# 박태공 — App Store 페이지
+
+DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 채운다.
+적지 않은 칸은 건드리지 않는다 (빈 줄로 두면 기존 문구가 그대로 남는다).
+
+## ko
+
+### 이름
+
+박태공: 손맛 에깅 낚시
+
+### 부제
+
+진동으로 느끼는 무늬오징어 낚시
+
+### 키워드
+
+오징어,루어,바다,에기,릴,캐스팅,낚싯대,피싱,한치,갑오징어,주꾸미,방파제,햅틱,힐링,시뮬레이션,스포츠,샤크리,조과,밤바다,선상,원투,찌,민물,바다낚시게임
+
+### 프로모션 텍스트
+
+아이폰이 낚싯대가 됩니다. 폰을 세워 채고, 손에 오는 진동으로 바닥과 입질을 읽고, 차고 나가는 무늬오징어를 달래 올리세요.
+
+### 설명
+
+아이폰이 낚싯대가 되는 무늬오징어 낚시 게임입니다.
+화면을 보는 대신 손에 오는 진동과 소리로 물속을 읽습니다.
+
+손으로 하는 낚시
+버튼을 누르고 있으면 낚싯대가 뒤로 젖혀지고, 놓으면 에기가 날아갑니다.
+폰을 세워 채면 물속의 에기가 그만큼 튀어 오릅니다. 천천히 들면 천천히, 빠르게 채면 빠르게 따라옵니다.
+에기가 바닥에 닿는 느낌, 오징어가 툭 건드리는 느낌, 올라타는 무게가 진동으로 전해집니다.
+
+밀고 당기는 손맛
+오징어가 차고 나가면 진동이 세집니다. 그때 억지로 감으면 줄이 끊어집니다.
+힘이 빠져 진동이 잦아들 때 다시 감아 들이세요.
+릴 핸들은 손가락으로 직접 돌리고, 드랙 노브로 줄이 풀리는 세기를 맞춥니다.
+
+장비를 고르고 다듬기
+에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
+장비마다 3D로 돌려 볼 수 있고, 싱커와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
+무거운 에기는 빨리 가라앉고, 예민한 초릿대는 작은 건드림도 전해 줍니다.
+
+시간과 바다
+낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
+밤에는 야광 에기가 힘을 씁니다.
+기다리는 동안에는 잔잔한 음악이, 오징어가 걸리면 신나는 음악이 흐릅니다.
+
+조과 기록
+잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록됩니다.
+그날의 메모를 남겨 둘 수 있습니다.
+
+연습 모드
+눈 모양 버튼을 누르면 물속이 보입니다. 에기가 어떻게 움직이고 오징어가 어떻게 다가오는지 보면서 감을 익히세요.
+
+계정도, 광고도, 인터넷 연결도 필요 없습니다.
+진동이 되는 아이폰에서 소리를 켜고 즐겨 주세요.
+
+### 지원 URL
+
+https://m1zz.github.io/ParkTaegong/support.html
+
+### 개인정보처리방침 URL
+
+https://m1zz.github.io/ParkTaegong/privacy.html
+
+### 마케팅 URL
+
+https://m1zz.github.io/ParkTaegong/
+
+## en-US
+
+### 이름
+
+Park Taegong: Squid Fishing
+
+### 부제
+
+Feel the bite in your hand
+
+### 키워드
+
+eging,egi,lure,sea,ocean,reel,cast,rod,angler,haptic,relax,simulator,sports,game,cuttlefish,jig
+
+### 프로모션 텍스트
+
+Your iPhone is the rod. Snap it up to work the lure, read the bottom and the bite through haptics, and coax a running squid in without breaking your line.
+
+### 설명
+
+A squid fishing game where your iPhone is the rod.
+You read the water through haptics and sound, not by staring at the screen.
+
+Fishing by hand
+Hold the button to draw the rod back, then let go to send the lure flying.
+Snap the phone up and the lure darts up with it. Lift slowly and it follows slowly; lift hard and it jumps.
+The tap of the lure on the bottom, the brush of a curious squid and the weight when it grabs all come through your hand.
+
+Give and take
+When the squid runs, the haptics surge. Force the reel then and your line breaks.
+Wait for the pull to ease, then wind again.
+You turn the reel handle with your finger and set how freely line slips with the drag knob.
+
+Choose and tune your tackle
+There are 8 lures, 3 rods, 2 reels and 3 lines.
+Turn each one around in 3D, then tune the sinker, the rod tip, the drag or the leader.
+A heavier lure sinks faster. A finer tip carries the faintest touch.
+
+The hour and the sea
+Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
+After dark a glow lure earns its keep.
+Calm music plays while you wait, and the pace picks up the moment a squid is on.
+
+Catch log
+Every squid you land is logged with its weight, the date and the lure that caught it.
+Add a note to remember the day.
+
+Practice mode
+Tap the eye button to look under the water. Watch how the lure moves and how the squid come in, and learn the feel.
+
+No account, no ads, no internet connection needed.
+Best on an iPhone with haptics, with the sound on.
+
+### 지원 URL
+
+https://m1zz.github.io/ParkTaegong/en/support.html
+
+### 개인정보처리방침 URL
+
+https://m1zz.github.io/ParkTaegong/en/privacy.html
+
+### 마케팅 URL
+
+https://m1zz.github.io/ParkTaegong/en/
+
+## 카테고리
+
+게임
+
+## 심사 메모
+
+No account or sign-in is needed, and the app makes no network connections.
+
+How to play:
+1. Hold the large round button at the bottom to draw the rod back, then release it to cast.
+2. Wait a few seconds for the lure to sink. Snap the top of the phone back toward you to jerk the lure.
+3. When a squid bites (a heavy throb in the haptics), snap the phone up again to set the hook.
+4. Turn the reel handle at the bottom right with a finger to wind the squid in. Stop winding while the squid runs, or the line breaks.
+
+The eye button at the top (practice mode) shows the view under the water, which makes the squid easy to find and catch.
+The clock button at the top left changes the time of day. The backpack button opens the tackle screen and the catch log.
+
+The game is built around haptics and device motion, so it needs a real iPhone; on a simulator there is no haptic feedback and the phone cannot be moved.
+All music and sound effects are synthesized in code by the app. There are no in-app purchases.
+
+## 연령 등급
+
+<!-- 사용자 신고 (2026-12-12): 내용 문항 전부 해당 없음. 낚시 게임, 채팅 · 결제 · 광고 없음. -->
+해당 없음
+
+## 콘텐츠 권한
+
+<!-- 사용자 신고 (2026-12-12): 오징어 그림에 CC0 squid-kit 을 썼고 쓸 권리가 있다. 음악 · 효과음은 앱이 코드로 만든다. 글꼴은 시스템 글꼴만 쓴다.
+     사용자가 '없음' 과 '있음' 을 함께 골라, CC0 자료를 '있음' 으로 신고한 다른 앱(조물조물)의 선례를 따랐다. 다르면 이 줄만 고친다. -->
+있음
