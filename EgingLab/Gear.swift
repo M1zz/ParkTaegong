@@ -1,5 +1,10 @@
 import Foundation
 
+extension String {
+    /// This text in the player's language. Gear data and the simulation speak Korean; screens translate.
+    var localized: String { String(localized: String.LocalizationValue(self)) }
+}
+
 // MARK: - Conditions
 
 enum Light: String, CaseIterable, Identifiable {
@@ -12,6 +17,13 @@ enum Light: String, CaseIterable, Identifiable {
         case .night: return "밤"
         }
     }
+}
+
+extension Light {
+    /// The hour this light stands for, the picture of it, and what comes after.
+    var clock: String { self == .day ? "14:00" : (self == .dusk ? "18:30" : "23:00") }
+    var symbol: String { self == .day ? "sun.max.fill" : (self == .dusk ? "sunset.fill" : "moon.stars.fill") }
+    var next: Light { self == .day ? .dusk : (self == .dusk ? .night : .day) }
 }
 
 enum Water: String, CaseIterable, Identifiable {
@@ -77,14 +89,14 @@ struct Egi: Identifiable, Equatable {
     }
 
     var specText: String {
-        var rattleText = rattle ? " · 래틀" : ""
-        return String(format: "%.1f호 %@ · %.0fg · %.1f초/m%@", size, typeLabel, weight, secondsPerMeter, rattleText)
+        var rattleText = rattle ? " · 래틀".localized : ""
+        return String(format: "%.1f호 %@ · %.0fg · %.1f초/m%@".localized, size, typeLabel.localized, weight, secondsPerMeter, rattleText)
     }
 }
 
 enum RodAction: String {
     case fast, regular
-    var label: String { self == .fast ? "패스트" : "레귤러" }
+    var label: String { (self == .fast ? "패스트" : "레귤러").localized }
 }
 
 struct Rod: Identifiable, Equatable {
@@ -107,7 +119,7 @@ struct Rod: Identifiable, Equatable {
     }
 
     var specText: String {
-        String(format: "%.2fm · %@ · 감도 %.0f", lengthMeters, action.label, sensitivity * 100)
+        String(format: "%.2fm · %@ · 감도 %.0f".localized, lengthMeters, action.label, sensitivity * 100)
     }
 }
 
@@ -130,7 +142,7 @@ struct Reel: Identifiable, Hashable {
     }
 
     var specText: String {
-        String(format: "기어비 %.1f · %.0fcm/회전 · 최대 드랙 %.1fkg", gearRatio, retrievePerTurn * 100, maxDrag)
+        String(format: "기어비 %.1f · %.0fcm/회전 · 최대 드랙 %.1fkg".localized, gearRatio, retrievePerTurn * 100, maxDrag)
     }
 }
 
@@ -157,7 +169,7 @@ struct Line: Identifiable, Equatable {
     }
 
     var specText: String {
-        String(format: "PE %.1f호 · %.1fkg", pe, strength)
+        String(format: "PE %.1f호 · %.1fkg".localized, pe, strength)
     }
 }
 

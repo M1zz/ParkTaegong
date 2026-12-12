@@ -44,13 +44,13 @@ struct HapticLabView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(String(format: "감도 %.3f", sensitivity))
+                        Text(String(format: "감도 %.3f".localized, sensitivity))
                             .font(.headline.monospacedDigit())
                         Slider(value: $sensitivity, in: 0...1)
                     }
                     Picker("릴 (드랙 소리)", selection: $reel) {
                         ForEach(GearCatalog.reels) { reel in
-                            Text(String(format: "%@ · 부드러움 %.2f", reel.name, reel.dragSmoothness)).tag(reel)
+                            Text(String(format: "%@ · 부드러움 %.2f".localized, reel.name, reel.dragSmoothness)).tag(reel)
                         }
                     }
                 } header: {
@@ -60,7 +60,7 @@ struct HapticLabView: View {
                 Section {
                     ForEach(Self.strengths, id: \.label) { item in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(String(format: "%@  %.2f", item.label, model.tuning[keyPath: item.path]))
+                            Text(String(format: "%@  %.2f", item.label.localized, model.tuning[keyPath: item.path]))
                                 .font(.caption.monospacedDigit())
                             Slider(value: Binding(get: { model.tuning[keyPath: item.path] },
                                                   set: { model.tuning[keyPath: item.path] = $0 }),
@@ -129,7 +129,7 @@ struct HapticLabView: View {
             model.playTuning(event, sensitivity: sensitivity, dragSmoothness: reel.dragSmoothness)
         } label: {
             VStack(alignment: .leading, spacing: 3) {
-                Text(label)
+                Text(label.localized)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                 if taps.isEmpty {
@@ -139,7 +139,7 @@ struct HapticLabView: View {
                 }
                 ForEach(taps.indices, id: \.self) { index in
                     let tap = taps[index]
-                    Text(String(format: "t %.2fs · 세기 %.3f · 날카로움 %.3f",
+                    Text(String(format: "t %.2fs · 세기 %.3f · 날카로움 %.3f".localized,
                                 tap.time, min(1, tap.intensity), min(1, max(0, tap.sharpness))))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)

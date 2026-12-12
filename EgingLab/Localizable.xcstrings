@@ -1,0 +1,796 @@
+{
+  "sourceLanguage": "ko",
+  "version": "1.0",
+  "strings": {
+    " · 래틀": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " · rattle"
+          }
+        }
+      }
+    },
+    "%.1f호 %@ · %.0fg · %.1f초/m%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%.1f %@ · %.0f g · %.1f s/m%@"
+          }
+        }
+      }
+    },
+    "%.2fm · %@ · 감도 %.0f": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.2f m · %@ · sensitivity %.0f"
+          }
+        }
+      }
+    },
+    "%@ %.1f호": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ PE %.1f"
+          }
+        }
+      }
+    },
+    "%@ · 부드러움 %.2f": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · smoothness %.2f"
+          }
+        }
+      }
+    },
+    "PE %.1f호": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PE %.1f"
+          }
+        }
+      }
+    },
+    "PE %.1f호 · %.1fkg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PE %.1f · %.1f kg"
+          }
+        }
+      }
+    },
+    "t %.2fs · 세기 %.3f · 날카로움 %.3f": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "t %.2fs · intensity %.3f · sharpness %.3f"
+          }
+        }
+      }
+    },
+    "가늘게 · 예민": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thinner · sensitive"
+          }
+        }
+      }
+    },
+    "가라앉는 줄의 떨림 · 바닥": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinking line · bottom"
+          }
+        }
+      }
+    },
+    "가볍게 · 느린 폴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter · slow fall"
+          }
+        }
+      }
+    },
+    "감도 %.3f": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitivity %.3f"
+          }
+        }
+      }
+    },
+    "감도 = 로드 감도 × 라인 감도": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitivity = rod × line"
+          }
+        }
+      }
+    },
+    "강하게": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong"
+          }
+        }
+      }
+    },
+    "건드림 · 입질": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch · bite"
+          }
+        }
+      }
+    },
+    "굵게 · 튼튼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thicker · tough"
+          }
+        }
+      }
+    },
+    "기본값": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "기어비 %.1f · %.0fcm/회전 · 최대 드랙 %.1fkg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gear ratio %.1f · %.0f cm/turn · max drag %.1f kg"
+          }
+        }
+      }
+    },
+    "내추럴 정어리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural sardine"
+          }
+        }
+      }
+    },
+    "너무 강하게 당겨 다리만 올라왔습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You pulled too hard. Only a tentacle came up."
+          }
+        }
+      }
+    },
+    "노멀": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "놓침": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lost"
+          }
+        }
+      }
+    },
+    "누르면 돌려 보고 튜닝할 수 있습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to spin and tune your gear"
+          }
+        }
+      }
+    },
+    "닫기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "드랙 노브": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag knob"
+          }
+        }
+      }
+    },
+    "드랙 소리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag sound"
+          }
+        }
+      }
+    },
+    "드랙 클릭": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag click"
+          }
+        }
+      }
+    },
+    "드랙 튜닝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag tuning"
+          }
+        }
+      }
+    },
+    "딥": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep"
+          }
+        }
+      }
+    },
+    "라인": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line"
+          }
+        }
+      }
+    },
+    "라인이 느슨해져 오징어가 빠졌습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The line went slack and the squid came off."
+          }
+        }
+      }
+    },
+    "라인이 전부 풀려나갔습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squid took all of your line."
+          }
+        }
+      }
+    },
+    "래틀 샤크리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rattle jerk"
+          }
+        }
+      }
+    },
+    "랜딩": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Landing"
+          }
+        }
+      }
+    },
+    "레귤러": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regular"
+          }
+        }
+      }
+    },
+    "로드": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rod"
+          }
+        }
+      }
+    },
+    "로드 × 라인 조합": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rod × line"
+          }
+        }
+      }
+    },
+    "리더 튜닝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leader tuning"
+          }
+        }
+      }
+    },
+    "릴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reel"
+          }
+        }
+      }
+    },
+    "릴 (드랙 소리)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reel (drag sound)"
+          }
+        }
+      }
+    },
+    "릴 톱니": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reel ratchet"
+          }
+        }
+      }
+    },
+    "릴 핸들": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reel handle"
+          }
+        }
+      }
+    },
+    "메모": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        }
+      }
+    },
+    "모두 1.0 으로 되돌리기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all to 1.0"
+          }
+        }
+      }
+    },
+    "무겁게 · 빠른 폴": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavier · fast fall"
+          }
+        }
+      }
+    },
+    "밑걸림으로 에기를 잃었습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snagged on the bottom. The egi is lost."
+          }
+        }
+      }
+    },
+    "바닥 착지": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bottom touch"
+          }
+        }
+      }
+    },
+    "부드럽게": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smooth"
+          }
+        }
+      }
+    },
+    "브라운 / 금테이프": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brown / gold tape"
+          }
+        }
+      }
+    },
+    "샤크리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jerk"
+          }
+        }
+      }
+    },
+    "샤크리 무게": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jerk weight"
+          }
+        }
+      }
+    },
+    "섈로우": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow"
+          }
+        }
+      }
+    },
+    "소리 크기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound volume"
+          }
+        }
+      }
+    },
+    "신호별 세기 (게임에 바로 반영, 저장됨)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength per signal (applies at once, saved)"
+          }
+        }
+      }
+    },
+    "싱커 튜닝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinker tuning"
+          }
+        }
+      }
+    },
+    "에기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egi"
+          }
+        }
+      }
+    },
+    "예민하게": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitive"
+          }
+        }
+      }
+    },
+    "오렌지 / 금테이프": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange / gold tape"
+          }
+        }
+      }
+    },
+    "오징어가 차고 나갈 때 당겨 줄이 끊어졌습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You pulled while the squid was running and the line broke."
+          }
+        }
+      }
+    },
+    "올리브 / 홍테이프": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olive / red tape"
+          }
+        }
+      }
+    },
+    "완료": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "이 감도에서는 손에 전달되지 않음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not felt at this sensitivity"
+          }
+        }
+      }
+    },
+    "이벤트 (눌러서 재생)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events (tap to play)"
+          }
+        }
+      }
+    },
+    "입질": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bite"
+          }
+        }
+      }
+    },
+    "입질 전 건드림": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch before bite"
+          }
+        }
+      }
+    },
+    "장비": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tackle"
+          }
+        }
+      }
+    },
+    "전체": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overall"
+          }
+        }
+      }
+    },
+    "조과": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catches"
+          }
+        }
+      }
+    },
+    "초릿대 튜닝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip tuning"
+          }
+        }
+      }
+    },
+    "캐스팅 (낚싯대 휨 · 줄 풀림)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast (rod load · line out)"
+          }
+        }
+      }
+    },
+    "클리어 케이무라": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear keimura"
+          }
+        }
+      }
+    },
+    "파이팅 당김": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fight pull"
+          }
+        }
+      }
+    },
+    "패스트": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast"
+          }
+        }
+      }
+    },
+    "퍼플 / 홍테이프": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purple / red tape"
+          }
+        }
+      }
+    },
+    "풀 야광": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full glow"
+          }
+        }
+      }
+    },
+    "핑크 / 무지개테이프": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pink / rainbow tape"
+          }
+        }
+      }
+    },
+    "햅틱 튜닝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haptic tuning"
+          }
+        }
+      }
+    },
+    "훅셋": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hookset"
+          }
+        }
+      }
+    },
+    "힘 있게": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powerful"
+          }
+        }
+      }
+    }
+  }
+}

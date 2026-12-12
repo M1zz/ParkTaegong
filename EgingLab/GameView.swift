@@ -14,6 +14,7 @@ struct GameView: View {
     @State private var showGear = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
+    @AppStorage("hour") private var hour = Light.dusk.rawValue
     @State private var showHapticLab = false
     @State private var showResult = false
     @State private var mountResult = false
@@ -28,6 +29,7 @@ struct GameView: View {
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
                     .onChanged { drag in
+                        guard sim.phase == .ready else { return }   // once the lure is out, the view stays put
                         let from = tiltAtTouch ?? viewTilt
                         tiltAtTouch = from
                         viewTilt = max(-1, min(1, from + drag.translation.height / 300))
@@ -71,12 +73,18 @@ struct GameView: View {
             }
         }
         .sheet(isPresented: $showGear) {
-            GearSheet(sim: sim)
+            GearSheet(sim: sim, log: model.log)
         }
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
         }
-        .onAppear { model.start() }
+        .onAppear {
+            sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
+            model.start()
+        }
+        .onChange(of: hour) { _, hour in
+            sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
+        }
         .onDisappear { model.stop() }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -92,6 +100,25 @@ struct GameView: View {
     /// Time of day and water color are not chosen here: they will come with the fishing spot (map).
     private var topBar: some View {
         HStack(spacing: 8) {
+            // The hour: tap to move from afternoon to dusk to night. The sky, the light, and the squid follow.
+            Button {
+                hour = (Light(rawValue: hour) ?? .dusk).next.rawValue
+            } label: {
+                let light = Light(rawValue: hour) ?? .dusk
+                HStack(spacing: 6) {
+                    Image(systemName: light.symbol)
+                        .font(.system(size: 17, weight: .semibold))
+                    Text(light.clock)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .frame(height: 44)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
+            }
+            .disabled(sim.phase != .ready)
+            .opacity(sim.phase == .ready ? 1 : 0.4)
             // Practice: look under the water.
             Button {
                 model.blindMode.toggle()
@@ -412,7 +439,7 @@ struct ResultCard: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
                 }
                 if let reason {
-                    Text(reason)
+                    Text(reason.localized)
                         .font(.subheadline.weight(.medium))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(0.9))

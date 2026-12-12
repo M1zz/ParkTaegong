@@ -33,6 +33,7 @@ final class GameLoop: NSObject {
 @Observable
 final class GameModel {
     let sim = EgingSimulation()
+    let log = CatchLog()
     /// Fishing by feel is the game: the camera stays above the water. Turning this off is practice
     /// mode, where the camera follows the lure under water.
     var blindMode = true
@@ -227,6 +228,7 @@ final class GameModel {
             sound.dragClick(smoothness: sim.reel.dragSmoothness)
         case .landed:
             // The squid breaks the surface: a deep crash of water with spray on top.
+            if case .landed(let record) = sim.phase { log.add(record, light: sim.light) }
             sinceLanding = 0
             sound.burst(gain: 0.9, seconds: 0.9, brightness: 0.06)
             sound.burst(gain: 0.45, seconds: 0.5, brightness: 0.5)

@@ -22,7 +22,7 @@ enum GearSlot: String, CaseIterable, Identifiable {
         case .egi: sim.egi.name
         case .rod: sim.rod.name
         case .reel: sim.reel.name
-        case .line: String(format: "PE %.1f호", sim.line.pe)
+        case .line: String(format: "PE %.1f호".localized, sim.line.pe)
         }
     }
 
@@ -37,12 +37,13 @@ enum GearSlot: String, CaseIterable, Identifiable {
 
     /// What the one tuning slider does, and what each end of it is.
     var tuning: (title: String, low: String, high: String) {
-        switch self {
+        let (title, low, high) = switch self {
         case .egi: ("싱커 튜닝", "가볍게 · 느린 폴", "무겁게 · 빠른 폴")
         case .rod: ("초릿대 튜닝", "힘 있게", "예민하게")
         case .reel: ("드랙 튜닝", "강하게", "부드럽게")
         case .line: ("리더 튜닝", "가늘게 · 예민", "굵게 · 튼튼")
         }
+        return (title.localized, low.localized, high.localized)
     }
 
     func tune(_ sim: EgingSimulation) -> Double {
@@ -133,7 +134,7 @@ struct GearDetailView: View {
     }
 
     private var title: String {
-        if case .egi = slot { return "\(sim.egi.name) · \(sim.egi.colorLabel)" }
+        if case .egi = slot { return "\(sim.egi.name) · \(sim.egi.colorLabel.localized)" }
         if case .line = slot { return "\(sim.line.name) \(slot.name(sim))" }
         return slot.name(sim)
     }

@@ -3,6 +3,7 @@ import SwiftUI
 /// Loadout picker. Every item maps to simulation parameters, so swapping gear changes how the game plays and feels.
 struct GearSheet: View {
     let sim: EgingSimulation
+    @Bindable var log: CatchLog
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -27,7 +28,7 @@ struct GearSheet: View {
                 }
                 Section("에기") {
                     ForEach(GearCatalog.egis) { egi in
-                        row(title: "\(egi.name) · \(egi.colorLabel)",
+                        row(title: "\(egi.name) · \(egi.colorLabel.localized)",
                             detail: egi.specText,
                             picture: .egi(egi),
                             selected: sim.egi.id == egi.id) {
@@ -52,7 +53,7 @@ struct GearSheet: View {
                 }
                 Section("라인") {
                     ForEach(GearCatalog.lines) { line in
-                        row(title: "\(line.name) \(String(format: "%.1f", line.pe))호",
+                        row(title: String(format: "%@ %.1f호".localized, line.name, line.pe),
                             detail: line.specText,
                             picture: .line(line),
                             selected: sim.line.id == line.id) {
@@ -60,17 +61,27 @@ struct GearSheet: View {
                         }
                     }
                 }
-                if !sim.catches.isEmpty {
+                if !log.entries.isEmpty {
+                    // Written by the game as each squid comes up; the note is the angler's.
                     Section("조과") {
-                        ForEach(sim.catches) { record in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(String(format: "%.2fkg", record.weightKg))
-                                    .font(.headline)
-                                Text(record.egiName)
+                        ForEach($log.entries) { $entry in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(String(format: "%.2f kg", entry.weightKg))
+                                        .font(.headline.monospacedDigit())
+                                    Spacer()
+                                    Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text("\(entry.egiName) · \(entry.hour)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
+                                TextField("메모", text: $entry.memo, axis: .vertical)
+                                    .font(.subheadline)
                             }
                         }
+                        .onDelete { log.entries.remove(atOffsets: $0) }
                     }
                 }
             }

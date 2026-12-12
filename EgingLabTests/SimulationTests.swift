@@ -342,11 +342,21 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(seconds > 0.7 && seconds < 2)
     }
 
-    @Test func sensitiveGearCarriesMoreOfASinkingLine() {
-        let dull = Feel.frame(sinking(rod: rods.first!, line: lines.first!), time: 0, tuning: FeelTuning())
-        let sharp = Feel.frame(sinking(rod: rods.last!, line: lines.last!), time: 0, tuning: FeelTuning())
+    @Test func sensitiveGearCarriesMoreOfASinkingLineHeldTight() {
+        // With the rod held up the line is tight to the falling lure, and its fall comes through.
+        let dullSim = sinking(rod: rods.first!, line: lines.first!), sharpSim = sinking(rod: rods.last!, line: lines.last!)
+        dullSim.rodRaise = 1
+        sharpSim.rodRaise = 1
+        let dull = Feel.frame(dullSim, time: 0, tuning: FeelTuning())
+        let sharp = Feel.frame(sharpSim, time: 0, tuning: FeelTuning())
         #expect(dull.weight.intensity > 0)
         #expect(sharp.weight.intensity > dull.weight.intensity)
+    }
+
+    @Test func lureFallingOnASlackLineIsNotFelt() {
+        let sim = sinking(rod: rods.last!, line: lines.last!)
+        sim.rodRaise = 0
+        #expect(Feel.frame(sim, time: 0, tuning: FeelTuning()).weight.intensity == 0)
     }
 
     @Test func lureOnTheBottomIsADeadLine() {

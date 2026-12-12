@@ -72,9 +72,10 @@ enum Feel {
                 let ripple = 0.05 * sin(2 * Double.pi * turns * time)
                 frame.weight = Channel(intensity: tuning.reel * (0.05 + 0.035 * turns + ripple), sharpness: 0.35)
             } else {
-                // A sinking lure keeps the line faintly alive; only sensitive gear carries it.
+                // A lure falling on a slack line sends nothing up it. Only with the rod held up, the line
+                // tight to the lure, does its fall come through, faintly, and only on sensitive gear.
                 let flutter = 0.07 + 0.04 * sin(2 * Double.pi * 1.7 * time) + 0.03 * sin(2 * Double.pi * 4.1 * time + 1)
-                frame.weight = Channel(intensity: tuning.line * feel * flutter * (1 + 0.6 * raise) * (1 - give), sharpness: 0.55)
+                frame.weight = Channel(intensity: tuning.line * feel * flutter * 1.4 * raise * (1 - give), sharpness: 0.55)
             }
             // Lifting the rod drags the lure up through the water: heavy while you pull, gone when you stop.
             if lift > 0 {
