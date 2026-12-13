@@ -31,6 +31,7 @@ enum SimEvent {
     case bite
     case hookset
     case missed
+    case jet(force: Double)     // a hooked squid kicks off on a new jet; kg of pull reaching the hand
     case dragTick
     case snagFreed
     case landed
@@ -89,7 +90,8 @@ final class EgingSimulation {
     private(set) var tipLoad = 0.0      // 0...1, how much the rod tip is bent
     private(set) var tension = 0.0      // kg, during the fight
     private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
-    private(set) var strain = 0.0       // line load over what the squid's arms can take; past 1 they tear
+    /// How close something is to giving: the squid's arms tearing or the line parting, whichever is nearer. Past 1 it goes.
+    private(set) var strain = 0.0
     private(set) var egiVY = 0.0        // m/s, positive = sinking
     private(set) var squids: [Squid] = []
     private(set) var hooked: Squid?
@@ -111,7 +113,9 @@ final class EgingSimulation {
     private var stamina = 1.0
     private var slackTime = 0.0
     private var tearTime = 0.0
-    private var forceTime = 0.0     // seconds spent pulling against the squid's surges
+    private var snapTime = 0.0      // seconds the line has spent loaded past its strength
+    private var jetPeriod = 1.0     // seconds from this jet's kick to the next
+    private var jetPower = 1.0      // how hard this jet is, 0...1
     private var fightClock = 0.0
     private var payoutAccumulator = 0.0
 
@@ -474,11 +478,14 @@ final class EgingSimulation {
         hooked = squid
         surge = 0
         strain = 0
-        surgeClock = 0
         stamina = 1
         slackTime = 0
         tearTime = 0
-        forceTime = 0
+        snapTime = 0
+        // The hookset stops it short; it gathers itself for half a beat, then bolts.
+        jetPeriod = 1.1 + 0.5 * squid.wariness
+        jetPower = 0
+        surgeClock = 0.5 * jetPeriod
         fightClock = 0
         payoutAccumulator = 0
         tension = 0
@@ -496,11 +503,18 @@ final class EgingSimulation {
         surgeClock += dt
         stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
 
-        // Squid pull in jet pulses rather than a steady run.
-        let period = 1.1 + 0.5 * squid.wariness
-        let pulse = pow(max(0, sin(2 * Double.pi * surgeClock / period)), 3)
+        // Squid pull in jets, not a steady run: a kick, a glide that fades, a rest. No two are alike,
+        // so the next one has to be felt, not counted. A tired squid kicks less often.
+        if surgeClock >= jetPeriod {
+            surgeClock = 0
+            jetPeriod = (1.1 + 0.5 * squid.wariness) * random(in: 0.75...1.35) * (1.6 - 0.6 * stamina)
+            jetPower = random(in: 0.55...1)
+            emit(.jet(force: squid.weight * jetPower * stamina * (1 - max(0, -rodLift))))
+        }
+        let pulse = jetPower * Self.jetShape(surgeClock / jetPeriod)
         let cushion = rod.action == .regular ? 0.8 : 1.0
-        var raw = squid.weight * (0.25 + 1.5 * pulse * cushion) * stamina
+        let jet = squid.weight * 1.5 * pulse * cushion * stamina     // kg: the jet alone
+        var raw = squid.weight * 0.25 * stamina + jet
         if reeling { raw += 0.35 + 0.25 * squid.weight }
         // Lifting the rod pulls against the squid's whole weight. Dropping the tip gives line,
         // and the tension falls away to nothing.
@@ -555,16 +569,19 @@ final class EgingSimulation {
             return
         }
 
-        // Winding or heaving while the squid jets is pulling against its run: the line cannot take much
-        // of that. Hold through the surge, then pull when it eases.
-        let forcing = pulse > 0.35 && (reeling || lift > 0.3)
-        if forcing {
-            forceTime += dt
-            strain = max(strain, 0.95 + 0.05 * forceTime)
+        // Winding or heaving while the squid jets meets its run head-on, and that shock is on the line
+        // before the drag can slip. How hard it lands is the squid's own weight: a small one can be
+        // wound straight in, a big one has to be let run and pulled only as each jet fades.
+        let forcing = max(reeling ? min(1, handleTurnsPerSecond / 2.5) : 0, lift) * (1 - give)
+        let shock = jet * forcing * 2.6 * (1 - 0.3 * reel.dragSmoothness)
+        let lineLoad = (effective + shock) / line.strength
+        strain = max(strain, lineLoad)
+        if lineLoad > 1 {
+            snapTime += dt
         } else {
-            forceTime = max(0, forceTime - 0.15 * dt)
+            snapTime = max(0, snapTime - 0.5 * dt)
         }
-        if forceTime > 1 {
+        if snapTime > 0.12 {     // a line parts in an instant
             lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌습니다")
             return
         }
@@ -584,6 +601,14 @@ final class EgingSimulation {
             phase = .landed(record)
             emit(.landed)
         }
+    }
+
+    /// One jet, from kick to kick (0...1): a fast kick, a glide that fades, then rest while the mantle refills.
+    static func jetShape(_ phase: Double) -> Double {
+        let kick = 0.12, glide = 0.5
+        if phase < kick { return pow(sin(0.5 * Double.pi * phase / kick), 2) }
+        if phase < glide { return pow(cos(0.5 * Double.pi * (phase - kick) / (glide - kick)), 2) }
+        return 0
     }
 
     // MARK: Helpers

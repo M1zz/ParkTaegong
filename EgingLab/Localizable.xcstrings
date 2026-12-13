@@ -1,6 +1,5 @@
 {
   "sourceLanguage": "ko",
-  "version": "1.0",
   "strings": {
     " · 래틀": {
       "localizations": {
@@ -592,6 +591,36 @@
         }
       }
     },
+    "오징어가 참 (0.3kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squid kicks (0.3 kg)"
+          }
+        }
+      }
+    },
+    "오징어가 참 (1kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squid kicks (1 kg)"
+          }
+        }
+      }
+    },
+    "오징어가 참 (2kg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squid kicks (2 kg)"
+          }
+        }
+      }
+    },
     "올리브 / 홍테이프": {
       "localizations": {
         "en": {
@@ -792,5 +821,6 @@
         }
       }
     }
-  }
+  },
+  "version": "1.0"
 }

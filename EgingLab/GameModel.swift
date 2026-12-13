@@ -52,6 +52,7 @@ final class GameModel {
     @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
+    @ObservationIgnored private var handle = 0.0           // turns of the handle in all
     @ObservationIgnored private var bailOpen = false
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()
@@ -107,7 +108,6 @@ final class GameModel {
 
     // MARK: Frame update
 
-    @ObservationIgnored private var wasSurging = false
     @ObservationIgnored private var chargeNotch = 0
     @ObservationIgnored private var holdAt: Double?
     @ObservationIgnored private var fightTune = 0
@@ -120,7 +120,7 @@ final class GameModel {
 
         // The continuous feel of the line.
         sinceLanding += dt
-        let frame = Feel.frame(sim, time: clock, tuning: tuning, sinceLanding: sinceLanding)
+        let frame = Feel.frame(sim, time: clock, tuning: tuning, sinceLanding: sinceLanding, handle: handle)
         if case .landed = sim.phase, sinceLanding < 3 {
             // Water running off the squid, and a chime once it is yours.
             if Double.random(in: 0...1) < 14 * dt * exp(-sinceLanding) {
@@ -131,14 +131,20 @@ final class GameModel {
                 sound.tone(pitch: 1320, gain: 0.2, seconds: 0.9)
             }
         }
-        // Each jet of a hooked squid starts with a thud, harder the bigger it is.
-        let surging = sim.phase == .fight && sim.surge > 0.3
-        if surging && !wasSurging {
-            let size = sim.hooked?.weight ?? 0.5, slack = max(0, -sim.rodLift)   // a slack line carries nothing
-            haptics.play([HapticsEngine.Tap(time: 0, intensity: min(1, 0.4 + 0.6 * size) * (1 - slack) * tuning.fight * tuning.master,
-                                            sharpness: 0.25)])
+        if case .landed(let record) = sim.phase {
+            // The hand closes on it: its weight, all at once. Then the hooks come out of its arms one by one.
+            let heft = Feel.press(1.75 * record.weightKg), gain = tuning.fight * tuning.master
+            func passed(_ moment: Double) -> Bool { sinceLanding - dt < moment && sinceLanding >= moment }
+            if passed(Feel.Landing.grab + 0.45) {
+                haptics.play([HapticsEngine.Tap(time: 0, intensity: (0.3 + 0.7 * heft) * gain, sharpness: 0.15),
+                              HapticsEngine.Tap(time: 0.07, intensity: (0.2 + 0.5 * heft) * gain, sharpness: 0.05)])
+                sound.burst(gain: 0.15 + 0.2 * heft, seconds: 0.12, brightness: 0.15)
+            }
+            for (index, moment) in [-0.25, -0.1, 0.0].enumerated() where passed(Feel.Landing.unhook + moment) {
+                haptics.play([HapticsEngine.Tap(time: 0, intensity: (0.35 + 0.15 * Double(index)) * gain, sharpness: 0.9)])
+                sound.click(pitch: 2600 + 500 * Double(index), gain: 0.08, seconds: 0.02)
+            }
         }
-        wasSurging = surging
         // Drawing the rod back passes four notches, each higher and harder, so the hand knows how far it has gone.
         if sim.phase == .charging {
             let notch = Int(sim.castPower * 4 + 0.02)
@@ -182,10 +188,19 @@ final class GameModel {
     func crank(turns: Double) {
         guard turns > 0 else { return }
         crankPending += turns
+        handle += turns
         gearTurn += turns * 6
         if gearTurn >= 1 {
             gearTurn -= gearTurn.rounded(.down)
-            haptics.play(HapticRecipe.reelTick(tuning: tuning))
+            // The gears say what is on the line: light and crisp on an empty one, slow heavy knocks under a squid.
+            let load: Double
+            switch sim.phase {
+            case .fight: load = Feel.press(sim.tension)
+            case .bite: load = 0.3
+            case .inWater: load = 0.1
+            default: load = 0
+            }
+            haptics.play(HapticRecipe.reelTick(tuning: tuning, load: load))
             sound.reelClick()
         }
     }
@@ -220,10 +235,10 @@ final class GameModel {
             sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
             sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)
         case .jerk(let rattle):
-            sound.burst(gain: 0.2, seconds: 0.16, brightness: 0.8)
+            sound.swish(gain: 0.3, seconds: 0.3)
             if rattle { sound.click(pitch: 5200, gain: 0.08) }
         case .hookset:
-            sound.burst(gain: 0.3, seconds: 0.2, brightness: 0.7)
+            sound.swish(gain: 0.45, seconds: 0.35)
             // The quiet music gives way to something driving, and not the same one twice running.
             fightTune = SoundEngine.fightTunes.filter { $0 != fightTune }.randomElement() ?? 1
             calmTune = SoundEngine.calmTunes.filter { $0 != calmTune }.randomElement() ?? calmTune
@@ -239,7 +254,7 @@ final class GameModel {
             sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)
         case .lost:
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
-        case .bottomTouch, .touch, .bite, .missed, .snagFreed:
+        case .bottomTouch, .touch, .bite, .missed, .snagFreed, .jet:
             break   // under water: felt, not heard
         }
     }
@@ -263,8 +278,9 @@ enum HapticRecipe {
     }
 
     /// One tooth of the reel's gear passing.
-    static func reelTick(tuning: FeelTuning) -> [Tap] {
-        [Tap(time: 0, intensity: 0.18 * tuning.reel * tuning.master, sharpness: 0.9)]
+    /// `load` (0...1) is how much the line is holding: the tooth lands harder and duller the more there is.
+    static func reelTick(tuning: FeelTuning, load: Double = 0) -> [Tap] {
+        [Tap(time: 0, intensity: (0.16 + 0.45 * load) * tuning.reel * tuning.master, sharpness: 0.9 - 0.45 * load)]
     }
 
     /// The taps for an event, and which tuning strength scales them.
@@ -304,6 +320,12 @@ enum HapticRecipe {
                      Tap(time: 0.14, intensity: 0.5, sharpness: 0.1)], tuning.fight)
         case .missed:
             return ([Tap(time: 0, intensity: 0.3, sharpness: 0.1)], tuning.bite)
+        case .jet(let force):
+            // The squid kicks: a thud, and its weight behind it. A small one taps; a big one hits.
+            guard force > 0.03 else { return ([], 1) }
+            let heft = Feel.press(1.75 * force)
+            return ([Tap(time: 0, intensity: 0.1 + 0.9 * heft, sharpness: 0.3),
+                     Tap(time: 0.06, intensity: 0.75 * heft, sharpness: 0.08)], tuning.fight)
         case .dragTick:
             return ([Tap(time: 0, intensity: 0.4, sharpness: 0.55 + 0.45 * dragSmoothness)], tuning.drag)
         case .snagFreed:
@@ -334,7 +356,9 @@ extension GameModel {
         case "landed":
             // Close enough to come straight up, once the scene has had a moment to be built.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in
-                sim.startFight(with: Squid(x: 2.4, depth: 1, weight: 1.2, wariness: 0.5), at: 2.4)
+                // `-weight 0.3` lands a squid of another size.
+                let weight = UserDefaults.standard.double(forKey: "weight")
+                sim.startFight(with: Squid(x: 2.4, depth: 1, weight: weight > 0 ? weight : 1.2, wariness: 0.5), at: 2.4)
             }
         case "underwater":
             blindMode = false

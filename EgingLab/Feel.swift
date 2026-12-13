@@ -41,10 +41,23 @@ enum Feel {
         var texture = Channel()     // crisp: line running, arms tearing
     }
 
+    /// How heavy a load feels, 0...1. The hand tells a small weight from nothing far better than a big
+    /// one from a bigger one, so the curve is steep at first: 0.2 kg is already there, 3.5 kg is everything.
+    static func press(_ kg: Double) -> Double {
+        pow(min(1, max(0, kg) / 3.5), 0.6)
+    }
+
+    /// The landing, in seconds since the squid broke the surface: it swings from the rod, the hand
+    /// takes it, the lure is worked out of its arms, and it lies in the hand.
+    enum Landing {
+        static let grab = 2.3, unhook = 3.2, held = 3.5, end = 6.0
+    }
+
     /// The continuous feel of the line right now. `time` only drives the small flutters.
     /// `sinceLanding` is the time since a squid came out of the water, while it still hangs from the rod.
+    /// `handle` is how far the reel handle has turned in all, in turns: winding has a stroke to it.
     static func frame(_ sim: EgingSimulation, time: Double, tuning: FeelTuning,
-                      sinceLanding: Double = .infinity) -> Frame {
+                      sinceLanding: Double = .infinity, handle: Double = 0) -> Frame {
         let feel = sim.sensitivity
         var frame = Frame()
         // What the rod hand is doing: pulling loads the line, dropping the tip leaves it slack.
@@ -69,7 +82,7 @@ enum Feel {
             if sim.reeling {
                 // Water drag on the lure grows with how fast you wind.
                 let turns = sim.handleTurnsPerSecond
-                let ripple = 0.05 * sin(2 * Double.pi * turns * time)
+                let ripple = 0.05 * sin(2 * Double.pi * handle)
                 frame.weight = Channel(intensity: tuning.reel * (0.05 + 0.035 * turns + ripple), sharpness: 0.35)
             } else {
                 // A lure falling on a slack line sends nothing up it. Only with the rod held up, the line
@@ -95,24 +108,41 @@ enum Feel {
             frame.weight = Channel(intensity: (held + tuning.bite * lift * 0.4) * (1 - give), sharpness: 0.1)
 
         case .fight:
-            // Each jet of the squid is a heavy surge; between them the line eases.
-            // The drag caps the tension, so the squid's own size has to come through in the surge:
-            // a big one hits the top of what the phone can do.
-            let size = min(1.5, sim.hooked?.weight ?? 0.5)
-            frame.weight = Channel(intensity: tuning.fight * min(1, 0.12 + 0.6 * sim.tension
-                                                                  + (0.35 * sim.surge + 0.3 * lift + 0.1 * raise) * size * (1 - give)),
-                                   sharpness: 0.12 + 0.25 * sim.surge + 0.15 * lift)   // the blank creaks as it loads
-            // Close to tearing the arms, the pull turns gritty.
-            if sim.strain > 0.85 {
-                let grit = 0.5 + 0.5 * sin(2 * Double.pi * 23 * time)
-                frame.texture = Channel(intensity: tuning.fight * min(0.6, (sim.strain - 0.85) * 3) * grit, sharpness: 1)
+            // Three things come up the line, and each has its own voice so the hand can tell them apart.
+            let weight = sim.hooked?.weight ?? 0.5
+            // What the line is holding: a low, steady pressure.
+            let hold = 0.06 + 0.5 * press(sim.tension)
+            // The squid: each jet a dull, heavy surge that trembles as its mantle pumps. The drag caps
+            // the tension, so its size has to come through here: a big one fills the hand.
+            let tremble = 0.8 + 0.2 * sin(2 * Double.pi * 7 * time)
+            let jet = 0.45 * sim.surge * press(1.75 * weight) * tremble
+            // Your own pull on the rod: smooth, with no life in it, heavier the bigger the squid.
+            let pull = (0.28 * lift + 0.08 * raise) * press(0.5 + weight)
+            // Your own winding: the handle's stroke comes round once a turn, harder under load.
+            let wind = sim.reeling ? tuning.reel * 0.07 * (0.3 + press(sim.tension)) * (0.5 + 0.5 * sin(2 * Double.pi * handle)) : 0
+            frame.weight = Channel(intensity: tuning.fight * min(1, hold + jet + pull + wind) * (1 - give),
+                                   // The squid's surge is a thud; the blank creaks as you load it.
+                                   sharpness: max(0, min(1, 0.2 - 0.12 * sim.surge + 0.3 * lift)))
+            // Something is close to giving, arms or line: the pull turns gritty, then harsh.
+            if sim.strain > 0.65 {
+                let near = min(1, (sim.strain - 0.65) / 0.35)
+                let grit = 0.5 + 0.5 * sin(2 * Double.pi * (sim.strain > 0.85 ? 23 : 11) * time)
+                frame.texture = Channel(intensity: tuning.fight * (0.05 + 0.6 * near * near) * grit, sharpness: 0.7 + 0.3 * near)
             }
 
-        case .landed:
-            // Out of the water its full weight is on the rod, kicking as it pumps its mantle.
-            if sinceLanding < 3 {
+        case .landed(let record):
+            let heft = 0.3 + 0.7 * press(1.75 * record.weightKg)
+            if sinceLanding < Landing.grab {
+                // Out of the water its full weight is on the rod, kicking as it pumps its mantle.
                 let kick = 0.6 + 0.4 * sin(2 * Double.pi * 5 * sinceLanding)
-                frame.weight = Channel(intensity: tuning.fight * exp(-0.45 * sinceLanding) * kick, sharpness: 0.15)
+                frame.weight = Channel(intensity: tuning.fight * heft * exp(-0.45 * sinceLanding) * kick, sharpness: 0.15)
+            } else if sinceLanding < Landing.end {
+                // In the hand: it squirms while the hooks come out, then lies there, pumping slowly.
+                let held = sinceLanding - Landing.grab
+                let squirm = sinceLanding < Landing.held ? 0.5 + 0.5 * sin(2 * Double.pi * 9 * held) : 0
+                let breath = pow(max(0, sin(2 * Double.pi * 1.6 * held)), 2)
+                let fade = min(1, (Landing.end - sinceLanding) / 1.0)
+                frame.weight = Channel(intensity: tuning.fight * heft * (0.18 + 0.3 * squirm + 0.35 * breath) * fade, sharpness: 0.1)
             }
 
         case .ready, .lost:

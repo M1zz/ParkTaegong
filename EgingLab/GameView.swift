@@ -69,7 +69,8 @@ struct GameView: View {
                 Task {
                     try? await Task.sleep(for: .seconds(1.2))
                     if case .landed = sim.phase { mountResult = true }
-                    try? await Task.sleep(for: .seconds(2.0))
+                    // The hand takes it and the lure comes out first.
+                    try? await Task.sleep(for: .seconds(Feel.Landing.end - 0.6 - 1.2))
                     if case .landed = sim.phase { withAnimation(.easeOut(duration: 0.4)) { showResult = true } }
                 }
             case .lost: mountResult = true; showResult = true

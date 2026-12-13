@@ -227,11 +227,13 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     private let roughReel = GearCatalog.reels.first { $0.id == "current-2500s" }!
 
     /// Hooks a squid of the given weight at 30 m and plays the fight with a fixed reeling plan.
-    private func fight(weight: Double, drag: Double, reel: Reel,
-                       reeling: (Double, EgingSimulation) -> Bool, limit: Double = 180) -> Phase {
-        let angler = Angler(seed: 11)
+    private func fight(weight: Double, drag: Double, reel: Reel, line: Line = GearCatalog.lines[1], rodLift: Double = 0,
+                       seed: UInt64 = 11, reeling: (Double, EgingSimulation) -> Bool, limit: Double = 180) -> Phase {
+        let angler = Angler(seed: seed)
         angler.sim.reel = reel
+        angler.sim.line = line
         angler.sim.drag = drag
+        angler.sim.rodLift = rodLift
         let squid = Squid(x: 30, depth: 3, weight: weight, wariness: 0.25 + 0.3 * weight / 2)
         angler.sim.startFight(with: squid, at: 30)
         let start = angler.time
@@ -252,9 +254,69 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         if case .landed = phase {} else { Issue.record("expected landed, got \(phase)") }
     }
 
-    @Test func windingThroughTheSurgesBreaksTheLine() {
-        let phase = fight(weight: 0.8, drag: 0.8, reel: roughReel) { _, _ in true }
-        #expect(lostReason(phase)?.contains("끊어") == true, "got \(phase)")
+    private func isLanded(_ phase: Phase) -> Bool {
+        if case .landed = phase { return true }
+        return false
+    }
+
+    /// Whether the line parts is a matter of the squid's weight: a small one has not the mass to break it.
+    @Test func smallSquidIsWoundStraightInThroughItsSurges() {
+        for seed in 1...8 {
+            let phase = fight(weight: 0.5, drag: 0.8, reel: roughReel, seed: UInt64(seed)) { _, _ in true }
+            #expect(isLanded(phase), "seed \(seed): \(phase)")
+        }
+    }
+
+    @Test func bigSquidWoundThroughItsSurgesBreaksTheLine() {
+        for seed in 1...8 {
+            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { _, _ in true }
+            #expect(lostReason(phase)?.contains("끊어") == true, "seed \(seed): \(phase)")
+        }
+    }
+
+    @Test func bigSquidLandsWhenWoundBetweenItsSurges() {
+        for seed in 1...8 {
+            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { _, sim in sim.surge < 0.1 }
+            #expect(isLanded(phase), "seed \(seed): \(phase)")
+        }
+    }
+
+    /// The heaviest squid a line stands when wound straight through every surge. Thicker line stands more.
+    @Test func thickerLineForgivesABiggerSquid() {
+        func heaviest(_ line: Line) -> Double {
+            var best = 0.0
+            for weight in stride(from: 0.2, through: 2.0, by: 0.1) {
+                let drag = max(0.8, 0.5 + 0.5 * weight)
+                let phase = fight(weight: weight, drag: drag, reel: roughReel, line: line) { _, _ in true }
+                if lostReason(phase)?.contains("끊어") == true { break }
+                best = weight
+            }
+            return best
+        }
+        let limits = GearCatalog.lines.map(heaviest)
+        print("heaviest squid wound straight in, by line: \(limits)")
+        #expect(limits[0] >= 0.7)                    // the thinnest line still takes the common squid
+        #expect(limits[0] < limits[1] && limits[1] < limits[2])
+        #expect(limits[1] < 1.8)                     // and the usual one does not take the big ones
+    }
+
+    /// Every jet starts with a kick the hand is told about, sized by the squid.
+    @Test func jetsAreAnnouncedAndSizedByWeight() {
+        func kicks(_ weight: Double) -> [Double] {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+            var forces: [Double] = []
+            sim.onEvent = { if case .jet(let force) = $0 { forces.append(force) } }
+            sim.drag = 1.5
+            sim.rodRaise = 1     // held high: tight without pulling
+            sim.startFight(with: Squid(x: 30, depth: 3, weight: weight, wariness: 0.5), at: 30)
+            for _ in 0..<600 where sim.phase == .fight { sim.step(1.0 / 60) }
+            return forces
+        }
+        let small = kicks(0.3), big = kicks(1.5)
+        #expect(small.count >= 4 && big.count >= 4)
+        #expect(big.max()! > small.max()! * 3)
+        let tap = { (force: Double) in HapticRecipe.taps(for: .jet(force: force), sensitivity: 0.8, dragSmoothness: 0.6)[0].intensity }
+        #expect(tap(1.5) > tap(0.3) * 1.8)
     }
 
     @Test func smallSquidLostToSlackWhenReelingStops() {
@@ -267,8 +329,8 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         if case .landed = phase { Issue.record("landed a 2kg squid at 0.3kg drag") }
     }
 
-    @Test func largeSquidTearsAtMaxDragOnRoughReel() {
-        let phase = fight(weight: 2.0, drag: roughReel.maxDrag, reel: roughReel) { _, _ in true }
+    @Test func smallSquidTearsWhenHeavedOnATightDrag() {
+        let phase = fight(weight: 0.4, drag: roughReel.maxDrag, reel: roughReel, rodLift: 1) { _, _ in true }
         #expect(lostReason(phase)?.contains("다리") == true, "got \(phase)")
     }
 }
@@ -379,6 +441,49 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
             peak = max(peak, Feel.frame(sim, time: 0, tuning: FeelTuning()).weight.intensity)
         }
         #expect(peak > before * 3)
+    }
+
+    /// The three pulls have to be told apart: the squid's is dull, your own on the rod is crisp, and the
+    /// reel's teeth land harder under load.
+    @Test func squidRodAndReelEachFeelDifferent() {
+        func fighting(weight: Double) -> EgingSimulation {
+            let sim = sinking(rod: rods.last!, line: lines.last!)
+            sim.drag = 1.5
+            sim.startFight(with: Squid(x: 20, depth: 3, weight: weight, wariness: 0.5), at: 20)
+            return sim
+        }
+        func peak(_ sim: EgingSimulation, seconds: Double = 2) -> Feel.Frame {
+            var best = Feel.Frame()
+            for _ in 0..<Int(seconds * 60) {
+                sim.step(1.0 / 60)
+                let frame = Feel.frame(sim, time: 0, tuning: FeelTuning())
+                if frame.weight.intensity > best.weight.intensity { best = frame }
+            }
+            return best
+        }
+        // A big squid's first jet is far heavier in the hand than a small one's.
+        let small = peak(fighting(weight: 0.3)), big = peak(fighting(weight: 1.6))
+        #expect(big.weight.intensity > small.weight.intensity * 1.6)
+        #expect(small.weight.intensity > 0.15)       // but the small one is plainly there
+        // Lifting the rod is crisper than the squid's own surge.
+        let lifted = fighting(weight: 0.8)
+        lifted.rodLift = 0.9
+        #expect(peak(lifted, seconds: 0.1).weight.sharpness > big.weight.sharpness + 0.15)
+        // Gear teeth: heavier and duller under load.
+        let free = HapticRecipe.reelTick(tuning: FeelTuning(), load: 0)[0], loaded = HapticRecipe.reelTick(tuning: FeelTuning(), load: 0.8)[0]
+        #expect(loaded.intensity > free.intensity * 2 && loaded.sharpness < free.sharpness - 0.2)
+    }
+
+    @Test func landedSquidWeighsInTheHandByItsSize() {
+        func held(_ weight: Double) -> Double {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 7))
+            sim.startFight(with: Squid(x: 2.4, depth: 1, weight: weight, wariness: 0.5), at: 2.4)
+            sim.step(1.0 / 60)
+            guard case .landed = sim.phase else { return -1 }
+            return Feel.frame(sim, time: 0, tuning: FeelTuning(), sinceLanding: 0.05).weight.intensity
+        }
+        #expect(held(0.3) > 0.1)
+        #expect(held(1.8) > held(0.3) * 1.8)
     }
 
     @Test func tuningAtZeroSilencesEverything() {

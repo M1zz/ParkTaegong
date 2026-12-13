@@ -69,6 +69,9 @@ final class FishingRenderer {
     private var trophy: SquidState?
     private var lastHooked: UUID?
     private var landingClock = 0.0
+    private var landingReal = 0.0       // the same moment in real seconds: the first instant of `landingClock` runs slow
+    private let hand = Entity()         // the angler's hand, which takes the squid off the lure
+    private var held = SIMD3<Float>.zero
     private var breach = SIMD3<Float>.zero
     private var spray: [(entity: ModelEntity, velocity: SIMD3<Float>)] = []
     private var wasFlying = false
@@ -326,7 +329,12 @@ final class FishingRenderer {
         rodAngle += rodSwing * step
         let loaded = sim.phase == .bite || sim.phase == .fight
         var load = loaded ? Float(sim.tipLoad) : 0
-        if trophy != nil { load = 0.35 + 0.5 * Float(exp(-1.5 * landingClock) * abs(cos(3 * landingClock))) }
+        if trophy != nil, case .landed(let record) = sim.phase {
+            // The rod bows to what hangs from it, until the hand takes the weight.
+            let heft = Float(0.35 + 0.65 * Feel.press(1.75 * record.weightKg))
+            let carried = Float(min(1, max(0, 1 - (landingReal - Feel.Landing.grab) / 0.45)))
+            load = heft * carried * (0.4 + 0.55 * Float(exp(-1.5 * landingClock) * abs(cos(3 * landingClock))))
+        }
         let shape = rodShape(load: load)
         rodTip = shape.tip
         try? rod.model?.mesh.replace(with: MeshResource.Contents(shape.mesh))
@@ -360,6 +368,8 @@ final class FishingRenderer {
             trophy?.actor.root.removeFromParent()
             trophy = nil
             landingClock = 0
+            landingReal = 0
+            hand.isEnabled = false
             for drop in spray { drop.entity.isEnabled = false }
             return nil
         }
@@ -371,6 +381,7 @@ final class FishingRenderer {
                 trophy = SquidState(actor: actor, seed: 0.3)
                 anchor.addChild(actor.root)
             }
+            if let trophy { buildHand(around: trophy.actor) }
             breach = [Float(sim.egiX), 0, 0]
             splashClock = 0
             splashSize = 1.5      // a low patch of foam spreading out; the spray does the rest
@@ -387,6 +398,7 @@ final class FishingRenderer {
         // The first instant runs slow: the water hangs in the air.
         let step = dt * (landingClock < 0.22 ? 0.3 : 1)
         landingClock += step
+        landingReal += dt
         let t = landingClock
 
         for i in spray.indices where spray[i].entity.isEnabled {
@@ -399,26 +411,108 @@ final class FishingRenderer {
             if spray[i].entity.position.y < 0 { spray[i].entity.isEnabled = false }
         }
 
-        // Up out of the water, then swinging under the rod tip like the weight it is.
-        let swing = Float(0.75 * exp(-1.1 * t) * cos(3 * t))
+        // Up out of the water, then swinging under the rod tip like the weight it is. A heavy one swings slower.
+        let shape = trophy.actor.mesh.shape, scale = trophy.actor.root.scale.x
+        let swing = Float(0.75 * exp(-1.1 * t) * cos(3 * t / Double(scale).squareRoot()))
         let hanging = rodTip + 1.45 * SIMD3(sin(swing), -cos(swing), 0)
         let rise = Float(min(1, t / 0.55))
-        let lure = simd_mix(breach - SIMD3(0, 0.4, 0), hanging, SIMD3(repeating: rise * rise * (3 - 2 * rise)))
+        var lure = simd_mix(breach - SIMD3(0, 0.4, 0), hanging, SIMD3(repeating: rise * rise * (3 - 2 * rise)))
+
+        // Then the hand: it takes the squid by the mantle and brings it up in front of the eyes, where
+        // there is no mistaking how big it is. The lure is worked out of its arms and swings away.
+        func eased(from start: Double, over seconds: Double) -> Float {
+            let u = Float(min(1, max(0, (landingReal - start) / seconds)))
+            return u * u * (3 - 2 * u)
+        }
+        let taken = eased(from: Feel.Landing.grab, over: 0.6)          // drawn in to the hand
+        let free = eased(from: Feel.Landing.unhook, over: 0.35)        // the lure out of its arms
+        let shown = eased(from: Feel.Landing.held, over: 0.7)          // turned to be looked at
+        let toArms = Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
+        let toGrip = Float(shape.mantle.len * 0.5) * scale
+        // A big one is held a little farther off, so all of it is seen.
+        let showing = Self.anglerEye + SIMD3(1.1 + 0.5 * max(0, scale - 1) - 0.1 * shown, -0.3, 0.02)
+        let upright = simd_normalize(SIMD3<Float>(0.1 * shown, 1, -0.3 * shown))    // arms up, then leaning to be seen
+        let hooked = simd_mix(lure, showing + upright * (toGrip + toArms), SIMD3(repeating: taken))
+        // Out it comes: a twist, then up and away on the line.
+        let away = simd_mix(hooked, rodTip - SIMD3(0, 0.45, 0), SIMD3(repeating: free))
+        let worked = eased(from: Feel.Landing.unhook - 0.4, over: 0.4) * (1 - free)
+        lure = away + SIMD3(0, 0.012, 0.01) * worked * sin(Float(landingReal) * 34)
 
         // Arms up on the lure, mantle hanging, thrashing and pumping water until it tires.
-        let thrash = Float(exp(-0.5 * t) * sin(9 * t)) * 0.25
-        trophy.forward = simd_normalize(rodTip - lure + SIMD3(thrash, 0, thrash * 0.6))
-        let shape = trophy.actor.mesh.shape, scale = trophy.actor.root.scale.x
-        trophy.position = lure - trophy.forward * Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
+        let thrash = Float(exp(-0.5 * t) * sin(9 * t)) * 0.25 * (1 - 0.8 * taken)
+        let pulled = simd_normalize(rodTip - hooked + SIMD3(thrash, 0, thrash * 0.6))
+        trophy.forward = simd_normalize(simd_mix(pulled, upright + SIMD3(thrash, 0, thrash * 0.6), SIMD3(repeating: taken)))
+        trophy.position = hooked - trophy.forward * toArms
+        held = trophy.position - trophy.forward * toGrip
         trophy.placed = true
         var manner = Manner.hooked
-        manner.armSpread = 0.75
+        manner.armSpread = 0.75 - 0.5 * Double(free)                  // nothing left to hold on to
+        manner.armCurl = -0.8 + 0.6 * Double(free)
+        manner.armWave = 0.1 + 0.25 * Double(free)
         manner.breathAmp = 0.03 + 0.05 * exp(-0.4 * t)
         manner.flush = 0.5 + 0.5 * sin(4 * t)       // angry: flashing dark
         trophy.manner.ease(toward: manner, min(1, 8 * dt))
         trophy.actor.root.isEnabled = true
         draw(trophy, up: [-1, 0, 0], dt: dt)   // its back to the angler
+
+        // The hand comes up from below and behind, and closes round the mantle.
+        let reach = eased(from: Feel.Landing.grab, over: 0.45)
+        hand.isEnabled = reach > 0
+        hand.position = held + SIMD3(0.12, -0.6, 0.3) * (1 - reach)
+        // The hand's own axes: x away from the eye, y along the squid toward its arms, z to the right.
+        hand.orientation = trophy.actor.root.orientation
+            * simd_quatf(simd_float3x3(SIMD3(0, -1, 0), SIMD3(0, 0, 1), SIMD3(-1, 0, 0)))
         return lure
+    }
+
+    /// A right hand shaped to hold this squid: the palm under its belly, fingers round one side and the
+    /// thumb round the other, the forearm leading down out of the picture. Sized as a hand is, whatever
+    /// the squid: next to it a small squid is small and a big one is more than a handful.
+    private func buildHand(around actor: SquidActor) {
+        for child in Array(hand.children) { child.removeFromParent() }
+        if hand.parent == nil { anchor.addChild(hand) }
+        hand.isEnabled = false
+        let scale = Double(actor.root.scale.x), mantle = actor.mesh.shape.mantle
+        let wide = (mantle.w.max() ?? 0.045) * scale, deep = (mantle.top.max() ?? 0.036) * scale
+        // A point on the squid's side, `pad` out from it. The angle runs from the right (0) round the
+        // far side (a quarter turn back) to the left and on to the near side.
+        func around(_ angle: Double, _ y: Double, pad: Double) -> SIMD3<Double> {
+            SIMD3(sin(angle) * (deep + pad), y, cos(angle) * (wide + pad))
+        }
+        func digit(from start: Double, length: Double, y0: Double, y1: Double, thick: Double, turn: Double) -> MeshGeometry {
+            let count = 12, sweep = length / (0.5 * (wide + deep) + thick)
+            let points = (0..<count).map { i -> SIMD3<Double> in
+                let u = Double(i) / Double(count - 1)
+                return around(start + turn * sweep * u, y0 + (y1 - y0) * u, pad: thick * 0.9)
+            }
+            return MeshGeometry.tube(points, sides: 8, radius: { i in
+                let u = Double(i) / Double(count - 1)
+                return thick * (1 - 0.2 * u) * (i == count - 1 ? 0.05 : (i == count - 2 ? 0.8 : 1))      // a closed, rounded tip
+            }, toward: SIMD3(0, 1, 0))
+        }
+        let far = 0.5 * Double.pi
+        var skin: [MeshGeometry] = []
+        // The palm, cupped under the belly.
+        let palm = (0..<9).map { i in around(far - 0.75 + 1.5 * Double(i) / 8, -0.012, pad: 0.012) }
+        skin.append(MeshGeometry.tube(palm, sides: 10, radius: { i in i == 0 || i == 8 ? 0.034 : 0.047 }, flatten: 0.3,
+                                      toward: SIMD3(1, 0, 0)))
+        // Four fingers round the left side and over the back; the thumb round the right.
+        for (index, length) in [0.074, 0.084, 0.08, 0.064].enumerated() {
+            let y = 0.026 - 0.024 * Double(index)
+            skin.append(digit(from: far + 0.7, length: length, y0: y, y1: y + 0.004, thick: 0.0088, turn: 1))
+        }
+        skin.append(digit(from: far - 0.7, length: 0.062, y0: 0.0, y1: 0.036, thick: 0.0105, turn: -1))
+        // Wrist and forearm, down and back toward the body, and the cuff of a jacket.
+        let root = around(far, -0.04, pad: 0.02), toward = simd_normalize(SIMD3<Double>(-0.3, -0.85, 0.42))
+        let arm = (0..<7).map { i in root + toward * (0.09 * Double(i)) }
+        skin.append(MeshGeometry.tube(arm, sides: 10, radius: { i in i == 0 ? 0.03 : 0.029 + 0.003 * Double(i) }, flatten: 0.8,
+                                      toward: SIMD3(1, 0, 0)))
+        let cuff = MeshGeometry.tube(Array(arm[2...]), sides: 10, radius: { i in 0.04 + 0.004 * Double(i) }, flatten: 0.85,
+                                     toward: SIMD3(1, 0, 0))
+        hand.addChild(ModelEntity(MeshGeometry.merged(skin), material: GameAssets.material(
+            tint: UIColor(red: 0.86, green: 0.66, blue: 0.54, alpha: 1), roughness: 0.6)))
+        hand.addChild(ModelEntity(cuff, material: GameAssets.material(
+            tint: UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1), roughness: 0.85)))
     }
 
     /// A vertical strip of sky color, as a texture.
@@ -612,7 +706,10 @@ final class FishingRenderer {
         case .charging: gazeTarget = [20, 2.5, 0]
         case .flying: gazeTarget = egiPosition * SIMD3(1, 0.35, 1)   // follow it out, but keep the sea in view
         case .inWater, .bite, .fight: gazeTarget = [min(25, max(6, Float(sim.egiX) * 0.7)), 0, 0]
-        case .landed where trophy != nil: gazeTarget = (trophy?.position ?? egiPosition) + SIMD3(0, 0.12, 0)
+        case .landed where trophy != nil:
+            // The squid on the line, and then the whole of it in the hand.
+            let whole = ((trophy?.position ?? egiPosition) + held) / 2
+            gazeTarget = landingReal < Feel.Landing.grab ? (trophy?.position ?? egiPosition) + SIMD3(0, 0.12, 0) : whole
         default: gazeTarget = [20, 0.8, 0]
         }
         gaze += (gazeTarget - gaze) * ease(trophy == nil ? 4 : 10)
@@ -630,7 +727,8 @@ final class FishingRenderer {
             fieldOfView -= 18 * punch * (1 - blend.x)
         }
         // Above the water the angler may hold their head higher or lower.
-        camera.look(at: simd_mix(gaze + SIMD3(0, 6 * tilt, 0), underGaze, blend), from: eye, relativeTo: nil)
+        // But a squid on the line is looked at, wherever the head was.
+        camera.look(at: simd_mix(gaze + SIMD3(0, trophy == nil ? 6 * tilt : 0, 0), underGaze, blend), from: eye, relativeTo: nil)
         camera.camera.fieldOfViewInDegrees = fieldOfView
 
         let under = eye.y < 0

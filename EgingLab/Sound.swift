@@ -320,6 +320,12 @@ final class SoundEngine {
         add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: Float(brightness)))
     }
 
+    /// A rod cutting the air: soft noise that swells in and dies away. Nothing sharp in it, no front edge.
+    func swish(gain: Double, seconds: Double) {
+        add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: 0.3,
+                  attack: 1 / (0.045 * sampleRate)))
+    }
+
     private func add(_ voice: Voice) {
         lock.withLock { pending in
             if pending.count < 32 { pending.append(voice) }
