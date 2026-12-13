@@ -4,11 +4,11 @@ name: EgingLab
 options:
   bundleIdPrefix: com.leeo
   developmentLanguage: ko
+  deploymentTarget:
+    iOS: "18.0"
 configFiles:
   Debug: Config/Version.xcconfig
   Release: Config/Version.xcconfig
-  deploymentTarget:
-    iOS: "18.0"
 settings:
   base:
     DEVELOPMENT_TEAM: QGAQ3AY3R3
