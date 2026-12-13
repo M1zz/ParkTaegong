@@ -477,45 +477,74 @@ final class FishingRenderer {
         return lure
     }
 
-    /// Two hands, each pinching what it holds at its own origin: fingers down to a point, thumb against
-    /// them, the forearm leading up and away (+y) into a jacket cuff. z is the back of the hand.
+    /// Two hands, each pinching what it holds at its own origin: forefinger and middle finger down onto
+    /// the thumb, the other two curled in behind, the forearm leading up and away (+y) into a jacket
+    /// sleeve. z is the back of the hand. Measured from a real hand: 19 cm from wrist to fingertip.
     private func buildHands() {
         guard lureHand.children.isEmpty else { return }
-        func digit(_ points: [SIMD3<Double>], thick: Double) -> MeshGeometry {
-            // A smooth run through the joints.
-            let count = 10
+        let skinTone = GameAssets.material(tint: UIColor(red: 0.84, green: 0.62, blue: 0.5, alpha: 1), roughness: 0.55)
+        let nailTone = GameAssets.material(tint: UIColor(red: 0.93, green: 0.78, blue: 0.72, alpha: 1), roughness: 0.25)
+        let sleeve = GameAssets.material(tint: UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1), roughness: 0.85)
+
+        /// A finger through its joints, base first: thick at the knuckles, a rounded tip.
+        func digit(_ joints: [SIMD3<Double>], thick: Double) -> MeshGeometry {
+            let per = 6, count = (joints.count - 1) * per + 1
             let path = (0..<count).map { i -> SIMD3<Double> in
-                let u = Double(i) / Double(count - 1) * Double(points.count - 1), k = min(points.count - 2, Int(u)), f = u - Double(k)
-                return points[k] + (points[k + 1] - points[k]) * f
+                let k = min(joints.count - 2, i / per), f = Double(i - k * per) / Double(per)
+                // Eased through each joint so the finger bends, not kinks.
+                let before = joints[max(0, k - 1)], after = joints[min(joints.count - 1, k + 2)]
+                let a = joints[k], b = joints[k + 1]
+                let f2 = f * f, f3 = f2 * f
+                let p0 = (b - before) * 0.5 * (f3 - 2 * f2 + f), p1 = (after - a) * 0.5 * (f3 - f2)
+                return a * (2 * f3 - 3 * f2 + 1) + b * (3 * f2 - 2 * f3) + p0 + p1
             }
-            return MeshGeometry.tube(path, sides: 8, radius: { i in
-                thick * (0.8 + 0.2 * Double(i) / Double(count - 1)) * (i == 0 ? 0.05 : (i == 1 ? 0.8 : 1))   // tip first, closed and rounded
+            return MeshGeometry.tube(path, sides: 10, radius: { i in
+                let u = Double(i) / Double(count - 1)
+                let knuckle = 1 + 0.09 * pow(cos(Double.pi * Double(i) / Double(per)), 8)    // swollen at each joint
+                let tip = i == count - 1 ? 0.08 : (i == count - 2 ? 0.72 : (i == count - 3 ? 0.94 : 1))
+                return thick * (1 - 0.24 * u) * knuckle * tip
             }, toward: SIMD3(0, 0, 1))
         }
+        func lump(_ at: SIMD3<Double>, _ size: SIMD3<Double>, _ material: any RealityKit.Material) -> ModelEntity {
+            let entity = ModelEntity(mesh: .generateSphere(radius: 1), materials: [material])
+            entity.position = SIMD3<Float>(at)
+            entity.scale = SIMD3<Float>(size)
+            return entity
+        }
+
         for (hand, side) in [(lureHand, -1.0), (squidHand, 1.0)] {
-            var skin: [MeshGeometry] = []
-            // Four fingers, bent at the knuckles, their tips together at the origin.
-            for index in 0..<4 {
-                let across = (Double(index) - 1.5) * 0.019
-                skin.append(digit([SIMD3(across * 0.25, 0.004, 0.004), SIMD3(across * 0.6, 0.036, 0.026),
-                                   SIMD3(across, 0.078, 0.02)], thick: 0.0088))
+            // The thumb is on `side`; the fingers run from the forefinger beside it out to the little one.
+            func at(_ x: Double, _ y: Double, _ z: Double) -> SIMD3<Double> { SIMD3(side * x, y, z) }
+            let fingers: [(joints: [SIMD3<Double>], thick: Double)] = [
+                ([at(0.027, 0.088, 0.011), at(0.022, 0.052, 0.019), at(0.012, 0.025, 0.013), at(0.004, 0.004, 0.003)], 0.0092),
+                ([at(0.008, 0.092, 0.013), at(0.006, 0.052, 0.022), at(0.002, 0.023, 0.016), at(-0.002, 0.002, 0.005)], 0.0095),
+                ([at(-0.011, 0.089, 0.012), at(-0.012, 0.054, 0.017), at(-0.012, 0.031, 0.004), at(-0.009, 0.02, -0.012)], 0.009),
+                ([at(-0.028, 0.082, 0.009), at(-0.029, 0.054, 0.011), at(-0.027, 0.036, 0.0), at(-0.023, 0.028, -0.013)], 0.008)
+            ]
+            var skin = fingers.map { digit($0.joints, thick: $0.thick) }
+            // The thumb, from the heel of the hand round to meet the forefinger.
+            let thumb = [at(0.036, 0.128, 0.0), at(0.047, 0.09, -0.01), at(0.033, 0.047, -0.017), at(0.008, 0.007, -0.008)]
+            skin.append(digit(thumb, thick: 0.0118))
+            // The back of the hand, narrowing to the wrist, and the forearm into the sleeve.
+            let back = (0..<7).map { i in SIMD3<Double>(0, 0.08 + 0.014 * Double(i), 0.011 - 0.0006 * Double(i)) }
+            skin.append(MeshGeometry.tube(back, sides: 14, radius: { i in [0.03, 0.041, 0.042, 0.04, 0.036, 0.031, 0.028][i] },
+                                          flatten: 0.34, toward: SIMD3(0, 0, 1)))
+            let arm = (0..<3).map { i in SIMD3<Double>(0, 0.158 + 0.035 * Double(i), 0.008) }
+            skin.append(MeshGeometry.tube(arm, sides: 12, radius: { i in 0.027 + 0.0015 * Double(i) }, flatten: 0.74,
+                                          toward: SIMD3(0, 0, 1)))
+            hand.addChild(ModelEntity(MeshGeometry.merged(skin), material: skinTone))
+            // The knuckles, the muscle at the base of the thumb, and the nails.
+            for finger in fingers {
+                hand.addChild(lump(finger.joints[0] + SIMD3(0, -0.002, 0.004), SIMD3(0.0105, 0.011, 0.008), skinTone))
             }
-            // The thumb comes round from the side to meet them.
-            skin.append(digit([SIMD3(0, 0.0, -0.01), SIMD3(side * 0.03, 0.04, -0.016), SIMD3(side * 0.045, 0.09, 0.0)], thick: 0.0105))
-            // The back of the hand, the wrist, the forearm.
-            let back = (0..<5).map { i in SIMD3<Double>(side * 0.004, 0.074 + 0.022 * Double(i), 0.018 - 0.002 * Double(i)) }
-            skin.append(MeshGeometry.tube(back, sides: 10, radius: { i in [0.036, 0.044, 0.045, 0.04, 0.032][i] }, flatten: 0.36,
-                                          toward: SIMD3(0, 0, 1)))
-            let arm = (0..<8).map { i in SIMD3<Double>(side * 0.004, 0.15 + (i == 0 ? 0 : 0.03 + 0.09 * Double(i - 1)), 0.01) }
-            skin.append(MeshGeometry.tube(arm, sides: 10, radius: { i in 0.028 + 0.002 * Double(i) }, flatten: 0.78,
-                                          toward: SIMD3(0, 0, 1)))
-            // The sleeve comes down to the wrist.
-            let cuff = MeshGeometry.tube(Array(arm[1...]), sides: 10, radius: { i in 0.037 + 0.004 * Double(i) }, flatten: 0.82,
-                                         toward: SIMD3(0, 0, 1))
-            hand.addChild(ModelEntity(MeshGeometry.merged(skin), material: GameAssets.material(
-                tint: UIColor(red: 0.86, green: 0.66, blue: 0.54, alpha: 1), roughness: 0.6)))
-            hand.addChild(ModelEntity(cuff, material: GameAssets.material(
-                tint: UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1), roughness: 0.85)))
+            hand.addChild(lump(at(0.027, 0.112, -0.004), SIMD3(0.019, 0.03, 0.015), skinTone))
+            for finger in fingers.prefix(2) {
+                let tip = finger.joints[3], toward = simd_normalize(finger.joints[2] - tip)
+                hand.addChild(lump(tip + toward * 0.01 + SIMD3(0, 0, finger.thick * 0.72), SIMD3(0.0058, 0.0075, 0.0022), nailTone))
+            }
+            let cuffLine = (0..<8).map { i in SIMD3<Double>(0, 0.2 + 0.09 * Double(i), 0.008) }
+            hand.addChild(ModelEntity(MeshGeometry.tube(cuffLine, sides: 12, radius: { i in i == 0 ? 0.034 : 0.037 + 0.003 * Double(i) },
+                                                        flatten: 0.8, toward: SIMD3(0, 0, 1)), material: sleeve))
             hand.isEnabled = false
             anchor.addChild(hand)
         }
