@@ -331,7 +331,7 @@ final class FishingRenderer {
         rodAngle += rodSwing * step
         let loaded = sim.phase == .bite || sim.phase == .fight
         var load = loaded ? Float(sim.tipLoad) : 0
-        if sim.phase == .fight, sim.reeling || sim.rodLift > 0.12 {
+        if sim.phase == .fight, sim.reeling && sim.tautness > 0.5 || sim.rodLift > 0.12 {
             // Forced past the line's strength, the blank bows deeper and shivers.
             load += Float(sim.breakDanger) * (0.3 + 0.06 * Float(sin(time * 60)))
         }
@@ -990,7 +990,7 @@ final class FishingRenderer {
         let sag: Float
         switch sim.phase {
         case .inWater: sag = sim.onBottom ? 0.07 : (sim.reeling ? 0 : 0.02)
-        case .fight: sag = 0.12 * Float(sim.slackDanger)
+        case .fight: sag = 0.12 * Float(max(sim.slackDanger, min(1, sim.slack / 1.5)))
         default: sag = 0
         }
         lineSag += (sag - lineSag) * Float(min(1, 4 * dt))

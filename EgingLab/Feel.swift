@@ -131,7 +131,7 @@ enum Feel {
             // Within its strength the line is smooth. Past it the pull turns gritty, then harsh, and stays so
             // for as long as you keep forcing a line that is wearing through. Let go and it is smooth again.
             let near = max(0, min(1, (sim.strain - 0.8) / 0.2))
-            let forcing = sim.reeling || lift > 0.12
+            let forcing = sim.reeling && sim.tautness > 0.5 || lift > 0.12
             let grit = max(0.6 * near * near, forcing && sim.breakDanger > 0.05 ? 0.35 + 0.65 * sim.breakDanger : 0)
             // The smooth pull steps back as the grit comes, so the one is not buried under the other.
             frame.weight = Channel(intensity: tuning.fight * min(1, hold + jet + pull + wind) * (1 - give) * taut * (1 - 0.5 * grit),

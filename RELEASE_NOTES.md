@@ -4,7 +4,7 @@
 
 ### 앱스토어 (한국어)
 
-줄이 끊어질 듯하면 손끝이 거칠게 떨려요
+큰 오징어는 폰을 세워 끌고 숙이며 감으세요
 손목을 휙 던지면 에기가 날아갑니다
 오징어가 툭 치는 이카펀치가 생겼습니다
 오징어가 질리기 전에 에기를 바꿔 보세요
@@ -12,7 +12,7 @@
 
 ### App Store (English)
 
-Feel the line turn rough before it breaks
+Raise the phone to pull, wind as you lower it
 Flick your wrist to cast the lure
 Squid now punch the lure before they commit
 Squid tire of one lure, so swap often

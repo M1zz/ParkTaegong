@@ -4,6 +4,7 @@ import SwiftUI
 struct GearSheet: View {
     let sim: EgingSimulation
     let tally: EgiTally
+    var hasWatch = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -45,13 +46,17 @@ struct GearSheet: View {
                         }
                     }
                 }
-                Section("릴") {
+                Section {
                     ForEach(GearCatalog.reels) { reel in
                         row(title: reel.name, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
                             sim.reel = reel
                             sim.drag = min(sim.drag, reel.maxDrag)
                         }
                     }
+                } header: {
+                    Text("릴")
+                } footer: {
+                    if hasWatch { Text("감는 손에 애플워치를 차고 워치에서 박태공을 열면, 손목을 돌려 감을 수 있습니다") }
                 }
                 Section("라인") {
                     ForEach(GearCatalog.lines) { line in

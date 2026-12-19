@@ -99,10 +99,10 @@ struct GameView: View {
             if scene == "detail" {
                 NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: .egi) }.preferredColorScheme(.dark)
             } else {
-                GearSheet(sim: sim, tally: model.tally)
+                GearSheet(sim: sim, tally: model.tally, hasWatch: model.watch.hasWatch)
             }
             #else
-            GearSheet(sim: sim, tally: model.tally)
+            GearSheet(sim: sim, tally: model.tally, hasWatch: model.watch.hasWatch)
             #endif
         }
         .sheet(isPresented: $showCollection) {
@@ -211,7 +211,8 @@ struct GameView: View {
                     .padding(.bottom, 60)
             }
         case .flying, .inWater, .bite, .fight:
-            ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle) { model.crank(turns: $0) }
+            ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle, isLearned: model.hasWound,
+                      byWrist: model.isWristWinding) { model.crank(turns: $0) }
         case .landed, .lost:
             EmptyView()
         }
@@ -245,13 +246,21 @@ struct ReelCrank: View {
     /// that thins as line leaves it.
     let lineOut: Double
     let handle: Double      // where the handle is, in turns
+    /// Nobody looks at a reel while winding: once the hand knows it, it fades and leaves the eyes to the rod tip and the line.
+    let isLearned: Bool
+    let byWrist: Bool       // a watch is winding
     let onTurn: (Double) -> Void
     @State private var tracker: TurnTracker?    // only while a thumb is down
 
     var body: some View {
         VStack(spacing: 4) {
             // Line counter window
-            HStack(spacing: 2) {
+            HStack(spacing: 4) {
+                if byWrist {
+                    Image(systemName: "applewatch.radiowaves.left.and.right")
+                        .font(.system(size: size * 0.1))
+                        .foregroundStyle(.cyan)
+                }
                 Text(String(format: "%03.0f", max(0, lineOut)))
                     .font(.system(size: size * 0.13, weight: .bold, design: .monospaced))
                     .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
@@ -261,6 +270,8 @@ struct ReelCrank: View {
             .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
             .overlay(RoundedRectangle(cornerRadius: 5).stroke(.white.opacity(0.3), lineWidth: 1))
             reel
+                .opacity(!isLearned ? 1 : tracker != nil || byWrist ? 0 : 0.25)
+                .animation(.easeOut(duration: 0.4), value: tracker != nil || byWrist)
         }
         .frame(maxWidth: .infinity, minHeight: 320, alignment: .bottomTrailing)
         .contentShape(Rectangle())

@@ -54,6 +54,18 @@ final class GameModel {
     /// A line shown for a few seconds when something went wrong that the hand alone would not explain.
     private(set) var notice: String?
     @ObservationIgnored private var noticeEnds = 0.0
+    @ObservationIgnored private var noticePhase = Phase.ready      // a line belongs to the moment it was said in
+
+    /// Winding from the wrist, for whoever wears a watch.
+    let watch = WatchLink()
+    @ObservationIgnored private var isRunning = false
+    @ObservationIgnored private var wristTurnedAt = -Double.infinity
+    /// The wrist is winding, so the thumb need not.
+    private(set) var isWristWinding = false
+    /// Whether the player has ever wound the reel. After that it need not be drawn plainly: the hand knows it.
+    private(set) var hasWound = UserDefaults.standard.bool(forKey: "hasWound")
+    /// Whether the player has ever drawn a squid with the rod. Until then a heavy one brings a line that says how.
+    @ObservationIgnored private var hasPumped = UserDefaults.standard.bool(forKey: "hasPumped")
 
     @ObservationIgnored private let haptics = HapticsEngine()
     @ObservationIgnored private let sound = SoundEngine()
@@ -74,17 +86,25 @@ final class GameModel {
         loop.onTick = { [weak self] dt in
             self?.tick(dt)
         }
+        watch.onTurns = { [weak self] turns in
+            guard let self, self.isRunning else { return }    // not while the game is away
+            self.wristTurnedAt = self.clock
+            self.crank(turns: turns)
+        }
     }
 
     func start() {
+        isRunning = true
         haptics.start()
         sound.volume = tuning.sound
         sound.start()
         loop.start()
         startMotion()
+        watch.start()
     }
 
     func stop() {
+        isRunning = false
         loop.stop()
         haptics.stop()
         sound.stop()
@@ -140,7 +160,13 @@ final class GameModel {
         sim.step(dt)
         if sim.phase != .ready, sim.phase != .charging { readySince = clock }
         if !blindMode, [.inWater, .bite, .fight].contains(sim.phase) { hasLooked = true }
-        if notice != nil, clock > noticeEnds || sim.phase != .inWater { notice = nil }
+        if notice != nil, clock > noticeEnds || sim.phase != noticePhase { notice = nil }
+        let winding = clock - wristTurnedAt < 1
+        if isWristWinding != winding { isWristWinding = winding }
+        if !hasPumped, sim.phase == .fight, sim.slackWound > 2 {
+            hasPumped = true
+            UserDefaults.standard.set(true, forKey: "hasPumped")
+        }
 
         // The continuous feel of the line.
         sinceLanding += dt
@@ -233,6 +259,10 @@ final class GameModel {
     private func turnHandle(by turns: Double) {
         guard turns > 0 else { return }
         handle += turns
+        if !hasWound, handle > 8 {
+            hasWound = true
+            UserDefaults.standard.set(true, forKey: "hasWound")
+        }
         gearTurn += turns * 6
         if gearTurn >= 1 {
             gearTurn -= gearTurn.rounded(.down)
@@ -284,6 +314,12 @@ final class GameModel {
         sim.releaseCast(snap: power)
     }
 
+    private func say(_ line: String, for seconds: Double = 3.5) {
+        notice = line
+        noticeEnds = clock + seconds
+        noticePhase = sim.phase
+    }
+
     // MARK: Event haptics and sounds
 
     private func handle(_ event: SimEvent) {
@@ -300,8 +336,7 @@ final class GameModel {
                 if toldWeary == sim.egi.id { toldWeary = nil }
             } else if toldWeary != sim.egi.id {
                 toldWeary = sim.egi.id
-                notice = "오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요"
-                noticeEnds = clock + 3.5
+                say("오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요")
             }
             sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
             sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)
@@ -310,6 +345,9 @@ final class GameModel {
             if rattle { sound.click(pitch: 5200, gain: 0.08) }
         case .hookset:
             sound.swish(gain: 0.45, seconds: 0.35)
+            if !hasPumped, let squid = sim.hooked, EgingSimulation.winch(squid.weight) < 0.8 {
+                say("묵직해요. 폰을 천천히 세워 끌어오고\n숙이면서 그만큼 감으세요", for: 7)
+            }
             // The quiet music gives way to something driving, and not the same one twice running.
             fightTune = SoundEngine.fightTunes.filter { $0 != fightTune }.randomElement() ?? 1
             calmTune = SoundEngine.calmTunes.filter { $0 != calmTune }.randomElement() ?? calmTune
@@ -330,8 +368,7 @@ final class GameModel {
         case .lost:
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
         case .missed, .whiff:
-            notice = sim.message
-            noticeEnds = clock + 3.5
+            say(sim.message)
         case .bite:
             tally.bite(sim.egi)
         case .bottomTouch, .punch, .snagFreed, .jet:
@@ -441,7 +478,8 @@ extension GameModel {
             let distance = UserDefaults.standard.double(forKey: "distance")
             sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
             sim.rodRaise = 0.6
-            holdAt = clock + 1.6
+            // `-live YES` lets it run on, to wind it with a watch.
+            if !UserDefaults.standard.bool(forKey: "live") { holdAt = clock + 1.6 }
         case "landed":
             // Close enough to come straight up, once the scene has had a moment to be built.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in

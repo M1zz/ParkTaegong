@@ -6,6 +6,7 @@ options:
   developmentLanguage: ko
   deploymentTarget:
     iOS: "18.0"
+    watchOS: "11.0"
 configFiles:
   Debug: Config/Version.xcconfig
   Release: Config/Version.xcconfig
@@ -24,6 +25,10 @@ targets:
       - path: Assets
         type: folder
         buildPhase: resources
+      - path: Shared
+        type: syncedFolder
+    dependencies:
+      - target: EgingLabWatch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leeo.EgingLab
@@ -36,6 +41,27 @@ targets:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.sports-games
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+  # Winds the reel with the wrist. Comes inside the iPhone app.
+  EgingLabWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: EgingLabWatch
+        type: syncedFolder
+      - path: Shared
+        type: syncedFolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.leeo.EgingLab.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Config/Watch-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: 박태공
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.leeo.EgingLab
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSMotionUsageDescription: 손목이 도는 만큼 릴을 감습니다.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: Automatic
   EgingLabTests:
     type: bundle.unit-test

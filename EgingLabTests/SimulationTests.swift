@@ -282,12 +282,33 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
 
 // MARK: - Fight
 
+/// An angler who pumps the rod: raises it while the squid lets them, then lowers it and winds up the line that leaves.
+struct Pumper {
+    var raising = false
+    var down = 0.6      // how fast the rod is lowered, in rod heights a second
+
+    mutating func play(_ sim: EgingSimulation, mayPull: Bool) {
+        var rate = 0.0
+        if raising {
+            sim.reeling = false
+            if mayPull { rate = 0.8 }
+            if sim.rodRaise >= 1 { raising = false }
+        } else {
+            if sim.rodRaise > 0.3 { rate = -down }
+            sim.reeling = sim.slack > 0.1 || mayPull
+            if sim.rodRaise <= 0.3, sim.slack < 0.15 { raising = true }
+        }
+        sim.rodRaise = min(1, max(0.25, sim.rodRaise + rate * Angler.dt))
+        sim.rodLift = rate * 0.38      // the same movement, as the gyroscope reads it
+    }
+}
+
 @Suite struct FightTests {
     private let roughReel = GearCatalog.reels.first { $0.id == "current-2500s" }!
 
     /// Hooks a squid of the given weight at 30 m and plays the fight with a fixed reeling plan.
     private func fight(weight: Double, drag: Double, reel: Reel, line: Line = GearCatalog.lines[1], rodLift: Double = 0,
-                       seed: UInt64 = 11, reeling: (Double, EgingSimulation) -> Bool, limit: Double = 180) -> Phase {
+                       seed: UInt64 = 11, pumps: Bool = false, reeling: (Double, EgingSimulation) -> Bool, limit: Double = 180) -> Phase {
         let angler = Angler(seed: seed)
         angler.sim.reel = reel
         angler.sim.line = line
@@ -296,8 +317,10 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         let squid = Squid(x: 30, depth: 3, weight: weight, wariness: 0.25 + 0.3 * weight / 2)
         angler.sim.startFight(with: squid, at: 30)
         let start = angler.time
+        var pumper = Pumper()
         angler.run(for: limit) {
-            angler.sim.reeling = reeling(angler.time - start, angler.sim)
+            let mayPull = reeling(angler.time - start, angler.sim)
+            if pumps { pumper.play(angler.sim, mayPull: mayPull) } else { angler.sim.reeling = mayPull }
             return angler.sim.phase != .fight
         }
         return angler.sim.phase
@@ -333,11 +356,81 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         }
     }
 
-    @Test func bigSquidLandsWhenWoundBetweenItsSurges() {
+    @Test func bigSquidLandsWhenDrawnBetweenItsSurges() {
         for seed in 1...8 {
-            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { _, sim in sim.surge < 0.1 }
+            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed), pumps: true) { _, sim in sim.surge < 0.1 }
             #expect(isLanded(phase), "seed \(seed): \(phase)")
         }
+    }
+
+    /// Raising the rod into its runs is no safer than winding into them.
+    @Test func bigSquidHeavedThroughItsSurgesBreaksTheLine() {
+        // As wary as one its size really is, so its runs are as long as they really are.
+        let wariness = Species.bigfin.habits.wariness + 0.3 * 1.8 / Species.bigfin.habits.weights.upperBound + 0.125
+        func lost(mayPull: (EgingSimulation) -> Bool) -> Int {
+            (1...10).count { seed in
+                let sim = EgingSimulation(rng: SeededRNG(seed: UInt64(seed)))
+                var pumper = Pumper()
+                sim.startFight(with: Squid(x: 25, depth: 3, weight: 1.8, wariness: wariness), at: 25)
+                for _ in 0..<(120 * 60) where sim.phase == .fight { pumper.play(sim, mayPull: mayPull(sim)); sim.step(Angler.dt) }
+                return lostReason(sim.phase)?.contains("끊어") == true
+            }
+        }
+        let heaved = lost { _ in true }, eased = lost { $0.surge < 0.1 }
+        #expect(heaved >= 7 && eased == 0, "heaved \(heaved), eased \(eased)")
+    }
+
+    /// A reel is not a winch: a small squid is as well wound in, a big one comes far sooner to the rod.
+    @Test func rodBringsInABigSquidAndTheReelASmallOne() {
+        func seconds(_ weight: Double, pumps: Bool) -> Double {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 6))
+            var pumper = Pumper(), time = 0.0
+            sim.startFight(with: Squid(x: 25, depth: 3, weight: weight, wariness: 0.5), at: 25)
+            while sim.phase == .fight, time < 300 {
+                let mayPull = sim.surge < 0.1
+                if pumps { pumper.play(sim, mayPull: mayPull) } else { sim.reeling = mayPull }
+                sim.step(Angler.dt)
+                time += Angler.dt
+            }
+            #expect(isLanded(sim.phase), "\(weight)kg: \(sim.phase)")
+            return time
+        }
+        #expect(seconds(0.3, pumps: false) <= seconds(0.3, pumps: true))
+        #expect(seconds(1.6, pumps: false) > 2 * seconds(1.6, pumps: true))
+    }
+
+    /// Lowering the rod leaves line that winds freely. Left hanging, it costs a small squid.
+    @Test func lineLeftByALoweredRodWindsFreelyOrLosesTheSquid() {
+        func lowered(reeling: Bool) -> EgingSimulation {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+            sim.rodRaise = 1
+            sim.step(Angler.dt)
+            sim.startFight(with: Squid(x: 20, depth: 3, weight: 0.3, wariness: 0.5), at: 20)
+            for _ in 0..<60 { sim.step(Angler.dt) }
+            sim.rodRaise = 0.2
+            sim.step(Angler.dt)
+            #expect(sim.slack > 2 && sim.tautness == 0)
+            sim.reeling = reeling
+            #expect(!reeling || sim.handleSpeed == sim.handleTurnsPerSecond)
+            for _ in 0..<(3 * 60) where sim.phase == .fight { sim.step(Angler.dt) }
+            return sim
+        }
+        let wound = lowered(reeling: true)
+        #expect(wound.phase == .fight && wound.slack < 0.1 && wound.slackWound > 1)
+        #expect(lostReason(lowered(reeling: false).phase)?.contains("느슨") == true)
+    }
+
+    /// A hand is never quite still; the squid must not come in for that.
+    @Test func tremblingHandBringsNothingIn() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+        sim.rodRaise = 0.6
+        sim.step(Angler.dt)
+        sim.startFight(with: Squid(x: 20, depth: 3, weight: 0.8, wariness: 0.5), at: 20)
+        for step in 0..<600 {
+            sim.rodRaise = 0.6 + 0.02 * sin(Double(step) * 0.8)
+            sim.step(Angler.dt)
+        }
+        #expect(sim.phase == .fight && sim.egiX > 19)
     }
 
     /// The heaviest squid a line stands when wound straight through every surge. Thicker line stands more.
@@ -375,13 +468,13 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(last > 1.2 * tired, "last \(last), tired \(tired)")
     }
 
-    /// Big squid must not stall: played well with the rod held up and the drag as it comes, every size comes in.
+    /// Big squid must not stall: played well with the rod pumped and the drag as it comes, every size comes in.
     @Test func everySizeComesInWithinAMinuteOrTwoWhenPlayed() {
         for weight in [0.5, 1.2, 2.0] {
             let sim = EgingSimulation(rng: SeededRNG(seed: 6))
-            sim.rodRaise = 0.5
+            var pumper = Pumper()
             sim.startFight(with: Squid(x: 25, depth: 3, weight: weight, wariness: 0.5), at: 25)
-            for _ in 0..<(100 * 60) where sim.phase == .fight { sim.reeling = sim.surge < 0.1; sim.step(Angler.dt) }
+            for _ in 0..<(100 * 60) where sim.phase == .fight { pumper.play(sim, mayPull: sim.surge < 0.1); sim.step(Angler.dt) }
             #expect(isLanded(sim.phase), "\(weight)kg: \(sim.phase) at \(sim.egiX) m")
         }
     }
@@ -410,7 +503,7 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     @Test func lettingGoWhenTheHandTurnsHarshSavesABigSquid() {
         for weight in [0.3, 0.8, 1.2, 1.8, 2.0] { for seed in 1...8 {
             var harshFor = 0.0, calmFor = 1.0
-            let phase = fight(weight: weight, drag: EgingSimulation().drag, reel: roughReel, seed: UInt64(seed)) { t, sim in
+            let phase = fight(weight: weight, drag: EgingSimulation().drag, reel: roughReel, seed: UInt64(seed), pumps: true) { t, sim in
                 // Stops 0.3 s after feeling it, even if it has passed by then, and winds again after a moment of calm.
                 let harsh = Feel.frame(sim, time: t, tuning: FeelTuning()).texture.intensity > 0.3
                 if harsh || harshFor > 0 {
@@ -438,7 +531,8 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         }
         let big = speeds(1.8), small = speeds(0.3)
         print("handle, big \(big), small \(small)")
-        #expect(big.slowest < 0.25 && big.fastest > 0.65)
+        #expect(big.slowest < 0.1 && big.fastest > 2.5 * big.slowest)
+        #expect(small.fastest > 0.6 && big.fastest < 0.5)     // and a big one is heavy even at rest
         #expect(small.slowest > big.slowest * 2)
     }
 
@@ -939,5 +1033,55 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         let holding = settledWeight(rodLift: 0), lifting = settledWeight(rodLift: 1), giving = settledWeight(rodLift: -1)
         #expect(lifting > holding * 1.3)
         #expect(giving < 0.15 && giving < holding * 0.5)
+    }
+}
+
+// MARK: - Winding with the wrist
+
+@Suite struct WristTests {
+    /// Moves a hand as `at` says, in meters, and reads its acceleration back as a watch would, noise and all.
+    private func turns(seconds: Double = 10, noise: Double = 0.01, _ at: (Double) -> SIMD3<Double>) -> Double {
+        var crank = WristCrank(), rng = SeededRNG(seed: 3), total = 0.0
+        let dt = 1.0 / 50, h = 0.004
+        for step in 1..<Int(seconds / dt) {
+            let t = Double(step) * dt
+            let pull = (at(t + h) - 2 * at(t) + at(t - h)) / (h * h) / 9.81
+            let shake = SIMD3(Double.random(in: -noise...noise, using: &rng), .random(in: -noise...noise, using: &rng),
+                              .random(in: -noise...noise, using: &rng))
+            total += crank.feel(pull + shake, dt: dt)
+        }
+        return total
+    }
+
+    private func circle(_ rate: Double, radius: Double, squash: Double = 1) -> (Double) -> SIMD3<Double> {
+        { t in
+            let a = 2 * Double.pi * rate * t
+            // Upright and turned a little aside, as a hand at a reel is.
+            return SIMD3(0.9 * cos(a), 0.44 * cos(a), squash * sin(a)) * radius
+        }
+    }
+
+    @Test func circlingHandWindsOnceARound() {
+        for (rate, radius) in [(0.7, 0.08), (1.0, 0.06), (2.0, 0.05), (2.0, 0.12), (3.5, 0.05)] {
+            let wound = turns(circle(rate, radius: radius))
+            #expect(abs(wound - 10 * rate) < 0.1 * 10 * rate + 0.8, "\(rate) a second, \(radius) m: \(wound)")
+        }
+        // Nobody draws a true circle, and it does not matter which way it goes.
+        #expect(turns(circle(2, radius: 0.08, squash: 0.6)) > 17)
+        #expect(turns(circle(-2, radius: 0.08)) > 17)
+    }
+
+    @Test func handThatDoesNotCircleWindsNothing() {
+        #expect(turns { _ in .zero } == 0)
+        #expect(turns { t in SIMD3(0.02, 0.1, 0.05) * sin(2 * .pi * 2 * t) } < 1)          // shaking
+        #expect(turns(seconds: 2) { t in SIMD3(0.3, 0, 0.4) * (1 - cos(.pi * min(1, t))) } < 0.5)   // one reach
+    }
+
+    @Test func lostAndLateMessagesCostNothing() {
+        let first = WristTurns(session: 1, total: 0), later = WristTurns(session: 1, total: 1.5)
+        #expect(WristTurns(later.message) == later)
+        #expect(later.since(first) == 1.5 && first.since(later) == 0)
+        #expect(WristTurns(session: 2, total: 9).since(later) == 0)     // the watch app was opened again
+        #expect(later.since(nil) == 0)
     }
 }

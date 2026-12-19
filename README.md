@@ -94,6 +94,11 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
 - `Species.swift`: the kinds that live here and their habits (where they swim, what draws them, how they fight). The simulation
   only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`.
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
+- Pumping: past about half a kilo the reel alone brings in little (`winch`). Raising the phone draws the squid, and
+  lowering it leaves `slack` that has to be wound up. Raising into a run wears the line faster than winding into one.
+- `EgingLabWatch/`, `WatchLink.swift`, `Shared/WristCrank.swift`: winding with the wrist. The watch counts turns from
+  which way the hand is pulled and sends the running total to the phone. It stays awake in an extended runtime session
+  of the physical therapy kind, which App Review may question. Debug: `-wind 2` on the watch, `-scene fight -live YES` on the phone.
 - `Haptics.swift`: Core Haptics wrapper
 - `GameModel.swift`: frame loop, event-to-haptic mapping, motion input
 - `GameView.swift`, `GearSheet.swift`: SwiftUI UI (reel crank, tackle sheet, result card)

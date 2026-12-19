@@ -34,6 +34,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 밀고 당기는 손맛
 오징어가 차고 나가면 진동이 세집니다. 그때 억지로 감으면 줄이 끊어집니다.
 힘이 빠져 진동이 잦아들 때 다시 감아 들이세요.
+큰 놈은 폰을 천천히 세워 끌어오고, 숙이면서 그만큼 줄을 감아야 올라옵니다.
 손목을 휙 던져 캐스팅하고, 릴은 손가락으로 직접 감습니다.
 
 두 가지 어종
@@ -105,6 +106,7 @@ The tap of the lure on the bottom, the brush of a curious squid and the weight w
 Give and take
 When the squid runs, the haptics surge. Force the reel then and your line breaks.
 Wait for the pull to ease, then wind again.
+Bring in a big one with the rod: raise the phone slowly to draw it, then wind up the line as you lower it.
 Flick your wrist to cast, then wind the reel with your finger.
 
 Two kinds to catch

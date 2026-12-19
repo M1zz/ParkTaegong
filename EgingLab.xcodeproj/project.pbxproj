@@ -8,9 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		8CEEECEA0EBD8B5ACF17D03F /* Assets in Resources */ = {isa = PBXBuildFile; fileRef = 1972CF9380F954838E714488 /* Assets */; };
+		A4795935B38D6BC79DB08505 /* EgingLabWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E812C4149E9F9766894310B9 /* EgingLabWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		3C56BC0DC9F34FFB11AE9E3A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6DF541D1B2C0BBCA172D7E64 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A0112BB0C433603A7701D52F;
+			remoteInfo = EgingLabWatch;
+		};
 		BFDB7B23817A304DD2B1F725 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6DF541D1B2C0BBCA172D7E64 /* Project object */;
@@ -20,11 +28,26 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		F3D63FC310C2B02A691790C6 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A4795935B38D6BC79DB08505 /* EgingLabWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		1972CF9380F954838E714488 /* Assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Assets; sourceTree = SOURCE_ROOT; };
 		2BE2BA1164A5100CE550EF2D /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		35A2FF36CA9E98977517BCC6 /* EgingLabTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EgingLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C7B9E43EBD032B4801E68F3A /* EgingLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EgingLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E812C4149E9F9766894310B9 /* EgingLabWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EgingLabWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -46,6 +69,33 @@
 			path = EgingLab;
 			sourceTree = "<group>";
 		};
+		4248AE497CB92E6867CD69A9 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		7750138344DD2A99F54B745F /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		85905A47CDC90D2AA30CFEBC /* EgingLabWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = EgingLabWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXGroup section */
@@ -54,6 +104,7 @@
 			children = (
 				C7B9E43EBD032B4801E68F3A /* EgingLab.app */,
 				35A2FF36CA9E98977517BCC6 /* EgingLabTests.xctest */,
+				E812C4149E9F9766894310B9 /* EgingLabWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -64,6 +115,9 @@
 				1972CF9380F954838E714488 /* Assets */,
 				3D9F500320B9E2833DAE4DF7 /* EgingLab */,
 				2E012620CDF680EB79ED76DA /* EgingLabTests */,
+				85905A47CDC90D2AA30CFEBC /* EgingLabWatch */,
+				4248AE497CB92E6867CD69A9 /* Shared */,
+				7750138344DD2A99F54B745F /* Shared */,
 				BB3970DD521D4F63ACBB6B9D /* Config */,
 				2E1BE679CB2F3D89DBAC57D9 /* Products */,
 			);
@@ -107,19 +161,43 @@
 			buildPhases = (
 				2436D1D253A975DF86AB1B62 /* Sources */,
 				FD4D99472C604F3A8AEEE4E9 /* Resources */,
+				F3D63FC310C2B02A691790C6 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				80AEAA61CE61AE937FCD3FEF /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				3D9F500320B9E2833DAE4DF7 /* EgingLab */,
+				7750138344DD2A99F54B745F /* Shared */,
 			);
 			name = EgingLab;
 			packageProductDependencies = (
 			);
 			productName = EgingLab;
 			productReference = C7B9E43EBD032B4801E68F3A /* EgingLab.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A0112BB0C433603A7701D52F /* EgingLabWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F1EEBDD1EE72B86F207D5279 /* Build configuration list for PBXNativeTarget "EgingLabWatch" */;
+			buildPhases = (
+				4E6206789094D97961A99FD9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				85905A47CDC90D2AA30CFEBC /* EgingLabWatch */,
+				4248AE497CB92E6867CD69A9 /* Shared */,
+			);
+			name = EgingLabWatch;
+			packageProductDependencies = (
+			);
+			productName = EgingLabWatch;
+			productReference = E812C4149E9F9766894310B9 /* EgingLabWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -135,6 +213,10 @@
 						DevelopmentTeam = QGAQ3AY3R3;
 					};
 					27BB0C53EC1CC03E025A11EF = {
+						DevelopmentTeam = QGAQ3AY3R3;
+						ProvisioningStyle = Automatic;
+					};
+					A0112BB0C433603A7701D52F = {
 						DevelopmentTeam = QGAQ3AY3R3;
 						ProvisioningStyle = Automatic;
 					};
@@ -156,6 +238,7 @@
 			targets = (
 				27BB0C53EC1CC03E025A11EF /* EgingLab */,
 				092A5526BB33865757F153F8 /* EgingLabTests */,
+				A0112BB0C433603A7701D52F /* EgingLabWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -179,6 +262,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4E6206789094D97961A99FD9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EF461CF4538895B1C217FCCE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -189,6 +279,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		80AEAA61CE61AE937FCD3FEF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0112BB0C433603A7701D52F /* EgingLabWatch */;
+			targetProxy = 3C56BC0DC9F34FFB11AE9E3A /* PBXContainerItemProxy */;
+		};
 		951FBEFD5E8521474814029C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 27BB0C53EC1CC03E025A11EF /* EgingLab */;
@@ -278,10 +373,10 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Debug;
 		};
@@ -308,6 +403,24 @@
 			};
 			name = Release;
 		};
+		2B2BEB7AD50BAD4310108936 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "박태공";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSMotionUsageDescription = "손목이 도는 만큼 릴을 감습니다.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.leeo.EgingLab;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leeo.EgingLab.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
 		61E7EFB3106DA2D86A4A11F8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -324,6 +437,24 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EgingLab.app/EgingLab";
 			};
 			name = Debug;
+		};
+		B65C0D346DEFF2F80B78DCA4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Watch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "박태공";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSMotionUsageDescription = "손목이 도는 만큼 릴을 감습니다.";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.leeo.EgingLab;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leeo.EgingLab.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
 		};
 		BCF6C136B4E9A1F8A31956CA /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -376,10 +507,10 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
 			};
 			name = Release;
 		};
@@ -426,6 +557,15 @@
 			buildConfigurations = (
 				61E7EFB3106DA2D86A4A11F8 /* Debug */,
 				FD589F82825D83EDEC5689BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F1EEBDD1EE72B86F207D5279 /* Build configuration list for PBXNativeTarget "EgingLabWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B2BEB7AD50BAD4310108936 /* Debug */,
+				B65C0D346DEFF2F80B78DCA4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

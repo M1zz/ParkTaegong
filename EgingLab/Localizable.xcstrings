@@ -121,6 +121,16 @@
         }
       }
     },
+    "감는 손에 애플워치를 차고 워치에서 박태공을 열면, 손목을 돌려 감을 수 있습니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wear Apple Watch on your reeling hand and open Park Taegong on it to wind by circling your wrist"
+          }
+        }
+      }
+    },
     "감도 %.3f": {
       "localizations": {
         "en": {
@@ -567,6 +577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bigfin reef squid"
+          }
+        }
+      }
+    },
+    "묵직해요. 폰을 천천히 세워 끌어오고\n숙이면서 그만큼 감으세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's heavy. Raise the phone slowly to draw it in,\nthen wind as you lower it"
           }
         }
       }
