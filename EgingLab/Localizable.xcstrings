@@ -191,12 +191,12 @@
         }
       }
     },
-    "너무 세게 당겨 다리만 올라왔어요\n드랙을 조금 풀어 보세요": {
+    "다리가 끊어졌어요\n너무 세게 당겼어요. 드랙을 조금 풀어 보세요": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You pulled too hard and only the arms came up.\nTry loosening the drag a little."
+            "value": "The squid's arm tore off.\nYou pulled too hard. Try loosening the drag a little."
           }
         }
       }

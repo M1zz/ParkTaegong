@@ -572,7 +572,7 @@ final class EgingSimulation {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
         if tearTime > Self.tearLimit {
-            lose("너무 세게 당겨 다리만 올라왔어요\n드랙을 조금 풀어 보세요")
+            lose("다리가 끊어졌어요\n너무 세게 당겼어요. 드랙을 조금 풀어 보세요")
             return
         }
 
