@@ -71,26 +71,28 @@ final class SquidActor {
     private var parts: [ModelEntity] = []
     private var materials: [SquidMeshPart.Skin: PhysicallyBasedMaterial]
 
-    /// Mantle 30 cm is roughly a 1 kg squid; length grows with the cube root of weight.
-    static func scale(forWeight kg: Double) -> Float {
-        Float(min(1.35, max(0.55, pow(max(0.05, kg), 1.0 / 3.0))))
+    /// The bigfin was photographed at a 30 cm mantle, roughly 1 kg, and the cuttlefish at 16 cm, roughly 0.5 kg.
+    /// Length grows with the cube root of weight.
+    static func scale(_ species: Species, forWeight kg: Double) -> Float {
+        Float(min(1.35, max(0.55, pow(max(0.05, kg) / (species == .bigfin ? 1 : 0.5), 1.0 / 3.0))))
     }
 
-    init?(weightKg: Double) {
-        guard let url = GameAssets.url("squid_aori.json"), let shape = try? SquidShape.load(from: url) else { return nil }
-        mesh = SquidMesh(shape: shape)
+    init?(_ species: Species, weightKg: Double) {
+        let id = species.rawValue
+        guard let url = GameAssets.url("squid_\(id).json"), let shape = try? SquidShape.load(from: url) else { return nil }
+        mesh = SquidMesh(shape: shape, build: species.build)
         materials = [
-            .body: GameAssets.material(texture: "squid_aori_body.png", roughness: 0.3, wet: true),
-            .arm: GameAssets.material(texture: "squid_aori_dorsal.jpg", roughness: 0.35, wet: true),
-            .eye: GameAssets.material(texture: "squid_aori_side.jpg", roughness: 0.05, wet: true),
-            .fin: GameAssets.material(texture: "squid_aori_fin.png", roughness: 0.4, wet: true, translucent: true)
+            .body: GameAssets.material(texture: "squid_\(id)_body.png", roughness: 0.3, wet: true),
+            .arm: GameAssets.material(texture: "squid_\(id)_dorsal.jpg", roughness: 0.35, wet: true),
+            .eye: GameAssets.material(texture: "squid_\(id)_side.jpg", roughness: 0.05, wet: true),
+            .fin: GameAssets.material(texture: "squid_\(id)_fin.png", roughness: 0.4, wet: true, translucent: true)
         ]
         for part in mesh.parts(SquidPose()) {
             let entity = ModelEntity(part.geometry, material: materials[part.skin] ?? SimpleMaterial())
             parts.append(entity)
             root.addChild(entity)
         }
-        root.scale = SIMD3(repeating: Self.scale(forWeight: weightKg))
+        root.scale = SIMD3(repeating: Self.scale(species, forWeight: weightKg))
     }
 
     /// `flush` runs from -1 (blanched) through 0 (calm) to 1 (dark red-brown).

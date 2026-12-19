@@ -383,7 +383,7 @@ final class FishingRenderer {
             // The squid just fought comes out of the water as itself; build one if it was never drawn.
             if let lastHooked, let fought = squids.removeValue(forKey: lastHooked) {
                 trophy = fought
-            } else if let actor = SquidActor(weightKg: record.weightKg) {
+            } else if let actor = SquidActor(record.species, weightKg: record.weightKg) {
                 trophy = SquidState(actor: actor, seed: 0.3)
                 anchor.addChild(actor.root)
             }
@@ -393,7 +393,12 @@ final class FishingRenderer {
             splashSize = 1.5      // a low patch of foam spreading out; the spray does the rest
             splashHeight = 0.1
             splash.position = breach
+            // A cuttlefish comes up spitting ink.
+            var ink = UnlitMaterial(color: UIColor(red: 0.05, green: 0.03, blue: 0.04, alpha: 1))
+            ink.blending = .transparent(opacity: 0.9)
+            let clean = spray.first?.entity.model?.materials ?? []
             for i in spray.indices {
+                spray[i].entity.model?.materials = i > 0 && i % 2 == 0 && record.species == .cuttlefish ? [ink] : clean
                 let around = Float.random(in: 0..<(2 * .pi)), out = Float.random(in: 0.2...1.8)
                 spray[i].velocity = [out * cos(around) - 0.6, Float.random(in: 2...7.5), out * sin(around)]
                 spray[i].entity.position = breach + SIMD3(0.2 * cos(around), 0, 0.2 * sin(around))
@@ -946,7 +951,7 @@ final class FishingRenderer {
     }
 
     private func makeSquid(_ squid: Squid) -> SquidState? {
-        guard let actor = SquidActor(weightKg: squid.weight) else { return nil }
+        guard let actor = SquidActor(squid.species, weightKg: squid.weight) else { return nil }
         let state = SquidState(actor: actor, seed: Double(abs(squid.id.hashValue % 1000)) / 1000)
         squids[squid.id] = state
         anchor.addChild(actor.root)

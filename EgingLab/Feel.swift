@@ -75,6 +75,12 @@ enum Feel {
             frame.texture = Channel(intensity: tuning.cast * 0.35 * (1 - sim.flightProgress), sharpness: 0.8)
 
         case .inWater:
+            if sim.dragging {
+                // Crawling over the bottom: small, dry scrapes that come as the ground passes, with nothing between them.
+                let ground = pow(max(0, sin(sim.egiX * 31) * sin(sim.egiX * 12.7 + 1)), 2)
+                frame.texture = Channel(intensity: tuning.line * (0.12 + 0.3 * feel) * ground, sharpness: 0.75)
+                break
+            }
             if sim.onBottom {
                 // A lure on the sand is a dead line. That silence is how you know it has landed.
                 break

@@ -85,6 +85,8 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
 ## Files
 
 - `Gear.swift`: gear models and the catalog (all brands are fictional)
+- `Species.swift`: the kinds that live here and their habits (where they swim, what draws them, how they fight). The simulation
+  only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`.
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
 - `Haptics.swift`: Core Haptics wrapper
 - `GameModel.swift`: frame loop, event-to-haptic mapping, motion input

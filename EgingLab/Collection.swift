@@ -1,48 +1,22 @@
 import SwiftUI
 
-/// What anglers call a squid by its weight.
-enum SquidClass: Int, CaseIterable, Identifiable {
-    case potato, sweetPotato, middling, kilo, trophy
-    var id: Int { rawValue }
-
-    /// The lightest of the class, in kg.
-    var from: Double { [0, 0.35, 0.6, 1.0, 1.5][rawValue] }
-
-    init(weightKg: Double) {
-        self = Self.allCases.last { weightKg >= $0.from } ?? .potato
-    }
-
-    var name: String {
-        switch self {
-        case .potato: "감자"
-        case .sweetPotato: "고구마"
-        case .middling: "중치"
-        case .kilo: "키로급"
-        case .trophy: "대물"
-        }
-    }
-
-    var range: String {
-        guard let next = Self(rawValue: rawValue + 1) else { return String(format: "%.1fkg~", from) }
-        return String(format: from == 0 ? "~%2$gkg" : "%1$g~%2$gkg", from, next.from)
-    }
-}
-
-/// The collection: one place for every size of squid at every hour. It is read from the catch log and
+/// The collection: one place for every size of every kind at every hour. It is read from the catch log and
 /// keeps nothing of its own, so squid landed before there was a collection are already in it.
 struct SquidCollection {
     struct Place: Hashable {
-        let size: SquidClass
+        let species: Species
+        let size: SizeClass
         let light: Light
     }
 
     let catches: [Place: [CatchLog.Entry]]      // heaviest first
-    static let total = SquidClass.allCases.count * Light.allCases.count
     var filled: Int { catches.count }
+    func filled(_ species: Species) -> Int { catches.keys.count { $0.species == species } }
+    static func total(_ species: Species) -> Int { species.sizes.count * Light.allCases.count }
 
     init(_ entries: [CatchLog.Entry]) {
         catches = Dictionary(grouping: entries.filter { $0.light != nil }) {
-            Place(size: SquidClass(weightKg: $0.weightKg), light: $0.light ?? .dusk)
+            Place(species: $0.species, size: $0.species.size(of: $0.weightKg), light: $0.light ?? .dusk)
         }.mapValues { $0.sorted { $0.weightKg > $1.weightKg } }
     }
 }
@@ -54,28 +28,14 @@ extension CatchLog.Entry {
 /// The collection, and under it the log of every catch.
 struct CollectionSheet: View {
     @Bindable var log: CatchLog
-    @State private var opened: SquidCollection.Place?
+    @State var opened: SquidCollection.Place?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let collection = SquidCollection(log.entries)
         NavigationStack {
             List {
-                Section {
-                    grid(collection)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                        .listRowBackground(Color.clear)
-                } header: {
-                    HStack {
-                        Text("무늬오징어")
-                        Spacer()
-                        Text("\(collection.filled) / \(SquidCollection.total)")
-                            .monospacedDigit()
-                            .foregroundStyle(collection.filled == SquidCollection.total ? Color.yellow : .secondary)
-                    }
-                    .font(.headline)
-                    .textCase(nil)
-                }
+                ForEach(Species.allCases) { page($0, collection) }
                 catches
             }
             .navigationTitle("도감")
@@ -93,7 +53,28 @@ struct CollectionSheet: View {
         .preferredColorScheme(.dark)
     }
 
-    private func grid(_ collection: SquidCollection) -> some View {
+    private func page(_ species: Species, _ collection: SquidCollection) -> some View {
+        let filled = collection.filled(species), total = SquidCollection.total(species)
+        return Section {
+            grid(species, collection)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+                .listRowBackground(Color.clear)
+        } header: {
+            HStack {
+                Text(species.name.localized)
+                Spacer()
+                Text("\(filled) / \(total)")
+                    .monospacedDigit()
+                    .foregroundStyle(filled == total ? Color.yellow : .secondary)
+            }
+            .font(.headline)
+            .textCase(nil)
+        } footer: {
+            Text(species.hint.localized)
+        }
+    }
+
+    private func grid(_ species: Species, _ collection: SquidCollection) -> some View {
         Grid(horizontalSpacing: 8, verticalSpacing: 8) {
             GridRow {
                 Color.clear.frame(width: 52, height: 1)
@@ -106,7 +87,7 @@ struct CollectionSheet: View {
                     .foregroundStyle(.secondary)
                 }
             }
-            ForEach(SquidClass.allCases) { size in
+            ForEach(species.sizes) { size in
                 GridRow {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(size.name.localized)
@@ -119,7 +100,7 @@ struct CollectionSheet: View {
                     .minimumScaleFactor(0.6)
                     .frame(width: 52, alignment: .leading)
                     ForEach(Light.allCases) { light in
-                        let place = SquidCollection.Place(size: size, light: light)
+                        let place = SquidCollection.Place(species: species, size: size, light: light)
                         Button { opened = place } label: { card(place, collection.catches[place]) }
                             .buttonStyle(.plain)
                             .disabled(collection.catches[place] == nil)
@@ -132,7 +113,7 @@ struct CollectionSheet: View {
     /// The photograph once one is landed, with the heaviest so far; until then only its shape.
     private func card(_ place: SquidCollection.Place, _ caught: [CatchLog.Entry]?) -> some View {
         VStack(spacing: 4) {
-            SquidPicture(size: place.size, found: caught != nil)
+            SquidPicture(species: place.species, size: place.size, found: caught != nil)
                 .frame(height: 46)
             Text(caught?.first.map { String(format: "%.2f kg", $0.weightKg) } ?? "?")
                 .font(.caption.weight(.semibold).monospacedDigit())
@@ -151,7 +132,7 @@ struct CollectionSheet: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(place.size.name.localized), \(place.light.label.localized)")
+        .accessibilityLabel("\(place.species.name.localized), \(place.size.name.localized), \(place.light.label.localized)")
         .accessibilityValue(caught?.first.map { String(format: "%.2f kg", $0.weightKg) } ?? "아직 못 잡음".localized)
     }
 
@@ -170,7 +151,7 @@ struct CollectionSheet: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        Text("\(entry.egiName) · \(entry.hour)")
+                        Text("\(entry.species.name.localized) · \(entry.egiName) · \(entry.hour)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         TextField("메모", text: $entry.memo, axis: .vertical)
@@ -192,7 +173,7 @@ private struct CollectionPage: View {
         List {
             if let best = entries.first {
                 Section {
-                    SquidModelView(weightKg: best.weightKg)
+                    SquidModelView(species: place.species, weightKg: best.weightKg)
                         .frame(height: 280)
                         .listRowInsets(EdgeInsets())
                 }
@@ -211,18 +192,21 @@ private struct CollectionPage: View {
 
 /// The squid from above, as large as its class is beside the others.
 struct SquidPicture: View {
-    let size: SquidClass
+    let species: Species
+    let size: SizeClass
     let found: Bool
-    private static let photo = GameAssets.url("squid_aori_cutout.png").flatMap { UIImage(contentsOfFile: $0.path) }
+    private static let photos = Dictionary(uniqueKeysWithValues: Species.allCases.compactMap { species in
+        GameAssets.url("squid_\(species.rawValue)_cutout.png").flatMap { UIImage(contentsOfFile: $0.path) }.map { (species, $0) }
+    })
 
     var body: some View {
-        if let photo = Self.photo {
+        if let photo = Self.photos[species] {
             Image(uiImage: photo)
                 .renderingMode(found ? .original : .template)
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(.white.opacity(0.22))
-                .scaleEffect(0.5 + 0.125 * Double(size.rawValue))
+                .scaleEffect(0.5 + 0.5 * Double(size.id) / Double(species.sizes.count - 1))
         }
     }
 }

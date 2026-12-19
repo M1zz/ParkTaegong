@@ -3,10 +3,11 @@ import RealityKit
 import SwiftUI
 import UIKit
 
-/// The landed squid: a live bigfin reef squid built from photos (see SquidMesh), shown at a size
+/// The landed squid: a live squid built from photos (see SquidMesh), shown at a size
 /// that follows the catch weight. It breathes, ripples its fins, and flushes and pales.
 /// Drag to turn it.
 struct SquidModelView: UIViewRepresentable {
+    let species: Species
     let weightKg: Double
 
     func makeCoordinator() -> SquidRenderer { SquidRenderer() }
@@ -14,7 +15,7 @@ struct SquidModelView: UIViewRepresentable {
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         view.environment.background = .color(UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1))
-        context.coordinator.attach(to: view, weightKg: weightKg)
+        context.coordinator.attach(to: view, species: species, weightKg: weightKg)
         return view
     }
 
@@ -35,8 +36,8 @@ final class SquidRenderer: NSObject {
     private var tilt = 0.0
     private var dragging = false
 
-    func attach(to view: ARView, weightKg: Double) {
-        guard let squid = SquidActor(weightKg: weightKg) else { return }
+    func attach(to view: ARView, species: Species, weightKg: Double) {
+        guard let squid = SquidActor(species, weightKg: weightKg) else { return }
         self.squid = squid
 
         // Lay the squid across the view, centered, back up.

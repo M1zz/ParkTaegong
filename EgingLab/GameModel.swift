@@ -412,12 +412,14 @@ enum HapticRecipe {
 extension GameModel {
     /// Sets up a moment of the game for an App Store screenshot: `-scene fight` and so on at launch.
     func stage(_ scene: String?) {
+        // `-species kouika` stages a cuttlefish.
+        let species = UserDefaults.standard.string(forKey: "species").flatMap(Species.init) ?? .bigfin
         let korean = Locale.current.language.languageCode?.identifier == "ko"
         switch scene {
         case "fight":
             // `-distance 4` puts the squid nearer or farther.
             let distance = UserDefaults.standard.double(forKey: "distance")
-            sim.startFight(with: Squid(x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
+            sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
             sim.rodRaise = 0.6
             holdAt = clock + 1.6
         case "landed":
@@ -425,13 +427,13 @@ extension GameModel {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in
                 // `-weight 0.3` lands a squid of another size.
                 let weight = UserDefaults.standard.double(forKey: "weight")
-                sim.startFight(with: Squid(x: 2.4, depth: 1, weight: weight > 0 ? weight : 1.2, wariness: 0.5), at: 2.4)
+                sim.startFight(with: Squid(species: species, x: 2.4, depth: 1, weight: weight > 0 ? weight : species == .bigfin ? 1.2 : 0.45, wariness: 0.5), at: 2.4)
             }
         case "underwater":
             blindMode = false
-            sim.startFight(with: Squid(x: 12, depth: 3, weight: 0.9, wariness: 0.5), at: 12)
+            sim.startFight(with: Squid(species: species, x: 12, depth: 3, weight: species == .bigfin ? 0.9 : 0.45, wariness: 0.5), at: 12)
             holdAt = clock + 2.5
-        case "log":
+        case "log", "page":
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [
@@ -441,6 +443,8 @@ extension GameModel {
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
                 CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00",
                                memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
+                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "Tideglass 3.5 Normal", fightSeconds: 22, hour: "14:00",
+                               memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
         case "unlog":
             // Takes out examples an earlier build wrote into the real log.

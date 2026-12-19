@@ -1,13 +1,13 @@
 import Foundation
 import simd
 
-// Bigfin reef squid geometry, built from outlines measured on photos.
+// Squid and cuttlefish geometry, built from outlines measured on photos.
 // Ported from the CC0 "squid kit" (art-source/squid-kit/squid-kit.js: formOf, buildMantle,
 // headGeometry, buildFins, buildArms, Tube). No rendering code in here.
 //
 // Axes, in meters at real size: +z toward the arms, the mantle runs to -z, +y is the back, x is sideways.
 
-/// Outline data from Assets/squid_aori.json.
+/// Outline data from Assets/squid_<id>.json.
 struct SquidShape: Decodable {
     struct PhotoFrame: Decodable {
         let x0: Double, yc: Double, k: Double, w: Double, h: Double   // pixel = origin + meters * k
@@ -55,24 +55,30 @@ struct SquidMeshPart {
 }
 
 struct SquidMesh {
+    /// What the photos do not say, from the kit's own table of kinds.
+    struct Build {
+        var armRatio = [0.72, 0.86, 1.0, 0.94]      // arm pair lengths, relative
+        var armRadius = 0.17                        // of the bundle's width
+        var armLength = 1.05
+        var finWaves = 1.1
+        var height = 1.0                            // flattened from the photographed outline
+    }
+
     let shape: SquidShape
+    var build = Build()
 
     // Grid resolution (the kit's "full" detail).
     private let mantleRows = 46, around = 36, headRows = 22
     private let finRows = 34, finCols = 7
     private let armPoints = 20, tubeSides = 8
-    private let armRatio = [0.72, 0.86, 1.0, 0.94]   // arm pair lengths, relative
-    private let armRadiusFraction = 0.17
-    private let armLengthFix = 1.05
-    private let finWaves = 1.1
 
     /// Body atlas layout written by tools/bake_squid.py: mantle then head along u.
     private let mantleUSpan = 1024.0 / 1280.0
 
     /// Overall length from arm tips to the tail, for framing.
-    var totalLength: Double { shape.mantle.len + shape.head.len * 0.8 + shape.arms.len * armLengthFix }
+    var totalLength: Double { shape.mantle.len + shape.head.len * 0.8 + shape.arms.len * build.armLength }
     /// z of the middle of the squid.
-    var centerZ: Double { (shape.head.len * 0.8 + shape.arms.len * armLengthFix - shape.mantle.len) / 2 }
+    var centerZ: Double { (shape.head.len * 0.8 + shape.arms.len * build.armLength - shape.mantle.len) / 2 }
 
     func parts(_ pose: SquidPose) -> [SquidMeshPart] {
         [mantle(pose), head(), fin(side: 1, pose), fin(side: -1, pose), eye(side: 1), eye(side: -1)]
@@ -94,8 +100,8 @@ struct SquidMesh {
 
     private func headAt(_ values: [Double], _ h: Double) -> Double { sample(values, (h + 0.15) / 1.15) }
     private func headHalfWidth(_ h: Double) -> Double { headAt(shape.head.w, h) }
-    private func headTop(_ h: Double) -> Double { headAt(shape.head.top, h) }
-    private func headBottom(_ h: Double) -> Double { headAt(shape.head.bot, h) }
+    private func headTop(_ h: Double) -> Double { headAt(shape.head.top, h) * build.height }
+    private func headBottom(_ h: Double) -> Double { headAt(shape.head.bot, h) * build.height }
 
     /// Angle around the body; starts at the belly midline so the texture seam hides underneath.
     private func phi(_ j: Int) -> Double { -Double.pi / 2 + Double(j) / Double(around) * 2 * Double.pi }
@@ -106,7 +112,7 @@ struct SquidMesh {
         let sn = sin(phi)
         let squeeze = 1 + breath * (1 - 0.45 * smooth(0.6, 1, s))
         var a = sample(shape.mantle.w, sc) * squeeze
-        var b = (sn >= 0 ? sample(shape.mantle.top, sc) : sample(shape.mantle.bot, sc)) * squeeze
+        var b = (sn >= 0 ? sample(shape.mantle.top, sc) : sample(shape.mantle.bot, sc)) * build.height * squeeze
         if s < 0 {
             let t = -s / 0.035
             a += (headHalfWidth(0) * 0.97 - a) * t
@@ -160,7 +166,7 @@ struct SquidMesh {
             let s = shape.fin.s0 + (shape.fin.s1 - shape.fin.s0) * u
             let width = sample(shape.fin.w, u)
             let envelope = pow(sin(Double.pi * u), 0.5)
-            let wave = pose.finAmp * envelope * sin(pose.finPhase - 2 * Double.pi * finWaves * u)
+            let wave = pose.finAmp * envelope * sin(pose.finPhase - 2 * Double.pi * build.finWaves * u)
 
             // Outward direction follows the mantle outline; the rest shape (no breath, no wave) sets the UVs.
             func ribbon(breath: Double, wave: Double) -> [SIMD3<Double>] {
@@ -194,7 +200,7 @@ struct SquidMesh {
 
     private func eye(side: Double) -> SquidMeshPart {
         let radius = eyeRadius
-        let center = SIMD3(side * (shape.eye.x - radius * 0.62), shape.eye.y, shape.eye.z)
+        let center = SIMD3(side * (shape.eye.x - radius * 0.62), shape.eye.y * build.height, shape.eye.z)
         let rings = 14, segments = 20
         let frame = shape.side
         var positions: [SIMD3<Float>] = []
@@ -208,7 +214,7 @@ struct SquidMesh {
                 let p = center + local
                 positions.append(SIMD3<Float>(p))
                 uvs.append(SIMD2(Float((frame.x0 - p.z * frame.k) / frame.w),
-                                 Float(1 - (frame.yc - p.y * frame.k) / frame.h)))
+                                 Float(1 - (frame.yc - p.y / build.height * frame.k) / frame.h)))
             }
         }
         return grid(.eye, rows: rings + 1, cols: segments + 1, positions, uvs, closedAround: true, flip: side > 0)
@@ -221,7 +227,7 @@ struct SquidMesh {
         let rx = headHalfWidth(headJoint)
         let ry = (headTop(headJoint) + headBottom(headJoint)) * 0.5
         let buried = shape.head.len * 0.2
-        let armRadius = shape.arms.bundle * armRadiusFraction
+        let armRadius = shape.arms.bundle * build.armRadius
         let pitch = 0.12, gather = 0.2, tipCurl = 0.25, pinch = 0.6 * (1 - 0.7 * pose.armSpread / 1.1)
         let pinchDirection = rotated(SIMD3(0, 0, 1), around: SIMD3(1, 0, 0), by: pitch)
         let frame = shape.dorsal
@@ -233,7 +239,7 @@ struct SquidMesh {
                 let radial = SIMD3(cos(psi), sin(psi), 0)
                 let edge = 1 / ((radial.x / rx) * (radial.x / rx) + (radial.y / ry) * (radial.y / ry)).squareRoot()
                 let baseRadius = edge * 0.33
-                let length = armRatio[pair] * shape.arms.len * armLengthFix
+                let length = build.armRatio[pair] * shape.arms.len * build.armLength
                 let total = length + buried
                 let step = total / Double(armPoints - 1)
                 let seed = sin(Double(pair * 2 + (side > 0 ? 0 : 1)) * 12.9898) * 43758.5453
@@ -320,5 +326,14 @@ struct SquidMesh {
         let newTangent = tangent * c + side * s
         side = side * c - tangent * s
         tangent = newTangent
+    }
+}
+
+extension Species {
+    var build: SquidMesh.Build {
+        switch self {
+        case .bigfin: .init()
+        case .cuttlefish: .init(armRatio: [0.9, 0.88, 0.94, 1], armRadius: 0.2, armLength: 1.12, finWaves: 2.6, height: 0.8)
+        }
     }
 }

@@ -24,8 +24,9 @@ final class Angler {
     let sim: EgingSimulation
     private(set) var time = 0.0
 
-    init(seed: UInt64, egi: Egi = GearCatalog.egis[0], light: Light = .day, water: Water = .clear) {
-        sim = EgingSimulation(rng: SeededRNG(seed: seed))
+    init(seed: UInt64, egi: Egi = GearCatalog.egis[0], light: Light = .day, water: Water = .clear,
+         residents: [Species] = Array(repeating: .bigfin, count: 4)) {
+        sim = EgingSimulation(rng: SeededRNG(seed: seed), residents: residents)
         sim.egi = egi
         sim.setConditions(light: light, water: water)
     }
@@ -417,7 +418,7 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     /// Each way of losing a squid has its own feel: an empty hand, and a harsh one. Between them it is smooth.
     @Test func slackSafeAndOverloadedLinesFeelDifferent() {
         func feel(weight: Double, reeling: Bool, lift: Double) -> (weight: Double, texture: Double) {
-            let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+            let sim = EgingSimulation(rng: SeededRNG(seed: 5), residents: Array(repeating: .bigfin, count: 4))
             sim.startFight(with: Squid(x: 30, depth: 3, weight: weight, wariness: 0.5), at: 30)
             sim.drag = 1.5
             sim.reeling = reeling
@@ -455,26 +456,124 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     }
 }
 
+// MARK: - Kinds
+
+@Suite struct SpeciesTests {
+    private enum Way { case jerking, crawling }
+
+    /// Fishes one way over both kinds, and counts which of them bites first in each session.
+    private func bites(_ way: Way, _ residents: [Species] = EgingSimulation.residents, runs: Int = 30) -> [Species: Int] {
+        var counts: [Species: Int] = [:]
+        for seed in 1...runs {
+            let angler = Angler(seed: UInt64(seed), residents: residents)
+            let sim = angler.sim
+            if way == .jerking {
+                _ = angler.secondsToFirstBite(limit: 200)
+            } else {
+                while angler.time < 200, sim.phase != .bite {
+                    if sim.phase == .ready { angler.castFull() }
+                    if case .lost = sim.phase { sim.nextCast() }
+                    sim.handleTurnsPerSecond = 0.5
+                    sim.reeling = sim.phase == .inWater && sim.onBottom
+                    angler.step()
+                }
+            }
+            angler.step()       // the taker is drawn onto the egi
+            guard sim.phase == .bite, let taker = sim.squids.first(where: { $0.x == sim.egiX && $0.depth == sim.egiDepth })
+            else { continue }
+            counts[taker.species, default: 0] += 1
+        }
+        return counts
+    }
+
+    @Test func crawlingTheBottomIsForCuttlefishAndJerkingForBigfin() {
+        let crawled = bites(.crawling), jerked = bites(.jerking)
+        print("crawled: \(crawled), jerked: \(jerked)")
+        #expect(crawled[.cuttlefish, default: 0] >= 20 && crawled[.bigfin, default: 0] <= 3)
+        #expect(jerked[.bigfin, default: 0] >= 3 * max(1, jerked[.cuttlefish, default: 0]))
+    }
+
+    @Test func aSlowReelCrawlsAndAQuickOneLifts() {
+        let angler = Angler(seed: 3, residents: []), sim = angler.sim
+        angler.castFull()
+        #expect(angler.run(for: 120) { sim.onBottom })
+        let start = sim.egiX
+        sim.reeling = true
+        sim.handleTurnsPerSecond = 0.5
+        angler.run(for: 2) { false }
+        #expect(sim.dragging && sim.onBottom && sim.egiX < start - 0.5)
+        #expect(abs(sim.egiDepth - sim.seabedDepth(at: sim.egiX)) < 0.001)
+        sim.handleTurnsPerSecond = 2.2
+        angler.run(for: 0.5) { false }
+        #expect(!sim.dragging && !sim.onBottom && sim.egiDepth < sim.seabedDepth(at: sim.egiX))
+    }
+
+    @Test func cuttlefishStayOnTheBottomAndNeverPunch() {
+        let angler = Angler(seed: 5, residents: Array(repeating: .cuttlefish, count: 6)), sim = angler.sim
+        var punches = 0
+        sim.onEvent = { if case .punch = $0 { punches += 1 } }
+        for _ in 0..<60 {
+            angler.run(for: 3) { sim.phase == .bite }
+            if sim.phase == .ready { angler.castFull() }
+            if sim.phase == .bite { sim.nextCast() }
+            sim.jerk()
+            for squid in sim.squids { #expect(sim.seabedDepth(at: squid.x) - squid.depth < 0.5) }
+        }
+        #expect(punches == 0)
+    }
+
+    /// Pound for pound a cuttlefish is the heavier pull and the weaker kick.
+    @Test func cuttlefishIsADeadWeightAndSquidAKick() {
+        func fight(_ species: Species) -> (rest: Double, peak: Double, landed: Bool) {
+            let angler = Angler(seed: 9), sim = angler.sim
+            sim.startFight(with: Squid(species: species, x: 25, depth: 3, weight: 0.5, wariness: 0.4), at: 25)
+            var pulls: [Double] = []
+            angler.run(for: 2.9) { pulls.append(sim.tension); return false }
+            let settled = pulls.dropFirst(30).sorted()
+            sim.reeling = true
+            sim.handleTurnsPerSecond = 1.5
+            angler.run(for: 90) { sim.phase != .fight }
+            var landed = false
+            if case .landed(let record) = sim.phase { landed = record.species == species }
+            return (settled[settled.count / 10], settled.last ?? 0, landed)
+        }
+        let cuttlefish = fight(.cuttlefish), bigfin = fight(.bigfin)
+        #expect(cuttlefish.rest > 1.5 * bigfin.rest)
+        #expect(cuttlefish.peak - cuttlefish.rest < 0.7 * (bigfin.peak - bigfin.rest))
+        #expect(cuttlefish.landed && bigfin.landed)
+    }
+}
+
 // MARK: - Collection
 
 @Suite struct CollectionTests {
-    private func entry(_ kg: Double, _ light: Light) -> CatchLog.Entry {
-        CatchLog.Entry(weightKg: kg, egiName: "egi", fightSeconds: 20, hour: light.clock)
+    private func entry(_ kg: Double, _ light: Light, _ species: Species = .bigfin) -> CatchLog.Entry {
+        CatchLog.Entry(species: species, weightKg: kg, egiName: "egi", fightSeconds: 20, hour: light.clock)
     }
 
     @Test func everyCatchGoesToItsSizeAndHourHeaviestFirst() {
-        let book = SquidCollection([entry(0.3, .day), entry(1.1, .dusk), entry(1.4, .dusk), entry(1.2, .night)])
-        #expect(book.filled == 3 && SquidCollection.total == 15)
-        #expect(book.catches[.init(size: .kilo, light: .dusk)]?.map(\.weightKg) == [1.4, 1.1])
-        #expect(book.catches[.init(size: .potato, light: .day)]?.count == 1)
+        let book = SquidCollection([entry(0.3, .day), entry(1.1, .dusk), entry(1.4, .dusk), entry(1.2, .night), entry(0.3, .day, .cuttlefish)])
+        #expect(book.filled(.bigfin) == 3 && book.filled(.cuttlefish) == 1 && book.filled == 4)
+        #expect(SquidCollection.total(.bigfin) == 15 && SquidCollection.total(.cuttlefish) == 9)
+        #expect(book.catches[.init(species: .bigfin, size: Species.bigfin.sizes[3], light: .dusk)]?.map(\.weightKg) == [1.4, 1.1])
+        #expect(book.catches[.init(species: .bigfin, size: Species.bigfin.sizes[0], light: .day)]?.count == 1)
         #expect(SquidCollection([]).filled == 0)
     }
 
     @Test func classesMeetAtTheirEdges() {
-        #expect(SquidClass(weightKg: 0.349) == .potato && SquidClass(weightKg: 0.35) == .sweetPotato)
-        #expect(SquidClass(weightKg: 0.999) == .middling && SquidClass(weightKg: 1) == .kilo)
-        #expect(SquidClass(weightKg: 1.5) == .trophy)
-        #expect(SquidClass.potato.range == "~0.35kg" && SquidClass.kilo.range == "1~1.5kg")
+        let bigfin = Species.bigfin
+        #expect([0.349, 0.35, 0.999, 1, 1.5].map { bigfin.size(of: $0).id } == [0, 1, 2, 3, 4])
+        #expect(Species.cuttlefish.size(of: 0.4).id == 2)
+        #expect(bigfin.sizes[0].range == "~0.35kg" && bigfin.sizes[3].range == "1~1.5kg" && bigfin.sizes[4].range == "1.5kg~")
+    }
+
+    /// Logs kept by earlier versions must open whole.
+    @Test func catchesLoggedBeforeThereWereTwoKindsAreBigfin() throws {
+        let old = #"[{"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3301","date":0,"weightKg":1.2,"egiName":"egi","fightSeconds":20,"hour":"18:30","memo":"첫 수"}]"#
+        let entries = try JSONDecoder().decode([CatchLog.Entry].self, from: Data(old.utf8))
+        #expect(entries.first?.species == .bigfin && entries.first?.memo == "첫 수")
+        let cuttlefish = [entry(0.3, .day, .cuttlefish)]
+        #expect(try JSONDecoder().decode([CatchLog.Entry].self, from: JSONEncoder().encode(cuttlefish)) == cuttlefish)
     }
 
     /// No place may be impossible to fill: every size has to swim at every hour.
@@ -482,9 +581,9 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         for light in Light.allCases {
             let sim = EgingSimulation(rng: SeededRNG(seed: 2))
             sim.setConditions(light: light, water: .clear)
-            var seen: Set<SquidClass> = []
-            for _ in 0..<100 { sim.respawnSquids(); seen.formUnion(sim.squids.map { SquidClass(weightKg: $0.weight) }) }
-            #expect(seen.count == SquidClass.allCases.count)
+            var seen: Set<SquidCollection.Place> = []
+            for _ in 0..<100 { sim.respawnSquids(); seen.formUnion(sim.squids.map { .init(species: $0.species, size: $0.species.size(of: $0.weight), light: light) }) }
+            #expect(seen.count == Species.allCases.reduce(0) { $0 + $1.sizes.count })
         }
     }
 }
@@ -566,9 +665,9 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
 // MARK: - Squid model
 
 @Suite struct SquidMeshTests {
-    @Test func meshBuildsFromBundledOutline() throws {
-        let url = try #require(Bundle.main.url(forResource: "squid_aori.json", withExtension: nil, subdirectory: "Assets"))
-        let mesh = SquidMesh(shape: try SquidShape.load(from: url))
+    @Test(arguments: Species.allCases) func meshBuildsFromBundledOutline(_ species: Species) throws {
+        let url = try #require(Bundle.main.url(forResource: "squid_\(species.rawValue).json", withExtension: nil, subdirectory: "Assets"))
+        let mesh = SquidMesh(shape: try SquidShape.load(from: url), build: species.build)
         var pose = SquidPose()
         pose.time = 3.7
         pose.breath = 0.04
@@ -580,8 +679,8 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
             #expect(part.positions.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
             #expect(part.indices.allSatisfy { Int($0) < part.positions.count })
         }
-        // Real size: a 30 cm mantle plus head and arms.
-        #expect(mesh.totalLength > 0.4 && mesh.totalLength < 0.55)
+        // Real size: a 30 cm mantle, or the cuttlefish's 16, plus head and arms.
+        #expect(species == .bigfin ? (0.4...0.55).contains(mesh.totalLength) : (0.2...0.3).contains(mesh.totalLength))
     }
 
     @Test func lureMeshBuildsFromBundledOutline() throws {

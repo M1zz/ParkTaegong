@@ -151,6 +151,16 @@
         }
       }
     },
+    "갑오징어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuttlefish"
+          }
+        }
+      }
+    },
     "강하게": {
       "localizations": {
         "en": {
@@ -581,6 +591,16 @@
         }
       }
     },
+    "바닥에 붙어 삽니다. 채지 말고 릴을 아주 천천히 감아 바닥을 끌어 보세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lives on the bottom. Do not jerk: wind very slowly and crawl the egi along the sand."
+          }
+        }
+      }
+    },
     "밤": {
       "localizations": {
         "en": {
@@ -691,6 +711,16 @@
         }
       }
     },
+    "에기를 채 올렸다가 가라앉힐 때 뭅니다. 먼저 톡톡 건드려 봅니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jerk the egi up, then let it sink: it bites on the fall. It taps first to test it."
+          }
+        }
+      }
+    },
     "예민하게": {
       "localizations": {
         "en": {
@@ -771,6 +801,16 @@
         }
       }
     },
+    "왕갑": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "King"
+          }
+        }
+      }
+    },
     "응원 고맙습니다": {
       "localizations": {
         "en": {
@@ -841,6 +881,16 @@
         }
       }
     },
+    "잔챙이": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        }
+      }
+    },
     "잘 풀림": {
       "localizations": {
         "en": {
@@ -907,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The line went slack and the squid slipped off.\nWhen your hand feels empty, wind in."
+          }
+        }
+      }
+    },
+    "중간": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
           }
         }
       }

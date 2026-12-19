@@ -106,7 +106,7 @@ struct GameView: View {
             #endif
         }
         .sheet(isPresented: $showCollection) {
-            CollectionSheet(log: model.log)
+            CollectionSheet(log: model.log, opened: stagedPage)
         }
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
@@ -117,7 +117,7 @@ struct GameView: View {
             #if DEBUG
             model.stage(scene)
             showGear = ["gear", "detail"].contains(scene ?? "")
-            showCollection = scene == "log"
+            showCollection = ["log", "page"].contains(scene ?? "")
             #endif
         }
         .onChange(of: showGear || showCollection || showHapticLab) { _, covered in model.mayCast = !covered }
@@ -132,6 +132,16 @@ struct GameView: View {
                 model.stop()
             }
         }
+    }
+
+    /// The page of the collection a staged screenshot opens on.
+    private var stagedPage: SquidCollection.Place? {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "scene") == "page" {
+            return .init(species: .cuttlefish, size: Species.cuttlefish.sizes[2], light: .day)
+        }
+        #endif
+        return nil
     }
 
     // MARK: Top bar
@@ -213,9 +223,9 @@ struct GameView: View {
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(weightKg: record.weightKg, reason: nil, tint: .teal, isNew: model.isNewInCollection) { sim.nextCast() }
+            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection) { sim.nextCast() }
         case .lost(let reason):
-            ResultCard(weightKg: nil, reason: reason, tint: .red) { sim.nextCast() }
+            ResultCard(record: nil, reason: reason, tint: .red) { sim.nextCast() }
         default:
             EmptyView()
         }
@@ -310,7 +320,7 @@ struct ReelCrank: View {
 /// After a catch: the squid to turn in your hands, and its weight as a scale would show it.
 /// After a loss: the one line that says why, since that is how you learn.
 struct ResultCard: View {
-    let weightKg: Double?
+    let record: CatchRecord?
     let reason: String?
     let tint: Color
     var isNew = false       // the first of its size at this hour
@@ -320,12 +330,15 @@ struct ResultCard: View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
             VStack(spacing: 14) {
-                if let weightKg {
-                    SquidModelView(weightKg: weightKg)
+                if let record {
+                    SquidModelView(species: record.species, weightKg: record.weightKg)
                         .frame(height: 260)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
+                    Text(record.species.name.localized)
+                        .font(.headline)
+                        .foregroundStyle(.white)
                     // Digital scale readout
-                    Text(String(format: "%.2f kg", weightKg))
+                    Text(String(format: "%.2f kg", record.weightKg))
                         .font(.system(size: 34, weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
                         .padding(.horizontal, 16)
@@ -333,8 +346,8 @@ struct ResultCard: View {
                         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
                 }
-                if isNew, let weightKg {
-                    Label(String(format: "도감에 새로 담음 · %@".localized, SquidClass(weightKg: weightKg).name.localized),
+                if isNew, let record {
+                    Label(String(format: "도감에 새로 담음 · %@".localized, record.species.size(of: record.weightKg).name.localized),
                           systemImage: "book.closed.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)

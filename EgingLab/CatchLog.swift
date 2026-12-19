@@ -8,6 +8,7 @@ final class CatchLog {
     struct Entry: Identifiable, Codable, Equatable {
         var id = UUID()
         var date = Date()
+        var species = Species.bigfin
         var weightKg: Double
         var egiName: String
         var fightSeconds: Double
@@ -29,7 +30,22 @@ final class CatchLog {
     }
 
     func add(_ record: CatchRecord, light: Light) {
-        entries.insert(Entry(weightKg: record.weightKg, egiName: record.egiName,
+        entries.insert(Entry(species: record.species, weightKg: record.weightKg, egiName: record.egiName,
                              fightSeconds: record.fightSeconds, hour: light.clock), at: 0)
+    }
+}
+
+extension CatchLog.Entry {
+    /// Squid logged before there was a second kind say nothing of theirs: they are bigfin.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(id: try values.decode(UUID.self, forKey: .id),
+                  date: try values.decode(Date.self, forKey: .date),
+                  species: try values.decodeIfPresent(Species.self, forKey: .species) ?? .bigfin,
+                  weightKg: try values.decode(Double.self, forKey: .weightKg),
+                  egiName: try values.decode(String.self, forKey: .egiName),
+                  fightSeconds: try values.decode(Double.self, forKey: .fightSeconds),
+                  hour: try values.decode(String.self, forKey: .hour),
+                  memo: try values.decode(String.self, forKey: .memo))
     }
 }

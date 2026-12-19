@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Cuts the squid out of the kit's photo from above, along the outline measured from it, for the collection.
 
-Usage: python3 tools/make_catch_picture.py
-Input:  art-source/squid-kit/squid/aori.json and aori_dorsal.webp   (CC0)
-Output: Assets/squid_aori_cutout.png
+Usage: python3 tools/make_catch_picture.py [aori|kouika]
+Input:  art-source/squid-kit/squid/<id>.json and <id>_dorsal.webp   (CC0)
+Output: Assets/squid_<id>_cutout.png
 """
 import json
+import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+ID = sys.argv[1] if len(sys.argv) > 1 else "aori"
 ROOT = Path(__file__).resolve().parent.parent
-shape = json.loads((ROOT / "art-source/squid-kit/squid/aori.json").read_text())
-photo = Image.open(ROOT / "art-source/squid-kit/squid/aori_dorsal.webp").convert("RGB")
+shape = json.loads((ROOT / f"art-source/squid-kit/squid/{ID}.json").read_text())
+photo = Image.open(ROOT / f"art-source/squid-kit/squid/{ID}_dorsal.webp").convert("RGB")
 D, SS = shape["dorsal"], 3
 x0, yc, k = D["x0"], D["yc"], D["k"]
 
@@ -53,8 +55,9 @@ def solid(d, o):
             r = track["hw"] * (1 - .75 * max(0, u / (n - 1) - .55) / .45)
             d.ellipse([(x - r) * SS, (y - r) * SS, (x + r) * SS, (y + r) * SS], fill=o)
     # From the head to where the arms part.
+    reach = max(abs(v["y"][0] - yc) + v["hw"] for v in shape["armTracks"]["tracks"]) - 3
     neck = np.linspace(x0 - head["len"] * k, shape["armTracks"]["x"][0] - 8, 30)
-    d.polygon(band(neck, np.linspace(head["w"][-1] * k, 74, 30)), fill=o)
+    d.polygon(band(neck, np.linspace(head["w"][-1] * k, reach, 30)), fill=o)
 
 
 alpha = ImageChops.lighter(layer(215, lambda d, o: d.polygon(band(along, wing), fill=o)), layer(255, solid))
@@ -62,5 +65,5 @@ alpha = alpha.resize(photo.size, Image.LANCZOS).filter(ImageFilter.GaussianBlur(
 photo.putalpha(alpha)
 out = photo.crop(alpha.getbbox())
 out.thumbnail((760, 760), Image.LANCZOS)
-out.save(ROOT / "Assets/squid_aori_cutout.png", optimize=True)
-print(out.size, (ROOT / "Assets/squid_aori_cutout.png").stat().st_size // 1024, "KB")
+out.save(ROOT / f"Assets/squid_{ID}_cutout.png", optimize=True)
+print(out.size, (ROOT / f"Assets/squid_{ID}_cutout.png").stat().st_size // 1024, "KB")

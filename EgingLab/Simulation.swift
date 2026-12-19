@@ -6,6 +6,7 @@ import Observation
 
 struct CatchRecord: Identifiable, Equatable {
     let id = UUID()
+    var species = Species.bigfin
     let weightKg: Double
     let egiName: String
     let fightSeconds: Double
@@ -43,6 +44,7 @@ struct Squid: Identifiable {
     enum Mode { case idle, following, spooked }
 
     let id = UUID()
+    var species = Species.bigfin
     var x: Double
     var depth: Double
     let weight: Double      // kg
@@ -89,6 +91,7 @@ final class EgingSimulation {
     private(set) var egiX = 0.0         // distance from the angler
     private(set) var egiDepth = 0.0
     private(set) var onBottom = false
+    private(set) var dragging = false   // crawling along the bottom behind a slow reel
     private(set) var count = 0.0        // seconds since splash or last jerk
     private(set) var tipLoad = 0.0      // 0...1, how much the rod tip is bent
     private(set) var tension = 0.0      // kg, during the fight
@@ -135,8 +138,16 @@ final class EgingSimulation {
     static let maxDistance = 45.0
     static let maxDepth = 11.0
 
-    init(rng: any RandomNumberGenerator = SystemRandomNumberGenerator()) {
+    /// Slower than this, in turns of the handle a second, the reel draws a resting egi along the bottom instead of off it.
+    static let dragPace = 1.0
+
+    /// Who lives here.
+    static let residents: [Species] = [.bigfin, .bigfin, .bigfin, .bigfin, .cuttlefish, .cuttlefish]
+    @ObservationIgnored private let residents: [Species]
+
+    init(rng: any RandomNumberGenerator = SystemRandomNumberGenerator(), residents: [Species] = EgingSimulation.residents) {
         self.rng = rng
+        self.residents = residents
         respawnSquids()
     }
 
@@ -169,18 +180,20 @@ final class EgingSimulation {
     }
 
     func respawnSquids() {
-        squids = (0..<4).map { _ in makeSquid() }
+        squids = residents.map(makeSquid)
     }
 
-    private func makeSquid() -> Squid {
+    private func makeSquid(_ species: Species) -> Squid {
+        let habits = species.habits, most = habits.weights.upperBound
         let x = random(in: 9...38)
         let floor = seabedDepth(at: x)
-        let weight = 0.2 + pow(random(in: 0...1), 2.2) * 1.8
-        var wariness = 0.25 + 0.3 * (weight / 2.0) + random(in: 0...0.25)
+        let weight = habits.weights.lowerBound + pow(random(in: 0...1), habits.rarity) * (most - habits.weights.lowerBound)
+        var wariness = habits.wariness + 0.3 * (weight / most) + random(in: 0...0.25)
         if light == .dusk { wariness *= 0.85 }
         if light == .day && water == .clear { wariness *= 1.1 }
-        return Squid(x: x,
-                     depth: max(0.5, floor - random(in: 0.4...2.5)),
+        return Squid(species: species,
+                     x: x,
+                     depth: max(0.5, floor - random(in: habits.height)),
                      weight: weight,
                      wariness: min(0.95, wariness))
     }
@@ -256,6 +269,7 @@ final class EgingSimulation {
     func nextCast() {
         phase = .ready
         reeling = false
+        dragging = false
         hooked = nil
         egiX = 0
         egiDepth = 0
@@ -297,8 +311,18 @@ final class EgingSimulation {
 
     private func stepWater(_ dt: Double) {
         count += dt
+        dragging = onBottom && reeling && handleSpeed < Self.dragPace && rodLift <= 0.12 && hopSpeed <= 0.2
 
-        if reeling {
+        if dragging {
+            egiX -= reelSpeed * dt
+            egiDepth = seabedDepth(at: egiX)
+            bottomTime = 0
+            tipTarget = 0.12
+            if egiX <= 3 {
+                nextCast()
+                return
+            }
+        } else if reeling {
             egiX -= reelSpeed * dt
             egiDepth = max(0.3, egiDepth - 0.3 * reelSpeed * dt)
             egiVY = 0
@@ -384,7 +408,7 @@ final class EgingSimulation {
 
             // Wary squid ignore an egi whose color does not suit the conditions.
             let pull = max(0, appeal - 0.45 * squids[index].wariness)
-            var gain = 0.30 * pull * (0.6 + 0.8 * egi.dart)
+            var gain = 0.30 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
                 if lowVisibility {
@@ -399,10 +423,16 @@ final class EgingSimulation {
 
     private func stepSquids(_ dt: Double) {
         let falling = isFalling
+        let appeal = dragging ? egi.appeal(light: light, water: water) : 0
         for index in squids.indices {
             var squid = squids[index]
+            let habits = squid.species.habits
             // A falling egi holds attention; one lying on the bottom loses it quickly.
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
+            if dragging, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
+                // The trail of sand it raises is what draws one that lives down there.
+                squid.interest = min(1, squid.interest + habits.dragAppeal * max(0, appeal - 0.45 * squid.wariness) * dt)
+            }
             squid.touchCooldown = max(0, squid.touchCooldown - dt)
             squid.temptedTime = max(0, squid.temptedTime - dt)
             if squid.punchTime > 0 {
@@ -430,12 +460,13 @@ final class EgingSimulation {
                 } else {
                     // Close in and hover just behind the egi.
                     let targetX = egiX + 0.7
-                    let targetDepth = egiDepth + 0.2
+                    // One that lives on the bottom waits there for the egi to come down to it.
+                    let targetDepth = habits.bottomDweller ? seabedDepth(at: squid.x) - habits.height.lowerBound : egiDepth + 0.2
                     let dx = targetX - squid.x
                     let dy = targetDepth - squid.depth
                     let gap = (dx * dx + dy * dy).squareRoot()
                     if gap > 0.05 {
-                        let move = min(gap, 1.5 * dt)
+                        let move = min(gap, habits.speed * dt)
                         squid.x += dx / gap * move
                         squid.depth += dy / gap * move
                     }
@@ -444,14 +475,15 @@ final class EgingSimulation {
                     let ey = egiDepth - squid.depth
                     let distance = (ex * ex + ey * ey).squareRoot()
                     if distance < 1.0 {
-                        if falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
+                        if habits.punches, falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
                             squid.touchCooldown = 1.2
                             squid.punchTime = Self.punchWindow
                             tipLoad += 0.08 * sensitivity
                             emit(.punch)
                         }
                         // Squid take the egi on the fall, or just after it settles.
-                        let window = falling || (onBottom && bottomTime < 2.5)
+                        // On the bottom a cuttlefish takes it for as long as it lies or crawls there.
+                        let window = falling || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
                             let fallQuality = falling ? min(1.7, max(0.45, 0.33 / terminalSink)) : 0.6
                             let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 1.2
@@ -467,7 +499,8 @@ final class EgingSimulation {
             }
 
             squid.x = min(Self.maxDistance, max(2, squid.x))
-            squid.depth = min(seabedDepth(at: squid.x) - 0.1, max(0.4, squid.depth))
+            let ceiling = habits.bottomDweller ? seabedDepth(at: squid.x) - habits.height.upperBound : 0.4
+            squid.depth = min(seabedDepth(at: squid.x) - 0.1, max(ceiling, squid.depth))
             squids[index] = squid
         }
     }
@@ -494,7 +527,8 @@ final class EgingSimulation {
         egiDepth = min(seabedDepth(at: egiX), egiDepth + 0.05 * dt)
         squids[index].x = egiX
         squids[index].depth = egiDepth
-        tipTarget = 0.3 + 0.1 * sin(biteClock * 9)
+        // A squid swims off with it and the line throbs; a cuttlefish sits down on it, and the line only grows heavy.
+        tipTarget = squids[index].species.habits.bottomDweller ? 0.25 + 0.2 * min(1, biteClock) : 0.3 + 0.1 * sin(biteClock * 9)
 
         if biteClock > biteWindow {
             squids[index].mode = .spooked
@@ -525,6 +559,7 @@ final class EgingSimulation {
 
     private func engage(_ squid: Squid) {
         hooked = squid
+        dragging = false
         slipping = false
         surge = 0
         strain = 0
@@ -551,6 +586,7 @@ final class EgingSimulation {
             nextCast()
             return
         }
+        let habits = squid.species.habits
         fightClock += dt
         surgeClock += dt
         stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
@@ -559,14 +595,14 @@ final class EgingSimulation {
         // so the next one has to be felt, not counted. A tired squid kicks less often.
         if surgeClock >= jetPeriod {
             surgeClock = 0
-            jetPeriod = (1.1 + 0.5 * squid.wariness) * random(in: 0.75...1.35) * (1.6 - 0.6 * stamina)
-            jetPower = random(in: 0.55...1)
+            jetPeriod = (1.1 + 0.5 * squid.wariness) * random(in: 0.75...1.35) * (1.6 - 0.6 * stamina) * habits.rest
+            jetPower = random(in: 0.55...1) * habits.kick
             emit(.jet(force: squid.weight * jetPower * stamina * (1 - max(0, -rodLift))))
         }
         let pulse = jetPower * Self.jetShape(surgeClock / jetPeriod)
         let cushion = rod.action == .regular ? 0.8 : 1.0
         let jet = squid.weight * 1.5 * pulse * cushion * stamina     // kg: the jet alone
-        var raw = squid.weight * 0.25 * stamina + jet
+        var raw = squid.weight * habits.heft * stamina + jet
         if reeling { raw += 0.35 + 0.25 * squid.weight }
         // Lifting the rod pulls against the squid's whole weight. Dropping the tip gives line,
         // and the tension falls away to nothing.
@@ -596,7 +632,7 @@ final class EgingSimulation {
         surge = pulse
         tension += (effective - tension) * min(1, 12 * dt)
         tipTarget = min(1, 0.2 + tension / 2.5)
-        egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - 0.25 * dt))
+        egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - habits.rise * dt))
 
         // Egi hooks are barbless: slack line lets the squid drop off.
         if effective < Self.slackPull {
@@ -647,12 +683,12 @@ final class EgingSimulation {
         }
 
         if egiX <= 2.5 {
-            let record = CatchRecord(weightKg: squid.weight, egiName: "\(egi.name) \(egi.colorLabel)", fightSeconds: fightClock)
+            let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name) \(egi.colorLabel)", fightSeconds: fightClock)
             catches.insert(record, at: 0)
             hooked = nil
             reeling = false
             tension = 0
-            squids.append(makeSquid())
+            squids.append(makeSquid(squid.species))
             phase = .landed(record)
             emit(.landed)
         }

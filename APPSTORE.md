@@ -36,6 +36,10 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 힘이 빠져 진동이 잦아들 때 다시 감아 들이세요.
 손목을 휙 던져 캐스팅하고, 릴은 손가락으로 직접 감습니다.
 
+두 가지 어종
+무늬오징어는 에기를 채 올렸다가 가라앉힐 때 뭅니다. 먼저 톡톡 건드려 보고, 걸리면 차고 나갑니다.
+갑오징어는 바닥에 붙어 삽니다. 릴을 천천히 감아 바닥을 끌면 묵직하게 올라탑니다.
+
 장비를 고르고 다듬기
 에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
 장비마다 3D로 돌려 볼 수 있고, 싱커와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
@@ -100,6 +104,10 @@ Give and take
 When the squid runs, the haptics surge. Force the reel then and your line breaks.
 Wait for the pull to ease, then wind again.
 Flick your wrist to cast, then wind the reel with your finger.
+
+Two kinds to catch
+Bigfin reef squid bite as a jerked lure sinks. They tap first to test it, and once hooked they run.
+Cuttlefish live on the bottom. Wind slowly, crawl the lure along the sand and wait for it to go heavy.
 
 Choose and tune your tackle
 There are 8 lures, 3 rods, 2 reels and 3 lines.
