@@ -981,6 +981,36 @@ struct Pumper {
     }
 }
 
+// MARK: - The lure before a cast
+
+@Suite struct DangleTests {
+    private func run(_ dangle: Dangle, _ seconds: Double, fps: Double = 60) -> [Double] {
+        (0..<Int(seconds * fps)).map { _ in dangle.step(1 / fps); return dangle.angle }
+    }
+
+    @Test func theLureLagsThenSwingsAndSettles() {
+        let dangle = Dangle()
+        #expect(run(dangle, 1).allSatisfy { $0 == 0 })      // held still, it hangs still
+        for _ in 0..<6 { dangle.move(push: 8, turn: 0, dt: 1.0 / 60); dangle.step(1.0 / 60) }
+        #expect(dangle.angle < -0.05)                       // the phone goes right, the lure is left behind
+        let swing = run(dangle, 2)
+        #expect(swing.max()! > 0.1 && swing.min()! < -0.1)
+        _ = run(dangle, 8)
+        #expect(run(dangle, 1).allSatisfy { abs($0) < 0.02 })
+    }
+
+    @Test func turningSwingsItAndShakingHardNeverWrapsIt() {
+        let dangle = Dangle()
+        dangle.move(push: 0, turn: 2, dt: 1.0 / 60)         // turned left, the tip goes left and the lure is left behind on the right
+        #expect(run(dangle, 0.1).last! > 0.05)
+        for i in 0..<600 {
+            dangle.move(push: i / 20 % 2 == 0 ? 25 : -25, turn: i / 20 % 2 == 0 ? -6 : 6, dt: 1.0 / 60)
+            dangle.step(i % 50 == 0 ? 0.3 : 1.0 / 60)       // even when a frame is late
+            #expect(abs(dangle.angle) <= 1.25)
+        }
+    }
+}
+
 // MARK: - Casting
 
 @Suite struct CastSnapTests {

@@ -128,6 +128,9 @@ final class GameModel {
             let tipping = data?.rotationRate.x ?? 0
             let lift = max(-1, min(1, tipping / 2.5))
             self.feelCast(forward: -tipping)
+            // Moved sideways, or turned either way, the rod tip goes along and the lure under it swings.
+            self.dangle.move(push: 9.8 * acceleration.x, turn: (data?.rotationRate.y ?? 0) + (data?.rotationRate.z ?? 0),
+                             dt: self.motion.deviceMotionUpdateInterval)
             self.sim.rodLift += (lift - self.sim.rodLift) * 0.4
             // A hard snap that is not a drop of the tip jerks too, even with little turn in it.
             if magnitude > 1.4, lift > -0.2 {
@@ -150,6 +153,7 @@ final class GameModel {
     private(set) var hasSnapped = UserDefaults.standard.bool(forKey: "hasSnapped")
     /// Off while something covers the sea, so moving the phone there throws nothing.
     @ObservationIgnored var mayCast = true
+    @ObservationIgnored let dangle = Dangle()
     /// The last squid as it was held up over the water, to show to friends.
     @ObservationIgnored var trophyPhoto: UIImage?
     /// When the rod was last ready to throw; the jerks that brought the lure in must not send it out again.
@@ -510,6 +514,11 @@ extension GameModel {
                 holdAt = clock + at
                 sim.beginCharge()
                 if at > 0.5 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [sim] in sim.releaseCast(snap: 0.8) } }
+            }
+        case "sway":
+            // The lure swinging, as after a shake of the phone.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [dangle] in
+                _ = Timer.scheduledTimer(withTimeInterval: 1.35, repeats: true) { _ in dangle.move(push: -60, turn: 0, dt: 1.0 / 60) }
             }
         case "bail":
             // The line running off after a cast, or with `-shut YES` held by the bail.

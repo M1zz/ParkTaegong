@@ -15,10 +15,11 @@ struct FishingSceneView: UIViewRepresentable {
     let sim: EgingSimulation
     let blind: Bool
     let handle: ReelHandle
+    let dangle: Dangle
     var tilt = 0.0      // -1 looking down at the water ... 1 looking up to the horizon and sky
     var onTrophy: (UIImage) -> Void = { _ in }      // a photograph of the squid, once it is held up
 
-    func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim, handle: handle) }
+    func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim, handle: handle, dangle: dangle) }
 
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
@@ -46,6 +47,7 @@ final class FishingRenderer {
     private var photographed = false
     private let sim: EgingSimulation
     private let handle: ReelHandle
+    private let dangle: Dangle
     private let handReel = HandReel()
     private weak var view: ARView?
     private var updates: (any Cancellable)?
@@ -177,9 +179,10 @@ final class FishingRenderer {
         }
     }
 
-    init(sim: EgingSimulation, handle: ReelHandle) {
+    init(sim: EgingSimulation, handle: ReelHandle, dangle: Dangle) {
         self.sim = sim
         self.handle = handle
+        self.dangle = dangle
     }
 
     func attach(to view: ARView) {
@@ -977,22 +980,25 @@ final class FishingRenderer {
         let landedLure = updateLanding(dt: dt)
         updateSplash(dt: dt)
 
+        dangle.step(dt)
+        let hanging = rodTip + Float(Dangle.length) * SIMD3(0, -cos(Float(dangle.angle)), sin(Float(dangle.angle)))
+
         // Where the lure is: hanging from the rod tip, in the air, or where the simulation has it.
         var egiPosition: SIMD3<Float>
         switch sim.phase {
         case .ready, .charging:
-            egiPosition = rodTip - SIMD3(0, 0.45, 0)
+            egiPosition = hanging
         case .flying:
             // The lure rides the tip through the swing and leaves it as the rod comes forward past upright.
             let t = Float(min(1, sim.flightProgress))
-            if launch == nil, rodAngle < 1.15 || t > 0.25 { launch = (rodTip - SIMD3(0, 0.45, 0), t) }
+            if launch == nil, rodAngle < 1.15 || t > 0.25 { launch = (hanging, t) }
             if let launch {
                 let u = (t - launch.at) / (1 - launch.at)
                 let landing = SIMD3<Float>(Float(sim.castDistance), 0, 0)
                 let arc = 2 + 0.12 * Float(sim.castDistance)
                 egiPosition = simd_mix(launch.from, landing, SIMD3(repeating: u)) + SIMD3(0, 4 * u * (1 - u) * arc, 0)
             } else {
-                egiPosition = rodTip - SIMD3(0, 0.45, 0)
+                egiPosition = hanging
             }
         default:
             egiPosition = SIMD3(Float(sim.egiX), -Float(sim.egiDepth), 0)
@@ -1236,7 +1242,9 @@ final class FishingRenderer {
         egiPitch += (pitch - egiPitch) * Float(min(1, 7 * dt))
         egi.root.position = position
         // The nose (+z in the lure's own space) points back at the angler.
-        egi.root.orientation = simd_quatf(angle: egiPitch, axis: [0, 0, 1]) * simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])
+        let hangs = sim.phase == .ready || sim.phase == .charging || (sim.phase == .flying && launch == nil)
+        egi.root.orientation = simd_quatf(angle: hangs ? -Float(dangle.angle) : 0, axis: [1, 0, 0])     // in line with the line
+            * simd_quatf(angle: egiPitch, axis: [0, 0, 1]) * simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])
     }
 
     /// The line from the lure's nose toward the rod tip; it bellies when the lure rests.
