@@ -59,7 +59,7 @@ final class FishingRenderer {
     private var islands: [ModelEntity] = []
     private var ground = Entity()           // all that belongs to the place: where the angler stands and the sea floor
     private var built: Place?
-    private var lamps: [ModelEntity] = []   // lit once it gets dark
+    private var waterfront: Waterfront?     // the village or the boats across the water
     private let lampLight = PointLight()
     private let foam = Entity()             // where the tide gathers bait, and the squid after it
     private var foamLines: [ModelEntity] = []
@@ -289,15 +289,17 @@ final class FishingRenderer {
         ground = Entity()
         anchor.addChild(ground)
         seaweed = []
-        lamps = []
         sceneryState = 20261212
         look = nil
         switch place {
         case .breakwater: buildBreakwater()
-        case .harbor: buildHarbor()
+        case .harbor: buildDeck(Self.concrete())
         case .boat: buildBoat()
         }
         buildSeabed()
+        let waterfront = Waterfront(place, concrete: Self.concrete())
+        ground.addChild(waterfront.root)
+        self.waterfront = waterfront
     }
 
     private static func concrete(seed: Int = 3) -> any RealityKit.Material {
@@ -330,49 +332,7 @@ final class FishingRenderer {
         }
     }
 
-    /// Still water inside the walls: the far quay with its lamps and beacons, and boats tied up along it.
-    private func buildHarbor() {
-        let concrete = Self.concrete()
-        buildDeck(concrete)
-        let quay = ModelEntity(mesh: .generateBox(size: [6, 4, 90]), materials: [concrete])
-        quay.position = [66, 0.1, -14]
-        ground.addChild(quay)
-        // A gap lets the sea in, with a beacon on either side of it: red to one hand and white to the other.
-        for (z, color) in [(Float(31.5), UIColor(red: 0.8, green: 0.12, blue: 0.1, alpha: 1)), (46, UIColor(white: 0.92, alpha: 1))] {
-            let paint = GameAssets.material(tint: color, roughness: 0.5)
-            let tower = ModelEntity(MeshGeometry.tube([SIMD3(0, 0, 0), SIMD3(0, 5.2, 0)], sides: 12, radius: { $0 == 0 ? 0.9 : 0.6 }), material: paint)
-            tower.position = [66, 2, z - 4.5]
-            let cap = ModelEntity(mesh: .generateBox(size: [1.6, 0.25, 1.6], cornerRadius: 0.1), materials: [paint])
-            cap.position.y = 5.2
-            let lamp = self.lamp(0.4)
-            lamp.position.y = 5.8
-            tower.addChild(cap)
-            tower.addChild(lamp)
-            ground.addChild(tower)
-        }
-        let steel = GameAssets.material(tint: UIColor(white: 0.35, alpha: 1), roughness: 0.5)
-        for i in 0..<5 {
-            let post = ModelEntity(MeshGeometry.tube([SIMD3(0, 0, 0), SIMD3(0, 6, 0), SIMD3(-1.4, 6.4, 0)], sides: 6, radius: { _ in 0.09 }),
-                                   material: steel)
-            post.position = [64.4, 2, -46 + 16 * Float(i)]
-            let lamp = self.lamp(0.28)
-            lamp.position = [-1.5, 6.3, 0]
-            post.addChild(lamp)
-            ground.addChild(post)
-        }
-        let hulls: [(UIColor, Float, Float, Float)] = [(UIColor(white: 0.9, alpha: 1), 58, -9, 9),
-                                                       (UIColor(red: 0.16, green: 0.36, blue: 0.52, alpha: 1), 57, 5, 11),
-                                                       (UIColor(white: 0.86, alpha: 1), 59, 18, 8),
-                                                       (UIColor(red: 0.2, green: 0.42, blue: 0.34, alpha: 1), 58, -23, 10)]
-        for (color, x, z, length) in hulls {
-            let boat = boat(color, length: length)
-            boat.position = [x, 0, z]
-            ground.addChild(boat)
-        }
-    }
-
-    /// Over the side of a boat at sea: the rail, the lamps strung above it that bring the squid up at night,
-    /// and other boats out on the same water.
+    /// Over the side of a boat at sea: the deck and the rail. At night its lamps bring the squid up.
     private func buildBoat() {
         let paint = GameAssets.material(tint: UIColor(white: 0.88, alpha: 1), roughness: 0.35)
         let steel = GameAssets.material(tint: UIColor(white: 0.7, alpha: 1), roughness: 0.25, metallic: 0.9)
@@ -381,58 +341,6 @@ final class FishingRenderer {
         side.position = [-0.35, 1.4, 0]
         ground.addChild(side)
         ground.addChild(ModelEntity(MeshGeometry.tube([SIMD3(-0.35, 1.9, -12), SIMD3(-0.35, 1.9, 12)], sides: 8, radius: { _ in 0.03 }), material: steel))
-        let wire: [SIMD3<Double>] = (0...24).map { i in
-            let z = Double(i) / 2 - 6
-            return SIMD3(3.2, 3.95 + 0.012 * z * z, z)
-        }
-        ground.addChild(ModelEntity(MeshGeometry.tube(wire, sides: 5, radius: { _ in 0.012 }), material: steel))
-        for i in -4...4 {
-            let z = Float(i) * 0.75 + 0.3, lamp = self.lamp(0.085)
-            lamp.position = [3.2, 3.95 + 0.012 * z * z - 0.16, z]
-            lamp.scale = [1, 1.35, 1]
-            lamp.children.first?.scale.y = 1 / 1.35        // its glow stays round
-            let socket = ModelEntity(mesh: .generateCylinder(height: 0.08, radius: 0.035), materials: [steel])
-            socket.position.y = 0.1
-            lamp.addChild(socket)
-            ground.addChild(lamp)
-        }
-        for (x, z, length) in [(Float(210), Float(-44), Float(16)), (330, 52, 18), (480, -10, 20)] {
-            let other = boat(UIColor(white: 0.9, alpha: 1), length: length)
-            other.position = [x, 0, z]
-            for i in 0..<7 {
-                let lamp = self.lamp(0.35)
-                lamp.position = [-1.2, 4.6, (Float(i) / 6 - 0.5) * length * 0.7]
-                other.addChild(lamp)
-            }
-            ground.addChild(other)
-        }
-    }
-
-    private func boat(_ color: UIColor, length: Float) -> Entity {
-        let boat = Entity(), white = GameAssets.material(tint: UIColor(white: 0.93, alpha: 1), roughness: 0.4)
-        let glass = GameAssets.material(tint: UIColor(red: 0.05, green: 0.08, blue: 0.1, alpha: 1), roughness: 0.08)
-        boat.addChild(ModelEntity(Scenery.hull(length: length, beam: length * 0.26, height: length * 0.1),
-                                  material: GameAssets.material(tint: color, roughness: 0.4)))
-        func box(_ size: SIMD3<Float>, _ at: SIMD3<Float>, _ material: any RealityKit.Material) {
-            let part = ModelEntity(mesh: .generateBox(size: size * length, cornerRadius: 0.004 * length), materials: [material])
-            part.position = at * length
-            boat.addChild(part)
-        }
-        box([0.2, 0.012, 0.7], [0, 0.085, -0.08], white)        // deck
-        box([0.15, 0.15, 0.2], [0, 0.165, -0.1], white)         // wheelhouse
-        box([0.154, 0.05, 0.16], [0, 0.2, -0.1], glass)
-        box([0.18, 0.012, 0.25], [0, 0.246, -0.1], white)
-        box([0.008, 0.25, 0.008], [0, 0.36, -0.12], white)      // mast
-        return boat
-    }
-
-    private func lamp(_ radius: Float) -> ModelEntity {
-        let lamp = ModelEntity(mesh: .generateSphere(radius: radius), materials: [UnlitMaterial()])
-        lamps.append(lamp)
-        let halo = ModelEntity(mesh: .generatePlane(width: radius * 7, height: radius * 7), materials: [Self.halo])
-        halo.orientation = simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])     // toward the angler
-        lamp.addChild(halo)
-        return lamp
     }
 
     // MARK: Where the bait is
@@ -558,7 +466,8 @@ final class FishingRenderer {
         rodAngle += rodSwing * step
         rodAside += ((trophy == nil ? 0 : 1) - rodAside) * Float(min(1, 5 * dt))
         let loaded = sim.phase == .bite || sim.phase == .fight
-        var load = loaded ? Float(sim.tipLoad) : 0
+        // While it drags the squid in, the blank bows to what it is dragging.
+        var load = loaded ? Float(sim.tipLoad + 0.5 * min(1, sim.bend / 1.5) * Feel.press(1.75 * (sim.hooked?.weight ?? 0))) : 0
         if sim.phase == .fight, sim.reeling && sim.tautness > 0.5 || sim.rodLift > 0.12 {
             // Forced past the line's strength, the blank bows deeper and shivers.
             load += Float(sim.breakDanger) * (0.3 + 0.06 * Float(sin(time * 60)))
@@ -834,24 +743,6 @@ final class FishingRenderer {
         return image.cgImage.flatMap { try? TextureResource(image: $0, options: .init(semantic: .color)) }
     }()
 
-    /// The glow in the air around a lamp.
-    private static let halo: UnlitMaterial = {
-        let format = UIGraphicsImageRendererFormat(for: .init(displayScale: 1))
-        format.opaque = false
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 128, height: 128), format: format).image { context in
-            let colors = [0.6, 0.18, 0.04, 0].map { UIColor(red: 1, green: 0.95, blue: 0.8, alpha: $0).cgColor }
-            guard let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.25, 0.6, 1]) else { return }
-            let middle = CGPoint(x: 64, y: 64)
-            context.cgContext.drawRadialGradient(glow, startCenter: middle, startRadius: 0, endCenter: middle, endRadius: 64, options: [])
-        }
-        var material = UnlitMaterial(applyPostProcessToneMap: false)
-        if let texture = image.cgImage.flatMap({ try? TextureResource(image: $0, options: .init(semantic: .color)) }) {
-            material.color = .init(tint: .white, texture: .init(texture))
-        }
-        material.blending = .transparent(opacity: 1.0)
-        return material
-    }()
-
     private static func foam(_ color: UIColor, _ strength: Float) -> UnlitMaterial {
         var material = UnlitMaterial(applyPostProcessToneMap: false)
         if let flecks { material.color = .init(tint: color, texture: .init(flecks)) }
@@ -1112,6 +1003,8 @@ final class FishingRenderer {
         // Above, the light comes from the sun or moon in the sky; below, the surface sends it all straight down.
         let from = under ? SIMD3<Float>(0.3, 1, 0.5) : Self.lightDirection(sim.light)
         sun.look(at: .zero, from: from, relativeTo: nil)
+        if sun.shadow == nil, !under { sun.shadow = .init(maximumDistance: 120, depthBias: 1.5) }
+        if sun.shadow != nil, under { sun.shadow = nil }
         fill.isEnabled = !under
         // A squid held up against the sun is seen from its dark side, so the angler's side lends it more light.
         fill.light.intensity += (sky * (trophy == nil ? 0.7 : 1.4) - fill.light.intensity) * ease(3)
@@ -1140,6 +1033,8 @@ final class FishingRenderer {
             farSea.model?.materials = [farSeaMaterial]
         }
 
+        waterfront?.root.isEnabled = !under
+        if !under { waterfront?.move(time, swell: swell) }
         updateFoam(under: under, dt: dt)
         updateLook(depth: Double(max(0, -eye.y)))
         for plane in hazePlanes {
@@ -1225,11 +1120,7 @@ final class FishingRenderer {
             for island in islands { island.model?.materials = [land] }
             stars.isEnabled = sim.light == .night
             let lit = sim.light != .day
-            for lamp in lamps {
-                for child in lamp.children where child.components[ModelComponent.self]?.materials.first is UnlitMaterial { child.isEnabled = lit }
-                lamp.model?.materials = [lit ? UnlitMaterial(color: UIColor(red: 1, green: 0.99, blue: 0.94, alpha: 1), applyPostProcessToneMap: false)
-                                             : GameAssets.material(tint: UIColor(white: 0.8, alpha: 1), roughness: 0.1) as any RealityKit.Material]
-            }
+            waterfront?.light(sim.light)
             lampLight.isEnabled = lit && sim.sea.place != .breakwater
             lampLight.position = sim.sea.place == .boat ? [1.2, 3.6, -0.6] : [-1.5, 5.5, 3]
             lampLight.light.color = UIColor(red: 1, green: 0.96, blue: 0.84, alpha: 1)

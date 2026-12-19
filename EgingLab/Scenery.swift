@@ -4,8 +4,8 @@ import simd
 /// Shapes for the fishing spot: rocks, tetrapods, seaweed, far islands. Geometry only, no rendering code.
 enum Scenery {
     /// A lumpy boulder about 1 m across; scale it to size.
-    static func rock(seed: Int) -> MeshGeometry {
-        let rings = 12, segments = 16
+    static func rock(seed: Int, rings: Int = 12) -> MeshGeometry {
+        let segments = rings * 4 / 3
         var positions: [SIMD3<Float>] = []
         var uvs: [SIMD2<Float>] = []
         for i in 0...rings {

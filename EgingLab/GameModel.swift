@@ -354,6 +354,9 @@ final class GameModel {
             // The quiet music gives way to something driving, and not the same one twice running.
             fightTune = SoundEngine.fightTunes.filter { $0 != fightTune }.randomElement() ?? 1
             calmTune = SoundEngine.calmTunes.filter { $0 != calmTune }.randomElement() ?? calmTune
+        case .heave(let force):
+            // The blank groans under it.
+            sound.burst(gain: 0.22 * Feel.press(1.75 * force), seconds: 0.16, brightness: 0.05)
         case .dragTick:
             // A rough drag clicks lower and harsher than a smooth one.
             sound.dragClick(smoothness: sim.reel.dragSmoothness)
@@ -450,6 +453,11 @@ enum HapticRecipe {
             let heft = Feel.press(1.75 * force)
             return ([Tap(time: 0, intensity: 0.1 + 0.9 * heft, sharpness: 0.3),
                      Tap(time: 0.06, intensity: 0.75 * heft, sharpness: 0.08)], tuning.fight)
+        case .heave(let force):
+            // Dead weight giving way a little at a time: dull, deep knocks that come slower as it catches up.
+            let heft = Feel.press(1.75 * force)
+            return ([Tap(time: 0, intensity: 0.15 + 0.85 * heft, sharpness: 0.12),
+                     Tap(time: 0.05, intensity: 0.8 * heft, sharpness: 0)], tuning.fight)
         case .dragTick:
             return ([Tap(time: 0, intensity: 0.4, sharpness: 0.55 + 0.45 * dragSmoothness)], tuning.drag)
         case .bail(let open):

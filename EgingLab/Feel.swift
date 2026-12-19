@@ -117,13 +117,15 @@ enum Feel {
             // Three things come up the line, and each has its own voice so the hand can tell them apart.
             let weight = sim.hooked?.weight ?? 0.5
             // What the line is holding: a low, steady pressure.
-            let hold = 0.06 + 0.5 * press(sim.tension)
+            let hold = 0.06 + 0.42 * press(sim.tension)
             // The squid: each jet a dull, heavy surge that trembles as its mantle pumps. The drag caps
             // the tension, so its size has to come through here: a big one fills the hand.
             let tremble = 0.8 + 0.2 * sin(2 * Double.pi * 7 * time)
             let jet = 0.45 * sim.surge * press(1.75 * weight) * tremble
-            // Your own pull on the rod: smooth, with no life in it, heavier the bigger the squid.
-            let pull = (0.28 * lift + 0.08 * raise) * press(0.5 + weight)
+            // Your own pull on the rod: no life in it, heavier the bigger the squid, and on the hand for as long as the
+            // bent rod is still dragging it along. The blank strains under it in slow heaves.
+            let strain = 0.85 + 0.15 * sin(2 * Double.pi * 3 * time)
+            let pull = (0.3 * lift + 0.55 * min(1, sim.bend / 1.2) * strain + 0.08 * raise) * press(0.5 + 1.5 * weight)
             // Your own winding: the handle's stroke comes round once a turn, harder under load.
             let wind = sim.reeling ? tuning.reel * 0.07 * (0.3 + press(sim.tension)) * (0.5 + 0.5 * sin(2 * Double.pi * handle)) : 0
             // A line gone slack carries nothing: the hand empties, and that is the sign to wind.
@@ -135,8 +137,8 @@ enum Feel {
             let grit = max(0.6 * near * near, forcing && sim.breakDanger > 0.05 ? 0.35 + 0.65 * sim.breakDanger : 0)
             // The smooth pull steps back as the grit comes, so the one is not buried under the other.
             frame.weight = Channel(intensity: tuning.fight * min(1, hold + jet + pull + wind) * (1 - give) * taut * (1 - 0.5 * grit),
-                                   // The squid's surge is a thud; the blank creaks as you load it.
-                                   sharpness: max(0, min(1, 0.2 - 0.12 * sim.surge + 0.3 * lift)))
+                                   // The duller, the heavier: both its surge and your own heave go deep.
+                                   sharpness: max(0, 0.2 - 0.12 * sim.surge - 0.15 * min(1, sim.bend / 0.6)))
             if grit > 0 {
                 let rasp = 0.6 + 0.4 * sin(2 * Double.pi * 17 * time)
                 frame.texture = Channel(intensity: tuning.fight * grit * rasp, sharpness: 0.7 + 0.3 * grit)

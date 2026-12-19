@@ -34,6 +34,7 @@ enum SimEvent {
     case hookset
     case missed
     case jet(force: Double)     // a hooked squid kicks off on a new jet; kg of pull reaching the hand
+    case heave(force: Double)   // the raised rod has dragged it another arm's length; kg hanging on
     case dragTick
     case snagFreed
     case bail(open: Bool)
@@ -104,6 +105,10 @@ final class EgingSimulation {
     private(set) var tension = 0.0      // kg, during the fight
     private(set) var slipping = false   // the drag is giving line right now
     private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
+    /// Meters of line off the spool. Only the reel takes it back.
+    private(set) var lineOut = 0.0
+    /// Meters the rod has been raised that the squid has not come yet. The blank holds them in its bend, and draws it in slowly.
+    private(set) var bend = 0.0
     /// Meters of loose line between the rod and the hooked squid, left by lowering the rod and not yet wound up.
     private(set) var slack = 0.0
     /// Meters of loose line wound up so far in this fight: the angler has found out how to pump the rod.
@@ -148,6 +153,7 @@ final class EgingSimulation {
     private var hasBolted = false   // the last run, made once within sight of the shore
     private static let lastRun = 7.0    // meters out
     private var payoutAccumulator = 0.0
+    private var heaved = 0.0        // meters the rod has drawn the squid since the last knock of its weight
 
     /// Every random draw goes through this, so tests can pass a seeded generator.
     @ObservationIgnored private var rng: any RandomNumberGenerator
@@ -182,8 +188,8 @@ final class EgingSimulation {
     }
     /// A wary squid lets its guard down for an egi that hangs in front of it, and not for one that drops past.
     private var caution: Double { max(0.55, min(1.35, terminalSink / sea.place.rig / 0.3)) }
-    /// Meters of line between the rod and the egi.
-    var lineOut: Double { hypot(egiX, egiDepth) }
+    /// Meters from the angler to the egi. Not the line out: raising the rod brings the egi nearer and winds nothing.
+    var reach: Double { hypot(egiX, egiDepth) }
     var reelSpeed: Double { reel.retrievePerTurn * handleSpeed }
     /// Turns per second the handle really makes. An empty reel goes as fast as the hand; under a squid it
     /// lags behind, all but stops while the squid jets or the drag slips, and comes light again as it rests.
@@ -199,6 +205,9 @@ final class EgingSimulation {
     static func winch(_ weight: Double) -> Double { max(0.35, min(1, 1.5 - weight)) }
     /// 1 is a line straight to the squid, 0 one hanging loose. A little belly in it still holds.
     var tautness: Double { 1 - min(1, slack / 0.4) }
+    /// Seconds a squid takes to start after the rod.
+    static func heaveTime(_ weight: Double) -> Double { 0.1 + 0.2 * weight }
+    private static let springBend = 0.3         // meters
     static let rodSweep = 3.0       // meters the tip travels from pointing down the line to held high
     /// What the egi's color is worth right now, to squid that may have seen too much of it.
     private var egiAppeal: Double { egi.appeal(light: light, water: water) * (1 - weariness[egi.id, default: 0]) }
@@ -209,9 +218,16 @@ final class EgingSimulation {
 
     /// Draws the egi along its line toward the rod, or lets it out again if less than 0.
     private func haul(_ length: Double) {
-        let share = length / max(0.1, lineOut)
+        let share = length / max(0.1, reach)
         egiX -= egiX * share
         egiDepth = min(seabedDepth(at: egiX), max(0.3, egiDepth - egiDepth * share))
+    }
+
+    /// Takes line back on the spool. What jerks and lifts have left lying loose, more than it takes to be `holding` the egi,
+    /// comes in along with it.
+    private func wind(_ length: Double, holding: Double) {
+        lineOut -= length
+        lineOut -= max(0, min(length, lineOut - holding))
     }
 
     // MARK: Setup
@@ -292,6 +308,7 @@ final class EgingSimulation {
         // Longer casts hang in the air longer.
         flightProgress += dt / (0.7 + 0.02 * castDistance)
         egiX = castDistance * min(1, flightProgress)
+        lineOut = egiX
         guard flightProgress >= 1 else { return }
         egiDepth = 0.3
         egiVY = 0
@@ -348,6 +365,7 @@ final class EgingSimulation {
         hooked = nil
         egiX = 0
         egiDepth = 0
+        lineOut = 0
         tension = 0
         tipTarget = 0
         castPower = 0
@@ -381,6 +399,7 @@ final class EgingSimulation {
         default:
             tipTarget = 0
         }
+        lineOut = max(lineOut, reach)       // what sinks or swims off takes line with it
         tipLoad += (tipTarget - tipLoad) * min(1, 10 * dt)
     }
 
@@ -395,11 +414,13 @@ final class EgingSimulation {
 
         if dragging {
             egiX -= reelSpeed * dt
+            wind(reelSpeed * dt, holding: reach)
             egiDepth = seabedDepth(at: egiX)
             bottomTime = 0
             tipTarget = 0.12
         } else if reeling {
             haul(reelSpeed * dt)
+            wind(reelSpeed * dt, holding: reach)
             egiVY = 0
             onBottom = false
             bottomTime = 0
@@ -636,6 +657,7 @@ final class EgingSimulation {
     func startFight(with squid: Squid, at distance: Double) {
         egiX = distance
         egiDepth = min(3, seabedDepth(at: distance))
+        lineOut = reach
         biteIndex = nil
         engage(squid)
     }
@@ -648,6 +670,8 @@ final class EgingSimulation {
         slipping = false
         surge = 0
         slack = 0
+        bend = 0
+        heaved = 0
         slackWound = 0
         strain = 0
         slackDanger = 0
@@ -661,7 +685,7 @@ final class EgingSimulation {
         jetPower = 0
         surgeClock = 0.5 * jetPeriod
         fightClock = 0
-        hasBolted = lineOut < Self.lastRun     // hooked this close, it has no last run in it
+        hasBolted = reach < Self.lastRun     // hooked this close, it has no last run in it
         payoutAccumulator = 0
         tension = 0
         phase = .fight
@@ -681,7 +705,7 @@ final class EgingSimulation {
         stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
 
         // Brought in close it sees the shore, and bolts once more with all it has left.
-        if !hasBolted, lineOut < Self.lastRun {
+        if !hasBolted, reach < Self.lastRun {
             hasBolted = true
             stamina = max(stamina, 0.85)
             surgeClock = jetPeriod
@@ -697,15 +721,20 @@ final class EgingSimulation {
         }
         let pulse = jetPower * Self.jetShape(surgeClock / jetPeriod)
 
-        // Raising the rod takes up what hangs loose, and then draws the squid. Lowering it leaves line to be wound up,
-        // and the squid swims off with what is not.
-        var drawn = max(0, sweep - slack)
-        slack = max(0, slack - sweep)
+        // Raising the rod takes up what hangs loose, and then bends under the squid, which comes after it slowly, the
+        // heavier the slower. Lowering it lets the bend out, and then leaves line to be wound up, and the squid swims off
+        // with what is not.
+        let play = bend - slack + sweep
+        bend = max(0, play)
+        slack = max(0, -play)
+        let heave = bend * min(1, dt / Self.heaveTime(squid.weight))
+        var drawn = heave, wound = 0.0
         let taken = min(slack, (0.15 + pulse) * dt)
         slack -= taken
         haul(-taken)
         if reeling {
-            let wound = reelSpeed * 0.8 * dt, loose = min(slack, wound)
+            wound = reelSpeed * 0.8 * dt
+            let loose = min(slack, wound)
             slack -= loose
             slackWound += loose
             drawn += wound - loose
@@ -736,6 +765,7 @@ final class EgingSimulation {
             let over = raw - drag
             let payout = over * 1.2 * dt
             haul(-payout)
+            lineOut += payout
             payoutAccumulator += payout
             if payoutAccumulator > 0.035 {   // one click of the drag
                 payoutAccumulator = 0
@@ -744,6 +774,15 @@ final class EgingSimulation {
             effective = drag + over * (1 - reel.dragSmoothness) * 0.8
         } else {
             haul(drawn)
+            if !clinging {
+                bend -= heave
+                heaved += heave
+                if heaved > 0.3 {
+                    heaved = 0
+                    emit(.heave(force: squid.weight * stamina))
+                }
+            }
+            if wound > 0, !clinging { wind(wound, holding: reach + slack - bend + rodRaise * Self.rodSweep) }
         }
         surge = pulse
         tension += (effective - tension) * min(1, 12 * dt)
@@ -779,7 +818,9 @@ final class EgingSimulation {
         // Winding or heaving while the squid jets meets its run head-on, and that shock is on the line
         // before the drag can slip. How hard it lands is the squid's own weight: a small one can be
         // wound straight in, a big one has to be let run and pulled only as each jet fades.
-        let forcing = max(reeling ? min(1, 0.25 + handleTurnsPerSecond / 3) : 0, min(1, 3 * lift)) * (1 - give) * taut
+        // A blank still bent under the last pull has some give left in it when the reel takes over.
+        let spring = min(1, bend / Self.springBend)
+        let forcing = max(reeling ? min(1, 0.25 + handleTurnsPerSecond / 3) * (1 - spring) : 0, min(1, 3 * lift)) * (1 - give) * taut
         let heaving = lift > 0.12
         let shock = 10.6 * pow(squid.weight, 0.6) * pulse * cushion * stamina * forcing * (1 - 0.3 * reel.dragSmoothness)
         let lineLoad = (effective + shock) / line.strength
@@ -796,7 +837,7 @@ final class EgingSimulation {
             return
         }
 
-        if lineOut >= Self.maxDistance + 25 {
+        if reach >= Self.maxDistance + 25 {
             lose("라인이 전부 풀려나갔습니다")
             return
         }

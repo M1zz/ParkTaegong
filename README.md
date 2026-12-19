@@ -83,6 +83,8 @@ The squid and lure are built in code from photos, not loaded from model files:
 - `FishingSceneView.swift`: the play scene (shore, sea, rod, underwater, camera). It only reads the simulation: squid behavior is drawn from
   `Squid.mode`, `interest`, and `touchCooldown`; nothing visual feeds back into game logic.
 - `SquidModelView.swift`: the landing card viewer.
+- `Waterfront.swift`, `Vessel.swift`: the fishing village and the boats across the water, their painted textures,
+  lamps, and reflections. Meshes are merged by material (`Kit`) to hold 60 fps on a phone; check on a device after adding to them.
 - `Scenery.swift`, `Noise.swift`, `SurfaceTexture.swift`: rocks, tetrapods, seaweed, far islands, and the
   sand, rock, and concrete textures. All made in code; no downloaded art.
 

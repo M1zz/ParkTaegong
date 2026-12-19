@@ -396,7 +396,7 @@ struct Pumper {
             return time
         }
         #expect(seconds(0.3, pumps: false) <= seconds(0.3, pumps: true))
-        #expect(seconds(1.6, pumps: false) > 2 * seconds(1.6, pumps: true))
+        #expect(seconds(1.6, pumps: false) > 1.5 * seconds(1.6, pumps: true))
     }
 
     /// Lowering the rod leaves line that winds freely. Left hanging, it costs a small squid.
@@ -421,6 +421,51 @@ struct Pumper {
     }
 
     /// A hand is never quite still; the squid must not come in for that.
+    /// The rod goes up by its whole sweep in half a second, with the reel still, and the squid is followed for `seconds`.
+    private func raised(_ weight: Double, for seconds: Double) -> (sim: EgingSimulation, knocks: Int, lineBefore: Double) {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+        sim.drag = 10
+        sim.step(Angler.dt)
+        sim.startFight(with: Squid(x: 20, depth: 3, weight: weight, wariness: 0.5), at: 20)
+        let before = sim.lineOut
+        var knocks = 0
+        sim.onEvent = { if case .heave = $0 { knocks += 1 } }
+        for step in 1...Int(seconds * 60) {
+            sim.rodRaise = min(1, Double(step) / 30)
+            sim.step(Angler.dt)
+        }
+        return (sim, knocks, before)
+    }
+
+    @Test func raisingTheRodWindsNoLine() {
+        let (sim, knocks, before) = raised(0.8, for: 2)
+        #expect(sim.reach < before - 1.5 && sim.lineOut == before && knocks > 4)
+        sim.reeling = true
+        sim.handleTurnsPerSecond = 2
+        for _ in 0..<60 { sim.step(Angler.dt) }
+        #expect(sim.lineOut < before - 0.2)
+    }
+
+    @Test func heavySquidComesSlowlyAfterTheRodAndFillsTheHand() {
+        let small = raised(0.3, for: 0.6).sim, big = raised(2, for: 0.6).sim
+        #expect(small.reach < big.reach - 0.5 && big.bend > 1.5 * small.bend)
+        let light = Feel.frame(small, time: 0, tuning: FeelTuning()).weight, heavy = Feel.frame(big, time: 0, tuning: FeelTuning()).weight
+        #expect(heavy.intensity > 1.5 * light.intensity && heavy.sharpness < 0.1)
+    }
+
+    @Test func jerkingWindsNoLine() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 5), residents: [])
+        sim.beginCharge()
+        sim.releaseCast(snap: 0.8)
+        for _ in 0..<600 { sim.step(Angler.dt) }
+        let before = sim.lineOut, near = sim.egiX
+        for step in 0..<240 {
+            if step % 60 == 0 { sim.jerk() }
+            sim.step(Angler.dt)
+        }
+        #expect(sim.egiX < near - 1 && sim.lineOut == before)
+    }
+
     @Test func tremblingHandBringsNothingIn() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 5))
         sim.rodRaise = 0.6
@@ -858,11 +903,11 @@ struct Pumper {
         let sim = EgingSimulation(rng: SeededRNG(seed: 4))
         sim.go(to: Sea(place: .harbor))
         sim.startFight(with: Squid(species: .octopus, x: 12, depth: 3.5, weight: 1, wariness: 0.3), at: 5)
-        let from = sim.lineOut
+        let from = sim.reach
         sim.reeling = true
         sim.handleTurnsPerSecond = 1.5
         for _ in 0..<60 { sim.step(Angler.dt) }
-        #expect(sim.lineOut >= from - 0.05)
+        #expect(sim.reach >= from - 0.05)
         for _ in 0..<3600 where sim.phase == .fight { sim.step(Angler.dt) }
         if case .landed = sim.phase {} else { Issue.record("\(sim.phase)") }
     }
@@ -1065,7 +1110,7 @@ struct Pumper {
         #expect(peak > before * 3)
     }
 
-    /// The three pulls have to be told apart: the squid's is dull, your own on the rod is crisp, and the
+    /// The three pulls have to be told apart: the squid's comes in surges, your own on the rod lasts, and the
     /// reel's teeth land harder under load.
     @Test func squidRodAndReelEachFeelDifferent() {
         func fighting(weight: Double) -> EgingSimulation {
@@ -1087,10 +1132,13 @@ struct Pumper {
         let small = peak(fighting(weight: 0.3)), big = peak(fighting(weight: 1.6))
         #expect(big.weight.intensity > small.weight.intensity * 1.6)
         #expect(small.weight.intensity > 0.15)       // but the small one is plainly there
-        // Lifting the rod is crisper than the squid's own surge.
-        let lifted = fighting(weight: 0.8)
-        lifted.rodLift = 0.9
-        #expect(peak(lifted, seconds: 0.1).weight.sharpness > big.weight.sharpness + 0.15)
+        // Your own pull on the rod goes on deep and steady after the hand has stopped, where a jet is over in a moment.
+        let heaved = fighting(weight: 0.8)
+        heaved.rodRaise = 1
+        for _ in 0..<12 { heaved.step(1.0 / 60) }
+        let still = fighting(weight: 0.8)
+        for _ in 0..<12 { still.step(1.0 / 60) }
+        #expect(Feel.frame(heaved, time: 0, tuning: FeelTuning()).weight.intensity > 1.5 * Feel.frame(still, time: 0, tuning: FeelTuning()).weight.intensity)
         // Gear teeth: heavier and duller under load.
         let free = HapticRecipe.reelTick(tuning: FeelTuning(), load: 0)[0], loaded = HapticRecipe.reelTick(tuning: FeelTuning(), load: 0.8)[0]
         #expect(loaded.intensity > free.intensity * 2 && loaded.sharpness < free.sharpness - 0.2)
