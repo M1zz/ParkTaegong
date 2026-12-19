@@ -141,6 +141,17 @@
         }
       }
     },
+    "개발자 응원하기": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip the Developer"
+          }
+        }
+      }
+    },
     "건드림 · 입질": {
       "localizations": {
         "en": {
@@ -237,6 +248,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        }
+      }
+    },
+    "드랙 %.1fkg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag %.1f kg"
           }
         }
       }
@@ -631,6 +652,17 @@
         }
       }
     },
+    "응원 고맙습니다": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you for the tip"
+          }
+        }
+      }
+    },
     "이 감도에서는 손에 전달되지 않음": {
       "localizations": {
         "en": {
@@ -837,28 +869,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Powerful"
-          }
-        }
-      }
-    },
-    "개발자 응원하기": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tip the Developer"
-          }
-        }
-      }
-    },
-    "응원 고맙습니다": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thank you for the tip"
           }
         }
       }

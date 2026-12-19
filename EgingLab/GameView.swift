@@ -177,23 +177,29 @@ struct GameView: View {
     private var controls: some View {
         switch sim.phase {
         case .ready, .charging:
-            ActionButton(systemImage: "figure.fishing", color: .teal, size: 116,
-                         ring: sim.phase == .charging ? sim.castPower : 0,
-                         onPress: { model.beginCast() },
-                         onRelease: { sim.releaseCast() })
-                .frame(maxWidth: .infinity)
-        case .flying, .inWater, .bite:
-            HStack(alignment: .bottom) {
-                Spacer()
-                ReelCrank(size: 150, lineOut: sim.egiX) { model.crank(turns: $0) }
-            }
-        case .fight:
             @Bindable var sim = model.sim
-            HStack(alignment: .bottom) {
-                DragKnob(value: $sim.drag, range: 0.3...sim.reel.maxDrag, size: 104) { model.dragNotch() }
-                Spacer()
-                ReelCrank(size: 150, lineOut: sim.egiX) { model.crank(turns: $0) }
+            ZStack(alignment: .bottom) {
+                ActionButton(systemImage: "figure.fishing", color: .teal, size: 116,
+                             ring: sim.phase == .charging ? sim.castPower : 0,
+                             onPress: { model.beginCast() },
+                             onRelease: { sim.releaseCast() })
+                // The drag is set before the cast, as it is on the rocks. With a squid on there is only rod and reel.
+                HStack {
+                    VStack(spacing: 14) {
+                        Text(String(format: "드랙 %.1fkg".localized, sim.drag))
+                            .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .shadow(color: .black.opacity(0.6), radius: 2)
+                        DragKnob(value: $sim.drag, range: 0.3...sim.reel.maxDrag, size: 80) { model.dragNotch() }
+                    }
+                    .padding(.leading, 6)
+                    Spacer()
+                }
+                .opacity(sim.phase == .ready ? 1 : 0.3)
+                .allowsHitTesting(sim.phase == .ready)
             }
+        case .flying, .inWater, .bite, .fight:
+            ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle) { model.crank(turns: $0) }
         case .landed, .lost:
             EmptyView()
         }
@@ -299,23 +305,17 @@ private func turns(at location: CGPoint, size: CGFloat) -> Double {
     atan2(location.y - size / 2, location.x - size / 2) / (2 * .pi)
 }
 
-/// The shortest way from one angle to another, in turns (-0.5...0.5).
-private func turnDelta(from: Double, to: Double) -> Double {
-    var delta = to - from
-    delta -= delta.rounded()
-    return delta
-}
-
-/// The reel handle. Circle a finger clockwise to wind; it does not turn backward, like a real reel
-/// with its anti-reverse on.
+/// The reel. Circle a thumb clockwise anywhere on the lower part of the screen to wind; the handle on screen
+/// follows as far as the weight on the line lets it. It does not turn backward, like a real reel with its
+/// anti-reverse on.
 struct ReelCrank: View {
     let size: CGFloat
     /// Meters of line off the spool. Shown the way a reel shows it: a counter window, and a spool
     /// that thins as line leaves it.
     let lineOut: Double
+    let handle: Double      // where the handle is, in turns
     let onTurn: (Double) -> Void
-    @State private var angle = 0.0          // where the handle is, in turns
-    @State private var lastTouch: Double?
+    @State private var tracker: TurnTracker?    // only while a thumb is down
 
     var body: some View {
         VStack(spacing: 4) {
@@ -331,6 +331,19 @@ struct ReelCrank: View {
             .overlay(RoundedRectangle(cornerRadius: 5).stroke(.white.opacity(0.3), lineWidth: 1))
             reel
         }
+        .frame(maxWidth: .infinity, minHeight: 320, alignment: .bottomTrailing)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    var thumb = tracker ?? TurnTracker()
+                    let turned = thumb.move(to: value.location)
+                    tracker = thumb
+                    if turned > 0 { onTurn(turned) }
+                }
+                .onEnded { _ in tracker = nil }
+        )
+        .accessibilityLabel("릴 핸들")
     }
 
     private var reel: some View {
@@ -351,7 +364,7 @@ struct ReelCrank: View {
                                                        Color(red: 0.75, green: 0.95, blue: 0.3)], center: .center),
                               lineWidth: band)
                 .frame(width: size * 0.3 + band * 2, height: size * 0.3 + band * 2)
-                .rotationEffect(.degrees(angle * 360))
+                .rotationEffect(.degrees(handle * 360))
             Image(systemName: "arrow.clockwise")
                 .font(.system(size: size * 0.12, weight: .bold))
                 .foregroundStyle(.white.opacity(0.35))
@@ -361,36 +374,19 @@ struct ReelCrank: View {
                 .fill(LinearGradient(colors: [Color(white: 0.85), Color(white: 0.5)], startPoint: .top, endPoint: .bottom))
                 .frame(width: size * 0.36, height: size * 0.09)
                 .offset(x: size * 0.18)
-                .rotationEffect(.degrees(angle * 360))
+                .rotationEffect(.degrees(handle * 360))
             Circle()
                 .fill(RadialGradient(colors: [.cyan, .blue], center: UnitPoint(x: 0.4, y: 0.3), startRadius: 1, endRadius: size * 0.14))
                 .overlay(Circle().stroke(.white.opacity(0.7), lineWidth: 1.5))
                 .frame(width: size * 0.24, height: size * 0.24)
-                .shadow(color: .cyan.opacity(lastTouch == nil ? 0.3 : 0.9), radius: lastTouch == nil ? 4 : 12)
+                .shadow(color: .cyan.opacity(tracker == nil ? 0.3 : 0.9), radius: tracker == nil ? 4 : 12)
                 .offset(x: size * 0.34)
-                .rotationEffect(.degrees(angle * 360))
+                .rotationEffect(.degrees(handle * 360))
             Circle()
                 .fill(Color(white: 0.7))
                 .frame(width: size * 0.1, height: size * 0.1)
         }
         .frame(width: size, height: size)
-        .contentShape(Circle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    let touch = turns(at: value.location, size: size)
-                    if let lastTouch {
-                        let delta = turnDelta(from: lastTouch, to: touch)
-                        if delta > 0 {
-                            angle += delta
-                            onTurn(delta)
-                        }
-                    }
-                    lastTouch = touch
-                }
-                .onEnded { _ in lastTouch = nil }
-        )
-        .accessibilityLabel("릴 핸들")
     }
 }
 

@@ -34,7 +34,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 밀고 당기는 손맛
 오징어가 차고 나가면 진동이 세집니다. 그때 억지로 감으면 줄이 끊어집니다.
 힘이 빠져 진동이 잦아들 때 다시 감아 들이세요.
-릴 핸들은 손가락으로 직접 돌리고, 드랙 노브로 줄이 풀리는 세기를 맞춥니다.
+던지기 전에 드랙으로 줄이 풀리는 세기를 맞추고, 릴은 손가락으로 직접 감습니다.
 
 장비를 고르고 다듬기
 에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
@@ -99,7 +99,7 @@ The tap of the lure on the bottom, the brush of a curious squid and the weight w
 Give and take
 When the squid runs, the haptics surge. Force the reel then and your line breaks.
 Wait for the pull to ease, then wind again.
-You turn the reel handle with your finger and set how freely line slips with the drag knob.
+Set how freely line slips with the drag knob before you cast, then wind the reel with your finger.
 
 Choose and tune your tackle
 There are 8 lures, 3 rods, 2 reels and 3 lines.

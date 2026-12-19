@@ -70,7 +70,7 @@ final class EgingSimulation {
     // MARK: Player inputs
 
     var reeling = false
-    var handleTurnsPerSecond = 2.2      // how fast the reel handle is being turned while reeling
+    var handleTurnsPerSecond = 2.2      // how fast the hand is trying to turn the reel handle while reeling
     /// How the rod is moving right now: 1 is a hard lift (pulling), -1 a fast drop of the tip (giving line).
     var rodLift = 0.0
     /// How high the rod is held: 0 points down the line, 1 is held up high. A raised rod stays bent.
@@ -92,6 +92,7 @@ final class EgingSimulation {
     private(set) var count = 0.0        // seconds since splash or last jerk
     private(set) var tipLoad = 0.0      // 0...1, how much the rod tip is bent
     private(set) var tension = 0.0      // kg, during the fight
+    private(set) var slipping = false   // the drag is giving line right now
     private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
     /// How close something is to giving: the squid's arms tearing or the line parting, whichever is nearer. Past 1 it goes.
     private(set) var strain = 0.0
@@ -144,7 +145,15 @@ final class EgingSimulation {
     /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
     var sensitivity: Double { rod.sensitivity * line.sensitivity }
     var terminalSink: Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor }
-    var reelSpeed: Double { reel.retrievePerTurn * handleTurnsPerSecond }
+    var reelSpeed: Double { reel.retrievePerTurn * handleSpeed }
+    /// Turns per second the handle really makes. An empty reel goes as fast as the hand; under a squid it
+    /// lags behind, all but stops while the squid jets or the drag slips, and comes light again as it rests.
+    var handleSpeed: Double {
+        guard reeling else { return 0 }
+        guard phase == .fight, let squid = hooked else { return handleTurnsPerSecond }
+        let held = 0.4 * Feel.press(tension), run = 0.9 * surge * min(1, squid.weight)
+        return handleTurnsPerSecond * (slipping ? 0.1 : (1 - held) * (1 - run))
+    }
     var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
 
     func seabedDepth(at x: Double) -> Double {
@@ -507,6 +516,7 @@ final class EgingSimulation {
 
     private func engage(_ squid: Squid) {
         hooked = squid
+        slipping = false
         surge = 0
         strain = 0
         slackDanger = 0
@@ -557,7 +567,8 @@ final class EgingSimulation {
         raw *= 1 - give
 
         var effective = raw
-        if raw > drag {
+        slipping = raw > drag
+        if slipping {
             // Drag slips: line pays out and a smooth drag hides the spike.
             let over = raw - drag
             let payout = over * 1.2 * dt

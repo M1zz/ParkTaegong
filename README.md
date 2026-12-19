@@ -42,8 +42,9 @@ practice mode, where it follows the lure under water.
   squid comes in), tipping it away drops the tip (the line goes slack and you feel nothing).
 - Jerking is a flick of the phone (CoreMotion), also used to set the hook; there is no button for it.
 - Controls are rotary, like the tackle: circle a finger on the reel handle (`ReelCrank`) to wind at that
-  speed, with a gear tick every sixth of a turn; it does not turn backward. In a fight, twist the drag
-  knob (`DragKnob`), which clicks every 0.1 kg.
+  speed, with a gear tick every sixth of a turn; it does not turn backward. Circle anywhere on the lower
+  screen; under a squid the handle lags the thumb and all but stops while it runs. The drag knob
+  (`DragKnob`) is set before the cast and clicks every 0.1 kg.
 - `Sound.swift`: sounds made in code, no audio files: the reel's whir as you wind (pitch follows the
   handle, rougher under load), gear ticks, the bail opening and closing, drag clicks, line through the
   guides, cast swish, splash, the landing, sea.

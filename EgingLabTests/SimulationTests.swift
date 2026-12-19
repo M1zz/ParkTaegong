@@ -377,11 +377,12 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(tap(1.5) > tap(0.3) * 1.8)
     }
 
-    /// The hand turns harsh well before the line parts, so a player who feels it can still let go.
+    /// The hand turns harsh well before the line parts, so a player who feels it can still let go,
+    /// with the drag left where it was: it cannot be reached during a fight.
     @Test func lettingGoWhenTheHandTurnsHarshSavesABigSquid() {
-        for seed in 1...8 {
+        for weight in [0.3, 0.8, 1.2, 1.8, 2.0] { for seed in 1...8 {
             var harshFor = 0.0, calmFor = 1.0
-            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { t, sim in
+            let phase = fight(weight: weight, drag: EgingSimulation().drag, reel: roughReel, seed: UInt64(seed)) { t, sim in
                 // Stops 0.3 s after feeling it, even if it has passed by then, and winds again after a moment of calm.
                 let harsh = Feel.frame(sim, time: t, tuning: FeelTuning()).texture.intensity > 0.3
                 if harsh || harshFor > 0 {
@@ -392,8 +393,25 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
                 }
                 return calmFor > 0.6
             }
-            #expect(isLanded(phase), "seed \(seed): \(phase)")
+            #expect(isLanded(phase), "\(weight)kg seed \(seed): \(phase)")
+        } }
+    }
+
+    /// The handle tells you when to wind: it all but stops under a running squid and comes light as it rests.
+    @Test func handleIsHeavyWhileTheSquidRunsAndLightAsItRests() {
+        func speeds(_ weight: Double) -> (slowest: Double, fastest: Double) {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+            sim.startFight(with: Squid(x: 30, depth: 3, weight: weight, wariness: 0.5), at: 30)
+            sim.drag = 3
+            sim.reeling = true
+            var all: [Double] = []
+            for step in 0..<150 where sim.phase == .fight { sim.step(Angler.dt); if step > 30 { all.append(sim.handleSpeed) } }
+            return (all.min()! / sim.handleTurnsPerSecond, all.max()! / sim.handleTurnsPerSecond)
         }
+        let big = speeds(1.8), small = speeds(0.3)
+        print("handle, big \(big), small \(small)")
+        #expect(big.slowest < 0.25 && big.fastest > 0.65)
+        #expect(small.slowest > big.slowest * 2)
     }
 
     /// Each way of losing a squid has its own feel: an empty hand, and a harsh one. Between them it is smooth.
@@ -434,6 +452,38 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     @Test func smallSquidTearsWhenHeavedOnATightDrag() {
         let phase = fight(weight: 0.4, drag: roughReel.maxDrag, reel: roughReel, rodLift: 1) { _, _ in true }
         #expect(lostReason(phase)?.contains("다리") == true, "got \(phase)")
+    }
+}
+
+// MARK: - Winding
+
+@Suite struct TurnTrackerTests {
+    /// Turns read from a thumb circling `laps` times, its middle drifting as it goes.
+    private func wind(radius: Double, laps: Double = 5, drift: Double = 0, clockwise: Bool = true) -> Double {
+        var tracker = TurnTracker(), total = 0.0
+        let steps = Int(laps * 40)
+        for i in 0...steps {
+            let turn = 2 * Double.pi * Double(i) / 40 * (clockwise ? 1 : -1)
+            total += tracker.move(to: CGPoint(x: 200 + drift * Double(i) / 40 + radius * cos(turn), y: 600 + radius * sin(turn)))
+        }
+        return total
+    }
+
+    @Test func onceRoundIsOneTurnWhateverTheSizeOrPlace() {
+        for (radius, drift) in [(30.0, 0.0), (60, 0), (110, 0), (50, 25)] {
+            #expect(abs(wind(radius: radius, drift: drift) - 5) < 0.4, "radius \(radius), drift \(drift)")
+        }
+    }
+
+    @Test func twiddlingAndWindingBackwardGainNothing() {
+        #expect(wind(radius: 7) < 3)
+        #expect(wind(radius: 50, clockwise: false) == 0)
+    }
+
+    @Test func strokingBackAndForthDoesNotWind() {
+        var tracker = TurnTracker(), total = 0.0
+        for i in 0..<400 { total += tracker.move(to: CGPoint(x: 200 + 60 * sin(Double(i) * 0.15), y: 600)) }
+        #expect(total < 0.1)
     }
 }
 

@@ -56,7 +56,7 @@ final class GameModel {
     @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
-    @ObservationIgnored private var handle = 0.0           // turns of the handle in all
+    private(set) var handle = 0.0                          // turns of the handle in all; the reel on screen shows it
     @ObservationIgnored private var bailOpen = false
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()
@@ -194,7 +194,9 @@ final class GameModel {
         crankPending = 0
         sim.handleTurnsPerSecond = min(4, crankRate)
         sim.reeling = crankRate > 0.15
-        sound.setReel(turns: lineOut ? crankRate : 0, load: sim.phase == .fight ? min(1, sim.tension / 2) : 0)
+        // The handle goes only as far as what is on the line lets it, and its teeth tick as it does.
+        turnHandle(by: sim.handleSpeed * dt)
+        sound.setReel(turns: lineOut ? sim.handleSpeed : 0, load: sim.phase == .fight ? min(1, sim.tension / 2) : 0)
         // The bail snaps shut on the first turn of the handle after a cast.
         if sim.phase == .flying { bailOpen = true }
         if bailOpen, sim.reeling {
@@ -205,11 +207,14 @@ final class GameModel {
         }
     }
 
-    /// The player turned the reel handle forward by `turns` (a fraction of one turn).
-    /// Gear ticks follow the finger exactly: one in the hand and the ear every sixth of a turn.
+    /// The thumb went round by `turns` (a fraction of one turn). How far the handle follows is up to the squid.
     func crank(turns: Double) {
-        guard turns > 0 else { return }
         crankPending += turns
+    }
+
+    /// Gear ticks follow the handle exactly: one in the hand and the ear every sixth of a turn.
+    private func turnHandle(by turns: Double) {
+        guard turns > 0 else { return }
         handle += turns
         gearTurn += turns * 6
         if gearTurn >= 1 {
