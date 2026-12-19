@@ -27,14 +27,14 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 화면을 보는 대신 손에 오는 진동과 소리로 물속을 읽습니다.
 
 손으로 하는 낚시
-버튼을 누르고 있으면 낚싯대가 뒤로 젖혀지고, 놓으면 에기가 날아갑니다.
+버튼을 누른 채 폰을 앞으로 휙 던지면 에기가 날아갑니다. 손목이 빠를수록 멀리 갑니다.
 폰을 세워 채면 물속의 에기가 그만큼 튀어 오릅니다. 천천히 들면 천천히, 빠르게 채면 빠르게 따라옵니다.
 에기가 바닥에 닿는 느낌, 오징어가 툭 건드리는 느낌, 올라타는 무게가 진동으로 전해집니다.
 
 밀고 당기는 손맛
 오징어가 차고 나가면 진동이 세집니다. 그때 억지로 감으면 줄이 끊어집니다.
 힘이 빠져 진동이 잦아들 때 다시 감아 들이세요.
-던지기 전에 드랙으로 줄이 풀리는 세기를 맞추고, 릴은 손가락으로 직접 감습니다.
+손목을 휙 던져 캐스팅하고, 릴은 손가락으로 직접 감습니다.
 
 장비를 고르고 다듬기
 에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
@@ -99,7 +99,7 @@ The tap of the lure on the bottom, the brush of a curious squid and the weight w
 Give and take
 When the squid runs, the haptics surge. Force the reel then and your line breaks.
 Wait for the pull to ease, then wind again.
-Set how freely line slips with the drag knob before you cast, then wind the reel with your finger.
+Flick your wrist to cast, then wind the reel with your finger.
 
 Choose and tune your tackle
 There are 8 lures, 3 rods, 2 reels and 3 lines.
@@ -142,7 +142,7 @@ https://m1zz.github.io/ParkTaegong/en/
 No account or sign-in is needed, and the app makes no network connections.
 
 How to play:
-1. Hold the large round button at the bottom to draw the rod back, then release it to cast.
+1. Hold the large round button at the bottom to draw the rod back, then flick the phone forward to cast (or simply release the button).
 2. Wait a few seconds for the lure to sink. Snap the top of the phone back toward you to jerk the lure.
 3. When a squid bites (a heavy throb in the haptics), snap the phone up again to set the hook.
 4. Turn the reel handle at the bottom right with a finger to wind the squid in. Stop winding while the squid runs, or the line breaks.

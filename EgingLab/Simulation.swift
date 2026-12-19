@@ -194,8 +194,10 @@ final class EgingSimulation {
         phase = .charging
     }
 
-    func releaseCast() {
+    /// Lets the lure go. `snap` is the power of a throw made with the wrist; without one, how far back the rod was drawn.
+    func releaseCast(snap: Double? = nil) {
         guard phase == .charging else { return }
+        if let snap { castPower = snap }
         let power = 0.35 + 0.65 * castPower
         castDistance = min(Self.maxDistance - 2, 34 * power * rod.castFactor * line.castFactor * egi.castFactor)
         flightProgress = 0
@@ -609,7 +611,7 @@ final class EgingSimulation {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
         if tearTime > Self.tearLimit {
-            lose("다리가 끊어졌어요\n너무 세게 당겼어요. 드랙을 조금 풀어 보세요")
+            lose("다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
             return
         }
 

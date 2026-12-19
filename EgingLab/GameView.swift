@@ -177,27 +177,21 @@ struct GameView: View {
     private var controls: some View {
         switch sim.phase {
         case .ready, .charging:
-            @Bindable var sim = model.sim
-            ZStack(alignment: .bottom) {
-                ActionButton(systemImage: "figure.fishing", color: .teal, size: 116,
-                             ring: sim.phase == .charging ? sim.castPower : 0,
-                             onPress: { model.beginCast() },
-                             onRelease: { sim.releaseCast() })
-                // The drag is set before the cast, as it is on the rocks. With a squid on there is only rod and reel.
-                HStack {
-                    VStack(spacing: 14) {
-                        Text(String(format: "드랙 %.1fkg".localized, sim.drag))
-                            .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
+            ActionButton(systemImage: "figure.fishing", color: .teal, size: 116,
+                         ring: sim.phase == .charging ? sim.castPower : 0,
+                         onPress: { model.beginCast() },
+                         onRelease: { model.endCast() })
+                .overlay(alignment: .top) {
+                    if sim.phase == .charging, model.canSnap, !model.hasSnapped {
+                        Text("누른 채 폰을 앞으로 휙")
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 2)
-                        DragKnob(value: $sim.drag, range: 0.3...sim.reel.maxDrag, size: 80) { model.dragNotch() }
+                            .shadow(color: .black.opacity(0.7), radius: 3)
+                            .fixedSize()
+                            .offset(y: -62)
                     }
-                    .padding(.leading, 6)
-                    Spacer()
                 }
-                .opacity(sim.phase == .ready ? 1 : 0.3)
-                .allowsHitTesting(sim.phase == .ready)
-            }
+                .frame(maxWidth: .infinity)
         case .flying, .inWater, .bite, .fight:
             ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle) { model.crank(turns: $0) }
         case .landed, .lost:
@@ -300,11 +294,6 @@ struct ActionButton: View {
     }
 }
 
-/// Angle of a touch around the middle of a round control, in turns (clockwise on screen is positive).
-private func turns(at location: CGPoint, size: CGFloat) -> Double {
-    atan2(location.y - size / 2, location.x - size / 2) / (2 * .pi)
-}
-
 /// The reel. Circle a thumb clockwise anywhere on the lower part of the screen to wind; the handle on screen
 /// follows as far as the weight on the line lets it. It does not turn backward, like a real reel with its
 /// anti-reverse on.
@@ -387,70 +376,6 @@ struct ReelCrank: View {
                 .frame(width: size * 0.1, height: size * 0.1)
         }
         .frame(width: size, height: size)
-    }
-}
-
-/// The drag knob on top of the spool. Turn clockwise to tighten; it clicks at every 0.1 kg.
-struct DragKnob: View {
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    let size: CGFloat
-    let onNotch: () -> Void
-    @State private var lastTouch: Double?
-
-    private let kgPerTurn = 1.5
-
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [Color.orange.opacity(0.95), Color(red: 0.45, green: 0.22, blue: 0.05)],
-                                     center: UnitPoint(x: 0.4, y: 0.3), startRadius: 2, endRadius: size * 0.6))
-                .overlay(Circle().stroke(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)],
-                                                        startPoint: .top, endPoint: .bottom), lineWidth: 2))
-                .shadow(color: .black.opacity(0.5), radius: 6, y: 3)
-            // Grip ridges turn with the knob.
-            ForEach(0..<12, id: \.self) { index in
-                Capsule()
-                    .fill(.black.opacity(0.3))
-                    .frame(width: 3, height: size * 0.14)
-                    .offset(y: -size * 0.38)
-                    .rotationEffect(.degrees(Double(index) * 30 + value / kgPerTurn * 360))
-            }
-            // How tight it is: an arc that fills as you tighten, like the power ring.
-            Circle()
-                .trim(from: 0, to: 0.75)
-                .stroke(.black.opacity(0.4), style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(135))
-                .padding(-7)
-            Circle()
-                .trim(from: 0, to: 0.75 * (value - range.lowerBound) / (range.upperBound - range.lowerBound))
-                .stroke(AngularGradient(colors: [.green, .yellow, .red], center: .center, startAngle: .degrees(0), endAngle: .degrees(270)),
-                        style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                .rotationEffect(.degrees(135))
-                .padding(-7)
-            Image(systemName: "star.fill")   // the star-shaped drag knob of a spinning reel
-                .font(.system(size: size * 0.42, weight: .bold))
-                .foregroundStyle(.white.opacity(0.85))
-                .rotationEffect(.degrees(value / kgPerTurn * 360))
-                .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
-        }
-        .frame(width: size, height: size)
-        .contentShape(Circle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { gesture in
-                    let touch = turns(at: gesture.location, size: size)
-                    if let lastTouch {
-                        let next = min(range.upperBound, max(range.lowerBound,
-                                                             value + turnDelta(from: lastTouch, to: touch) * kgPerTurn))
-                        if (next * 10).rounded(.down) != (value * 10).rounded(.down) { onNotch() }
-                        value = next
-                    }
-                    lastTouch = touch
-                }
-                .onEnded { _ in lastTouch = nil }
-        )
-        .accessibilityLabel("드랙 노브")
     }
 }
 

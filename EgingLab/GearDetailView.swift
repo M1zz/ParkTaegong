@@ -40,7 +40,7 @@ enum GearSlot: String, CaseIterable, Identifiable {
         let (title, low, high) = switch self {
         case .egi: ("싱커 튜닝", "가볍게 · 느린 폴", "무겁게 · 빠른 폴")
         case .rod: ("초릿대 튜닝", "힘 있게", "예민하게")
-        case .reel: ("드랙 튜닝", "강하게", "부드럽게")
+        case .reel: ("드랙 와셔 튜닝", "강하게", "부드럽게")
         case .line: ("리더 튜닝", "가늘게 · 예민", "굵게 · 튼튼")
         }
         return (title.localized, low.localized, high.localized)
@@ -105,6 +105,26 @@ struct GearDetailView: View {
                 Text(slot.spec(sim))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
+            }
+            if case .reel = slot {
+                @Bindable var sim = sim
+                // How hard the line is held before the reel gives some. Set here, not on the water.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(String(format: "드랙 %.1fkg".localized, sim.drag))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                    Slider(value: $sim.drag, in: 0.3...sim.reel.maxDrag)
+                        .tint(.teal)
+                        .accessibilityLabel(String(format: "드랙 %.1fkg".localized, sim.drag))
+                    HStack {
+                        Text("잘 풀림")
+                        Spacer()
+                        Text("꽉 잡음")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                .padding(16)
+                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
             }
             VStack(spacing: 8) {
                 HStack {

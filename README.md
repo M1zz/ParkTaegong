@@ -43,8 +43,8 @@ practice mode, where it follows the lure under water.
 - Jerking is a flick of the phone (CoreMotion), also used to set the hook; there is no button for it.
 - Controls are rotary, like the tackle: circle a finger on the reel handle (`ReelCrank`) to wind at that
   speed, with a gear tick every sixth of a turn; it does not turn backward. Circle anywhere on the lower
-  screen; under a squid the handle lags the thumb and all but stops while it runs. The drag knob
-  (`DragKnob`) is set before the cast and clicks every 0.1 kg.
+  screen; under a squid the handle lags the thumb and all but stops while it runs. The drag is
+  set on the reel's page in the tackle sheet. To cast, hold the button and snap the phone forward (`CastSnap`).
 - `Sound.swift`: sounds made in code, no audio files: the reel's whir as you wind (pitch follows the
   handle, rougher under load), gear ticks, the bail opening and closing, drag clicks, line through the
   guides, cast swish, splash, the landing, sea.
@@ -88,7 +88,7 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
 - `Haptics.swift`: Core Haptics wrapper
 - `GameModel.swift`: frame loop, event-to-haptic mapping, motion input
-- `GameView.swift`, `GearSheet.swift`: SwiftUI UI (reel crank, drag knob, tackle sheet, result card)
+- `GameView.swift`, `GearSheet.swift`: SwiftUI UI (reel crank, tackle sheet, result card)
 - 3D files: see "Squid, lure, and the play scene" above
 - `HapticLabView.swift`: hidden haptic tuning screen
 - `EgingLabTests/SimulationTests.swift`: headless simulation tests

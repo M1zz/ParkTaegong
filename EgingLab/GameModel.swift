@@ -95,7 +95,14 @@ final class GameModel {
                              + acceleration.y * acceleration.y
                              + acceleration.z * acceleration.z).squareRoot()
             // The phone is the rod: tipping its top back toward you lifts, tipping it away drops the tip.
-            let lift = max(-1, min(1, (data?.rotationRate.x ?? 0) / 2.5))
+            let tipping = data?.rotationRate.x ?? 0
+            let lift = max(-1, min(1, tipping / 2.5))
+            // With the cast button held, as a finger holds the line, a snap of the wrist throws.
+            if self.sim.phase == .charging, let power = self.snap.feel(forward: -tipping) {
+                self.hasSnapped = true
+                UserDefaults.standard.set(true, forKey: "hasSnapped")
+                self.sim.releaseCast(snap: power)
+            }
             self.sim.rodLift += (lift - self.sim.rodLift) * 0.4
             // A hard snap that is not a drop of the tip jerks too, even with little turn in it.
             if magnitude > 1.4, lift > -0.2 {
@@ -113,6 +120,10 @@ final class GameModel {
     // MARK: Frame update
 
     @ObservationIgnored private var chargeNotch = 0
+    @ObservationIgnored private var snap = CastSnap()
+    /// Whether the player has ever thrown with the wrist. Until then the cast button says how.
+    private(set) var hasSnapped = UserDefaults.standard.bool(forKey: "hasSnapped")
+    var canSnap: Bool { motion.isDeviceMotionAvailable }
     @ObservationIgnored private var strandsGone = 0
     @ObservationIgnored private var hookSlips = 0
     @ObservationIgnored private var holdAt: Double?
@@ -232,21 +243,21 @@ final class GameModel {
         }
     }
 
-    /// The drag knob passed a notch.
     /// The cast button went down: the hand closes on the rod, and you feel and hear it.
     func beginCast() {
         sim.beginCharge()
         guard sim.phase == .charging else { return }
         chargeNotch = 0
+        snap = CastSnap()
         haptics.play([HapticsEngine.Tap(time: 0, intensity: min(1, 1.0 * tuning.cast * tuning.master), sharpness: 0.5),
                       HapticsEngine.Tap(time: 0.05, intensity: min(1, 0.7 * tuning.cast * tuning.master), sharpness: 0.2)])
         sound.tone(pitch: 240, gain: 0.45, seconds: 0.09)      // a low knock: the grip taken
         sound.click(pitch: 900, gain: 0.3, seconds: 0.03)
     }
 
-    func dragNotch() {
-        haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.35 * tuning.drag * tuning.master, sharpness: 1)])
-        sound.click(pitch: 1800, gain: 0.12)
+    /// The cast button came up. Let go in the middle of a snap, the throw is the snap's.
+    func endCast() {
+        sim.releaseCast(snap: snap.power)
     }
 
     // MARK: Event haptics and sounds
