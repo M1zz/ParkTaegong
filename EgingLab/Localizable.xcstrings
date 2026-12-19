@@ -191,16 +191,6 @@
         }
       }
     },
-    "다리가 끊어졌어요\n너무 세게 당겼어요. 드랙을 조금 풀어 보세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The squid's arm tore off.\nYou pulled too hard. Try loosening the drag a little."
-          }
-        }
-      }
-    },
     "노멀": {
       "localizations": {
         "en": {
@@ -227,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tap to spin and tune your gear"
+          }
+        }
+      }
+    },
+    "다리가 끊어졌어요\n너무 세게 당겼어요. 드랙을 조금 풀어 보세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squid's arm tore off.\nYou pulled too hard. Try loosening the drag a little."
           }
         }
       }
@@ -651,22 +651,32 @@
         }
       }
     },
+    "이카펀치": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squid punch"
+          }
+        }
+      }
+    },
+    "이카펀치였어요\n툭 칠 때는 참고, 묵직해지면 채세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That was only a squid punch.\nHold still on a sharp tap. Strike when it turns heavy."
+          }
+        }
+      }
+    },
     "입질": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Bite"
-          }
-        }
-      }
-    },
-    "입질 전 건드림": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touch before bite"
           }
         }
       }

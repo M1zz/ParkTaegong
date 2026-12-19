@@ -27,7 +27,8 @@ enum SimEvent {
     case splash
     case bottomTouch
     case jerk(rattle: Bool)
-    case touch      // a following squid brushes the egi (pre-bite)
+    case punch      // a squid jabs the egi with its two long arms to test it, without taking hold
+    case whiff      // the rod was struck on a punch: nothing there to hook
     case bite
     case hookset
     case missed
@@ -50,6 +51,8 @@ struct Squid: Identifiable {
     var mode: Mode = .idle
     var spookTime: Double = 0
     var touchCooldown: Double = 0
+    var punchTime: Double = 0       // seconds left in which striking at its punch only puts it off
+    var temptedTime: Double = 0     // seconds left of being keener, for having been left alone after one
 }
 
 @Observable
@@ -127,6 +130,7 @@ final class EgingSimulation {
     /// Every random draw goes through this, so tests can pass a seeded generator.
     @ObservationIgnored private var rng: any RandomNumberGenerator
 
+    static let punchWindow = 0.6, whiffCost = 0.1
     static let maxDistance = 45.0
     static let maxDepth = 11.0
 
@@ -221,8 +225,8 @@ final class EgingSimulation {
             // The rod loads, then the egi follows: it is drawn up and in over a moment, not thrown.
             hopSpeed = 4.0 * rod.jerkPower
             dartSpeed = 3.0 + 1.2 * egi.dart
-            exciteSquids()
             emit(.jerk(rattle: egi.rattle))
+            exciteSquids(except: strikePunchers())
         case .bite:
             startFight()
         default:
@@ -337,10 +341,25 @@ final class EgingSimulation {
         stepSquids(dt)
     }
 
-    private func exciteSquids() {
+    /// Striking on a punch pulls the egi away from a squid that was only testing it, and it grows a little wary.
+    /// Returns the squid this happened to.
+    private func strikePunchers() -> Set<UUID> {
+        var struck: Set<UUID> = []
+        for index in squids.indices where squids[index].punchTime > 0 {
+            squids[index].punchTime = 0
+            squids[index].interest = max(0, squids[index].interest - Self.whiffCost)
+            struck.insert(squids[index].id)
+        }
+        guard !struck.isEmpty else { return struck }
+        message = "이카펀치였어요\n툭 칠 때는 참고, 묵직해지면 채세요"
+        emit(.whiff)
+        return struck
+    }
+
+    private func exciteSquids(except struck: Set<UUID>) {
         let appeal = egi.appeal(light: light, water: water)
         let radius = 6 + 8 * appeal
-        for index in squids.indices where squids[index].mode != .spooked {
+        for index in squids.indices where squids[index].mode != .spooked && !struck.contains(squids[index].id) {
             let dx = squids[index].x - egiX
             let dy = squids[index].depth - egiDepth
             guard (dx * dx + dy * dy).squareRoot() < radius else { continue }
@@ -367,6 +386,11 @@ final class EgingSimulation {
             // A falling egi holds attention; one lying on the bottom loses it quickly.
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
             squid.touchCooldown = max(0, squid.touchCooldown - dt)
+            squid.temptedTime = max(0, squid.temptedTime - dt)
+            if squid.punchTime > 0 {
+                squid.punchTime -= dt
+                if squid.punchTime <= 0 { squid.temptedTime = 4 }   // left alone, it makes up its mind to take it
+            }
 
             switch squid.mode {
             case .spooked:
@@ -404,14 +428,16 @@ final class EgingSimulation {
                     if distance < 1.0 {
                         if falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
                             squid.touchCooldown = 1.2
+                            squid.punchTime = Self.punchWindow
                             tipLoad += 0.08 * sensitivity
-                            emit(.touch)
+                            emit(.punch)
                         }
                         // Squid take the egi on the fall, or just after it settles.
                         let window = falling || (onBottom && bottomTime < 2.5)
-                        if window {
+                        if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
                             let fallQuality = falling ? min(1.7, max(0.45, 0.33 / terminalSink)) : 0.6
                             let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 1.2
+                                * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {
                                 squids[index] = squid
                                 startBite(index)

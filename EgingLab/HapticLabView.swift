@@ -31,7 +31,7 @@ struct HapticLabView: View {
         ("바닥 착지", .bottomTouch),
         ("샤크리", .jerk(rattle: false)),
         ("래틀 샤크리", .jerk(rattle: true)),
-        ("입질 전 건드림", .touch),
+        ("이카펀치", .punch),
         ("입질", .bite),
         ("훅셋", .hookset),
         ("오징어가 참 (0.3kg)", .jet(force: 0.3)),

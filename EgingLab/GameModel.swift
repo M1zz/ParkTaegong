@@ -276,10 +276,10 @@ final class GameModel {
             sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)
         case .lost:
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
-        case .missed:
+        case .missed, .whiff:
             notice = sim.message
             noticeEnds = clock + 3.5
-        case .bottomTouch, .touch, .bite, .snagFreed, .jet:
+        case .bottomTouch, .punch, .bite, .snagFreed, .jet:
             break   // under water: felt, not heard
         }
     }
@@ -328,12 +328,13 @@ enum HapticRecipe {
                 taps.append(Tap(time: 0.10, intensity: 0.3, sharpness: 0.95))
             }
             return (taps, tuning.jerk)
-        case .touch:
-            // A thin, sharp tick. Only sensitive setups transmit it; the best carry its echo too.
-            guard feel > 0.5 else { return ([], 1) }
-            var taps = [Tap(time: 0, intensity: 0.7 * (feel - 0.35), sharpness: 1)]
-            if feel > 0.75 { taps.append(Tap(time: 0.06, intensity: 0.4 * (feel - 0.5), sharpness: 1)) }
-            return (taps, tuning.bite)
+        case .punch:
+            // Two quick jabs, sharp as a touch of static, and nothing after: all crack and no weight, the
+            // opposite of a bite. Any gear passes it on; sensitive gear makes it plainer.
+            return ([Tap(time: 0, intensity: 0.3 + 0.45 * feel, sharpness: 1),
+                     Tap(time: 0.07, intensity: 0.2 + 0.4 * feel, sharpness: 1)], tuning.bite)
+        case .whiff:
+            return ([], 1)      // an empty strike: only the jerk itself
         case .bite:
             // No tick at all: weight sliding onto the line.
             return ([Tap(time: 0, intensity: 0.25 + 0.6 * feel, sharpness: 0.1),

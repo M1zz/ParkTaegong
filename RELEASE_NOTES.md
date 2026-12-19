@@ -6,6 +6,7 @@
 
 줄이 끊어질 듯하면 손끝이 거칠게 떨려요
 끊어지기 전에 멈출 틈이 생겼습니다
+오징어가 툭 치는 이카펀치가 생겼습니다
 놓쳤을 때 이유와 방법을 알려 드려요
 줄을 감아도 시야가 내려가지 않습니다
 
@@ -13,6 +14,7 @@
 
 Feel the line turn rough before it breaks
 You have time to let go before it breaks
+Squid now punch the lure before they commit
 Lose a squid and see why, and what to try next
 The view no longer sinks as you wind in
 

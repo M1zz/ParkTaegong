@@ -221,6 +221,64 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     }
 }
 
+// MARK: - Punch
+
+@Suite struct PunchTests {
+    /// Fishes until a squid punches the egi, and stops there.
+    private func punched(seed: UInt64) -> Angler? {
+        let angler = Angler(seed: seed)
+        var seen = false
+        angler.sim.onEvent = { if case .punch = $0 { seen = true } }
+        var wait = 0.0
+        while angler.time < 400 {
+            switch angler.sim.phase {
+            case .ready: angler.castFull()
+            case .landed, .lost: angler.sim.nextCast()
+            case .inWater:
+                wait -= Angler.dt
+                if angler.sim.egiX < 10 { angler.sim.nextCast() }
+                else if wait <= 0, angler.sim.onBottom || angler.sim.count > 4 { angler.sim.jerk(); wait = 2 }
+            default: break
+            }
+            angler.step()
+            if seen { return angler.sim.phase == .inWater ? angler : nil }
+        }
+        return nil
+    }
+
+    @Test func strikingOnAPunchCostsInterestAndWaitingTemptsTheSquid() throws {
+        var checked = 0
+        for seed in 1...20 {
+            guard let angler = punched(seed: UInt64(seed)), let other = punched(seed: UInt64(seed)),
+                  let before = angler.sim.squids.first(where: { $0.punchTime > 0 }) else { continue }
+            checked += 1
+            // Struck: warier, told why, still not hooked, and not frightened off for good.
+            var whiffed = false
+            angler.sim.onEvent = { if case .whiff = $0 { whiffed = true } }
+            for _ in 0..<15 { angler.step() }
+            angler.sim.jerk()
+            let struck = try #require(angler.sim.squids.first { $0.id == before.id })
+            #expect(whiffed && angler.sim.phase == .inWater)
+            #expect(struck.interest < before.interest && struck.mode != .spooked)
+            // Left alone: no bite while the punch lasts, then keener than before.
+            let id = try #require(other.sim.squids.first { $0.punchTime > 0 }).id
+            for _ in 0..<40 where other.sim.phase == .inWater { other.step() }
+            if let waited = other.sim.squids.first(where: { $0.id == id }) { #expect(waited.temptedTime > 0) }
+        }
+        #expect(checked >= 5)
+    }
+
+    /// A jab is all crack and a bite is all weight, on the dullest gear and the best.
+    @Test func punchAndBiteAreToldApartOnAnyGear() {
+        for feel in [0.3, 0.6, 1.0] {
+            let punch = HapticRecipe.taps(for: .punch, sensitivity: feel, dragSmoothness: 0.6)
+            let bite = HapticRecipe.taps(for: .bite, sensitivity: feel, dragSmoothness: 0.6)
+            #expect(punch.allSatisfy { $0.intensity > 0.25 && $0.sharpness > 0.9 })
+            #expect(bite.allSatisfy { $0.sharpness < 0.2 })
+        }
+    }
+}
+
 // MARK: - Fight
 
 @Suite struct FightTests {
