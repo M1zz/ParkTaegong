@@ -46,6 +46,7 @@ final class FishingRenderer {
     private let anchor = AnchorEntity(world: .zero)
     private let camera = PerspectiveCamera()
     private let sun = DirectionalLight()
+    private let fill = DirectionalLight()   // the rest of the sky, from behind the angler, so what faces them is never black
     private let egi = EgiActor()
     private var lineSegments: [ModelEntity] = []
     private var hazePlanes: [ModelEntity] = []
@@ -53,11 +54,15 @@ final class FishingRenderer {
     private var squids: [UUID: SquidState] = [:]
     private var seaweed: [(entity: ModelEntity, phase: Float)] = []
     private var islands: [ModelEntity] = []
-    private let sunDisc = ModelEntity(mesh: .generateSphere(radius: 1), materials: [UnlitMaterial()])
     private let stars = Entity()
 
     // Above the water
-    private let skyDome = ModelEntity()
+    private let skyDome = ModelEntity()     // the whole sky, and the part the angler faces in finer detail
+    private let skyView = ModelEntity()
+    private var mirrored: [Light: EnvironmentResource] = [:]
+    private var sky: Float = 0              // how strong the light above the water is
+    private var seaMaterial = PhysicallyBasedMaterial(), farSeaMaterial = PhysicallyBasedMaterial()
+    private var shafts: [(entity: ModelEntity, phase: Float)] = []
     private let sea = ModelEntity()
     private let farSea = ModelEntity(mesh: .generatePlane(width: 3000, depth: 3000), materials: [SimpleMaterial()])
     private let rod = ModelEntity()
@@ -158,12 +163,14 @@ final class FishingRenderer {
         camera.camera.far = 3000
         anchor.addChild(camera)
         anchor.addChild(sun)
-        sun.look(at: .zero, from: [0.3, 1.0, 0.5], relativeTo: nil)
+        anchor.addChild(fill)
+        fill.look(at: .zero, from: [-1, 0.9, 0.5], relativeTo: nil)
         anchor.addChild(egi.root)
         buildShore()
         buildSeabed()
         buildSurface()
         buildHaze()
+        buildShafts()
         buildSnow()
         buildLine()
         view.scene.addAnchor(anchor)
@@ -181,25 +188,28 @@ final class FishingRenderer {
     // MARK: Above the water
 
     private func buildShore() {
-        // Sky: a sphere seen from inside. Its texture runs zenith - horizon - zenith, so it reads
-        // the same whichever way up the sphere's UVs are.
-        let rings = 16, segments = 24
-        var positions: [SIMD3<Float>] = []
-        var uvs: [SIMD2<Float>] = []
-        for i in 0...rings {
-            let polar = Float(i) / Float(rings) * .pi
-            for j in 0...segments {
-                let turn = Float(j) / Float(segments) * 2 * .pi
-                positions.append(SIMD3(sin(polar) * cos(turn), cos(polar), sin(polar) * sin(turn)) * 1500)
-                uvs.append(SIMD2(0.5, Float(i) / Float(rings)))
+        // Sky: a sphere seen from inside, painted by tools/make_sky.py. The middle of the picture is -z, with +x to its right.
+        func shell(rows: Int, cols: Int, radius: Float, azimuth: ClosedRange<Float>, elevation: ClosedRange<Float>) -> MeshGeometry {
+            var positions: [SIMD3<Float>] = [], uvs: [SIMD2<Float>] = []
+            for i in 0..<rows {
+                let v = Float(i) / Float(rows - 1), rise = elevation.lowerBound + v * (elevation.upperBound - elevation.lowerBound)
+                for j in 0..<cols {
+                    let u = Float(j) / Float(cols - 1), turn = azimuth.lowerBound + u * (azimuth.upperBound - azimuth.lowerBound)
+                    positions.append(SIMD3(cos(rise) * cos(turn), sin(rise), cos(rise) * sin(turn)) * radius)
+                    uvs.append(SIMD2(u, v))
+                }
             }
+            let shell = MeshGeometry.grid(rows: rows, cols: cols, positions, uvs, closedAround: false)
+            let middle = rows / 2 * cols + cols / 2
+            return simd_dot(shell.normals[middle], positions[middle]) < 0 ? shell
+                : .grid(rows: rows, cols: cols, positions, uvs, closedAround: false, flip: true)
         }
-        var dome = MeshGeometry.grid(rows: rings + 1, cols: segments + 1, positions, uvs, closedAround: true)
-        if simd_dot(dome.normals[segments + 2], dome.positions[segments + 2]) > 0 {
-            dome = .grid(rows: rings + 1, cols: segments + 1, positions, uvs, closedAround: true, flip: true)
-        }
-        skyDome.model = ModelEntity(dome, material: UnlitMaterial()).model
+        skyDome.model = ModelEntity(shell(rows: 17, cols: 33, radius: 1500, azimuth: -1.5 * .pi ... 0.5 * .pi,
+                                          elevation: -.pi / 2 ... .pi / 2), material: UnlitMaterial()).model
         anchor.addChild(skyDome)
+        skyView.model = ModelEntity(shell(rows: 21, cols: 31, radius: 1480, azimuth: -.pi / 4 ... .pi / 4,
+                                          elevation: -.pi / 60 ... 57 * .pi / 180), material: UnlitMaterial()).model
+        anchor.addChild(skyView)
 
         // Sea: a patch of moving waves in front of the angler, and flat water out to the horizon.
         farSea.position.y = -0.15
@@ -236,24 +246,13 @@ final class FishingRenderer {
             islands.append(island)
             anchor.addChild(island)
         }
-        sunDisc.position = [1400, 70, -260]
-        sunDisc.scale = SIMD3(repeating: 34)
-        var glow = UnlitMaterial(color: UIColor(red: 1, green: 0.7, blue: 0.4, alpha: 1))
-        glow.blending = .transparent(opacity: .init(floatLiteral: 0.22))
-        for size in [Float(1.6), 2.6] {
-            let halo = ModelEntity(mesh: .generateSphere(radius: 1), materials: [glow])
-            halo.scale = SIMD3(repeating: size)
-            halo.position.x = -1   // just in front of the disc
-            sunDisc.addChild(halo)
-        }
-        anchor.addChild(sunDisc)
         let star = MeshResource.generateSphere(radius: 1)
         let starlight = UnlitMaterial(color: .white)
         for _ in 0..<160 {
-            let turn = random() * 6.28, lift = 0.06 + random() * 1.3
+            let turn = (random() - 0.5) * 1.8, lift = 0.1 + random() * 1.1     // only where the angler can look
             let entity = ModelEntity(mesh: star, materials: [starlight])
             entity.position = SIMD3(cos(lift) * cos(turn), sin(lift), cos(lift) * sin(turn)) * 1400
-            entity.scale = SIMD3(repeating: 2.2 + pow(random(), 3) * 4)
+            entity.scale = SIMD3(repeating: 0.9 + pow(random(), 4) * 2.2)
             stars.addChild(entity)
         }
         anchor.addChild(stars)
@@ -276,7 +275,7 @@ final class FishingRenderer {
     }
 
     /// Rows run out to sea and columns along the shore, both widening with distance.
-    private static let seaRows: [Float] = (0..<56).map { -0.4 + 0.35 * Float($0) + 0.022 * Float($0 * $0) }
+    private static let seaRows: [Float] = (0..<56).map { -0.4 + 0.35 * Float($0) + 0.0035 * Float($0 * $0 * $0) }
     private static let seaColumns: [Float] = (-22...22).map { Float($0) * (0.5 + 0.06 * abs(Float($0))) }
 
     private func waves() -> MeshGeometry {
@@ -284,14 +283,16 @@ final class FishingRenderer {
         var positions: [SIMD3<Float>] = []
         positions.reserveCapacity(Self.seaRows.count * Self.seaColumns.count)
         for x in Self.seaRows {
-            for z in Self.seaColumns {
+            let calm = exp(-max(0, x) / 70)     // far off the swell is too small to see, and would only shimmer
+            for column in Self.seaColumns {
+                let z = column * (1 + max(0, x) / 30)
                 let height = 0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t)
                     + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t)
-                positions.append(SIMD3(x, height, z))
+                positions.append(SIMD3(x, height * calm, z))
             }
         }
         return .grid(rows: Self.seaRows.count, cols: Self.seaColumns.count, positions,
-                     [SIMD2<Float>](repeating: .zero, count: positions.count), closedAround: false, flip: true)
+                     positions.map { SIMD2($0.x, $0.z) / 2.6 }, closedAround: false, flip: true)
     }
 
     /// The rod from the hand to the tip. It lifts with `rodAngle` and its tip bends over under `load` (0...1).
@@ -559,17 +560,44 @@ final class FishingRenderer {
         }
     }
 
-    /// A vertical strip of sky color, as a texture.
-    private static func skyTexture(zenith: UIColor, horizon: UIColor) -> TextureResource? {
-        let size = CGSize(width: 4, height: 256)
-        let image = UIGraphicsImageRenderer(size: size, format: .init(for: .init(displayScale: 1))).image { context in
-            let colors = [zenith.cgColor, zenith.cgColor, horizon.cgColor, zenith.cgColor, zenith.cgColor] as CFArray
-            let stops: [CGFloat] = [0, 0.25, 0.5, 0.75, 1]
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: stops) else { return }
+    /// Where the sun or the moon stands. tools/make_sky.py paints it in the same place.
+    private static func lightDirection(_ light: Light) -> SIMD3<Float> {
+        let (azimuth, elevation): (Float, Float)
+        switch light {
+        case .day: (azimuth, elevation) = (-32, 38)
+        case .dusk: (azimuth, elevation) = (-9, 4.5)
+        case .night: (azimuth, elevation) = (-8, 17)
+        }
+        let a = azimuth * .pi / 180, e = elevation * .pi / 180
+        return SIMD3(cos(e) * cos(a), sin(e), cos(e) * sin(a))
+    }
+
+    /// The painted sky as a light: what the water and everything wet mirrors.
+    private func mirroredSky(_ light: Light) -> EnvironmentResource? {
+        if let made = mirrored[light] { return made }
+        guard let url = GameAssets.url("sky_\(light.rawValue).jpg"), let image = UIImage(contentsOfFile: url.path)?.cgImage,
+              let sky = try? EnvironmentResource(equirectangular: image) else { return nil }
+        mirrored[light] = sky
+        return sky
+    }
+
+    private static func sky(_ file: String) -> UnlitMaterial {
+        var material = UnlitMaterial(applyPostProcessToneMap: false)
+        if let texture = GameAssets.texture(file) { material.color = .init(tint: .white, texture: .init(texture)) }
+        return material
+    }
+
+    /// A vertical fade between two colors, as a texture: `top` at the top.
+    private static func fade(top: UIColor, bottom: UIColor) -> TextureResource? {
+        let size = CGSize(width: 4, height: 128)
+        let format = UIGraphicsImageRendererFormat(for: .init(displayScale: 1))
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [top.cgColor, bottom.cgColor] as CFArray,
+                                            locations: [0, 1]) else { return }
             context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
         }
-        guard let cgImage = image.cgImage else { return nil }
-        return try? TextureResource(image: cgImage, options: .init(semantic: .color))
+        return image.cgImage.flatMap { try? TextureResource(image: $0, options: .init(semantic: .color)) }
     }
 
     // MARK: Under the water
@@ -652,6 +680,29 @@ final class FishingRenderer {
             hazePlanes.append(plane)
             anchor.addChild(plane)
         }
+    }
+
+    /// Light coming down through the surface in slow, leaning shafts.
+    private func buildShafts() {
+        for i in 0..<6 {
+            let top: Float = 0.25 + 0.1 * Float(i % 3), bottom = top * 2.6, length: Float = 7
+            let positions = [SIMD3<Float>(-top, 0, 0), SIMD3(top, 0, 0), SIMD3(-bottom, -length, 0), SIMD3(bottom, -length, 0)]
+            let sheet = MeshGeometry.grid(rows: 2, cols: 2, positions, [SIMD2(0, 1), SIMD2(1, 1), SIMD2(0, 0), SIMD2(1, 0)],
+                                          closedAround: false)
+            let shaft = ModelEntity(sheet, material: UnlitMaterial())
+            shafts.append((shaft, Float(i) * 1.9))
+            anchor.addChild(shaft)
+        }
+    }
+
+    private static func shaft(_ strength: Float) -> UnlitMaterial {
+        var material = UnlitMaterial()
+        if let light = GameAssets.texture("shaft.png") {
+            material.color = .init(tint: UIColor(red: 0.6, green: 0.88, blue: 0.95, alpha: 1), texture: .init(light))
+        }
+        material.blending = .transparent(opacity: .init(floatLiteral: strength))
+        material.faceCulling = .none
+        return material
     }
 
     /// Drifting specks. They stay put in the water, so they show how fast the lure sinks.
@@ -777,6 +828,20 @@ final class FishingRenderer {
 
         let under = eye.y < 0
         skyDome.isEnabled = !under
+        skyView.isEnabled = !under
+        // Above, the light comes from the sun or moon in the sky; below, the surface sends it all straight down.
+        let from = under ? SIMD3<Float>(0.3, 1, 0.5) : Self.lightDirection(sim.light)
+        sun.look(at: .zero, from: from, relativeTo: nil)
+        fill.isEnabled = !under
+        // A squid held up against the sun is seen from its dark side, so the angler's side lends it more light.
+        fill.light.intensity += (sky * (trophy == nil ? 0.7 : 1.4) - fill.light.intensity) * ease(3)
+        for (shaft, phase) in shafts {
+            shaft.isEnabled = under
+            let sway = sin(Float(time) * 0.35 + phase)
+            shaft.position = SIMD3(focus.x + 2.6 * sin(phase * 2.4), -0.2, -2 - 2.2 * abs(sin(phase * 1.7)))
+            shaft.orientation = simd_quatf(angle: 0.28 + 0.05 * sway, axis: [0, 0, 1])
+            shaft.model?.materials = [Self.shaft((sim.light == .night ? 0.12 : 0.4) + 0.1 * sway)]
+        }
         if under {
             for weed in seaweed {
                 let sway = 0.12 * sin(Float(time) * 1.1 + weed.phase)
@@ -787,6 +852,12 @@ final class FishingRenderer {
         for speck in snow { speck.entity.isEnabled = under }
         if !under {
             try? sea.model?.mesh.replace(with: MeshResource.Contents(waves()))
+            // Wind ripples run over the swell.
+            let drift = Float(time) * SIMD2<Float>(-0.035, 0.018)
+            seaMaterial.textureCoordinateTransform.offset = drift
+            farSeaMaterial.textureCoordinateTransform.offset = drift * 0.3
+            sea.model?.materials = [seaMaterial]
+            farSea.model?.materials = [farSeaMaterial]
         }
 
         updateLook(depth: Double(max(0, -eye.y)))
@@ -823,11 +894,18 @@ final class FishingRenderer {
         let stained = sim.water == .stained
         let top: SIMD3<Double> = stained ? [0.2, 0.42, 0.4] : [0.12, 0.45, 0.62]
         let bottom: SIMD3<Double> = stained ? [0.07, 0.18, 0.17] : [0.03, 0.14, 0.28]
-        let dim: Double, sunlight: Float, ambient: Float
+        // Below the surface, then above it: the light itself, its color, and how brightly the sky is mirrored.
+        let dim: Double, sunlight: Float, ambient: Float, skylight: Float, glare: UIColor, mirror: Float
         switch sim.light {
-        case .day: dim = 1; sunlight = 3500; ambient = 0
-        case .dusk: dim = 0.75; sunlight = 2000; ambient = -0.7
-        case .night: dim = 0.3; sunlight = 500; ambient = -2.5
+        case .day:
+            dim = 1; sunlight = 3500; ambient = 1
+            skylight = 3500; glare = UIColor(red: 1, green: 0.97, blue: 0.9, alpha: 1); mirror = 0.6
+        case .dusk:
+            dim = 0.75; sunlight = 2000; ambient = 0.6
+            skylight = 2600; glare = UIColor(red: 1, green: 0.68, blue: 0.38, alpha: 1); mirror = 0.6
+        case .night:
+            dim = 0.3; sunlight = 500; ambient = 0
+            skylight = 700; glare = UIColor(red: 0.72, green: 0.84, blue: 1, alpha: 1); mirror = 0.8
         }
         func color(_ rgb: SIMD3<Double>) -> UIColor {
             UIColor(red: rgb.x * dim, green: rgb.y * dim, blue: rgb.z * dim, alpha: 1)
@@ -835,37 +913,46 @@ final class FishingRenderer {
         let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / EgingSimulation.maxDepth))))
         view?.environment.background = .color(water)
 
-        var haze = UnlitMaterial(color: water)
-        haze.blending = .transparent(opacity: .init(floatLiteral: stained ? 0.3 : 0.17))
-        for plane in hazePlanes { plane.model?.materials = [haze] }
+        // Each sheet hides a little more than the one before it, and the last hides everything, edges and all.
+        for (i, plane) in hazePlanes.enumerated() {
+            let far = Float(i) / Float(hazePlanes.count - 1), clear: Float = stained ? 0.3 : 0.15
+            var haze = UnlitMaterial(color: water)
+            haze.blending = .transparent(opacity: .init(floatLiteral: clear + (1 - clear) * far * far * far))
+            plane.model?.materials = [haze]
+        }
         surface.model?.materials = [UnlitMaterial(color: color(simd_mix(top, [1, 1, 1], SIMD3(repeating: 0.45))))]
 
+        sun.light.intensity = depth > 0 ? sunlight : skylight
+        sun.light.color = depth > 0 ? .white : glare
+        view?.environment.lighting.intensityExponent = depth > 0 ? ambient : mirror
+
         if lightChanged {
-            let zenith: SIMD3<Double>, horizon: SIMD3<Double>
+            let hour = sim.light.rawValue
+            skyDome.model?.materials = [Self.sky("sky_\(hour).jpg")]
+            skyView.model?.materials = [Self.sky("view_\(hour).jpg")]
+            view?.environment.lighting.resource = mirroredSky(sim.light)
+            // Far islands: a dark ridge whose foot dissolves into the air over the sea.
+            let ridge: SIMD3<Double>, foot: SIMD3<Double>
             switch sim.light {
-            case .day: zenith = [0.22, 0.48, 0.9]; horizon = [0.72, 0.86, 0.96]
-            case .dusk: zenith = [0.2, 0.25, 0.5]; horizon = [0.98, 0.6, 0.35]
-            case .night: zenith = [0.01, 0.02, 0.06]; horizon = [0.05, 0.07, 0.15]
+            case .day: ridge = [0.36, 0.52, 0.64]; foot = [0.6, 0.76, 0.86]
+            case .dusk: ridge = [0.4, 0.24, 0.32]; foot = [0.82, 0.46, 0.32]
+            case .night: ridge = [0.025, 0.045, 0.085]; foot = [0.06, 0.105, 0.175]
             }
             func plain(_ rgb: SIMD3<Double>) -> UIColor { UIColor(red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1) }
-            var sky = UnlitMaterial()
-            if let texture = Self.skyTexture(zenith: plain(zenith), horizon: plain(horizon)) {
-                sky.color = .init(tint: .white, texture: .init(texture))
-            }
-            skyDome.model?.materials = [sky]
-            // Islands are hazed toward the horizon color.
-            let haze = UnlitMaterial(color: plain(simd_mix(horizon, zenith * 0.35, SIMD3(repeating: 0.55))))
-            for island in islands { island.model?.materials = [haze] }
-            sunDisc.isEnabled = sim.light == .dusk
-            sunDisc.model?.materials = [UnlitMaterial(color: UIColor(red: 1, green: 0.93, blue: 0.78, alpha: 1))]
+            var land = UnlitMaterial(applyPostProcessToneMap: false)
+            if let texture = Self.fade(top: plain(ridge), bottom: plain(foot)) { land.color = .init(tint: .white, texture: .init(texture)) }
+            for island in islands { island.model?.materials = [land] }
             stars.isEnabled = sim.light == .night
-            // From above, the sea is the water's own color with some of the sky's in it.
-            let seaColor = GameAssets.material(tint: color(simd_mix(top * 0.55, horizon * 0.6, SIMD3(repeating: 0.25))),
-                                               roughness: 0.12, wet: true)
-            sea.model?.materials = [seaColor]
-            farSea.model?.materials = [seaColor]
-            sun.light.intensity = sunlight
-            view?.environment.lighting.intensityExponent = ambient
+            // The sea has little color of its own: deep water below, and over it whatever the sky is doing.
+            seaMaterial = GameAssets.material(tint: color(top * 0.4), roughness: 0.07)
+            if let url = GameAssets.url("ripples.png"),
+               let ripples = try? TextureResource.load(contentsOf: url, options: .init(semantic: .normal)) {
+                seaMaterial.normal = .init(texture: .init(ripples))
+            }
+            farSeaMaterial = seaMaterial
+            farSeaMaterial.textureCoordinateTransform.scale = [400, 400]
+            sky = skylight
+            fill.light.color = .init(red: 0.8, green: 0.88, blue: 1, alpha: 1)
             let glow = sim.light == .night ? 2.0 : (sim.light == .dusk ? 0.5 : 0)
             egi.dress(as: sim.egi, glow: sim.egi.glow * glow)
         }

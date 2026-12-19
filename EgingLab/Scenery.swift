@@ -67,7 +67,8 @@ enum Scenery {
             positions.append(SIMD3(0, -1, z))
             positions.append(SIMD3(0, ridge * height, z))
         }
-        let uvs = [SIMD2<Float>](repeating: .zero, count: positions.count)
+        // The fade from foot to ridge follows height above the sea, not the outline.
+        let uvs = positions.map { SIMD2<Float>(0.5, max(0.01, min(0.99, $0.y / height))) }
         let sheet = MeshGeometry.grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false)
         return sheet.normals[0].x < 0 ? sheet : .grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false, flip: true)
     }
