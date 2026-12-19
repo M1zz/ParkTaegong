@@ -23,7 +23,7 @@ final class Waterfront {
         case .boat: buildFleet()
         case .breakwater: break
         }
-        buildReflections()
+        buildReflections(over: place == .boat ? 0.16 : 0.07)       // clear of the swell
     }
 
     // MARK: Boats
@@ -42,7 +42,7 @@ final class Waterfront {
         boat.orientation = simd_quatf(angle: turned, axis: [0, 1, 0])
         root.addChild(boat)
         afloat.append((boat, dice.roll() * 6, length))
-        let across = length * 0.5 * max(0.3, abs(cos(turned)))
+        let across = length * 0.42 * max(0.3, abs(cos(turned)))
         mirroredShapes.append((at.x, (at.z - across)...(at.z + across), length * 0.16))
         addLamps(made.lamps, on: boat, size: (kind == .squidder ? 0.016 : 0.009) * length * lampSize)
         let turn = simd_quatf(angle: turned, axis: [0, 1, 0])
@@ -285,21 +285,21 @@ final class Waterfront {
 
     /// The sea mirrors the sky but not what stands on it. These lie on the water and reach toward the angler,
     /// as far as a true reflection would, broken up by the ripples.
-    private func buildReflections() {
+    private func buildReflections(over crest: Float) {
         let eye: Float = 2.6
         func sheet(_ x: Float, _ z: ClosedRange<Float>, _ height: Float, _ y: Float) -> MeshGeometry {
             let near = max(3, x * eye / (eye + height)), narrow = (near + 1.2) / (x + 1.2)       // toward the eye, so it looks straight up and down
             return .quad([near, y, z.upperBound * narrow], [near, y, z.lowerBound * narrow], [x, y, z.lowerBound], [x, y, z.upperBound], facing: [0, 1, 0])
         }
         if !mirroredShapes.isEmpty {
-            let dark = ModelEntity(.merged(mirroredShapes.map { sheet($0.x, $0.z, $0.height, 0.07) }), material: UnlitMaterial())
+            let dark = ModelEntity(.merged(mirroredShapes.map { sheet($0.x, $0.z, $0.height, crest) }), material: UnlitMaterial())
             shadows.append(dark)
             root.addChild(dark)
         }
         guard !mirroredLamps.isEmpty else { return }
         for i in 0..<2 {
             let light = ModelEntity(.merged(mirroredLamps.map { lamp in
-                sheet(lamp.at.x, (lamp.at.z - lamp.size)...(lamp.at.z + lamp.size), lamp.at.y * 1.3, 0.08 + 0.02 * Float(i))
+                sheet(lamp.at.x, (lamp.at.z - lamp.size)...(lamp.at.z + lamp.size), lamp.at.y * 1.3, crest + 0.02 + 0.02 * Float(i))
             }), material: UnlitMaterial())
             glints.append(light)
             root.addChild(light)
@@ -357,7 +357,7 @@ final class Waterfront {
                 let down = pow(dice.roll(), kind == 0 ? 1.3 : 1.1)        // 0 at the foot of the thing mirrored
                 let wide = dice.roll(20...90) * (1 - 0.4 * down), thick = dice.roll(1...3.5) * (1 + 1.5 * down)
                 let spread = (kind == 0 ? 108 : 44 + 46 * down) * (kind == 0 ? dice.roll(-1...1) : dice.roll() + dice.roll() - 1)
-                let edge = 1 - pow(abs(spread) / 128, 4)
+                let edge = (1 - pow(abs(spread) / 128, 4)) * min(1, 0.1 + down / 0.06)
                 UIColor(white: 1, alpha: CGFloat((kind == 0 ? 0.8 : 0.5) * pow(1 - down, kind == 0 ? 0.7 : 1.3) * edge + 0.01)).setFill()
                 context.fillEllipse(in: CGRect(x: CGFloat(128 + spread - min(wide, 2 * (126 - abs(spread))) / 2), y: CGFloat(down * 505),
                                                width: CGFloat(min(wide, 2 * (126 - abs(spread)))), height: CGFloat(thick)))

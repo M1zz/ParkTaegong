@@ -94,20 +94,23 @@ enum Scenery {
         return hull.normals[rows / 2 * cols].x > 0 ? hull : .grid(rows: rows, cols: cols, positions, uvs, closedAround: false, flip: true)
     }
 
-    /// A strip along z that wanders from side to side, `width` across at its widest: foam gathered where two currents meet.
+    /// A strip along z that wanders from side to side and thins out to nothing here and there: foam gathered where two
+    /// currents meet. Finest in the middle, where it is looked at. It lies flat, to be laid over the waves.
     static func foamLine(seed: Int, width: Float) -> MeshGeometry {
-        let steps = 120
+        let steps = 150
         var positions: [SIMD3<Float>] = []
         var uvs: [SIMD2<Float>] = []
         for i in 0...steps {
-            let z = (Float(i) / Float(steps) - 0.5) * 100
-            let middle = 1.6 * (Noise.layered(SIMD3(z * 0.09, Float(seed), 0), octaves: 3, seed: seed) - 0.5)
-            let half = width / 2 * (0.4 + 1.2 * Noise.layered(SIMD3(z * 0.3, 0, Float(seed)), octaves: 2, seed: seed + 5))
-            positions += [SIMD3(middle - half, 0, z), SIMD3(middle + half, 0, z)]
-            uvs += [SIMD2(0, z / 3), SIMD2(1, z / 3)]
+            let t = Float(i) / Float(steps) * 2 - 1, z = 50 * t * abs(t).squareRoot()
+            let middle = 5 * (Noise.layered(SIMD3(z * 0.11, Float(seed), 0), octaves: 3, seed: seed) - 0.5)
+            let half = width * max(0, 1.7 * Noise.layered(SIMD3(z * 0.35, 0, Float(seed)), octaves: 3, seed: seed + 5) - 0.45)
+            for j in 0...2 {
+                positions.append(SIMD3(middle + half * Float(j - 1), 0, z))
+                uvs.append(SIMD2(Float(j) / 2, z / 3))
+            }
         }
-        let strip = MeshGeometry.grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false)
-        return strip.normals[0].y > 0 ? strip : .grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false, flip: true)
+        let strip = MeshGeometry.grid(rows: steps + 1, cols: 3, positions, uvs, closedAround: false)
+        return strip.normals[4].y >= 0 ? strip : .grid(rows: steps + 1, cols: 3, positions, uvs, closedAround: false, flip: true)
     }
 
     /// A flat rectangle from `origin` along `u` and `v`, facing `facing`, with a texture tile every `tile` meters.

@@ -61,8 +61,10 @@ final class FishingRenderer {
     private var built: Place?
     private var waterfront: Waterfront?     // the village or the boats across the water
     private let lampLight = PointLight()
-    private let foam = Entity()             // where the tide gathers bait, and the squid after it
-    private var foamLines: [ModelEntity] = []
+    // Foam where the tide gathers bait, and the squid after it: each line flat as it was made, and as it lies on the waves.
+    private var foamLines: [(entity: ModelEntity, flat: MeshGeometry)] = []
+    private var foamPlace = SIMD2<Float>.zero
+    private var seaSurface: [SIMD3<Float>] = []     // the waves as they were last drawn
     private var bait: [(entity: ModelEntity, seed: Float)] = []
     private var bailSwing: Float = 0
     private let stars = Entity()
@@ -346,13 +348,11 @@ final class FishingRenderer {
     // MARK: Where the bait is
 
     private func buildFoam() {
-        for i in 0..<3 {
-            let line = ModelEntity(Scenery.foamLine(seed: i + 1, width: [0.9, 0.5, 0.35][i]), material: UnlitMaterial())
-            line.position.x = [0, 0.9, -0.8][i]
-            foamLines.append(line)
-            foam.addChild(line)
+        for (i, width) in [Float(1), 0.6, 0.45].enumerated() {
+            let flat = Scenery.foamLine(seed: i + 1, width: width), line = ModelEntity(flat, material: UnlitMaterial())
+            foamLines.append((line, flat))
+            anchor.addChild(line)
         }
-        anchor.addChild(foam)
         anchor.addChild(lampLight)
         let silver = GameAssets.material(tint: UIColor(white: 0.85, alpha: 1), roughness: 0.15, metallic: 0.7)
         for i in 0..<9 {
@@ -366,18 +366,27 @@ final class FishingRenderer {
     /// The line of foam lies over the school and drifts along with it, and small fish leap where they are being chased.
     private func updateFoam(under: Bool, dt: TimeInterval) {
         let shown = !under && sim.sea.school != nil
-        foam.isEnabled = shown
+        for line in foamLines { line.entity.isEnabled = shown }
         let x = Float(sim.sea.school ?? 0)
-        foam.position.x = abs(foam.position.x - x) > 12 ? x : foam.position.x + (x - foam.position.x) * Float(min(1, 0.3 * dt))
-        foam.position.z = 3 * sin(Float(time) * 0.05)
-        foam.position.y = 0.035 + 0.5 * swell(foam.position.x, 0)
+        foamPlace.x = abs(foamPlace.x - x) > 12 ? x : foamPlace.x + (x - foamPlace.x) * Float(min(1, 0.3 * dt))
+        foamPlace.y = 3 * sin(Float(time) * 0.05)
+        if shown {
+            for (line, flat) in foamLines {
+                var laid = flat
+                for i in laid.positions.indices {
+                    let at = laid.positions[i] + SIMD3(foamPlace.x, 0, foamPlace.y)
+                    laid.positions[i] = [at.x, seaHeight(at.x, at.z) + 0.03, at.z]
+                }
+                try? line.model?.mesh.replace(with: MeshResource.Contents(laid))
+            }
+        }
         for (fish, seed) in bait {
             let beat = Float(time) / 3.2 + seed, turn = beat.rounded(.down), t = (beat - turn) / 0.2     // in the air a fifth of the time
             fish.isEnabled = shown && t < 1
             guard fish.isEnabled else { continue }
             let chance = (turn * 0.754877 + seed * 5.3).truncatingRemainder(dividingBy: 1)
-            let z = (chance - 0.5) * foam.position.x * 0.5, way: Float = chance < 0.5 ? 1 : -1
-            fish.position = [foam.position.x + 2 * (seed.truncatingRemainder(dividingBy: 1) - 0.5), 1.5 * t * (1 - t) - 0.05, z + way * 0.7 * t]
+            let z = (chance - 0.5) * foamPlace.x * 0.5, way: Float = chance < 0.5 ? 1 : -1
+            fish.position = [foamPlace.x + 2 * (seed.truncatingRemainder(dividingBy: 1) - 0.5), 1.5 * t * (1 - t) - 0.05, z + way * 0.7 * t]
             fish.orientation = simd_quatf(angle: way * .pi / 2, axis: [0, 1, 0]) * simd_quatf(angle: 0.9 * (1 - 2 * t), axis: [0, 0, 1])
         }
     }
@@ -402,8 +411,19 @@ final class FishingRenderer {
                 positions.append(SIMD3(x, swell(x, z), z))
             }
         }
+        seaSurface = positions
         return .grid(rows: Self.seaRows.count, cols: Self.seaColumns.count, positions,
                      positions.map { SIMD2($0.x, $0.z) / 2.6 }, closedAround: false, flip: true)
+    }
+
+    /// The height of the water as it is drawn, flat between the points of its mesh, for what floats on it.
+    private func seaHeight(_ x: Float, _ z: Float) -> Float {
+        let rows = Self.seaRows, columns = Self.seaColumns, across = z / (1 + max(0, x) / 30)
+        guard !seaSurface.isEmpty, let i = rows.firstIndex(where: { $0 > x }), i > 0,
+              let j = columns.firstIndex(where: { $0 > across }), j > 0 else { return 0 }
+        let u = (x - rows[i - 1]) / (rows[i] - rows[i - 1]), v = (across - columns[j - 1]) / (columns[j] - columns[j - 1])
+        func y(_ i: Int, _ j: Int) -> Float { seaSurface[i * columns.count + j].y }
+        return (y(i - 1, j - 1) * (1 - v) + y(i - 1, j) * v) * (1 - u) + (y(i, j - 1) * (1 - v) + y(i, j) * v) * u
     }
 
     /// The rod from the hand to the tip. It lifts with `rodAngle` and its tip bends over under `load` (0...1).
@@ -747,6 +767,7 @@ final class FishingRenderer {
         var material = UnlitMaterial(applyPostProcessToneMap: false)
         if let flecks { material.color = .init(tint: color, texture: .init(flecks)) }
         material.blending = .transparent(opacity: .init(floatLiteral: strength))
+        material.writesDepth = false
         material.faceCulling = .none
         return material
     }
@@ -1131,7 +1152,7 @@ final class FishingRenderer {
             case .dusk: (UIColor(red: 1, green: 0.9, blue: 0.84, alpha: 1), 0.95)
             case .night: (UIColor(red: 0.6, green: 0.7, blue: 0.85, alpha: 1), 0.55)
             }
-            for line in foamLines { line.model?.materials = [Self.foam(foamLook.0, foamLook.1)] }
+            for line in foamLines { line.entity.model?.materials = [Self.foam(foamLook.0, foamLook.1)] }
             // The sea has little color of its own: deep water below, and over it whatever the sky is doing.
             seaMaterial = GameAssets.material(tint: color(top * 0.4), roughness: 0.07)
             if let url = GameAssets.url("ripples.png"),
