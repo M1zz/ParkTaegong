@@ -29,7 +29,7 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            FishingSceneView(sim: sim, blind: model.blindMode, tilt: viewTilt)
+            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, tilt: viewTilt)
                 .ignoresSafeArea()
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
@@ -211,7 +211,9 @@ struct GameView: View {
         case .flying, .inWater, .bite, .fight:
             VStack(spacing: 14) {
                 if !model.hasWound { hint("아무 데나 문질러 릴을 감으세요") }
+                // In the corner the rod and reel leave free.
                 LineCounter(meters: sim.egiX, byWrist: model.isWristWinding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .allowsHitTesting(false)
         case .landed, .lost:
@@ -249,7 +251,7 @@ struct GameView: View {
 }
 
 /// The whole sea is the reel: put a thumb down anywhere and move it, in any shape, to wind.
-/// Nothing is drawn for it. The gear's ticks, the line counter and the bend of the rod say how it goes.
+/// The reel on the rod turns with it (`HandReel`).
 struct WindingSurface: View {
     let onTurn: (Double) -> Void
     @State private var winder: DragWinder?      // only while a thumb is down

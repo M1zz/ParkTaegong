@@ -13,9 +13,10 @@ import UIKit
 struct FishingSceneView: UIViewRepresentable {
     let sim: EgingSimulation
     let blind: Bool
+    let handle: ReelHandle
     var tilt = 0.0      // -1 looking down at the water ... 1 looking up to the horizon and sky
 
-    func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim) }
+    func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim, handle: handle) }
 
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
@@ -39,6 +40,8 @@ final class FishingRenderer {
     var blind = false
     var tilt: Float = 0
     private let sim: EgingSimulation
+    private let handle: ReelHandle
+    private let handReel = HandReel()
     private weak var view: ARView?
     private var updates: (any Cancellable)?
     private var time = 0.0
@@ -66,6 +69,8 @@ final class FishingRenderer {
     private let sea = ModelEntity()
     private let farSea = ModelEntity(mesh: .generatePlane(width: 3000, depth: 3000), materials: [SimpleMaterial()])
     private let rod = ModelEntity()
+    private var guides: [(entity: Entity, along: Float, size: Float)] = []
+    private let rodLine = ModelEntity()     // from the reel through the guides to the tip
     private let splash = ModelEntity(mesh: .generateSphere(radius: 1), materials: [UnlitMaterial()])
     private var splashClock = 10.0
     private var splashSize: Float = 1
@@ -81,7 +86,8 @@ final class FishingRenderer {
     private var breach = SIMD3<Float>.zero
     private var spray: [(entity: ModelEntity, velocity: SIMD3<Float>)] = []
     private var wasFlying = false
-    private var rodAngle: Float = 0.6
+    private var rodAngle: Float = 0.45
+    private var rodAside: Float = 0
     private var rodTip = SIMD3<Float>(0, 3, 0)
     private var gaze = SIMD3<Float>(20, 0.8, 0)
     /// 0 standing on the breakwater, 1 under water beside the lure.
@@ -154,8 +160,9 @@ final class FishingRenderer {
         }
     }
 
-    init(sim: EgingSimulation) {
+    init(sim: EgingSimulation, handle: ReelHandle) {
         self.sim = sim
+        self.handle = handle
     }
 
     func attach(to view: ARView) {
@@ -260,6 +267,17 @@ final class FishingRenderer {
         rod.model = ModelEntity(rodShape(load: 0).mesh, material: GameAssets.material(
             tint: UIColor(red: 0.08, green: 0.09, blue: 0.11, alpha: 1), roughness: 0.25, wet: true)).model
         anchor.addChild(rod)
+        anchor.addChild(handReel.root)
+        for i in 0..<7 {
+            // The biggest stands nearest the reel, gathering the loops that come off it.
+            let along = 0.2 + 0.8 * pow(Float(i) / 6, 0.8), size = 0.0035 + 0.014 * pow(1 - along, 1.5)
+            let guide = GearModel.guide(Double(size))
+            guides.append((guide, along, size))
+            anchor.addChild(guide)
+        }
+        rodLine.model = ModelEntity(MeshGeometry.tube([SIMD3(0, 0, 0), SIMD3(1, 0, 0)], sides: 4, radius: { _ in 0.0006 }),
+                                    material: UnlitMaterial(color: UIColor(red: 0.75, green: 0.95, blue: 0.6, alpha: 1))).model
+        anchor.addChild(rodLine)
 
         splash.isEnabled = false
         anchor.addChild(splash)
@@ -296,11 +314,10 @@ final class FishingRenderer {
     }
 
     /// The rod from the hand to the tip. It lifts with `rodAngle` and its tip bends over under `load` (0...1).
-    private func rodShape(load: Float) -> (mesh: MeshGeometry, tip: SIMD3<Float>) {
+    private func rodShape(load: Float) -> (mesh: MeshGeometry, points: [SIMD3<Float>]) {
         // A rod swung fast bends against the swing: its tip trails behind the hand.
         let trail = SIMD3<Float>(-sin(rodAngle), cos(rodAngle), 0) * max(-0.45, min(0.45, -0.045 * rodSwing))
-        let hand = Self.anglerEye + SIMD3(0.35, -0.55, 0.28)
-        let direction = simd_normalize(SIMD3(cos(rodAngle), sin(rodAngle), -0.1))
+        let direction = rodDirection, hand = self.hand
         let count = 14
         let points: [SIMD3<Double>] = (0..<count).map { i in
             let along = Float(i) / Float(count - 1)
@@ -310,25 +327,51 @@ final class FishingRenderer {
         let mesh = MeshGeometry.tube(points, sides: 6) { i in
             0.011 - 0.0085 * Double(i) / Double(count - 1)
         }
-        return (mesh, SIMD3<Float>(points[count - 1]))
+        return (mesh, points.map { SIMD3<Float>($0) })
+    }
+
+    /// The rod is held straight out in front, the reel in sight below the line of the eyes.
+    /// With a squid on the way up it is moved over to the right, out of the way of looking at it, its tip still overhead.
+    private var hand: SIMD3<Float> { Self.anglerEye + SIMD3(0.75, -0.3, 0.05 + 0.42 * rodAside) }
+    private var rodDirection: SIMD3<Float> { simd_normalize(SIMD3(cos(rodAngle), sin(rodAngle), -0.02 - 0.16 * rodAside)) }
+
+    /// The reel on its seat, the guides along the blank, and the line running through them.
+    private func rigRod(_ points: [SIMD3<Float>]) {
+        handReel.fit(sim.reel)
+        handReel.hold(at: hand, forward: rodDirection)
+        handReel.turn(handle)
+        let under = handReel.under
+        var line = [handReel.root.convert(position: [0.03, 0.01, 0.1], to: nil)]
+        for guide in guides {
+            let place = guide.along * Float(points.count - 1), k = min(points.count - 2, Int(place))
+            let at = simd_mix(points[k], points[k + 1], SIMD3(repeating: place - Float(k)))
+            let forward = simd_normalize(points[k + 1] - points[k])
+            let down = simd_normalize(under - forward * simd_dot(under, forward))
+            guide.entity.position = at
+            guide.entity.orientation = simd_quatf(simd_float3x3(simd_cross(-down, forward), -down, forward))
+            line.append(at + down * guide.size * 1.6)
+        }
+        let mesh = MeshGeometry.tube(line.map { SIMD3<Double>($0) }, sides: 4) { _ in 0.0006 }
+        try? rodLine.model?.mesh.replace(with: MeshResource.Contents(mesh))
     }
 
     private func updateRod(dt: TimeInterval) {
         let angle: Float
         switch sim.phase {
-        case .charging: angle = 0.6 + 1.7 * Float(sim.castPower)   // back over the shoulder
+        case .charging: angle = 0.45 + 1.85 * Float(sim.castPower)   // back over the shoulder
         case .flying: angle = 0.2
         // In the water the rod on screen follows the phone: raise it and the rod comes up.
-        case .inWater: angle = 0.3 + 0.5 * Float(sim.rodRaise) + 0.6 * Float(sim.tipLoad)     // a jerk lifts it too
-        case .bite, .fight: angle = 0.6 + 0.6 * Float(sim.rodRaise)
+        case .inWater: angle = 0.25 + 0.35 * Float(sim.rodRaise) + 0.4 * Float(sim.tipLoad)     // a jerk lifts it too
+        case .bite, .fight: angle = 0.35 + 0.5 * Float(sim.rodRaise)
         case .landed: angle = 1.15                                  // lifted high, the squid swinging under the tip
-        default: angle = 0.6
+        default: angle = 0.45
         }
         // The rod has weight: it gathers speed toward where the hand takes it and settles there without a jolt.
         // The forward whip of the cast is quicker than anything else it does.
         let stiffness: Float = sim.phase == .flying || sim.phase == .charging ? 420 : 160, step = Float(min(dt, 1.0 / 30))
         rodSwing += (stiffness * (angle - rodAngle) - 2 * stiffness.squareRoot() * rodSwing) * step
         rodAngle += rodSwing * step
+        rodAside += ((trophy == nil ? 0 : 1) - rodAside) * Float(min(1, 5 * dt))
         let loaded = sim.phase == .bite || sim.phase == .fight
         var load = loaded ? Float(sim.tipLoad) : 0
         if sim.phase == .fight, sim.reeling && sim.tautness > 0.5 || sim.rodLift > 0.12 {
@@ -342,7 +385,8 @@ final class FishingRenderer {
             load = heft * carried * (0.4 + 0.55 * Float(exp(-1.5 * landingClock) * abs(cos(3 * landingClock))))
         }
         let shape = rodShape(load: load)
-        rodTip = shape.tip
+        rodTip = shape.points.last ?? rodTip
+        rigRod(shape.points)
         try? rod.model?.mesh.replace(with: MeshResource.Contents(shape.mesh))
     }
 

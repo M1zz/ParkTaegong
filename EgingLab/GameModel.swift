@@ -74,7 +74,7 @@ final class GameModel {
     @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
-    private(set) var handle = 0.0                          // turns of the handle in all
+    @ObservationIgnored let handle = ReelHandle()          // for the scene to draw
     @ObservationIgnored private var bailOpen = false
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()
@@ -170,7 +170,7 @@ final class GameModel {
 
         // The continuous feel of the line.
         sinceLanding += dt
-        let frame = Feel.frame(sim, time: clock, tuning: tuning, sinceLanding: sinceLanding, handle: handle)
+        let frame = Feel.frame(sim, time: clock, tuning: tuning, sinceLanding: sinceLanding, handle: handle.turns)
         if case .landed = sim.phase, sinceLanding < 3 {
             // Water running off the squid, and a chime once it is yours.
             if Double.random(in: 0...1) < 14 * dt * exp(-sinceLanding) {
@@ -258,8 +258,8 @@ final class GameModel {
     /// Gear ticks follow the handle exactly: one in the hand and the ear every sixth of a turn.
     private func turnHandle(by turns: Double) {
         guard turns > 0 else { return }
-        handle += turns
-        if !hasWound, handle > 8 {
+        handle.turns += turns
+        if !hasWound, handle.turns > 8 {
             hasWound = true
             UserDefaults.standard.set(true, forKey: "hasWound")
         }
@@ -474,12 +474,23 @@ extension GameModel {
         let korean = Locale.current.language.languageCode?.identifier == "ko"
         switch scene {
         case "fight":
+            // `-turns 0.3` has the reel's handle that far round.
+            handle.turns = UserDefaults.standard.double(forKey: "turns")
             // `-distance 4` puts the squid nearer or farther.
             let distance = UserDefaults.standard.double(forKey: "distance")
             sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
-            sim.rodRaise = 0.6
+            let raise = UserDefaults.standard.double(forKey: "raise")
+            sim.rodRaise = raise > 0 ? raise : 0.6
             // `-live YES` lets it run on, to wind it with a watch.
             if !UserDefaults.standard.bool(forKey: "live") { holdAt = clock + 1.6 }
+        case "cast":
+            // `-at 0.5` stops it that long into the throw: the rod is drawn back for the first half second.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [self] in
+                let at = UserDefaults.standard.double(forKey: "at")
+                holdAt = clock + at
+                sim.beginCharge()
+                if at > 0.5 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [sim] in sim.releaseCast(snap: 0.8) } }
+            }
         case "landed":
             // Close enough to come straight up, once the scene has had a moment to be built.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in

@@ -48,8 +48,8 @@ practice mode, where it follows the lure under water.
   egi's hit rate: casts that drew a bite, shown in the tackle sheet and on the result card.
 - A squid landed without the practice view ever on since the splash counts as caught by feel (`blind`), gold in the collection.
 - Winding is rubbing: put a thumb down anywhere on the sea and move it in any shape (`DragWinder`, 220 points to a turn),
-  with a gear tick every sixth of a turn. Nothing is drawn for it;
-  under a squid the handle lags the thumb and all but stops while it runs. The drag is
+  with a gear tick every sixth of a turn. The reel on the rod in front of the angler
+  turns with it, handle, rotor and spool (`HandReel.swift`); under a squid the handle lags the thumb and all but stops while it runs. The drag is
   set on the reel's page in the tackle sheet. To cast, tip the phone back and snap it forward (`CastSnap`), or double-tap the sea.
 - `Sound.swift`: sounds made in code, no audio files: the reel's whir as you wind (pitch follows the
   handle, rougher under load), gear ticks, the bail opening and closing, drag clicks, line through the

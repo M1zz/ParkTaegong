@@ -257,7 +257,7 @@ enum GearModel {
             actor.dress(as: egi, glow: 0.4 * egi.glow)
             return actor.root
         case .rod(let rod): return self.rod(rod)
-        case .reel(let reel): return self.reel(reel)
+        case .reel(let reel): return self.reel(reel).root
         case .line(let line): return self.line(line)
         }
     }
@@ -343,29 +343,71 @@ enum GearModel {
         return root
     }
 
+    /// A reel with what turns on it: the handle about x, the rotor with its bail about z, and the spool that rides along z.
+    struct ReelParts {
+        let root = Entity(), handle = Entity(), rotor = Entity(), spool = Entity()
+    }
+
     /// A spinning reel: foot, body, rotor and bail, spool with line on it, handle.
-    private static func reel(_ reel: Reel) -> Entity {
-        let root = Entity()
+    static func reel(_ reel: Reel) -> ReelParts {
+        let parts = ReelParts(), root = parts.root
+        for part in [parts.handle, parts.rotor, parts.spool] { root.addChild(part) }
         let accent = paint(reel.dragSmoothness > 0.8 ? UIColor(red: 0.95, green: 0.76, blue: 0.3, alpha: 1)
                                                      : UIColor(red: 0.1, green: 0.65, blue: 0.7, alpha: 1))
         let body = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [metal])
-        body.scale = [0.62, 1, 1.05]
+        body.scale = [0.42, 0.86, 1.02]
         root.addChild(body)
+        // The gear housing is a drum across the body, closed by a plate on each side; behind it the body tapers to a cap.
+        root.addChild(bar([-0.015, 0, 0], [0.015, 0, 0], 0.0245, dark))
+        for side in [-1.0, 1.0] { root.addChild(bar([0.015 * side, 0, 0], [0.0185 * side, 0, 0], 0.0225, 0.019, metal)) }
+        root.addChild(bar([0.0185, 0, 0], [0.0215, 0, 0], 0.0095, accent))
+        root.addChild(bar([0, -0.001, -0.018], [0, -0.001, -0.037], 0.0165, 0.009, dark))
         root.addChild(bar([0, 0.02, 0], [0, 0.078, 0.004], 0.008, 0.006, metal))
         root.addChild(bar([0, 0.08, -0.05], [0, 0.08, 0.05], 0.007, metal))
-        root.addChild(bar([0, 0, 0.026], [0, 0, 0.056], 0.031, 0.029, dark))
-        root.addChild(bar([0, 0, 0.056], [0, 0, 0.062], 0.027, accent))
-        root.addChild(bar([0, 0, 0.062], [0, 0, 0.084], 0.0245, braid))
-        root.addChild(bar([0, 0, 0.084], [0, 0, 0.09], 0.029, 0.027, accent))
-        root.addChild(bar([0, 0, 0.09], [0, 0, 0.097], 0.014, 0.011, metal))
+        parts.rotor.addChild(bar([0, 0, 0.026], [0, 0, 0.056], 0.031, 0.029, dark))
+        for side in [-1.0, 1.0] {       // the arms that carry the bail round the spool
+            parts.rotor.addChild(bar([0.03 * side, 0, 0.03], [0.036 * side, 0, 0.062], 0.006, 0.004, dark))
+        }
+        parts.spool.addChild(bar([0, 0, 0.056], [0, 0, 0.062], 0.027, accent))
+        parts.spool.addChild(bar([0, 0, 0.062], [0, 0, 0.084], 0.0245, braid))
+        parts.spool.addChild(bar([0, 0, 0.084], [0, 0, 0.09], 0.029, 0.027, accent))
+        parts.spool.addChild(bar([0, 0, 0.09], [0, 0, 0.097], 0.014, 0.011, metal))
         let bail = (0...20).map { k -> SIMD3<Double> in
             let angle = Double(k) / 20 * .pi
             return SIMD3(0.036 * cos(angle), 0.01 * sin(angle), 0.05 + 0.06 * sin(angle))
         }
-        root.addChild(wire(bail, 0.0016, metal))
-        root.addChild(bar([0.012, 0, 0], [0.042, 0, 0], 0.005, metal))
-        root.addChild(bar([0.042, 0.004, 0], [0.042, -0.058, 0], 0.004, metal))
-        root.addChild(bar([0.036, -0.058, 0], [0.066, -0.058, 0], 0.0095, accent))
+        parts.rotor.addChild(wire(bail, 0.0016, metal))
+        parts.handle.addChild(bar([0.012, 0, 0], [0.042, 0, 0], 0.0045, metal))
+        parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.058, 0], 0.0052, 0.003, metal))
+        parts.handle.addChild(bar([0.044, -0.058, 0], [0.068, -0.058, 0], 0.0075, 0.0098, dark))
+        parts.handle.addChild(bar([0.068, -0.058, 0], [0.0695, -0.058, 0], 0.0085, accent))
+        return parts
+    }
+
+    static let seatHeight: Float = 0.089     // of the rod's middle above the reel's
+
+    /// The reel on the grip of a rod: the seat, the foregrip ahead of it and the long handle behind. The blank is drawn by the scene.
+    static func mountedReel(_ reel: Reel) -> ReelParts {
+        let parts = self.reel(reel), y = Double(seatHeight)
+        let foam = GameAssets.material(tint: UIColor(white: 0.07, alpha: 1), roughness: 0.95)
+        let ring = paint(UIColor(white: 0.7, alpha: 1), metallic: 0.9)
+        parts.root.addChild(bar([0, y, -0.34], [0, y, -0.31], 0.014, 0.0125, foam))
+        parts.root.addChild(bar([0, y, -0.31], [0, y, -0.058], 0.0095, 0.0115, foam))
+        parts.root.addChild(bar([0, y, -0.058], [0, y, 0.058], 0.0105, dark))
+        for z in [-0.06, 0.054, 0.13] { parts.root.addChild(bar([0, y, z], [0, y, z + 0.005], 0.0128, ring)) }
+        parts.root.addChild(bar([0, y, 0.058], [0, y, 0.13], 0.0125, 0.0105, foam))
+        return parts
+    }
+
+    /// One of the rings along a rod that the line runs through, hanging from a short leg. Its top is at the origin, down is -y.
+    static func guide(_ size: Double) -> Entity {
+        let root = Entity()
+        let ring = (0...16).map { k -> SIMD3<Double> in
+            let angle = Double(k) / 16 * 2 * .pi
+            return SIMD3(size * sin(angle), -1.6 * size + size * cos(angle), 0)
+        }
+        root.addChild(wire(ring, max(0.0009, size * 0.12), metal))
+        root.addChild(wire([SIMD3(0, 0, 0), SIMD3(0, -0.6 * size, 0)], max(0.0009, size * 0.12), metal))
         return root
     }
 
