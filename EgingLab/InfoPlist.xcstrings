@@ -17,6 +17,22 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves the picture of your catch to Photos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잡은 사진을 사진 앱에 저장합니다."
+          }
+        }
+      }
     }
   }
 }

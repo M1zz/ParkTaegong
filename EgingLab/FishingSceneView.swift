@@ -1,4 +1,5 @@
 import Combine
+import CoreImage
 import RealityKit
 import SwiftUI
 import UIKit
@@ -15,12 +16,14 @@ struct FishingSceneView: UIViewRepresentable {
     let blind: Bool
     let handle: ReelHandle
     var tilt = 0.0      // -1 looking down at the water ... 1 looking up to the horizon and sky
+    var onTrophy: (UIImage) -> Void = { _ in }      // a photograph of the squid, once it is held up
 
     func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim, handle: handle) }
 
     func makeUIView(context: Context) -> ARView {
         let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         context.coordinator.blind = blind
+        context.coordinator.onTrophy = onTrophy
         context.coordinator.attach(to: view)
         return view
     }
@@ -39,6 +42,8 @@ struct FishingSceneView: UIViewRepresentable {
 final class FishingRenderer {
     var blind = false
     var tilt: Float = 0
+    var onTrophy: (UIImage) -> Void = { _ in }
+    private var photographed = false
     private let sim: EgingSimulation
     private let handle: ReelHandle
     private let handReel = HandReel()
@@ -72,7 +77,7 @@ final class FishingRenderer {
     // Above the water
     private let skyDome = ModelEntity()     // the whole sky, and the part the angler faces in finer detail
     private let skyView = ModelEntity()
-    private var mirrored: [Light: EnvironmentResource] = [:]
+    private var mirrored: [String: EnvironmentResource] = [:]
     private var sky: Float = 0              // how strong the light above the water is
     private var seaMaterial = PhysicallyBasedMaterial(), farSeaMaterial = PhysicallyBasedMaterial()
     private var shafts: [(entity: ModelEntity, phase: Float)] = []
@@ -123,6 +128,7 @@ final class FishingRenderer {
         let place: Place
         let light: Light
         let water: Water
+        let sky: Sea.Sky
         let egi: Egi
         let depthStep: Int
     }
@@ -393,7 +399,7 @@ final class FishingRenderer {
 
     /// How high the sea stands at a point now. Inside the harbor it hardly stirs; out at sea it rolls.
     private func swell(_ x: Float, _ z: Float) -> Float {
-        let t = Float(time), size: Float = built == .harbor ? 0.3 : built == .boat ? 1.7 : 1
+        let t = Float(time), size = Float(0.25 + 1.4 * min(1.6, sim.sea.wave))       // as rough as it is today
         return size * exp(-max(0, x) / 70)          // far off the swell is too small to see, and would only shimmer
             * (0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t) + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t))
     }
@@ -533,6 +539,7 @@ final class FishingRenderer {
             trophy = nil
             landingClock = 0
             landingReal = 0
+            photographed = false
             lureHand.isEnabled = false
             squidHand.isEnabled = false
             for drop in spray { drop.entity.isEnabled = false }
@@ -570,6 +577,10 @@ final class FishingRenderer {
         landingClock += step
         landingReal += dt
         let t = landingClock
+        if landingReal > Feel.Landing.held + 1.1, !photographed {
+            photographed = true
+            view?.snapshot(saveToHDR: false) { [onTrophy] photo in if let photo { onTrophy(photo) } }
+        }
 
         for i in spray.indices where spray[i].entity.isEnabled {
             spray[i].velocity.y -= 9.8 * Float(step)
@@ -731,16 +742,50 @@ final class FishingRenderer {
     }
 
     /// The painted sky as a light: what the water and everything wet mirrors.
-    private func mirroredSky(_ light: Light) -> EnvironmentResource? {
-        if let made = mirrored[light] { return made }
-        guard let url = GameAssets.url("sky_\(light.rawValue).jpg"), let image = UIImage(contentsOfFile: url.path)?.cgImage,
+    private func mirroredSky(_ light: Light, under cloud: SIMD3<Double>?) -> EnvironmentResource? {
+        let name = light.rawValue + (cloud.map { "\($0)" } ?? "")
+        if let made = mirrored[name] { return made }
+        guard let url = GameAssets.url("sky_\(light.rawValue).jpg"), let clear = UIImage(contentsOfFile: url.path)?.cgImage,
+              let image = cloud.map({ Self.clouded(clear, $0) }) ?? clear,
               let sky = try? EnvironmentResource(equirectangular: image) else { return nil }
-        mirrored[light] = sky
+        mirrored[name] = sky
         return sky
     }
 
-    private static func sky(_ file: String) -> UnlitMaterial {
+    /// The color the clouds turn the sky, if there are any.
+    private static func cloud(_ sky: Sea.Sky, _ light: Light) -> SIMD3<Double>? {
+        guard sky != .fair else { return nil }
+        let gray: SIMD3<Double> = switch light {
+        case .day: [0.66, 0.7, 0.74]
+        case .dusk: [0.45, 0.39, 0.42]
+        case .night: [0.045, 0.06, 0.09]
+        }
+        return gray * (sky == .rain ? 0.72 : 1)
+    }
+
+    /// The same sky behind cloud: most of it gone to gray, the sun no more than a pale patch.
+    private static func clouded(_ image: CGImage, _ cloud: SIMD3<Double>) -> CGImage? {
+        let gray = 0.22, keep = 0.1, over = 0.68
+        func row(_ i: Int) -> CIVector {
+            var v = SIMD3<Double>(0.3, 0.59, 0.11) * gray
+            v[i] += keep
+            return CIVector(x: v.x, y: v.y, z: v.z, w: 0)
+        }
+        let source = CIImage(cgImage: image)
+        let made = source.applyingFilter("CIColorMatrix", parameters: [
+            "inputRVector": row(0), "inputGVector": row(1), "inputBVector": row(2),
+            "inputBiasVector": CIVector(x: cloud.x * over, y: cloud.y * over, z: cloud.z * over, w: 0)])
+        // The numbers are those of the picture as it is stored, so no color space comes between.
+        return CIContext(options: [.workingColorSpace: NSNull()]).createCGImage(made, from: source.extent, format: .RGBA8, colorSpace: image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!)
+    }
+
+    private static func sky(_ file: String, under cloud: SIMD3<Double>?) -> UnlitMaterial {
         var material = UnlitMaterial(applyPostProcessToneMap: false)
+        if let cloud, let url = GameAssets.url(file), let clear = UIImage(contentsOfFile: url.path)?.cgImage, let image = clouded(clear, cloud),
+           let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
+            material.color = .init(tint: .white, texture: .init(texture))
+            return material
+        }
         if let texture = GameAssets.texture(file) { material.color = .init(tint: .white, texture: .init(texture)) }
         return material
     }
@@ -1083,9 +1128,9 @@ final class FishingRenderer {
 
     /// Water color, haze, and light for the conditions and the camera's depth.
     private func updateLook(depth: Double) {
-        let next = Look(place: sim.sea.place, light: sim.light, water: sim.water, egi: sim.egi, depthStep: Int(depth * 4))
+        let next = Look(place: sim.sea.place, light: sim.light, water: sim.water, sky: sim.sea.sky, egi: sim.egi, depthStep: Int(depth * 4))
         guard next != look else { return }
-        let lightChanged = look?.place != next.place || look?.light != next.light || look?.water != next.water || look?.egi != next.egi
+        let lightChanged = look?.place != next.place || look?.light != next.light || look?.water != next.water || look?.sky != next.sky || look?.egi != next.egi
         look = next
 
         let stained = sim.water == .stained
@@ -1104,6 +1149,7 @@ final class FishingRenderer {
             dim = 0.3; sunlight = 500; ambient = 0
             skylight = 700; glare = UIColor(red: 0.72, green: 0.84, blue: 1, alpha: 1); mirror = 0.8
         }
+        let cloud = Self.cloud(sim.sea.sky, sim.light)
         func color(_ rgb: SIMD3<Double>) -> UIColor {
             UIColor(red: rgb.x * dim, green: rgb.y * dim, blue: rgb.z * dim, alpha: 1)
         }
@@ -1119,15 +1165,15 @@ final class FishingRenderer {
         }
         surface.model?.materials = [UnlitMaterial(color: color(simd_mix(top, [1, 1, 1], SIMD3(repeating: 0.45))))]
 
-        sun.light.intensity = depth > 0 ? sunlight : skylight
-        sun.light.color = depth > 0 ? .white : glare
+        sun.light.intensity = depth > 0 ? sunlight : skylight * (cloud == nil ? 1 : 0.4)     // clouds leave hardly a shadow
+        sun.light.color = depth > 0 || cloud != nil ? .white : glare
         view?.environment.lighting.intensityExponent = depth > 0 ? ambient : mirror
 
         if lightChanged {
             let hour = sim.light.rawValue
-            skyDome.model?.materials = [Self.sky("sky_\(hour).jpg")]
-            skyView.model?.materials = [Self.sky("view_\(hour).jpg")]
-            view?.environment.lighting.resource = mirroredSky(sim.light)
+            skyDome.model?.materials = [Self.sky("sky_\(hour).jpg", under: cloud)]
+            skyView.model?.materials = [Self.sky("view_\(hour).jpg", under: cloud)]
+            view?.environment.lighting.resource = mirroredSky(sim.light, under: cloud)
             // Far islands: a dark ridge whose foot dissolves into the air over the sea.
             let ridge: SIMD3<Double>, foot: SIMD3<Double>
             switch sim.light {
@@ -1135,11 +1181,14 @@ final class FishingRenderer {
             case .dusk: ridge = [0.4, 0.24, 0.32]; foot = [0.82, 0.46, 0.32]
             case .night: ridge = [0.025, 0.045, 0.085]; foot = [0.06, 0.105, 0.175]
             }
-            func plain(_ rgb: SIMD3<Double>) -> UIColor { UIColor(red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1) }
+            func plain(_ rgb: SIMD3<Double>) -> UIColor {
+                let rgb = cloud.map { simd_mix(rgb, $0, SIMD3(repeating: 0.6)) } ?? rgb
+                return UIColor(red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1)
+            }
             var land = UnlitMaterial(applyPostProcessToneMap: false)
             if let texture = Self.fade(top: plain(ridge), bottom: plain(foot)) { land.color = .init(tint: .white, texture: .init(texture)) }
             for island in islands { island.model?.materials = [land] }
-            stars.isEnabled = sim.light == .night
+            stars.isEnabled = sim.light == .night && cloud == nil
             let lit = sim.light != .day
             waterfront?.light(sim.light)
             lampLight.isEnabled = lit && sim.sea.place != .breakwater

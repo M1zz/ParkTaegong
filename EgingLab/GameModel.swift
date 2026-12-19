@@ -2,6 +2,7 @@ import CoreMotion
 import Foundation
 import Observation
 import QuartzCore
+import UIKit
 
 /// Display-link driven frame timer.
 final class GameLoop: NSObject {
@@ -149,6 +150,8 @@ final class GameModel {
     private(set) var hasSnapped = UserDefaults.standard.bool(forKey: "hasSnapped")
     /// Off while something covers the sea, so moving the phone there throws nothing.
     @ObservationIgnored var mayCast = true
+    /// The last squid as it was held up over the water, to show to friends.
+    @ObservationIgnored var trophyPhoto: UIImage?
     /// When the rod was last ready to throw; the jerks that brought the lure in must not send it out again.
     @ObservationIgnored private var readySince = 0.0
     @ObservationIgnored private var strandsGone = 0
@@ -232,7 +235,7 @@ final class GameModel {
         haptics.setContinuous(.weight, intensity: frame.weight.intensity, sharpness: frame.weight.sharpness)
         haptics.setContinuous(.texture, intensity: frame.texture.intensity, sharpness: frame.texture.sharpness)
         // Line: hissing off the spool in flight, and silent after.
-        sound.setHiss(sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0)
+        sound.setHiss((sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0) + (sim.sea.sky == .rain ? 0.035 : 0))
         let lineOut = sim.phase == .inWater || sim.phase == .bite || sim.phase == .fight
 
         // The reel turns as fast as the thumb moves.
@@ -368,6 +371,7 @@ final class GameModel {
                 isNewInCollection = SquidCollection(log.entries).filled > before
             }
             sinceLanding = 0
+            trophyPhoto = nil
             sound.burst(gain: 0.9, seconds: 0.9, brightness: 0.06)
             sound.burst(gain: 0.45, seconds: 0.5, brightness: 0.5)
             sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)

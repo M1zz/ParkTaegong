@@ -872,6 +872,60 @@ struct Pumper {
         #expect(days[3] == Sea.on(start.addingTimeInterval(3 * 86_400 + 60), at: .breakwater, .day))     // one day, one sea
     }
 
+    /// What the trip screen says to tie on has to be worth tying on.
+    @Test func theRigForAKindCatchesThatKind() {
+        func taken(_ species: Species, rigged: Bool) -> Int {
+            (1...12).count { seed in
+                let sim = EgingSimulation(rng: SeededRNG(seed: UInt64(seed)))
+                sim.go(to: Sea(place: .breakwater, light: .night, tide: 0, school: 20))
+                if rigged { Tackle.best(for: species, in: sim).put(on: sim) }
+                let out = sim.sea.ground(of: species) ?? 20
+                var time = 0.0
+                while time < 250 {
+                    if case .lost = sim.phase { sim.nextCast() }
+                    if sim.phase == .ready { sim.beginCharge(); sim.releaseCast(snap: max(0, ((out + 1.5) / sim.longestCast - 0.35) / 0.65)) }
+                    if sim.phase == .bite, sim.squids.contains(where: { $0.species == species && $0.x == sim.egiX && $0.depth == sim.egiDepth }) { return true }
+                    sim.reeling = sim.phase == .inWater && sim.onBottom
+                    sim.handleTurnsPerSecond = 0.5
+                    if sim.phase == .inWater, sim.egiX < out - 6 { sim.nextCast() }
+                    sim.step(Angler.dt)
+                    time += Angler.dt
+                }
+                return false
+            }
+        }
+        for species in [Species.octopus, .cuttlefish] {
+            #expect(taken(species, rigged: true) >= taken(species, rigged: false) + 5)
+        }
+    }
+
+    @Test func aRigIsThereForEveryKindAndReachesIt() {
+        let start = Date(timeIntervalSince1970: 1_797_600_000)
+        for day in 0..<40 {
+            for place in Place.allCases {
+                for light in Light.allCases {
+                    let sim = EgingSimulation(rng: SeededRNG(seed: 1), residents: [])
+                    sim.go(to: Sea.on(start.addingTimeInterval(Double(day) * 86_400), at: place, light))
+                    for species in sim.sea.kinds {
+                        let rig = Tackle.best(for: species, in: sim)
+                        rig.put(on: sim)
+                        #expect(rig.fits(sim) && rig.reasons.count == 4 && sim.longestCast > (sim.sea.ground(of: species) ?? 99) - 4)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func theWeatherIsFeltInTheTackle() {
+        let light = GearCatalog.egis.first { $0.weight == 10 }!, heavy = GearCatalog.egis.first { $0.weight == 24 }!
+        let calm = Sea(), gale = Sea(wind: 9, headwind: 1), behind = Sea(wind: 9, headwind: -1)
+        #expect(gale.carry(light) < gale.carry(heavy) && gale.carry(heavy) < 0.85 && calm.carry(light) == 1 && behind.carry(heavy) > 1)
+        let thin = GearCatalog.lines[0], thick = GearCatalog.lines[2]
+        #expect(calm.quiet(thick) == 1 && gale.quiet(thick) < gale.quiet(thin) && gale.quiet(thick) >= 0.6)
+        let days = (0..<200).map { Sea.on(Date(timeIntervalSince1970: 1_797_600_000 + Double($0) * 86_400), at: .breakwater, .day) }
+        #expect((15...45).contains(days.count { $0.sky == .rain }) && days.allSatisfy { (0...12).contains($0.wind) && (0.1...2).contains($0.wave) })
+    }
+
     @Test func openBailDropsTheEgiFastAndStraightAndDullsTheLine() {
         func fall(open: Bool) -> (seconds: Double, drift: Double, feel: Double) {
             let angler = Angler(seed: 4, residents: []), sim = angler.sim

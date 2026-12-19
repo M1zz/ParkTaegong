@@ -81,16 +81,6 @@
         }
       }
     },
-    "가까이": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Close in"
-          }
-        }
-      }
-    },
     "가늘게 · 예민": {
       "localizations": {
         "en": {
@@ -701,16 +691,6 @@
         }
       }
     },
-    "멀리": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Far out"
-          }
-        }
-      }
-    },
     "멀리 던질수록 깊어집니다. 무늬오징어가 주인입니다.": {
       "localizations": {
         "en": {
@@ -1191,52 +1171,12 @@
         }
       }
     },
-    "여기서 나오는 것": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you can catch here"
-          }
-        }
-      }
-    },
     "예민하게": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Sensitive"
-          }
-        }
-      }
-    },
-    "오늘 물색에 무난한 색이에요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A fair color for today's water"
-          }
-        }
-      }
-    },
-    "오늘 물색에 잘 맞는 색이에요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A color that suits today's water"
-          }
-        }
-      }
-    },
-    "오늘 물속에서는 잘 안 보이는 색이에요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A color that is hard to see in today's water"
           }
         }
       }
@@ -1257,16 +1197,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Orange / gold tape"
-          }
-        }
-      }
-    },
-    "오징어 거리": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Squid distance"
           }
         }
       }
@@ -1611,16 +1541,6 @@
         }
       }
     },
-    "지금 에기": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lure on the line"
-          }
-        }
-      }
-    },
     "지금 채비로 바닥까지 약 %.0f초": {
       "localizations": {
         "en": {
@@ -1827,6 +1747,616 @@
           "stringUnit": {
             "state": "translated",
             "value": "Powerful"
+          }
+        }
+      }
+    },
+    "어군 짐작": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where they may be"
+          }
+        }
+      }
+    },
+    "날씨": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather"
+          }
+        }
+      }
+    },
+    "바람": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind"
+          }
+        }
+      }
+    },
+    "파도": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waves"
+          }
+        }
+      }
+    },
+    "이 채비를 하고 있어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're rigged for it"
+          }
+        }
+      }
+    },
+    "이 채비로 바꾸기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to this rig"
+          }
+        }
+      }
+    },
+    "장비 직접 고르기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose tackle yourself"
+          }
+        }
+      }
+    },
+    "%@ 채비": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rig for %@"
+          }
+        }
+      }
+    },
+    "최대 %.0fm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max %.0f m"
+          }
+        }
+      }
+    },
+    "%dm쯤": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %d m"
+          }
+        }
+      }
+    },
+    "맑음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "흐림": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overcast"
+          }
+        }
+      }
+    },
+    "비": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain"
+          }
+        }
+      }
+    },
+    "햇빛이 밝아 오징어가 조심스러워요. 튀지 않는 색으로 천천히": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bright sun makes squid wary. Go slow with a natural color"
+          }
+        }
+      }
+    },
+    "하늘이 맑아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sky is clear"
+          }
+        }
+      }
+    },
+    "해가 가려 낮에도 경계가 덜해요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With the sun hidden, they're less wary even by day"
+          }
+        }
+      }
+    },
+    "구름이 덮였어요. 물색을 보고 색을 고르세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clouded over. Pick your color by the water"
+          }
+        }
+      }
+    },
+    "비 오는 날은 물이 흐려지기 쉽고 바람도 세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain tends to stain the water and bring wind"
+          }
+        }
+      }
+    },
+    "잔잔함": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm"
+          }
+        }
+      }
+    },
+    "앞바람": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headwind"
+          }
+        }
+      }
+    },
+    "뒷바람": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailwind"
+          }
+        }
+      }
+    },
+    "옆바람": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crosswind"
+          }
+        }
+      }
+    },
+    "줄이 날리지 않아 입질이 잘 느껴져요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The line stays straight, so bites come through clearly"
+          }
+        }
+      }
+    },
+    "던져도 덜 날아가요. 무거운 에기가 유리해요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casts fall short. A heavier egi helps"
+          }
+        }
+      }
+    },
+    "바람을 타고 더 멀리 날아가요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wind carries your cast farther"
+          }
+        }
+      }
+    },
+    "줄이 날려 입질이 무뎌져요. 가는 줄이 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The line bows and dulls the bite. Go with thin line"
+          }
+        }
+      }
+    },
+    "낚시하기 좋은 바람이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A good breeze for fishing"
+          }
+        }
+      }
+    },
+    "물결이 없어 오징어가 줄과 사람을 잘 알아채요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flat water. Squid easily notice you and the line"
+          }
+        }
+      }
+    },
+    "적당한 물결이 줄을 가려 줘요. 낚시하기 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just enough chop to hide the line. Good for fishing"
+          }
+        }
+      }
+    },
+    "물결이 높아 경계는 풀리지만 물이 흐려지기 쉬워요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rough water lowers their guard but tends to cloud up"
+          }
+        }
+      }
+    },
+    "바닥": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the bottom"
+          }
+        }
+      }
+    },
+    "바닥 근처": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Near the bottom"
+          }
+        }
+      }
+    },
+    "중층": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midwater"
+          }
+        }
+      }
+    },
+    "많음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plenty"
+          }
+        }
+      }
+    },
+    "드묾": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Few"
+          }
+        }
+      }
+    },
+    "작은 먹이를 쫓아요. 작은 에기가 잘 먹혀요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It chases small prey, so a small egi works"
+          }
+        }
+      }
+    },
+    "조류가 세요. 무거운 에기가 밀리지 않아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong current. A heavy egi holds its place"
+          }
+        }
+      }
+    },
+    "물이 잔잔해요. 천천히 떨어지는 에기가 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle water suits a slow-falling egi"
+          }
+        }
+      }
+    },
+    "오늘 물색에서 잘 보이는 색이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A color that shows well in today's water"
+          }
+        }
+      }
+    },
+    "다리가 약해요. 부드러운 대가 충격을 받아 줘요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its arms tear easily. A soft rod takes the shock"
+          }
+        }
+      }
+    },
+    "바닥에서 떼어 낼 힘이 있는 대예요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has the power to pry it off the bottom"
+          }
+        }
+      }
+    },
+    "바람과 조류 속에서도 입질이 잘 전해져요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carries the bite even in wind and current"
+          }
+        }
+      }
+    },
+    "에기를 힘 있게 채 올려요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snaps the egi up with authority"
+          }
+        }
+      }
+    },
+    "천천히 감겨 바닥을 끌기 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winds slowly, good for crawling the bottom"
+          }
+        }
+      }
+    },
+    "드랙이 매끄러워 갑자기 차도 덜 끊겨요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A smooth drag survives sudden runs"
+          }
+        }
+      }
+    },
+    "바위에 쓸려도 버티는 굵은 줄이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thick line that stands up to rock"
+          }
+        }
+      }
+    },
+    "가늘어서 바람과 조류를 덜 타요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thin, so wind and current catch it less"
+          }
+        }
+      }
+    },
+    "힘과 감도가 고른 줄이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An even balance of strength and feel"
+          }
+        }
+      }
+    },
+    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let it reach the bottom, jerk it up, then wait as it falls"
+          }
+        }
+      }
+    },
+    "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the bottom, don't jerk. Wind very slowly and crawl it"
+          }
+        }
+      }
+    },
+    "가까이 던져 벽 아래 바닥을 천천히 끄세요. 묵직하면 채고 버티세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast short and crawl the bottom below the wall. When it goes heavy, strike and hold"
+          }
+        }
+      }
+    },
+    "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't go to the bottom. Jerk partway down"
+          }
+        }
+      }
+    },
+    "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it off the bottom with quick, steady jerks"
+          }
+        }
+      }
+    },
+    "자랑하기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show It Off"
+          }
+        }
+      }
+    },
+    "%1$@ %2$.2fkg 잡았어요! — 박태공": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I landed a %2$.2f kg %1$@! — Park Taegong"
+          }
+        }
+      }
+    },
+    "박태공": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Park Taegong"
+          }
+        }
+      }
+    },
+    "아내의 낚시를 위해 만든 앱이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Made for my wife, who loves to fish"
+          }
+        }
+      }
+    },
+    "낚시를 좋아하는 아내를 위해, 혼자 박태공을 만들고 있습니다. 더 넓은 바다와 더 많은 어종을 담을 수 있도록 응원과 후원을 부탁드려요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm a solo developer building Park Taegong for my wife, who loves fishing. Your support will help me bring in wider seas and more species."
+          }
+        }
+      }
+    },
+    "보내 주신 마음으로 더 좋은 바다를 만들게요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll put your kindness into making a better sea."
+          }
+        }
+      }
+    },
+    "다음에 할게요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maybe Later"
+          }
+        }
+      }
+    },
+    "가늘어서 멀리 날아가요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thin line casts farther"
           }
         }
       }

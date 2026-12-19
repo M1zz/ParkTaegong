@@ -77,6 +77,31 @@ struct Sea: Equatable {
     var current = 0.0       // 0 slack ... 1 running hard
     /// Meters out to where the bait, and the squid after it, have gathered. Nothing if they are spread about evenly.
     var school: Double?
+    var sky = Sky.fair
+    var wind = 0.0          // m/s
+    var headwind = 0.0      // -1 from behind the angler ... 1 in the face
+    var wave = 0.0          // meters
+
+    enum Sky { case fair, overcast, rain }
+
+    /// Where each kind keeps, in meters out. The bigfin hunt the bait itself; cuttlefish lie on the sand inside of it and
+    /// octopus along the foot of the wall; those of the open water pass farther out.
+    func ground(of species: Species) -> Double? {
+        guard let school else { return nil }
+        let off: Double = switch species {
+        case .bigfin: 0
+        case .cuttlefish: -4
+        case .octopus: -7
+        case .swordtip: 3
+        case .flying: 6
+        }
+        return min(place.reach.upperBound + 4, max(6, school + off))
+    }
+
+    /// How far a cast of this egi gets in this wind, against one in still air. The lighter the egi, the more it matters.
+    func carry(_ egi: Egi) -> Double { 1 - 0.028 * wind * headwind * min(1.6, 20 / egi.weight) }
+    /// How much of what happens down there the wind leaves in the line, bellying it out. A thin line catches less of it.
+    func quiet(_ line: Line) -> Double { 1 - min(0.4, 0.045 * max(0, wind - 2) * line.pe / 0.6) }
 
     /// The sea of a given day. High water brings the squid in to feed in the shallows, low water sends them out to
     /// the deep, and at dusk they come closer. The tide turns about twice a day, and runs hardest between its turns.
@@ -85,13 +110,21 @@ struct Sea: Equatable {
         let turn = (Double(day) * 24 + light.hour) / 12.42 * 2 * .pi
         let range = 0.7 + 0.3 * cos(Double(day) / 14.77 * 2 * .pi)      // spring tides and neaps
         var chance = DayChance(state: UInt64(bitPattern: Int64(day)) &* 31 &+ UInt64(Place.allCases.firstIndex(of: place) ?? 0))
-        let stained = chance.next() < (place == .harbor ? 0.5 : 0.3)
+        let murk = chance.next()
         let tide = cos(turn) * range
         let near = min(1, (tide + 1) / 2 + (light == .dusk ? 0.2 : 0))
         let reach = place.reach
         let school = reach.upperBound - (reach.upperBound - reach.lowerBound) * near + (chance.next() - 0.5) * 6
+        // The weather is the same wherever they go that day: a front comes through every week or so.
+        var weather = DayChance(state: UInt64(bitPattern: Int64(day)) &* 7919)
+        let front = weather.next(), sky: Sky = front < 0.14 ? .rain : front < 0.42 ? .overcast : .fair
+        let wind = (1 + 5 * weather.next() + (sky == .rain ? 4 : sky == .overcast ? 1.5 : 0)) * (light == .day ? 1.1 : light == .dusk ? 0.9 : 0.75)
+        let headwind = 2 * weather.next() - 1
+        let wave = (0.15 + 0.11 * wind * (0.8 + 0.4 * headwind)) * (place == .harbor ? 0.2 : place == .boat ? 1.3 : 1)
+        let stained = murk < (place == .harbor ? 0.4 : 0.2) + (sky == .rain ? 0.4 : 0) + 0.12 * wave
         return Sea(place: place, light: light, water: stained ? .stained : .clear, tide: tide, rising: sin(turn) < 0,
-                   current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school)))
+                   current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school)),
+                   sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind, wave: wave)
     }
 
     private struct DayChance {

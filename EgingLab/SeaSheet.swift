@@ -1,12 +1,16 @@
 import SwiftUI
 
-/// Today's sea: where to go, at what hour, and what the water is like there. All that the tackle is chosen by.
+/// Today's trip: where to go and at what hour, what is thought to be where, what to tie on for it, and the weather.
 struct SeaSheet: View {
     let sim: EgingSimulation
     @Binding var place: Place
     @Binding var light: Light
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("target") private var wanted = Species.bigfin
+
+    /// What they are after, or if it does not live here, what most does.
+    private var target: Species { sim.sea.kinds.contains(wanted) ? wanted : sim.sea.kinds[0] }
 
     var body: some View {
         let sea = sim.sea
@@ -26,9 +30,22 @@ struct SeaSheet: View {
                     Text(sea.place.character.localized)
                 }
                 Section {
-                    fact("figure.fishing", "오징어 거리", sea.schoolLabel, sea.schoolAdvice)
-                    fact("eye", "물색", sea.water.label, sea.colorAdvice)
-                    fact("water.waves.and.arrow.trianglehead.up", "조류", sea.currentLabel, sea.currentAdvice)
+                    GroundsMap(sim: sim, target: target) { wanted = $0 }
+                        .frame(height: 190)
+                        .listRowInsets(EdgeInsets())
+                    ForEach(sea.kinds) { kind($0) }
+                } header: {
+                    Text("어군 짐작").textCase(nil)
+                } footer: {
+                    Text(sea.schoolAdvice.localized)
+                }
+                rig
+                Section {
+                    fact(sea.skySymbol, "날씨", sea.skyLabel.localized, sea.skyAdvice)
+                    fact("wind", "바람", "\(sea.windLabel.localized) \(String(format: "%.0fm/s", sea.wind))", sea.windAdvice)
+                    fact("water.waves", "파도", String(format: "%.1fm", sea.wave), sea.waveAdvice)
+                    fact("eye", "물색", sea.water.label.localized, sea.colorAdvice)
+                    fact("water.waves.and.arrow.trianglehead.up", "조류", sea.currentLabel.localized, sea.currentAdvice)
                     fact("arrow.down.to.line", "수심", String(format: "%.0fm", sim.depthAtSchool),
                          String(format: "지금 채비로 바닥까지 약 %.0f초".localized, sim.secondsToBottom))
                 } header: {
@@ -40,38 +57,6 @@ struct SeaSheet: View {
                     }
                     .textCase(nil)
                 }
-                Section("여기서 나오는 것") {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 18) {
-                            ForEach(sea.kinds) { species in
-                                VStack(spacing: 6) {
-                                    SquidPicture(species: species, size: species.sizes[species.sizes.count - 1], found: true)
-                                        .frame(width: 92, height: 44)
-                                    Text(species.name.localized).font(.caption.weight(.semibold))
-                                }
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-                Section("지금 에기") {
-                    Button {
-                        dismiss()
-                        openGear()
-                    } label: {
-                        HStack(spacing: 12) {
-                            GearPicture(item: .egi(sim.egi))
-                                .frame(width: 84, height: 58)
-                                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(sim.egi.colorLabel.localized).font(.subheadline.weight(.semibold))
-                                Text(sea.verdict(on: sim.egi).localized).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                        }
-                    }
-                }
             }
             .tint(.white)
             .navigationTitle("출조")
@@ -81,6 +66,72 @@ struct SeaSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// One kind that lives here: roughly how far out, how deep and how many. Touch it to go after it.
+    private func kind(_ species: Species) -> some View {
+        let chosen = species == target
+        return Button { wanted = species } label: {
+            HStack(spacing: 12) {
+                SquidPicture(species: species, size: species.sizes[species.sizes.count - 1], found: true)
+                    .frame(width: 64, height: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(species.name.localized).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                    Text(sim.sea.whereabouts(of: species)).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: chosen ? "scope" : "circle")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(chosen ? .teal : Color.white.opacity(0.2))
+            }
+        }
+        .listRowBackground(chosen ? Color.teal.opacity(0.22) : nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    /// What to tie on for the one they are after, why, and one touch to do it.
+    private var rig: some View {
+        let best = Tackle.best(for: target, in: sim), done = best.fits(sim)
+        let parts: [(GearPicture.Item, String)] = [
+            (.egi(best.egi), "\(best.egi.name) · \(best.egi.colorLabel.localized)"), (.rod(best.rod), best.rod.name), (.reel(best.reel), best.reel.name),
+            (.line(best.line), String(format: "PE %.1f호".localized, best.line.pe) + " · " + String(format: "드랙 %.1fkg".localized, best.drag))]
+        return Section {
+            ForEach(parts.indices, id: \.self) { i in
+                HStack(spacing: 12) {
+                    GearPicture(item: parts[i].0)
+                        .frame(width: 64, height: 44)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(parts[i].1).font(.subheadline.weight(.semibold))
+                        Text(best.reasons[i].localized).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Button { withAnimation { best.put(on: sim) } } label: {
+                Label(done ? "이 채비를 하고 있어요" : "이 채비로 바꾸기", systemImage: done ? "checkmark" : "arrow.triangle.2.circlepath")
+                    .font(.headline)
+                    .foregroundStyle(done ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
+                    .frame(maxWidth: .infinity, minHeight: 34)
+            }
+            .disabled(done)
+            .listRowBackground(done ? nil : Color.teal.opacity(0.75))
+            Button {
+                dismiss()
+                openGear()
+            } label: {
+                HStack {
+                    Text("장비 직접 고르기").font(.subheadline)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+            }
+        } header: {
+            Text(String(format: "%@ 채비".localized, target.name.localized)).textCase(nil)
+        } footer: {
+            Text(target.method.localized)
+        }
     }
 
     private func card(_ choice: Place) -> some View {
@@ -110,7 +161,7 @@ struct SeaSheet: View {
                 HStack {
                     Text(title.localized).foregroundStyle(.secondary)
                     Spacer()
-                    Text(value.localized).fontWeight(.semibold)
+                    Text(value).fontWeight(.semibold)
                 }
                 .font(.subheadline)
                 Text(advice.localized).font(.subheadline)
@@ -130,7 +181,6 @@ extension Sea {
         guard let school else { return 0.5 }
         return (school - place.reach.lowerBound) / (place.reach.upperBound - place.reach.lowerBound)
     }
-    var schoolLabel: String { farness < 0.34 ? "가까이" : farness < 0.67 ? "중간" : "멀리" }
     var schoolAdvice: String {
         farness < 0.34 ? "먹이를 따라 발앞까지 들어왔어요. 물 위 거품 줄까지 가볍게 던지세요"
             : farness < 0.67 ? "너무 멀지 않아요. 물 위 거품 줄을 보고 던지세요"
@@ -155,17 +205,48 @@ extension Sea {
             : "가벼운 에기는 떠밀려요. 무거운 딥과 가는 줄이 좋아요"
     }
 
-    func verdict(on egi: Egi) -> String {
-        let appeal = egi.appeal(light: light, water: water)
-        let best = GearCatalog.egis.map { $0.appeal(light: light, water: water) }.max() ?? 1
-        return appeal > 0.88 * best ? "오늘 물색에 잘 맞는 색이에요"
-            : appeal > 0.65 * best ? "오늘 물색에 무난한 색이에요" : "오늘 물속에서는 잘 안 보이는 색이에요"
+    var skySymbol: String {
+        switch sky {
+        case .fair: light == .night ? "moon.stars.fill" : "sun.max.fill"
+        case .overcast: "cloud.fill"
+        case .rain: "cloud.rain.fill"
+        }
+    }
+    var skyLabel: String { sky == .fair ? "맑음" : sky == .overcast ? "흐림" : "비" }
+    var skyAdvice: String {
+        switch sky {
+        case .fair: light == .day ? "햇빛이 밝아 오징어가 조심스러워요. 튀지 않는 색으로 천천히" : "하늘이 맑아요"
+        case .overcast: light == .day ? "해가 가려 낮에도 경계가 덜해요" : "구름이 덮였어요. 물색을 보고 색을 고르세요"
+        case .rain: "비 오는 날은 물이 흐려지기 쉽고 바람도 세요"
+        }
+    }
+
+    var windLabel: String { wind < 2 ? "잔잔함" : headwind > 0.35 ? "앞바람" : headwind < -0.35 ? "뒷바람" : "옆바람" }
+    var windAdvice: String {
+        wind < 2 ? "줄이 날리지 않아 입질이 잘 느껴져요"
+            : headwind > 0.35 && wind > 3.5 ? "던져도 덜 날아가요. 무거운 에기가 유리해요"
+            : headwind < -0.35 && wind > 3.5 ? "바람을 타고 더 멀리 날아가요"
+            : wind > 5 ? "줄이 날려 입질이 무뎌져요. 가는 줄이 좋아요" : "낚시하기 좋은 바람이에요"
+    }
+
+    var waveAdvice: String {
+        wave < 0.35 ? "물결이 없어 오징어가 줄과 사람을 잘 알아채요"
+            : wave < 1 ? "적당한 물결이 줄을 가려 줘요. 낚시하기 좋아요"
+            : "물결이 높아 경계는 풀리지만 물이 흐려지기 쉬워요"
+    }
+
+    /// About how far, how deep and how many, no closer than an angler could guess.
+    func whereabouts(of species: Species) -> String {
+        let out = Int(((ground(of: species) ?? 20) / 5).rounded()) * 5, here = place.residents(light)
+        let share = Double(here.count { $0 == species }) / Double(max(1, here.count)), low = species.habits.height.lowerBound
+        let layer = species.habits.bottomDweller ? "바닥" : low >= 2 ? "중층" : "바닥 근처"
+        return [String(format: "%dm쯤".localized, out), layer.localized, (share > 0.38 ? "많음" : share > 0.2 ? "보통" : "드묾").localized].joined(separator: " · ")
     }
 
     /// The sea in one line, to keep in sight while choosing tackle.
     var summary: String {
         [light.label, water.label].map(\.localized).joined(separator: " · ") + " · " + "조류".localized + " " + currentLabel.localized
-            + " · " + schoolLabel.localized
+            + " · " + windLabel.localized
     }
 }
 

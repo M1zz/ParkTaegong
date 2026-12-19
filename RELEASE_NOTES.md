@@ -6,17 +6,17 @@
 
 큰 오징어는 폰을 세워 끌고 숙이며 감으세요
 손목을 휙 던지면 에기가 날아갑니다
-방파제와 내항, 선상에서 낚시할 수 있습니다
-갑오징어와 문어, 한치, 살오징어가 나옵니다
-오늘의 바다를 보고 에기를 골라 보세요
+방파제, 내항, 선상에서 다섯 어종을 낚습니다
+노리는 어종에 맞는 채비와 어군 위치를 봅니다
+잡은 오징어를 친구에게 자랑해 보세요
 
 ### App Store (English)
 
 Raise the phone to pull, wind as you lower it
 Flick your wrist to cast the lure
-Fish from a breakwater, a harbor or a boat
-Catch cuttlefish, octopus and two more squid
-Read today's sea and pick the right lure
+Five species from shore, harbor and boat
+See where they are and rig up for them
+Show your catch off to friends
 
 ## 2026.50.1
 

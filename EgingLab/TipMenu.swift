@@ -10,6 +10,8 @@ final class TipJar: ObservableObject {
 
     @Published private(set) var products: [Product] = []
     @Published private(set) var thanked = false
+    /// 한 번이라도 응원한 사람에게는 다시 부탁하지 않는다.
+    static var hasTipped: Bool { UserDefaults.standard.bool(forKey: "hasTipped") }
     private var updates: Task<Void, Never>?
 
     /// 앱을 열 때 한 번: 상품을 불러오고, 승인 대기 뒤에 온 팁과 닫지 못한 팁을 마저 닫는다.
@@ -29,7 +31,10 @@ final class TipJar: ObservableObject {
 
     private func finish(_ result: VerificationResult<StoreKit.Transaction>) async {
         guard case .verified(let tip) = result, Self.productIDs.contains(tip.productID) else { return }
-        if tip.revocationDate == nil { thanked = true }
+        if tip.revocationDate == nil {
+            thanked = true
+            UserDefaults.standard.set(true, forKey: "hasTipped")
+        }
         await tip.finish()
     }
 }

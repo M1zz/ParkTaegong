@@ -53,18 +53,18 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .bigfin: Habits()
         case .cuttlefish:
             Habits(weights: 0.1...0.6, rarity: 1.8, wariness: 0.2, height: 0.1...0.3, speed: 0.9,
-                   jerkAppeal: 0.4, dragAppeal: 0.12, bottomDweller: true, punches: false,
-                   heft: 0.5, kick: 0.5, rest: 1.4, armStrength: 0.7, rise: 0.12)
+                   jerkAppeal: 0.4, dragAppeal: 0.17, bottomDweller: true, punches: false,
+                   heft: 0.5, kick: 0.5, rest: 1.4, armStrength: 0.7, rise: 0.12, egiSize: 3)
         case .octopus:
             Habits(weights: 0.25...2.2, rarity: 1.8, wariness: 0.2, height: 0.1...0.2, speed: 0.6,
-                   jerkAppeal: 0.15, dragAppeal: 0.1, bottomDweller: true, punches: false, clings: true,
+                   jerkAppeal: 0.15, dragAppeal: 0.13, bottomDweller: true, punches: false, clings: true,
                    heft: 0.42, kick: 0.15, rest: 1.5, armStrength: 1.6, rise: 0.2)
         case .swordtip:
             Habits(weights: 0.1...0.8, rarity: 2, wariness: 0.18, height: 3...13, speed: 1.8, jerkAppeal: 0.9,
-                   heft: 0.2, kick: 0.7, rest: 0.8, armStrength: 0.75, rise: 0.3)
+                   heft: 0.2, kick: 0.7, rest: 0.8, armStrength: 0.75, rise: 0.3, egiSize: 2.5)
         case .flying:
             Habits(weights: 0.1...0.6, rarity: 1.6, wariness: 0.1, height: 2...9, speed: 2.4, jerkAppeal: 1.2,
-                   punches: false, kick: 1.3, rest: 0.65, rise: 0.3)
+                   punches: false, kick: 1.3, rest: 0.65, rise: 0.3, egiSize: 2.5)
         }
     }
 }
@@ -103,4 +103,7 @@ struct Habits {
     var rest = 1.0                  // how long it waits between them
     var armStrength = 1.0           // how much pull its arms stand
     var rise = 0.25                 // m/s it comes up in the fight
+    var egiSize = 3.5               // the size it takes most readily
+
+    func liking(_ egi: Egi) -> Double { 1 - 0.28 * abs(egi.size - egiSize) }
 }

@@ -1,0 +1,65 @@
+import Foundation
+
+/// What to tie on for one kind of squid in today's sea. Chosen by the same numbers the simulation bites and fights by.
+struct Tackle: Equatable {
+    let egi: Egi, rod: Rod, reel: Reel, line: Line
+    let drag: Double        // kg
+    let reasons: [String]   // one for each, in that order
+
+    static func best(for species: Species, in sim: EgingSimulation) -> Tackle {
+        let habits = species.habits, sea = sim.sea
+        func rod(_ id: String) -> Rod { GearCatalog.rods.first { $0.id == id } ?? sim.rod }
+        func reel(_ id: String) -> Reel { GearCatalog.reels.first { $0.id == id } ?? sim.reel }
+        func line(_ id: String) -> Line { GearCatalog.lines.first { $0.id == id } ?? sim.line }
+        let weakArms = habits.armStrength < 0.8, hard = sea.wind > 5 || sea.current > 0.6
+        let far = sea.ground(of: species) ?? 20
+        let line = line(habits.clings ? "pe08" : hard || far > 30 ? "pe05" : "pe06")
+        // One that cannot be thrown as far as they are is no use, however much they like it.
+        let rod = rod(weakArms ? "shoreline-83ml" : habits.clings ? "stiletto-86m" : hard ? "phantom-86mls" : "stiletto-86m")
+        func worth(_ egi: Egi) -> Double {
+            let reach = 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi)
+            // And the slower it sinks the fewer times a day it is shown to them.
+            let sinking = sim.seabedDepth(at: far) * egi.secondsPerMeter / sea.place.rig
+            return sim.worth(egi, on: line, to: species) * min(1, pow(reach / (far + 1), 8)) / (1 + sinking / (habits.bottomDweller ? 60 : 25))
+        }
+        let egi = GearCatalog.egis.max { worth($0) < worth($1) } ?? sim.egi
+        let reel = reel(habits.clings ? "current-2500s" : "current-3000hg")
+        return Tackle(egi: egi, rod: rod, reel: reel, line: line,
+                      drag: weakArms ? 0.8 : habits.clings ? 2.6 : 1.5, reasons: [
+            habits.egiSize < 3 && egi.size <= 3 ? "작은 먹이를 쫓아요. 작은 에기가 잘 먹혀요"
+                : egi.typeLabel == "딥" ? "조류가 세요. 무거운 에기가 밀리지 않아요"
+                : egi.typeLabel == "섈로우" ? "물이 잔잔해요. 천천히 떨어지는 에기가 좋아요" : "오늘 물색에서 잘 보이는 색이에요",
+            weakArms ? "다리가 약해요. 부드러운 대가 충격을 받아 줘요"
+                : habits.clings ? "바닥에서 떼어 낼 힘이 있는 대예요"
+                : hard ? "바람과 조류 속에서도 입질이 잘 전해져요" : "에기를 힘 있게 채 올려요",
+            habits.clings ? "천천히 감겨 바닥을 끌기 좋아요" : "드랙이 매끄러워 갑자기 차도 덜 끊겨요",
+            habits.clings ? "바위에 쓸려도 버티는 굵은 줄이에요"
+                : hard ? "가늘어서 바람과 조류를 덜 타요" : far > 30 ? "가늘어서 멀리 날아가요" : "힘과 감도가 고른 줄이에요"])
+    }
+
+    func fits(_ sim: EgingSimulation) -> Bool {
+        sim.egi.id == egi.id && sim.rod.id == rod.id && sim.reel.id == reel.id && sim.line.id == line.id && abs(sim.drag - drag) < 0.05
+    }
+
+    /// Ties it on. What is already in use keeps its tuning.
+    func put(on sim: EgingSimulation) {
+        if sim.egi.id != egi.id { sim.egi = egi }
+        if sim.rod.id != rod.id { sim.rod = rod }
+        if sim.reel.id != reel.id { sim.reel = reel }
+        if sim.line.id != line.id { sim.line = line }
+        sim.drag = min(drag, sim.reel.maxDrag)
+    }
+}
+
+extension Species {
+    /// How it is fished for, in a line.
+    var method: String {
+        switch self {
+        case .bigfin: "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요"
+        case .cuttlefish: "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요"
+        case .octopus: "가까이 던져 벽 아래 바닥을 천천히 끄세요. 묵직하면 채고 버티세요"
+        case .swordtip: "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요"
+        case .flying: "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요"
+        }
+    }
+}

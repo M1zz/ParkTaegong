@@ -13,7 +13,7 @@ struct SquidModelView: UIViewRepresentable {
     func makeCoordinator() -> SquidRenderer { SquidRenderer() }
 
     func makeUIView(context: Context) -> ARView {
-        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        let view = ModelView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         view.environment.background = .color(UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1))
         context.coordinator.attach(to: view, species: species, weightKg: weightKg)
         return view
@@ -23,6 +23,22 @@ struct SquidModelView: UIViewRepresentable {
 
     static func dismantleUIView(_ uiView: ARView, coordinator: SquidRenderer) {
         coordinator.detach()
+    }
+}
+
+/// A 3D view for a screen that otherwise stands still. A plain one shows each frame only along with some other change to the
+/// screen, so in a quiet sheet it stays at its first frame, often before the model is in it.
+final class ModelView: ARView {
+    private var updates: (any Cancellable)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        // The view turns this on again by itself, so it is looked at every frame.
+        updates = window == nil ? nil : scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
+            for case let drawn as CAMetalLayer in self?.layer.sublayers ?? [] where drawn.presentsWithTransaction {
+                drawn.presentsWithTransaction = false
+            }
+        }
     }
 }
 

@@ -6,6 +6,7 @@ struct GearSheet: View {
     let tally: EgiTally
     var hasWatch = false
     @Environment(\.dismiss) private var dismiss
+    @State private var opened: GearSlot?
 
     var body: some View {
         NavigationStack {
@@ -13,12 +14,9 @@ struct GearSheet: View {
                 Section {
                     HStack(spacing: 0) {
                         ForEach(GearSlot.allCases) { slot in
-                            NavigationLink {
-                                GearDetailView(sim: sim, tally: tally, slot: slot)
-                            } label: {
-                                worn(slot.picture(sim), slot.name(sim))
-                            }
-                            .buttonStyle(.borderless)
+                            // Not links: a list opens every link in a row at one touch, each screen over the last.
+                            Button { opened = slot } label: { worn(slot.picture(sim), slot.name(sim)) }
+                                .buttonStyle(.borderless)
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 14, leading: 8, bottom: 12, trailing: 8))
@@ -73,6 +71,7 @@ struct GearSheet: View {
                 }
                 Section { TipMenu() }
             }
+            .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0) }
             .task { await TipJar.shared.start() }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }

@@ -193,6 +193,7 @@ struct CollectionSheet: View {
 private struct CollectionPage: View {
     let place: SquidCollection.Place
     let entries: [CatchLog.Entry]
+    @State private var brag: Brag?
 
     var body: some View {
         List {
@@ -213,6 +214,12 @@ private struct CollectionPage: View {
         }
         .navigationTitle("\(place.size.name.localized) · \(place.light.label.localized)")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let best = entries.first {
+                Button("자랑하기", systemImage: "square.and.arrow.up") { brag = Brag(entry: best) }
+            }
+        }
+        .bragging($brag)
     }
 }
 
@@ -242,7 +249,7 @@ extension Color {
     static let byFeel = Color(red: 1, green: 0.8, blue: 0.3)
 }
 
-private extension Light {
+extension Light {
     /// The color of the sea at this hour, behind the squid.
     var water: LinearGradient {
         let (top, bottom): (Color, Color) = switch self {

@@ -21,6 +21,7 @@ struct GameView: View {
     @State private var showHapticLab = false
     @State private var showResult = false
     @State private var mountResult = false
+    @State private var brag: Brag?
     @Environment(\.scenePhase) private var scenePhase
 
     private var sim: EgingSimulation { model.sim }
@@ -31,7 +32,7 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, tilt: viewTilt)
+            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, tilt: viewTilt, onTrophy: { model.trophyPhoto = $0 })
                 .ignoresSafeArea()
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
@@ -47,6 +48,9 @@ struct GameView: View {
                 .accessibilityElement()
                 .accessibilityLabel("바다")
                 .accessibilityAction(named: Text("던지기")) { model.cast(power: 0.7) }
+            if sim.sea.sky == .rain, model.blindMode || !isLineOut {
+                RainView(slant: sim.sea.headwind * sim.sea.wind).ignoresSafeArea().allowsHitTesting(false)
+            }
             // Darken the edges so the HUD reads over a bright sky or pale sand.
             LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0),
                                    .init(color: .clear, location: 0.22),
@@ -123,6 +127,7 @@ struct GameView: View {
         .sheet(isPresented: $showCollection) {
             CollectionSheet(log: model.log, opened: stagedPage)
         }
+        .bragging($brag)
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
         }
@@ -150,7 +155,15 @@ struct GameView: View {
         }
     }
 
-    private var today: Sea { Sea.on(.now, at: place, light) }
+    private var today: Sea {
+        #if DEBUG
+        // `-days 3` is the sea three days on, to see other weather.
+        let date = Date.now.addingTimeInterval(86_400 * UserDefaults.standard.double(forKey: "days"))
+        #else
+        let date = Date.now
+        #endif
+        return Sea.on(date, at: place, light)
+    }
 
     /// The page of the collection a staged screenshot opens on.
     private var stagedPage: SquidCollection.Place? {
@@ -265,7 +278,8 @@ struct GameView: View {
         switch sim.phase {
         case .landed(let record):
             ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection,
-                       blind: model.log.entries.first?.blind, egi: egiLine) { sim.nextCast() }
+                       blind: model.log.entries.first?.blind, egi: egiLine,
+                       share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
             ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine) { sim.nextCast() }
         default:
@@ -337,6 +351,7 @@ struct ResultCard: View {
     var isNew = false       // the first of its size at this hour
     var blind: Bool?        // landed by feel, or while looking under the water
     let egi: String
+    var share: (() -> Void)?
     let action: () -> Void
 
     var body: some View {
@@ -381,6 +396,15 @@ struct ResultCard: View {
                     .font(.caption.monospacedDigit())
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.7))
+                if let share {
+                    Button(action: share) {
+                        Label("자랑하기", systemImage: "square.and.arrow.up")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(.white.opacity(0.14), in: Capsule())
+                    }
+                }
                 Button(action: action) {
                     Image(systemName: "figure.fishing")
                         .font(.system(size: 24, weight: .bold))

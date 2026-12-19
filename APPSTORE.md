@@ -50,7 +50,8 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 장소와 바다
 방파제, 내항, 선상에서 낚시합니다. 깊이도 나오는 어종도 다릅니다.
-물색과 물때, 조류는 날마다 바뀝니다. 오늘의 바다를 보고 에기를 고르세요.
+날씨와 바람, 파도, 물색, 물때, 조류가 날마다 바뀝니다.
+어떤 어종이 어디쯤 있는지 짐작해 보고, 노리는 어종에 맞는 채비로 바꾸세요.
 물이 차면 오징어가 발앞까지 들어오고, 빠지면 멀리 나갑니다. 물 위 거품 줄이 있는 곳을 노리세요.
 낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
 밤에는 야광 에기가 힘을 씁니다.
@@ -59,7 +60,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 조과 기록
 잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록되고, 크기와 시간별로 도감에 담깁니다.
 물속을 보지 않고 손끝으로만 잡으면 도감에 금테가 둘러집니다.
-그날의 메모를 남겨 둘 수 있습니다.
+그날의 메모를 남기고, 사진으로 친구에게 자랑할 수 있습니다.
 
 연습 모드
 눈 모양 버튼을 누르면 물속이 보입니다. 에기가 어떻게 움직이고 오징어가 어떻게 다가오는지 보면서 감을 익히세요.
@@ -126,7 +127,8 @@ Every lure keeps its own hit rate. Squid tire of the same one, so change it now 
 
 The place and the sea
 Fish from a breakwater, inside a harbor or off a boat. Each has its own depth and its own catch.
-Water color, tide and current change every day. Read today's sea, then pick your lure.
+Weather, wind, waves, water color, tide and current change every day.
+See roughly which species are where, then switch to the rig that suits the one you want.
 High tide brings the squid in close and low tide sends them out. Aim for the line of foam on the water.
 Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
 After dark a glow lure earns its keep.
@@ -135,7 +137,7 @@ Calm music plays while you wait, and the pace picks up the moment a squid is on.
 Catch log
 Every squid you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
 Land one by feel alone, without looking under the water, and its place is framed in gold.
-Add a note to remember the day.
+Add a note to remember the day, and send its picture to friends.
 
 Practice mode
 Tap the eye button to look under the water. Watch how the lure moves and how the squid come in, and learn the feel.

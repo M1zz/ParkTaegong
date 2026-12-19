@@ -196,7 +196,7 @@ struct GearModelView: UIViewRepresentable {
     func makeCoordinator() -> GearRenderer { GearRenderer() }
 
     func makeUIView(context: Context) -> ARView {
-        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        let view = ModelView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         view.environment.background = .color(UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1))
         context.coordinator.attach(to: view, model: GearModel.entity(for: item))
         return view
@@ -463,7 +463,7 @@ struct GearDarkroom: UIViewRepresentable {
     func makeCoordinator() -> Photographer { Photographer() }
 
     func makeUIView(context: Context) -> ARView {
-        let view = ARView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
+        let view = ModelView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         view.environment.background = .color(UIColor(red: 0.13, green: 0.17, blue: 0.22, alpha: 1))
         context.coordinator.start(in: view)
         return view

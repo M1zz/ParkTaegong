@@ -177,17 +177,23 @@ final class EgingSimulation {
     // MARK: Derived values
 
     /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
-    var sensitivity: Double { rod.sensitivity * line.sensitivity * (bailOpen ? 0.5 : 1) }
+    var sensitivity: Double { rod.sensitivity * line.sensitivity * sea.quiet(line) * (bailOpen ? 0.5 : 1) }
     /// The egi's own pace, as a running tide holds it up by the line: the thicker the line, the more.
-    private var sinkPace: Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
-    var terminalSink: Double { sinkPace * sea.place.rig * (bailOpen ? Self.freeFall : 1) }
+    private func sinkPace(_ egi: Egi, _ line: Line) -> Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
+    var terminalSink: Double { sinkPace(egi, line) * sea.place.rig * (bailOpen ? Self.freeFall : 1) }
     /// How well squid like the way it falls. Slow is best, unless the tide is strong enough to carry a slow one off.
-    private var fallQuality: Double {
-        let pace = terminalSink / sea.place.rig
-        return min(1.7 + (1 - sea.current), max(0.45, 0.33 / pace)) * (1 - 0.6 * sea.current * max(0, min(1, (0.34 - pace) / 0.2)))
+    private func fallQuality(_ pace: Double) -> Double {
+        min(1.7 + (1 - sea.current), max(0.45, 0.33 / pace)) * (1 - 0.6 * sea.current * max(0, min(1, (0.34 - pace) / 0.2)))
     }
     /// A wary squid lets its guard down for an egi that hangs in front of it, and not for one that drops past.
-    private var caution: Double { max(0.55, min(1.35, terminalSink / sea.place.rig / 0.3)) }
+    private func caution(_ pace: Double) -> Double { max(0.55, min(1.35, pace / 0.3)) }
+    /// How readily one kind would take this egi, here and now, by the same rules it bites by.
+    func worth(_ egi: Egi, on line: Line, to species: Species) -> Double {
+        let habits = species.habits, pace = sinkPace(egi, line)
+        let appeal = egi.appeal(light: light, water: water) * (1 - weariness[egi.id, default: 0]) * habits.liking(egi)
+        if habits.bottomDweller { return appeal }       // it is led along the bottom, and how it falls is no matter
+        return max(0.01, appeal * (0.8 + 0.2 * egi.dart) - 0.6 * habits.wariness * caution(pace)) * fallQuality(pace)
+    }
     /// Meters from the angler to the egi. Not the line out: raising the rod brings the egi nearer and winds nothing.
     var reach: Double { hypot(egiX, egiDepth) }
     var reelSpeed: Double { reel.retrievePerTurn * handleSpeed }
@@ -213,6 +219,9 @@ final class EgingSimulation {
     private var egiAppeal: Double { egi.appeal(light: light, water: water) * (1 - weariness[egi.id, default: 0]) }
     func isWeary(of egi: Egi) -> Bool { weariness[egi.id, default: 0] >= Self.wearyFrom }
     var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
+
+    /// Meters a full cast goes with this tackle in this wind.
+    var longestCast: Double { 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi) }
 
     func seabedDepth(at x: Double) -> Double { sea.place.depth(at: x) }
 
@@ -252,19 +261,20 @@ final class EgingSimulation {
     }
 
     /// Most are with the bait, and a few are anywhere.
-    private func haunt() -> Double {
-        guard let school = sea.school, random(in: 0...1) < 0.85 else { return random(in: 9...38) }
+    private func haunt(_ species: Species) -> Double {
+        guard let school = sea.ground(of: species), random(in: 0...1) < 0.85 else { return random(in: 9...38) }
         return max(5, school + random(in: -2...2) + random(in: -2...2))
     }
 
     private func makeSquid(_ species: Species) -> Squid {
         let habits = species.habits, most = habits.weights.upperBound
-        let x = haunt()
+        let x = haunt(species)
         let floor = seabedDepth(at: x)
         let weight = habits.weights.lowerBound + pow(random(in: 0...1), habits.rarity * sea.place.rarity) * (most - habits.weights.lowerBound)
         var wariness = habits.wariness + 0.3 * (weight / most) + random(in: 0...0.25)
         if light == .dusk { wariness *= 0.85 }
-        if light == .day && water == .clear { wariness *= 1.1 }
+        if light == .day && water == .clear && sea.sky == .fair { wariness *= 1.1 }
+        wariness *= 1 - 0.12 * min(1.5, sea.wave)       // a broken surface hides the angler and the line
         return Squid(species: species,
                      x: x,
                      depth: max(0.5, floor - random(in: habits.height)),
@@ -293,7 +303,7 @@ final class EgingSimulation {
         guard phase == .charging else { return }
         if let snap { castPower = snap }
         let power = 0.35 + 0.65 * castPower
-        castDistance = min(Self.maxDistance - 2, 34 * power * rod.castFactor * line.castFactor * egi.castFactor)
+        castDistance = min(Self.maxDistance - 2, longestCast * power)
         flightProgress = 0
         egiX = 0
         egiDepth = 0
@@ -508,7 +518,7 @@ final class EgingSimulation {
         }
         for index in suitors where !struck.contains(squids[index].id) {
             // Wary squid ignore an egi whose color does not suit the conditions.
-            let pull = max(0, appeal - 0.45 * squids[index].wariness)
+            let pull = max(0, appeal * squids[index].species.habits.liking(egi) - 0.45 * squids[index].wariness)
             var gain = 0.34 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
@@ -532,7 +542,7 @@ final class EgingSimulation {
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
             if dragging, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
                 // The trail of sand it raises is what draws one that lives down there.
-                squid.interest = min(1, squid.interest + habits.dragAppeal * max(0, appeal - 0.45 * squid.wariness) * dt)
+                squid.interest = min(1, squid.interest + habits.dragAppeal * max(0, appeal * habits.liking(egi) - 0.45 * squid.wariness) * dt)
             }
             squid.touchCooldown = max(0, squid.touchCooldown - dt)
             squid.temptedTime = max(0, squid.temptedTime - dt)
@@ -552,7 +562,7 @@ final class EgingSimulation {
 
             case .idle:
                 // Wherever they were left, they drift back to the bait.
-                if let school = sea.school, abs(squid.x - school) > 4 { squid.x += (school > squid.x ? 0.15 : -0.15) * dt }
+                if let school = sea.ground(of: squid.species), abs(squid.x - school) > 4 { squid.x += (school > squid.x ? 0.15 : -0.15) * dt }
                 if squid.interest > squid.wariness * 0.5 {
                     squid.mode = .following
                 }
@@ -588,8 +598,8 @@ final class EgingSimulation {
                         // On the bottom a cuttlefish takes it for as long as it lies or crawls there.
                         let window = falling || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
-                            let quality = falling ? fallQuality : 0.6
-                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness * (falling ? caution : 1))) * quality * 0.11
+                            let pace = terminalSink / sea.place.rig, quality = falling ? fallQuality(pace) : 0.6
+                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness * (falling ? caution(pace) : 1))) * quality * 0.11
                                 * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {
                                 squids[index] = squid
