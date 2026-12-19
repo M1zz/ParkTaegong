@@ -57,7 +57,7 @@ None of this can be felt in the simulator. The numbers are first guesses to be t
 ## Squid, lure, and the play scene
 
 The whole screen is one 3D scene. Before the cast you stand on a breakwater with the rod in hand:
-sky, moving sea, the lure hanging from the tip. Hold to load the rod, release, and the lure flies out
+sky, moving sea, the lure hanging from the tip. Hold to load the rod, snap the phone forward (or release), and the lure flies out
 and splashes down (`Phase.flying`; the splash haptic fires on landing). The camera then goes under
 with the lure and follows it at real size, seen from the side: squid come in, follow, reach, take it,
 and fight. A small 2D cross-section shows where everything is across the whole cast. In blind mode

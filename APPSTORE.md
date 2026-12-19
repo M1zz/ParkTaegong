@@ -92,7 +92,7 @@ A squid fishing game where your iPhone is the rod.
 You read the water through haptics and sound, not by staring at the screen.
 
 Fishing by hand
-Hold the button to draw the rod back, then let go to send the lure flying.
+Hold the button and flick your phone forward to send the lure flying. A faster wrist throws farther.
 Snap the phone up and the lure darts up with it. Lift slowly and it follows slowly; lift hard and it jumps.
 The tap of the lure on the bottom, the brush of a curious squid and the weight when it grabs all come through your hand.
 
