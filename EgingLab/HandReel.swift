@@ -36,11 +36,13 @@ final class HandReel {
         root.position = hand - root.orientation.act([0, GearModel.seatHeight, 0])
     }
 
-    func turn(_ handle: ReelHandle) {
+    /// `open` is how far the bail is flipped back, 0...1.
+    func turn(_ handle: ReelHandle, bail open: Float) {
         guard let parts, let fitted else { return }
         func angle(_ turns: Double) -> Float { Float(turns.truncatingRemainder(dividingBy: 1)) * 2 * .pi }
         parts.handle.orientation = simd_quatf(angle: angle(handle.turns), axis: [1, 0, 0])
         parts.rotor.orientation = simd_quatf(angle: angle(handle.turns * fitted.gearRatio), axis: [0, 0, 1])
+        parts.bail.orientation = simd_quatf(angle: -1.9 * open, axis: [1, 0, 0])
         parts.spool.position.z = 0.005 * sin(angle(handle.turns))
     }
 

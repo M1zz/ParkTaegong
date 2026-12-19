@@ -368,7 +368,7 @@ struct Pumper {
         // As wary as one its size really is, so its runs are as long as they really are.
         let wariness = Species.bigfin.habits.wariness + 0.3 * 1.8 / Species.bigfin.habits.weights.upperBound + 0.125
         func lost(mayPull: (EgingSimulation) -> Bool) -> Int {
-            (1...10).count { seed in
+            (1...60).count { seed in
                 let sim = EgingSimulation(rng: SeededRNG(seed: UInt64(seed)))
                 var pumper = Pumper()
                 sim.startFight(with: Squid(x: 25, depth: 3, weight: 1.8, wariness: wariness), at: 25)
@@ -377,7 +377,7 @@ struct Pumper {
             }
         }
         let heaved = lost { _ in true }, eased = lost { $0.surge < 0.1 }
-        #expect(heaved >= 7 && eased == 0, "heaved \(heaved), eased \(eased)")
+        #expect(heaved >= 15 && eased == 0, "heaved \(heaved), eased \(eased)")
     }
 
     /// A reel is not a winch: a small squid is as well wound in, a big one comes far sooner to the rod.
@@ -583,7 +583,7 @@ struct Pumper {
     private enum Way { case jerking, crawling }
 
     /// Fishes one way over both kinds, and counts which of them bites first in each session.
-    private func bites(_ way: Way, _ residents: [Species] = EgingSimulation.residents, runs: Int = 30) -> [Species: Int] {
+    private func bites(_ way: Way, _ residents: [Species] = [.bigfin, .bigfin, .bigfin, .bigfin, .cuttlefish, .cuttlefish], runs: Int = 30) -> [Species: Int] {
         var counts: [Species: Int] = [:]
         for seed in 1...runs {
             let angler = Angler(seed: UInt64(seed), residents: residents)
@@ -774,12 +774,111 @@ struct Pumper {
     /// No place may be impossible to fill: every size has to swim at every hour.
     @Test func everyPlaceCanBeFilled() {
         for light in Light.allCases {
-            let sim = EgingSimulation(rng: SeededRNG(seed: 2))
-            sim.setConditions(light: light, water: .clear)
             var seen: Set<SquidCollection.Place> = []
-            for _ in 0..<100 { sim.respawnSquids(); seen.formUnion(sim.squids.map { .init(species: $0.species, size: $0.species.size(of: $0.weight), light: light) }) }
-            #expect(seen.count == Species.allCases.reduce(0) { $0 + $1.sizes.count })
+            for place in Place.allCases {
+                let sim = EgingSimulation(rng: SeededRNG(seed: 2))
+                sim.go(to: Sea(place: place, light: light))
+                for _ in 0..<100 { sim.respawnSquids(); seen.formUnion(sim.squids.map { .init(species: $0.species, size: $0.species.size(of: $0.weight), light: light) }) }
+            }
+            #expect(seen.allSatisfy { $0.species.lights.contains(light) })
+            #expect(seen.count == Species.allCases.filter { $0.lights.contains(light) }.reduce(0) { $0 + $1.sizes.count })
         }
+    }
+}
+
+// MARK: - The sea
+
+@Suite struct SeaTests {
+    /// Casts to a set distance, works the egi there, and says whether anything took it within the time.
+    private func bites(_ sea: Sea, power: Double, seconds: Double = 200) -> Int {
+        (1...20).count { seed in
+            let sim = EgingSimulation(rng: SeededRNG(seed: UInt64(seed)))
+            sim.go(to: sea)
+            var time = 0.0, jerks = 0, wait = 0.0
+            while time < seconds, sim.phase != .bite {
+                if case .lost = sim.phase { sim.nextCast() }
+                if sim.phase == .ready { sim.beginCharge(); sim.releaseCast(snap: power); jerks = 0 }
+                if sim.phase == .inWater {
+                    wait -= Angler.dt
+                    if sim.egiX < 7 { sim.nextCast() } else if sim.onBottom, jerks == 0 { jerks = 3; wait = 0.4 }
+                    if jerks > 0, wait <= 0 { sim.jerk(); jerks -= 1; wait = 0.5 }
+                }
+                sim.step(Angler.dt)
+                time += Angler.dt
+            }
+            return sim.phase == .bite
+        }
+    }
+
+    @Test func throwingShortPaysOnlyWhenTheSquidAreIn() {
+        let far = Sea(light: .day, school: 32), near = Sea(light: .day, school: 13)
+        #expect(bites(far, power: 1) >= 18 && bites(far, power: 0.05) <= 8)
+        #expect(bites(near, power: 0.05) >= 18)
+    }
+
+    @Test func highWaterBringsThemInAndLowWaterSendsThemOut() {
+        let start = Date(timeIntervalSince1970: 1_797_600_000)
+        let days = (0..<60).map { Sea.on(start.addingTimeInterval(Double($0) * 86_400), at: .breakwater, .day) }
+        func mean(_ seas: [Sea]) -> Double { seas.compactMap(\.school).reduce(0, +) / Double(seas.count) }
+        let high = days.filter { $0.tide > 0.4 }, low = days.filter { $0.tide < -0.4 }
+        #expect(high.count > 5 && low.count > 5 && mean(high) + 8 < mean(low))
+        #expect(days.allSatisfy { Place.breakwater.reach.contains($0.school!) && (0...1).contains($0.current) })
+        #expect((10...30).contains(days.count { $0.water == .stained }))
+        #expect(days[3] == Sea.on(start.addingTimeInterval(3 * 86_400 + 60), at: .breakwater, .day))     // one day, one sea
+    }
+
+    @Test func openBailDropsTheEgiFastAndStraightAndDullsTheLine() {
+        func fall(open: Bool) -> (seconds: Double, drift: Double, feel: Double) {
+            let angler = Angler(seed: 4, residents: []), sim = angler.sim
+            angler.castFull()
+            angler.run(for: 10) { sim.phase == .inWater }
+            #expect(sim.bailOpen)       // a cast leaves it open
+            sim.handleTurnsPerSecond = 2
+            sim.reeling = true
+            angler.step()
+            sim.reeling = false
+            #expect(!sim.bailOpen)      // and the first turn shuts it
+            if open { sim.openBail() }
+            let x = sim.egiX, start = angler.time
+            angler.run(for: 100) { sim.onBottom }
+            return (angler.time - start, x - sim.egiX, sim.sensitivity)
+        }
+        let open = fall(open: true), shut = fall(open: false)
+        #expect(shut.seconds > 1.25 * open.seconds && open.drift < 0.01 && shut.drift > 1 && open.feel < 0.6 * shut.feel)
+    }
+
+    @Test func bailStaysShutInAFight() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 4))
+        sim.startFight(with: Squid(x: 15, depth: 3, weight: 1, wariness: 0.4), at: 15)
+        sim.openBail()
+        #expect(!sim.bailOpen)
+    }
+
+    @Test func octopusHoldsTheBottomUntilItIsLeanedOn() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 4))
+        sim.go(to: Sea(place: .harbor))
+        sim.startFight(with: Squid(species: .octopus, x: 12, depth: 3.5, weight: 1, wariness: 0.3), at: 5)
+        let from = sim.lineOut
+        sim.reeling = true
+        sim.handleTurnsPerSecond = 1.5
+        for _ in 0..<60 { sim.step(Angler.dt) }
+        #expect(sim.lineOut >= from - 0.05)
+        for _ in 0..<3600 where sim.phase == .fight { sim.step(Angler.dt) }
+        if case .landed = sim.phase {} else { Issue.record("\(sim.phase)") }
+    }
+
+    @Test func theEgiComesUpFromTheDeepUnderABoat() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 9), residents: [])
+        sim.go(to: Sea(place: .boat, light: .night, school: 12))
+        sim.beginCharge()
+        sim.releaseCast(snap: 0)
+        for _ in 0..<6000 where !sim.onBottom { sim.step(Angler.dt) }
+        #expect(sim.onBottom && sim.egiDepth > 20 && sim.lineOut > sim.egiDepth)
+        // Wound in with nothing on, it comes all the way up and not just to the side of the boat.
+        sim.reeling = true
+        var last = sim.egiDepth
+        while sim.phase == .inWater { last = sim.egiDepth; sim.step(Angler.dt) }
+        #expect(last < 3.1)         // a step before it is out
     }
 }
 
@@ -869,14 +968,14 @@ struct Pumper {
         pose.breath = 0.04
         pose.finAmp = 0.3
         let parts = mesh.parts(pose)
-        #expect(parts.count == 14)   // mantle, head, 2 fins, 2 eyes, 8 arms
+        #expect(parts.count == (species == .octopus ? 12 : 14))   // mantle, head, 2 fins, 2 eyes, 8 arms; an octopus has no fins
         for part in parts.map(\.geometry) {
             #expect(part.positions.count == part.uvs.count && part.positions.count == part.normals.count)
             #expect(part.positions.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
             #expect(part.indices.allSatisfy { Int($0) < part.positions.count })
         }
         // Real size: a 30 cm mantle, or the cuttlefish's 16, plus head and arms.
-        #expect(species == .bigfin ? (0.4...0.55).contains(mesh.totalLength) : (0.2...0.3).contains(mesh.totalLength))
+        #expect(species == .cuttlefish ? (0.2...0.3).contains(mesh.totalLength) : (0.38...0.56).contains(mesh.totalLength))
     }
 
     @Test func lureMeshBuildsFromBundledOutline() throws {

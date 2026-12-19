@@ -73,6 +73,43 @@ enum Scenery {
         return sheet.normals[0].x < 0 ? sheet : .grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false, flip: true)
     }
 
+    /// The hull of a small boat along z, its bow toward +z and the waterline at y = 0.
+    static func hull(length: Float, beam: Float, height: Float) -> MeshGeometry {
+        let rows = 15, cols = 13
+        var positions: [SIMD3<Float>] = []
+        var uvs: [SIMD2<Float>] = []
+        for i in 0..<rows {
+            let t = Float(i) / Float(rows - 1)
+            let half = beam / 2 * (t < 0.55 ? 0.82 + 0.33 * t : max(0.02, 1 - pow((t - 0.55) / 0.45, 2.2)))
+            let rail = height * (1 + 0.6 * t * t * t)       // the bow stands higher
+            for j in 0..<cols {
+                // Down one side, under the keel and up the other.
+                let a = Float(j) / Float(cols - 1) * .pi
+                let side = cos(a), deep = sin(a)
+                positions.append(SIMD3(half * (side < 0 ? -1 : 1) * pow(abs(side), 0.45), rail - (rail + 0.35) * pow(deep, 0.8), (t - 0.5) * length))
+                uvs.append(SIMD2(t * 3, Float(j) / Float(cols - 1)))
+            }
+        }
+        let hull = MeshGeometry.grid(rows: rows, cols: cols, positions, uvs, closedAround: false)
+        return hull.normals[rows / 2 * cols].x > 0 ? hull : .grid(rows: rows, cols: cols, positions, uvs, closedAround: false, flip: true)
+    }
+
+    /// A strip along z that wanders from side to side, `width` across at its widest: foam gathered where two currents meet.
+    static func foamLine(seed: Int, width: Float) -> MeshGeometry {
+        let steps = 120
+        var positions: [SIMD3<Float>] = []
+        var uvs: [SIMD2<Float>] = []
+        for i in 0...steps {
+            let z = (Float(i) / Float(steps) - 0.5) * 100
+            let middle = 1.6 * (Noise.layered(SIMD3(z * 0.09, Float(seed), 0), octaves: 3, seed: seed) - 0.5)
+            let half = width / 2 * (0.4 + 1.2 * Noise.layered(SIMD3(z * 0.3, 0, Float(seed)), octaves: 2, seed: seed + 5))
+            positions += [SIMD3(middle - half, 0, z), SIMD3(middle + half, 0, z)]
+            uvs += [SIMD2(0, z / 3), SIMD2(1, z / 3)]
+        }
+        let strip = MeshGeometry.grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false)
+        return strip.normals[0].y > 0 ? strip : .grid(rows: steps + 1, cols: 2, positions, uvs, closedAround: false, flip: true)
+    }
+
     /// A flat rectangle from `origin` along `u` and `v`, facing `facing`, with a texture tile every `tile` meters.
     static func panel(origin: SIMD3<Float>, u: SIMD3<Float>, v: SIMD3<Float>, facing: SIMD3<Float>, tile: Float) -> MeshGeometry {
         let positions = [origin, origin + v, origin + u, origin + u + v]

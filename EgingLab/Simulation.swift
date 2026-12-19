@@ -36,6 +36,7 @@ enum SimEvent {
     case jet(force: Double)     // a hooked squid kicks off on a new jet; kg of pull reaching the hand
     case dragTick
     case snagFreed
+    case bail(open: Bool)
     case landed
     case lost
 }
@@ -67,8 +68,9 @@ final class EgingSimulation {
     var rod: Rod = GearCatalog.rods[1]
     var reel: Reel = GearCatalog.reels[0]
     var line: Line = GearCatalog.lines[1]
-    private(set) var light: Light = .dusk
-    private(set) var water: Water = .clear
+    private(set) var sea = Sea()
+    var light: Light { sea.light }
+    var water: Water { sea.water }
 
     // MARK: Player inputs
 
@@ -93,6 +95,9 @@ final class EgingSimulation {
     private(set) var egiX = 0.0         // distance from the angler
     private(set) var egiDepth = 0.0
     private(set) var onBottom = false
+    /// The bail is open: line runs freely off the spool, so the egi drops fast and straight, but little of what touches it
+    /// reaches the hand. Closed, the egi hangs from the rod and falls slowly, in an arc toward the angler.
+    private(set) var bailOpen = false
     private(set) var dragging = false   // crawling along the bottom behind a slow reel
     private(set) var count = 0.0        // seconds since splash or last jerk
     private(set) var tipLoad = 0.0      // 0...1, how much the rod tip is bent
@@ -128,6 +133,7 @@ final class EgingSimulation {
     private var bottomTime = 0.0
     private var jerkCooldown = 0.0
     private var tipTarget = 0.0
+    private var gripLeft = 0.0      // seconds of leaning on it before what clings to the bottom comes off it
     private var biteIndex: Int?
     private var biteClock = 0.0
     private var biteWindow = 0.0
@@ -148,16 +154,15 @@ final class EgingSimulation {
 
     static let punchWindow = 0.6, whiffCost = 0.1
     static let maxDistance = 45.0
-    static let maxDepth = 11.0
+    static let freeFall = 1.4       // how much faster the egi drops with the bail open
 
     /// Slower than this, in turns of the handle a second, the reel draws a resting egi along the bottom instead of off it.
     static let dragPace = 1.0
 
-    /// Who lives here.
-    static let residents: [Species] = [.bigfin, .bigfin, .bigfin, .bigfin, .cuttlefish, .cuttlefish]
-    @ObservationIgnored private let residents: [Species]
+    /// Who lives here, if not the animals of the place. For tests.
+    @ObservationIgnored private let residents: [Species]?
 
-    init(rng: any RandomNumberGenerator = SystemRandomNumberGenerator(), residents: [Species] = EgingSimulation.residents) {
+    init(rng: any RandomNumberGenerator = SystemRandomNumberGenerator(), residents: [Species]? = nil) {
         self.rng = rng
         self.residents = residents
         respawnSquids()
@@ -166,8 +171,19 @@ final class EgingSimulation {
     // MARK: Derived values
 
     /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
-    var sensitivity: Double { rod.sensitivity * line.sensitivity }
-    var terminalSink: Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor }
+    var sensitivity: Double { rod.sensitivity * line.sensitivity * (bailOpen ? 0.5 : 1) }
+    /// The egi's own pace, as a running tide holds it up by the line: the thicker the line, the more.
+    private var sinkPace: Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
+    var terminalSink: Double { sinkPace * sea.place.rig * (bailOpen ? Self.freeFall : 1) }
+    /// How well squid like the way it falls. Slow is best, unless the tide is strong enough to carry a slow one off.
+    private var fallQuality: Double {
+        let pace = terminalSink / sea.place.rig
+        return min(1.7 + (1 - sea.current), max(0.45, 0.33 / pace)) * (1 - 0.6 * sea.current * max(0, min(1, (0.34 - pace) / 0.2)))
+    }
+    /// A wary squid lets its guard down for an egi that hangs in front of it, and not for one that drops past.
+    private var caution: Double { max(0.55, min(1.35, terminalSink / sea.place.rig / 0.3)) }
+    /// Meters of line between the rod and the egi.
+    var lineOut: Double { hypot(egiX, egiDepth) }
     var reelSpeed: Double { reel.retrievePerTurn * handleSpeed }
     /// Turns per second the handle really makes. An empty reel goes as fast as the hand; under a squid it
     /// lags behind, all but stops while the squid jets or the drag slips, and comes light again as it rests.
@@ -189,27 +205,47 @@ final class EgingSimulation {
     func isWeary(of egi: Egi) -> Bool { weariness[egi.id, default: 0] >= Self.wearyFrom }
     var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
 
-    func seabedDepth(at x: Double) -> Double {
-        min(Self.maxDepth, 1.2 + 0.27 * max(0, x))
+    func seabedDepth(at x: Double) -> Double { sea.place.depth(at: x) }
+
+    /// Draws the egi along its line toward the rod, or lets it out again if less than 0.
+    private func haul(_ length: Double) {
+        let share = length / max(0.1, lineOut)
+        egiX -= egiX * share
+        egiDepth = min(seabedDepth(at: egiX), max(0.3, egiDepth - egiDepth * share))
     }
 
     // MARK: Setup
 
     func setConditions(light: Light, water: Water) {
-        self.light = light
-        self.water = water
+        var sea = sea
+        sea.light = light
+        sea.water = water
+        go(to: sea)
+    }
+
+    /// Off to another place or hour. The squid there have not seen these egis.
+    func go(to sea: Sea) {
+        guard phase == .ready else { return }
+        if sea.place != self.sea.place { weariness = [:] }
+        self.sea = sea
         respawnSquids()
     }
 
     func respawnSquids() {
-        squids = residents.map(makeSquid)
+        squids = (residents ?? sea.place.residents(light)).map(makeSquid)
+    }
+
+    /// Most are with the bait, and a few are anywhere.
+    private func haunt() -> Double {
+        guard let school = sea.school, random(in: 0...1) < 0.85 else { return random(in: 9...38) }
+        return max(5, school + random(in: -2...2) + random(in: -2...2))
     }
 
     private func makeSquid(_ species: Species) -> Squid {
         let habits = species.habits, most = habits.weights.upperBound
-        let x = random(in: 9...38)
+        let x = haunt()
         let floor = seabedDepth(at: x)
-        let weight = habits.weights.lowerBound + pow(random(in: 0...1), habits.rarity) * (most - habits.weights.lowerBound)
+        let weight = habits.weights.lowerBound + pow(random(in: 0...1), habits.rarity * sea.place.rarity) * (most - habits.weights.lowerBound)
         var wariness = habits.wariness + 0.3 * (weight / most) + random(in: 0...0.25)
         if light == .dusk { wariness *= 0.85 }
         if light == .day && water == .clear { wariness *= 1.1 }
@@ -246,6 +282,7 @@ final class EgingSimulation {
         egiX = 0
         egiDepth = 0
         reeling = false
+        bailOpen = true
         phase = .flying
         message = "캐스팅!"
         emit(.cast)
@@ -267,12 +304,26 @@ final class EgingSimulation {
         emit(.splash)
     }
 
+    /// Lets line run off the spool. Winding, or jerking the rod, shuts the bail again.
+    func openBail() {
+        guard phase == .inWater, !bailOpen, !onBottom else { return }
+        bailOpen = true
+        emit(.bail(open: true))
+    }
+
+    private func shutBail() {
+        guard bailOpen else { return }
+        bailOpen = false
+        emit(.bail(open: false))
+    }
+
     /// Jerk the rod. In open water this works the egi; during a bite it sets the hook.
     func jerk() {
         guard jerkCooldown <= 0 else { return }
         jerkCooldown = 0.25
         switch phase {
         case .inWater:
+            shutBail()
             onBottom = false
             bottomTime = 0
             count = 0
@@ -292,6 +343,7 @@ final class EgingSimulation {
     func nextCast() {
         phase = .ready
         reeling = false
+        bailOpen = false
         dragging = false
         hooked = nil
         egiX = 0
@@ -336,31 +388,29 @@ final class EgingSimulation {
 
     private func stepWater(_ dt: Double) {
         count += dt
-        dragging = onBottom && reeling && handleSpeed < Self.dragPace && rodLift <= 0.12 && hopSpeed <= 0.2
+        // With the bail open the rod moves the line and not the egi, until there is a bottom to lift it from.
+        let lifted = rodLift > 0.12 && (!bailOpen || onBottom)
+        if reeling || lifted { shutBail() }
+        dragging = onBottom && reeling && egiX > 3.2 && handleSpeed < Self.dragPace && !lifted && hopSpeed <= 0.2
 
         if dragging {
             egiX -= reelSpeed * dt
             egiDepth = seabedDepth(at: egiX)
             bottomTime = 0
             tipTarget = 0.12
-            if egiX <= 3 {
-                nextCast()
-                return
-            }
         } else if reeling {
-            egiX -= reelSpeed * dt
-            egiDepth = max(0.3, egiDepth - 0.3 * reelSpeed * dt)
+            haul(reelSpeed * dt)
             egiVY = 0
             onBottom = false
             bottomTime = 0
             tipTarget = 0.35
-            if egiX <= 3 {
+            if egiX <= 3.2, egiDepth <= 3 {
                 nextCast()
                 return
             }
             hopSpeed = 0
             dartSpeed = 0
-        } else if rodLift > 0.12 || hopSpeed > 0.2 {
+        } else if lifted || hopSpeed > 0.2 {
             // The line is tight to the rod: while the tip rises the egi rises with it, as fast as it is
             // lifted. A jerk carries on a moment after the hand stops. The egi eases into either.
             let lift = max(0, rodLift), up = max(4.5 * lift * rod.jerkPower, hopSpeed)
@@ -376,6 +426,7 @@ final class EgingSimulation {
         } else if !onBottom {
             egiVY = min(terminalSink, egiVY + 6 * dt)
             egiDepth += egiVY * dt
+            if !bailOpen { egiX = max(3, egiX - 0.25 * egiVY * dt) }
             if egiDepth < 0.3 {
                 egiDepth = 0.3
                 egiVY = max(0, egiVY)
@@ -479,6 +530,8 @@ final class EgingSimulation {
                 }
 
             case .idle:
+                // Wherever they were left, they drift back to the bait.
+                if let school = sea.school, abs(squid.x - school) > 4 { squid.x += (school > squid.x ? 0.15 : -0.15) * dt }
                 if squid.interest > squid.wariness * 0.5 {
                     squid.mode = .following
                 }
@@ -514,8 +567,8 @@ final class EgingSimulation {
                         // On the bottom a cuttlefish takes it for as long as it lies or crawls there.
                         let window = falling || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
-                            let fallQuality = falling ? min(1.7, max(0.45, 0.33 / terminalSink)) : 0.6
-                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 0.11
+                            let quality = falling ? fallQuality : 0.6
+                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness * (falling ? caution : 1))) * quality * 0.11
                                 * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {
                                 squids[index] = squid
@@ -588,7 +641,9 @@ final class EgingSimulation {
     }
 
     private func engage(_ squid: Squid) {
+        shutBail()
         hooked = squid
+        gripLeft = squid.species.habits.clings && egiDepth > seabedDepth(at: egiX) - 0.5 ? 2.5 : 0
         dragging = false
         slipping = false
         surge = 0
@@ -606,7 +661,7 @@ final class EgingSimulation {
         jetPower = 0
         surgeClock = 0.5 * jetPeriod
         fightClock = 0
-        hasBolted = egiX < Self.lastRun     // hooked this close, it has no last run in it
+        hasBolted = lineOut < Self.lastRun     // hooked this close, it has no last run in it
         payoutAccumulator = 0
         tension = 0
         phase = .fight
@@ -626,7 +681,7 @@ final class EgingSimulation {
         stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
 
         // Brought in close it sees the shore, and bolts once more with all it has left.
-        if !hasBolted, egiX < Self.lastRun {
+        if !hasBolted, lineOut < Self.lastRun {
             hasBolted = true
             stamina = max(stamina, 0.85)
             surgeClock = jetPeriod
@@ -648,7 +703,7 @@ final class EgingSimulation {
         slack = max(0, slack - sweep)
         let taken = min(slack, (0.15 + pulse) * dt)
         slack -= taken
-        egiX += taken
+        haul(-taken)
         if reeling {
             let wound = reelSpeed * 0.8 * dt, loose = min(slack, wound)
             slack -= loose
@@ -657,6 +712,13 @@ final class EgingSimulation {
         }
         let taut = tautness
         let cushion = rod.action == .regular ? 0.8 : 1.0
+        // One that clings to the bottom does not come at all until it has been leaned on.
+        if gripLeft > 0, reeling || rodRaise > 0.5 {
+            gripLeft -= taut * (rodRaise > 0.5 ? 1.5 : 1) * dt
+            if gripLeft <= 0 { emit(.snagFreed) }
+        }
+        let clinging = gripLeft > 0
+        if clinging { drawn = 0 }
         let jet = squid.weight * 1.5 * pulse * cushion * stamina     // kg: the jet alone
         var raw = squid.weight * habits.heft * stamina + jet
         if reeling { raw += taut * (0.35 + 0.25 * squid.weight) * min(1.6, max(0.4, handleTurnsPerSecond / 2.2)) }
@@ -673,7 +735,7 @@ final class EgingSimulation {
             // Drag slips: line pays out and a smooth drag hides the spike.
             let over = raw - drag
             let payout = over * 1.2 * dt
-            egiX += payout
+            haul(-payout)
             payoutAccumulator += payout
             if payoutAccumulator > 0.035 {   // one click of the drag
                 payoutAccumulator = 0
@@ -681,12 +743,12 @@ final class EgingSimulation {
             }
             effective = drag + over * (1 - reel.dragSmoothness) * 0.8
         } else {
-            egiX -= drawn
+            haul(drawn)
         }
         surge = pulse
         tension += (effective - tension) * min(1, 12 * dt)
         tipTarget = min(1, 0.2 + tension / 2.5)
-        egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - habits.rise * dt))
+        egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - (clinging ? 0 : habits.rise * dt)))
 
         // Egi hooks are barbless: slack line lets the squid drop off.
         if effective < Self.slackPull {
@@ -708,7 +770,8 @@ final class EgingSimulation {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
         if tearTime > Self.tearLimit {
-            lose(habits.armStrength < 1 ? "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요"
+            lose(squid.species == .cuttlefish ? "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요"
+                 : squid.species == .swordtip ? "다리가 끊어졌어요\n한치는 다리가 약해요. 천천히 감으세요"
                  : "다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
             return
         }
@@ -733,17 +796,22 @@ final class EgingSimulation {
             return
         }
 
-        if egiX >= Self.maxDistance + 25 {
+        if lineOut >= Self.maxDistance + 25 {
             lose("라인이 전부 풀려나갔습니다")
             return
         }
 
-        if egiX <= 2.5 {
+        if egiX <= 2.5, egiDepth <= 2.5 {
             let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name) \(egi.colorLabel)", fightSeconds: fightClock)
             catches.insert(record, at: 0)
             hooked = nil
             reeling = false
             tension = 0
+            // The others have had a fright, and the bait moves on a little.
+            if let school = sea.school {
+                let reach = sea.place.reach
+                sea.school = min(reach.upperBound, max(reach.lowerBound, school + (random(in: 0...1) < 0.5 ? -1 : 1) * random(in: 3...7)))
+            }
             squids.append(makeSquid(squid.species))
             phase = .landed(record)
             emit(.landed)

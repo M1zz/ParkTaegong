@@ -33,8 +33,9 @@ practice mode, where it follows the lure under water.
 - `HapticRecipe` in `GameModel.swift`: the one-shot taps per event (bottom knock, touch tick, bite
   weight, hookset, drag click, reel gear tick).
 - No words on the play screen. The rod, the line, the reel (spool and line counter), and the hand tell
-  you what is happening. Two round icons at the top: practice view (eye) and tackle (backpack; hold it
-  1.5 s for the hidden tuning screen). Time of day and water color will come with the fishing spot.
+  you what is happening. Between casts the top holds the place and hour (opens today's sea),
+  practice view (eye), collection and tackle (backpack; hold it 1.5 s for the hidden tuning screen). With the lure out only
+  the eye stays. Lines of advice come up only until five squid have been landed.
 - The landing is the payoff: the surface erupts, time slows for an instant, the squid swings up under
   the rod tip in front of you (`updateLanding` in `FishingSceneView.swift`), with a slam in the hand,
   its weight kicking on the line, and crashing water. The result card waits 3.2 s for it.
@@ -86,14 +87,23 @@ The squid and lure are built in code from photos, not loaded from model files:
   sand, rock, and concrete textures. All made in code; no downloaded art.
 
 Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatophore skin shader
-(the color change is a simple tint for now). The kit also has a golden cuttlefish.
+(the color change is a simple tint for now).
 
 ## Files
 
 - `Gear.swift`: gear models and the catalog (all brands are fictional)
 - `Species.swift`: the kinds that live here and their habits (where they swim, what draws them, how they fight). The simulation
-  only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`.
+  only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`
+  and `tools/make_catch_picture.py <id>`. The octopus, swordtip and flying squid are stretched and recolored from the kit's two
+  by `tools/make_kin.py` (`art-source/kin/`). Adding to the kit's CC0 photos, they need no credit either.
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
+- `Sea.swift`: the three places (breakwater, harbor, boat) with their depth, reach and animals, and the sea of a given day:
+  water color, tide, current and how far out the squid have gathered (`school`). High water and dusk bring them in, low
+  water sends them to the deep. Most squid are within a few meters of the school, so a short cast pays only when they are in;
+  after each one landed the school moves on. The scene shows it as a line of foam with small fish leaping.
+- `SeaSheet.swift`: today's sea, read before choosing tackle. Every line of advice there has to stay true of the simulation.
+- The bail: a tap opens it (it is open after a cast too). Line runs free, so the egi drops 1.4 times as fast and straight
+  down but the hand feels half as much; shut, it falls slowly in an arc. Winding or a jerk shuts it. It stays shut in a fight.
 - Pumping: past about half a kilo the reel alone brings in little (`winch`). Raising the phone draws the squid, and
   lowering it leaves `slack` that has to be wound up. Raising into a run wears the line faster than winding into one.
 - `EgingLabWatch/`, `WatchLink.swift`, `Shared/WristCrank.swift`: winding with the wrist. The watch counts turns from

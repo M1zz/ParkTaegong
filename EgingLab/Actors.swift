@@ -71,10 +71,20 @@ final class SquidActor {
     private var parts: [ModelEntity] = []
     private var materials: [SquidMeshPart.Skin: PhysicallyBasedMaterial]
 
-    /// The bigfin was photographed at a 30 cm mantle, roughly 1 kg, and the cuttlefish at 16 cm, roughly 0.5 kg.
+    /// What each weighs at the size its model is made, like the bigfin's 1 kg at a 30 cm mantle.
+    private static func weight(_ species: Species) -> Double {
+        switch species {
+        case .bigfin: 1
+        case .cuttlefish: 0.5
+        case .octopus: 1.4
+        case .swordtip: 0.45
+        case .flying: 0.35
+        }
+    }
+
     /// Length grows with the cube root of weight.
     static func scale(_ species: Species, forWeight kg: Double) -> Float {
-        Float(min(1.35, max(0.55, pow(max(0.05, kg) / (species == .bigfin ? 1 : 0.5), 1.0 / 3.0))))
+        Float(min(1.35, max(0.55, pow(max(0.05, kg) / weight(species), 1.0 / 3.0))))
     }
 
     init?(_ species: Species, weightKg: Double) {

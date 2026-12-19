@@ -3,7 +3,7 @@
 with a standard material. Mirrors formOf / buildMantle / headGeometry / bakePhoto in the kit's
 squid-kit.js; the Swift mesh in SquidMesh.swift uses the same parameterization for its UVs.
 
-Usage: python3 tools/bake_squid.py [aori|kouika]      (needs numpy and Pillow with WebP)
+Usage: python3 tools/bake_squid.py [aori|kouika|hanchi|surume|madako]      (needs numpy and Pillow with WebP)
 Input:  art-source/squid-kit/squid/<id>.json and <id>_*.webp   (CC0)
 Output: Assets/squid_<id>_{body,fin,dorsal,side}.* and squid_<id>.json
 """
@@ -13,10 +13,10 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "art-source/squid-kit/squid"
 OUT = ROOT / "Assets"
 ID = sys.argv[1] if len(sys.argv) > 1 else "aori"
-HEIGHT_FIX = {"aori": 1.0, "kouika": 0.8}[ID]          # SQUIDS.<id>.heightFix
+SRC = ROOT / ("art-source/squid-kit/squid" if ID in ("aori", "kouika") else "art-source/kin")   # kin: see make_kin.py
+HEIGHT_FIX = 0.8 if ID == "kouika" else 1.0          # SQUIDS.<id>.heightFix
 MANTLE_W, HEAD_W, TEX_H = 1024, 256, 512   # atlas: mantle on the left, head on the right
 
 shape = json.loads((SRC / f"{ID}.json").read_text())

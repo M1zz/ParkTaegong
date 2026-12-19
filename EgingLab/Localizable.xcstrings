@@ -81,6 +81,16 @@
         }
       }
     },
+    "가까이": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close in"
+          }
+        }
+      }
+    },
     "가늘게 · 예민": {
       "localizations": {
         "en": {
@@ -101,6 +111,16 @@
         }
       }
     },
+    "가벼운 에기는 떠밀려요. 무거운 딥과 가는 줄이 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light lures get swept away. A heavy deep type and thin line do better"
+          }
+        }
+      }
+    },
     "가볍게 · 느린 폴": {
       "localizations": {
         "en": {
@@ -117,6 +137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heaviest"
+          }
+        }
+      }
+    },
+    "간조": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low tide"
           }
         }
       }
@@ -241,12 +271,42 @@
         }
       }
     },
+    "깊습니다. 큰 무늬가 있고, 밤에는 한치와 살오징어가 떠오릅니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep water. Big bigfin, and at night swordtip and flying squid come up."
+          }
+        }
+      }
+    },
+    "깊은 쪽으로 빠져 있어요. 물 위 거품 줄까지 힘껏 던지세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They are out over the deep. Cast hard, to the line of foam"
+          }
+        }
+      }
+    },
     "꽉 잡음": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Holds tight"
+          }
+        }
+      }
+    },
+    "날물": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falling tide"
           }
         }
       }
@@ -271,12 +331,52 @@
         }
       }
     },
+    "내항": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbor"
+          }
+        }
+      }
+    },
+    "내항과 방파제 바닥에 삽니다. 천천히 끌다 묵직해지면 채고, 바닥에서 떨어질 때까지 폰을 세워 버티세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lives on the bottom in the harbor and off the breakwater. Crawl the lure, strike when it goes heavy, then hold the phone up until it lets go of the bottom."
+          }
+        }
+      }
+    },
+    "너무 멀지 않아요. 물 위 거품 줄을 보고 던지세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not too far. Aim for the line of foam on the water"
+          }
+        }
+      }
+    },
     "노멀": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Normal"
+          }
+        }
+      }
+    },
+    "노멀이면 어디든 무난해요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A normal lure is fine anywhere"
           }
         }
       }
@@ -321,6 +421,16 @@
         }
       }
     },
+    "다리가 끊어졌어요\n한치는 다리가 약해요. 천천히 감으세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The arms tore off\nSwordtip squid have weak arms. Wind slowly"
+          }
+        }
+      }
+    },
     "닫기": {
       "localizations": {
         "en": {
@@ -337,6 +447,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trophy"
+          }
+        }
+      }
+    },
+    "대짜": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
+          }
+        }
+      }
+    },
+    "대포한치": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jumbo"
           }
         }
       }
@@ -407,6 +537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drag click"
+          }
+        }
+      }
+    },
+    "들물": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rising tide"
           }
         }
       }
@@ -531,6 +671,56 @@
         }
       }
     },
+    "만조": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High tide"
+          }
+        }
+      }
+    },
+    "맑은 물": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "먹이를 따라 발앞까지 들어왔어요. 물 위 거품 줄까지 가볍게 던지세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They have followed the bait right in. Make an easy cast to the line of foam"
+          }
+        }
+      }
+    },
+    "멀리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Far out"
+          }
+        }
+      }
+    },
+    "멀리 던질수록 깊어집니다. 무늬오징어가 주인입니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The farther you cast, the deeper it gets. Bigfin reef squid rule here."
+          }
+        }
+      }
+    },
     "메모": {
       "localizations": {
         "en": {
@@ -581,12 +771,52 @@
         }
       }
     },
+    "문어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octopus"
+          }
+        }
+      }
+    },
+    "물색": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water color"
+          }
+        }
+      }
+    },
+    "물속 보기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look underwater"
+          }
+        }
+      }
+    },
     "물속을 보고 낚음": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Caught while looking"
+          }
+        }
+      }
+    },
+    "물이 거의 멈췄어요. 노멀이나 섈로우로 천천히 보여 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The water has all but stopped. Show them a normal or shallow lure, slowly"
           }
         }
       }
@@ -631,12 +861,62 @@
         }
       }
     },
+    "반짝이는 내추럴 · 투명한 색이 잘 보여요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flashy natural and clear colors show up well"
+          }
+        }
+      }
+    },
     "밤": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Night"
+          }
+        }
+      }
+    },
+    "밤바다를 떼로 돌아다닙니다. 빠른 움직임에 덤비고, 작아도 힘껏 차고 나갑니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roams the night sea in schools. It goes for quick moves, and runs hard for its size."
+          }
+        }
+      }
+    },
+    "밤에 선상에서 가장 잘 나옵니다. 바닥보다 한참 위에 떠 있으니 다 가라앉기 전에 채 보세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best from the boat at night. It hangs well above the bottom, so jerk before the lure gets there."
+          }
+        }
+      }
+    },
+    "방파제": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breakwater"
+          }
+        }
+      }
+    },
+    "보통": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate"
           }
         }
       }
@@ -657,6 +937,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brown / gold tape"
+          }
+        }
+      }
+    },
+    "빛이 약해요. 오렌지 · 퍼플처럼 윤곽이 진한 색이 잘 보여요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The light is low. Bold colors like orange and purple stand out"
+          }
+        }
+      }
+    },
+    "살오징어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese flying squid"
           }
         }
       }
@@ -687,6 +987,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shallow"
+          }
+        }
+      }
+    },
+    "선상": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boat"
+          }
+        }
+      }
+    },
+    "셈": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong"
           }
         }
       }
@@ -731,6 +1051,26 @@
         }
       }
     },
+    "수심": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depth"
+          }
+        }
+      }
+    },
+    "시간": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
     "신호별 세기 (게임에 바로 반영, 저장됨)": {
       "localizations": {
         "en": {
@@ -771,6 +1111,66 @@
         }
       }
     },
+    "약함": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weak"
+          }
+        }
+      }
+    },
+    "얕고 잔잔합니다. 잔 무늬와 갑오징어, 문어가 바닥에 붙어 삽니다.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow and calm. Small bigfin about, with cuttlefish and octopus along the bottom."
+          }
+        }
+      }
+    },
+    "얕고 잔잔해요. 천천히 가라앉는 섈로우가 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow and calm. A slow-sinking shallow lure works well"
+          }
+        }
+      }
+    },
+    "어두워요. 스스로 빛나는 야광이 멀리서도 보여요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark. A lure that glows is seen from far off"
+          }
+        }
+      }
+    },
+    "어둡고 흐려요. 야광이 낫고, 윤곽이 진한 색이 그다음이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark and murky. Glow is best, then bold outlines"
+          }
+        }
+      }
+    },
+    "어둡고 흐려요. 윤곽이 가장 진한 색을 쓰세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim and murky. Use the boldest outline you have"
+          }
+        }
+      }
+    },
     "에기": {
       "localizations": {
         "en": {
@@ -791,6 +1191,16 @@
         }
       }
     },
+    "여기서 나오는 것": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you can catch here"
+          }
+        }
+      }
+    },
     "예민하게": {
       "localizations": {
         "en": {
@@ -801,12 +1211,62 @@
         }
       }
     },
+    "오늘 물색에 무난한 색이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fair color for today's water"
+          }
+        }
+      }
+    },
+    "오늘 물색에 잘 맞는 색이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A color that suits today's water"
+          }
+        }
+      }
+    },
+    "오늘 물속에서는 잘 안 보이는 색이에요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A color that is hard to see in today's water"
+          }
+        }
+      }
+    },
+    "오늘의 바다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's sea"
+          }
+        }
+      }
+    },
     "오렌지 / 금테이프": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Orange / gold tape"
+          }
+        }
+      }
+    },
+    "오징어 거리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squid distance"
           }
         }
       }
@@ -901,6 +1361,16 @@
         }
       }
     },
+    "왕문어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant"
+          }
+        }
+      }
+    },
     "응원 고맙습니다": {
       "localizations": {
         "en": {
@@ -971,6 +1441,16 @@
         }
       }
     },
+    "잔문어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
+          }
+        }
+      }
+    },
     "잔챙이": {
       "localizations": {
         "en": {
@@ -1017,6 +1497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tackle"
+          }
+        }
+      }
+    },
+    "장소와 시간을 고르고 오늘의 바다를 봅니다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose where and when to fish, and see today's sea"
           }
         }
       }
@@ -1071,6 +1561,26 @@
         }
       }
     },
+    "조류": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current"
+          }
+        }
+      }
+    },
+    "줄 풀기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the bail"
+          }
+        }
+      }
+    },
     "줄이 느슨해져 오징어가 빠졌어요\n손이 텅 비면 바로 감으세요": {
       "localizations": {
         "en": {
@@ -1101,12 +1611,52 @@
         }
       }
     },
+    "지금 에기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lure on the line"
+          }
+        }
+      }
+    },
+    "지금 채비로 바닥까지 약 %.0f초": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %.0f s to the bottom with this tackle"
+          }
+        }
+      }
+    },
     "초릿대 튜닝": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Tip tuning"
+          }
+        }
+      }
+    },
+    "총알오징어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bullet"
+          }
+        }
+      }
+    },
+    "출조": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fishing trip"
           }
         }
       }
@@ -1137,6 +1687,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kilo"
+          }
+        }
+      }
+    },
+    "탁한 물": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murky"
+          }
+        }
+      }
+    },
+    "톡 치면 줄이 풀려 곧장 가라앉아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to free the line and drop straight down"
           }
         }
       }
@@ -1201,6 +1771,16 @@
         }
       }
     },
+    "한치": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swordtip squid"
+          }
+        }
+      }
+    },
     "해질녘": {
       "localizations": {
         "en": {
@@ -1227,6 +1807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hookset"
+          }
+        }
+      }
+    },
+    "흐려서 반짝임이 덜 보여요. 윤곽이 진한 색이나 래틀도 좋아요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flash is lost in the murk. Bold outlines or a rattle help too"
           }
         }
       }

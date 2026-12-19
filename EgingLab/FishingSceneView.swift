@@ -57,6 +57,14 @@ final class FishingRenderer {
     private var squids: [UUID: SquidState] = [:]
     private var seaweed: [(entity: ModelEntity, phase: Float)] = []
     private var islands: [ModelEntity] = []
+    private var ground = Entity()           // all that belongs to the place: where the angler stands and the sea floor
+    private var built: Place?
+    private var lamps: [ModelEntity] = []   // lit once it gets dark
+    private let lampLight = PointLight()
+    private let foam = Entity()             // where the tide gathers bait, and the squid after it
+    private var foamLines: [ModelEntity] = []
+    private var bait: [(entity: ModelEntity, seed: Float)] = []
+    private var bailSwing: Float = 0
     private let stars = Entity()
 
     // Above the water
@@ -110,6 +118,7 @@ final class FishingRenderer {
 
     /// What the water and lure look like; materials are rebuilt only when this changes.
     private struct Look: Equatable {
+        let place: Place
         let light: Light
         let water: Water
         let egi: Egi
@@ -173,8 +182,8 @@ final class FishingRenderer {
         anchor.addChild(fill)
         fill.look(at: .zero, from: [-1, 0.9, 0.5], relativeTo: nil)
         anchor.addChild(egi.root)
-        buildShore()
-        buildSeabed()
+        buildSky()
+        buildFoam()
         buildSurface()
         buildHaze()
         buildShafts()
@@ -194,7 +203,7 @@ final class FishingRenderer {
 
     // MARK: Above the water
 
-    private func buildShore() {
+    private func buildSky() {
         // Sky: a sphere seen from inside, painted by tools/make_sky.py. The middle of the picture is -z, with +x to its right.
         func shell(rows: Int, cols: Int, radius: Float, azimuth: ClosedRange<Float>, elevation: ClosedRange<Float>) -> MeshGeometry {
             var positions: [SIMD3<Float>] = [], uvs: [SIMD2<Float>] = []
@@ -223,26 +232,6 @@ final class FishingRenderer {
         anchor.addChild(farSea)
         sea.model = ModelEntity(waves(), material: SimpleMaterial()).model
         anchor.addChild(sea)
-
-        // Breakwater: a concrete deck and wall, with tetrapods piled against it at the waterline.
-        let concreteLook = SurfaceTexture.make(light: [0.6, 0.59, 0.56], dark: [0.46, 0.46, 0.45], cells: 16, relief: 0.7, seed: 3)
-        let concrete: any RealityKit.Material = concreteLook?.material(roughness: 0.95) ?? SimpleMaterial()
-        anchor.addChild(ModelEntity(Scenery.panel(origin: [-7.3, 1, -60], u: [7, 0, 0], v: [0, 0, 120],
-                                                  facing: [0, 1, 0], tile: 2), material: concrete))
-        anchor.addChild(ModelEntity(Scenery.panel(origin: [-0.3, -1.5, -60], u: [0, 2.5, 0], v: [0, 0, 120],
-                                                  facing: [1, 0, 0], tile: 2), material: concrete))
-        if let tetrapod = try? MeshResource.generate(from: MeshResource.Contents(Scenery.tetrapod())) {
-            for _ in 0..<46 {
-                let entity = ModelEntity(mesh: tetrapod, materials: [concrete])
-                let out = random()
-                let height: Float = 0.55 - out * 1.2 + random() * 0.3
-                entity.position = SIMD3<Float>(0.2 + out * 2.2, height, (random() - 0.5) * 30)
-                let axis = SIMD3<Float>(random() - 0.5, random() - 0.5, random() - 0.5)
-                entity.orientation = simd_quatf(angle: random() * 6.28, axis: simd_normalize(axis))
-                entity.scale = SIMD3(repeating: 0.85 + random() * 0.3)
-                anchor.addChild(entity)
-            }
-        }
 
         // Far islands on the horizon, a low sun at dusk, stars at night.
         let places: [SIMD3<Float>] = [[1250, 0, -420], [1400, 0, 330], [1100, 0, 60]]
@@ -292,21 +281,217 @@ final class FishingRenderer {
         }
     }
 
+    /// Where the angler stands, and the sea floor in front: all of it made again when they go somewhere else.
+    private func settle(at place: Place) {
+        guard built != place else { return }
+        built = place
+        ground.removeFromParent()
+        ground = Entity()
+        anchor.addChild(ground)
+        seaweed = []
+        lamps = []
+        sceneryState = 20261212
+        look = nil
+        switch place {
+        case .breakwater: buildBreakwater()
+        case .harbor: buildHarbor()
+        case .boat: buildBoat()
+        }
+        buildSeabed()
+    }
+
+    private static func concrete(seed: Int = 3) -> any RealityKit.Material {
+        SurfaceTexture.make(light: [0.6, 0.59, 0.56], dark: [0.46, 0.46, 0.45], cells: 16, relief: 0.7, seed: seed)?
+            .material(roughness: 0.95) ?? SimpleMaterial()
+    }
+
+    /// A deck 1 m above the water and the wall under it.
+    private func buildDeck(_ material: any RealityKit.Material, back: Float = 7) {
+        ground.addChild(ModelEntity(Scenery.panel(origin: [-0.3 - back, 1, -60], u: [back, 0, 0], v: [0, 0, 120],
+                                                  facing: [0, 1, 0], tile: 2), material: material))
+        ground.addChild(ModelEntity(Scenery.panel(origin: [-0.3, -1.5, -60], u: [0, 2.5, 0], v: [0, 0, 120],
+                                                  facing: [1, 0, 0], tile: 2), material: material))
+    }
+
+    /// A concrete deck and wall, with tetrapods piled against it at the waterline.
+    private func buildBreakwater() {
+        let concrete = Self.concrete()
+        buildDeck(concrete)
+        guard let tetrapod = try? MeshResource.generate(from: MeshResource.Contents(Scenery.tetrapod())) else { return }
+        for _ in 0..<46 {
+            let entity = ModelEntity(mesh: tetrapod, materials: [concrete])
+            let out = random()
+            let height: Float = 0.55 - out * 1.2 + random() * 0.3
+            entity.position = SIMD3<Float>(0.2 + out * 2.2, height, (random() - 0.5) * 30)
+            let axis = SIMD3<Float>(random() - 0.5, random() - 0.5, random() - 0.5)
+            entity.orientation = simd_quatf(angle: random() * 6.28, axis: simd_normalize(axis))
+            entity.scale = SIMD3(repeating: 0.85 + random() * 0.3)
+            ground.addChild(entity)
+        }
+    }
+
+    /// Still water inside the walls: the far quay with its lamps and beacons, and boats tied up along it.
+    private func buildHarbor() {
+        let concrete = Self.concrete()
+        buildDeck(concrete)
+        let quay = ModelEntity(mesh: .generateBox(size: [6, 4, 90]), materials: [concrete])
+        quay.position = [66, 0.1, -14]
+        ground.addChild(quay)
+        // A gap lets the sea in, with a beacon on either side of it: red to one hand and white to the other.
+        for (z, color) in [(Float(31.5), UIColor(red: 0.8, green: 0.12, blue: 0.1, alpha: 1)), (46, UIColor(white: 0.92, alpha: 1))] {
+            let paint = GameAssets.material(tint: color, roughness: 0.5)
+            let tower = ModelEntity(MeshGeometry.tube([SIMD3(0, 0, 0), SIMD3(0, 5.2, 0)], sides: 12, radius: { $0 == 0 ? 0.9 : 0.6 }), material: paint)
+            tower.position = [66, 2, z - 4.5]
+            let cap = ModelEntity(mesh: .generateBox(size: [1.6, 0.25, 1.6], cornerRadius: 0.1), materials: [paint])
+            cap.position.y = 5.2
+            let lamp = self.lamp(0.4)
+            lamp.position.y = 5.8
+            tower.addChild(cap)
+            tower.addChild(lamp)
+            ground.addChild(tower)
+        }
+        let steel = GameAssets.material(tint: UIColor(white: 0.35, alpha: 1), roughness: 0.5)
+        for i in 0..<5 {
+            let post = ModelEntity(MeshGeometry.tube([SIMD3(0, 0, 0), SIMD3(0, 6, 0), SIMD3(-1.4, 6.4, 0)], sides: 6, radius: { _ in 0.09 }),
+                                   material: steel)
+            post.position = [64.4, 2, -46 + 16 * Float(i)]
+            let lamp = self.lamp(0.28)
+            lamp.position = [-1.5, 6.3, 0]
+            post.addChild(lamp)
+            ground.addChild(post)
+        }
+        let hulls: [(UIColor, Float, Float, Float)] = [(UIColor(white: 0.9, alpha: 1), 58, -9, 9),
+                                                       (UIColor(red: 0.16, green: 0.36, blue: 0.52, alpha: 1), 57, 5, 11),
+                                                       (UIColor(white: 0.86, alpha: 1), 59, 18, 8),
+                                                       (UIColor(red: 0.2, green: 0.42, blue: 0.34, alpha: 1), 58, -23, 10)]
+        for (color, x, z, length) in hulls {
+            let boat = boat(color, length: length)
+            boat.position = [x, 0, z]
+            ground.addChild(boat)
+        }
+    }
+
+    /// Over the side of a boat at sea: the rail, the lamps strung above it that bring the squid up at night,
+    /// and other boats out on the same water.
+    private func buildBoat() {
+        let paint = GameAssets.material(tint: UIColor(white: 0.88, alpha: 1), roughness: 0.35)
+        let steel = GameAssets.material(tint: UIColor(white: 0.7, alpha: 1), roughness: 0.25, metallic: 0.9)
+        buildDeck(paint, back: 3)
+        let side = ModelEntity(mesh: .generateBox(size: [0.12, 0.8, 24]), materials: [paint])
+        side.position = [-0.35, 1.4, 0]
+        ground.addChild(side)
+        ground.addChild(ModelEntity(MeshGeometry.tube([SIMD3(-0.35, 1.9, -12), SIMD3(-0.35, 1.9, 12)], sides: 8, radius: { _ in 0.03 }), material: steel))
+        let wire: [SIMD3<Double>] = (0...24).map { i in
+            let z = Double(i) / 2 - 6
+            return SIMD3(3.2, 3.95 + 0.012 * z * z, z)
+        }
+        ground.addChild(ModelEntity(MeshGeometry.tube(wire, sides: 5, radius: { _ in 0.012 }), material: steel))
+        for i in -4...4 {
+            let z = Float(i) * 0.75 + 0.3, lamp = self.lamp(0.085)
+            lamp.position = [3.2, 3.95 + 0.012 * z * z - 0.16, z]
+            lamp.scale = [1, 1.35, 1]
+            lamp.children.first?.scale.y = 1 / 1.35        // its glow stays round
+            let socket = ModelEntity(mesh: .generateCylinder(height: 0.08, radius: 0.035), materials: [steel])
+            socket.position.y = 0.1
+            lamp.addChild(socket)
+            ground.addChild(lamp)
+        }
+        for (x, z, length) in [(Float(210), Float(-44), Float(16)), (330, 52, 18), (480, -10, 20)] {
+            let other = boat(UIColor(white: 0.9, alpha: 1), length: length)
+            other.position = [x, 0, z]
+            for i in 0..<7 {
+                let lamp = self.lamp(0.35)
+                lamp.position = [-1.2, 4.6, (Float(i) / 6 - 0.5) * length * 0.7]
+                other.addChild(lamp)
+            }
+            ground.addChild(other)
+        }
+    }
+
+    private func boat(_ color: UIColor, length: Float) -> Entity {
+        let boat = Entity(), white = GameAssets.material(tint: UIColor(white: 0.93, alpha: 1), roughness: 0.4)
+        let glass = GameAssets.material(tint: UIColor(red: 0.05, green: 0.08, blue: 0.1, alpha: 1), roughness: 0.08)
+        boat.addChild(ModelEntity(Scenery.hull(length: length, beam: length * 0.26, height: length * 0.1),
+                                  material: GameAssets.material(tint: color, roughness: 0.4)))
+        func box(_ size: SIMD3<Float>, _ at: SIMD3<Float>, _ material: any RealityKit.Material) {
+            let part = ModelEntity(mesh: .generateBox(size: size * length, cornerRadius: 0.004 * length), materials: [material])
+            part.position = at * length
+            boat.addChild(part)
+        }
+        box([0.2, 0.012, 0.7], [0, 0.085, -0.08], white)        // deck
+        box([0.15, 0.15, 0.2], [0, 0.165, -0.1], white)         // wheelhouse
+        box([0.154, 0.05, 0.16], [0, 0.2, -0.1], glass)
+        box([0.18, 0.012, 0.25], [0, 0.246, -0.1], white)
+        box([0.008, 0.25, 0.008], [0, 0.36, -0.12], white)      // mast
+        return boat
+    }
+
+    private func lamp(_ radius: Float) -> ModelEntity {
+        let lamp = ModelEntity(mesh: .generateSphere(radius: radius), materials: [UnlitMaterial()])
+        lamps.append(lamp)
+        let halo = ModelEntity(mesh: .generatePlane(width: radius * 7, height: radius * 7), materials: [Self.halo])
+        halo.orientation = simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])     // toward the angler
+        lamp.addChild(halo)
+        return lamp
+    }
+
+    // MARK: Where the bait is
+
+    private func buildFoam() {
+        for i in 0..<3 {
+            let line = ModelEntity(Scenery.foamLine(seed: i + 1, width: [0.9, 0.5, 0.35][i]), material: UnlitMaterial())
+            line.position.x = [0, 0.9, -0.8][i]
+            foamLines.append(line)
+            foam.addChild(line)
+        }
+        anchor.addChild(foam)
+        anchor.addChild(lampLight)
+        let silver = GameAssets.material(tint: UIColor(white: 0.85, alpha: 1), roughness: 0.15, metallic: 0.7)
+        for i in 0..<9 {
+            let fish = ModelEntity(mesh: .generateSphere(radius: 0.07), materials: [silver])
+            fish.scale = [1.3, 0.4, 0.25]
+            bait.append((fish, Float(i) * 0.618))
+            anchor.addChild(fish)
+        }
+    }
+
+    /// The line of foam lies over the school and drifts along with it, and small fish leap where they are being chased.
+    private func updateFoam(under: Bool, dt: TimeInterval) {
+        let shown = !under && sim.sea.school != nil
+        foam.isEnabled = shown
+        let x = Float(sim.sea.school ?? 0)
+        foam.position.x = abs(foam.position.x - x) > 12 ? x : foam.position.x + (x - foam.position.x) * Float(min(1, 0.3 * dt))
+        foam.position.z = 3 * sin(Float(time) * 0.05)
+        foam.position.y = 0.035 + 0.5 * swell(foam.position.x, 0)
+        for (fish, seed) in bait {
+            let beat = Float(time) / 3.2 + seed, turn = beat.rounded(.down), t = (beat - turn) / 0.2     // in the air a fifth of the time
+            fish.isEnabled = shown && t < 1
+            guard fish.isEnabled else { continue }
+            let chance = (turn * 0.754877 + seed * 5.3).truncatingRemainder(dividingBy: 1)
+            let z = (chance - 0.5) * foam.position.x * 0.5, way: Float = chance < 0.5 ? 1 : -1
+            fish.position = [foam.position.x + 2 * (seed.truncatingRemainder(dividingBy: 1) - 0.5), 1.5 * t * (1 - t) - 0.05, z + way * 0.7 * t]
+            fish.orientation = simd_quatf(angle: way * .pi / 2, axis: [0, 1, 0]) * simd_quatf(angle: 0.9 * (1 - 2 * t), axis: [0, 0, 1])
+        }
+    }
+
+    /// How high the sea stands at a point now. Inside the harbor it hardly stirs; out at sea it rolls.
+    private func swell(_ x: Float, _ z: Float) -> Float {
+        let t = Float(time), size: Float = built == .harbor ? 0.3 : built == .boat ? 1.7 : 1
+        return size * exp(-max(0, x) / 70)          // far off the swell is too small to see, and would only shimmer
+            * (0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t) + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t))
+    }
+
     /// Rows run out to sea and columns along the shore, both widening with distance.
     private static let seaRows: [Float] = (0..<56).map { -0.4 + 0.35 * Float($0) + 0.0035 * Float($0 * $0 * $0) }
     private static let seaColumns: [Float] = (-22...22).map { Float($0) * (0.5 + 0.06 * abs(Float($0))) }
 
     private func waves() -> MeshGeometry {
-        let t = Float(time)
         var positions: [SIMD3<Float>] = []
         positions.reserveCapacity(Self.seaRows.count * Self.seaColumns.count)
         for x in Self.seaRows {
-            let calm = exp(-max(0, x) / 70)     // far off the swell is too small to see, and would only shimmer
             for column in Self.seaColumns {
                 let z = column * (1 + max(0, x) / 30)
-                let height = 0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t)
-                    + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t)
-                positions.append(SIMD3(x, height * calm, z))
+                positions.append(SIMD3(x, swell(x, z), z))
             }
         }
         return .grid(rows: Self.seaRows.count, cols: Self.seaColumns.count, positions,
@@ -339,7 +524,7 @@ final class FishingRenderer {
     private func rigRod(_ points: [SIMD3<Float>]) {
         handReel.fit(sim.reel)
         handReel.hold(at: hand, forward: rodDirection)
-        handReel.turn(handle)
+        handReel.turn(handle, bail: bailSwing)
         let under = handReel.under
         var line = [handReel.root.convert(position: [0.03, 0.01, 0.1], to: nil)]
         for guide in guides {
@@ -631,6 +816,50 @@ final class FishingRenderer {
         return material
     }
 
+    /// Flecks of foam on clear water, thickest along the middle.
+    private static let flecks: TextureResource? = {
+        let format = UIGraphicsImageRendererFormat(for: .init(displayScale: 1))
+        format.opaque = false
+        let size = CGSize(width: 128, height: 256)
+        var chance = SystemRandomNumberGenerator()
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            for _ in 0..<1500 {
+                let across = (CGFloat.random(in: -1...1, using: &chance) + CGFloat.random(in: -1...1, using: &chance)) / 2
+                let width = CGFloat.random(in: 1.5...8, using: &chance), height = CGFloat.random(in: 1...6, using: &chance)
+                UIColor(white: 1, alpha: .random(in: 0.25...0.95, using: &chance)).setFill()
+                context.cgContext.fillEllipse(in: CGRect(x: 64 + across * 54 - width / 2, y: .random(in: 0...256, using: &chance) - height / 2,
+                                                         width: width, height: height))
+            }
+        }
+        return image.cgImage.flatMap { try? TextureResource(image: $0, options: .init(semantic: .color)) }
+    }()
+
+    /// The glow in the air around a lamp.
+    private static let halo: UnlitMaterial = {
+        let format = UIGraphicsImageRendererFormat(for: .init(displayScale: 1))
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 128, height: 128), format: format).image { context in
+            let colors = [0.6, 0.18, 0.04, 0].map { UIColor(red: 1, green: 0.95, blue: 0.8, alpha: $0).cgColor }
+            guard let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.25, 0.6, 1]) else { return }
+            let middle = CGPoint(x: 64, y: 64)
+            context.cgContext.drawRadialGradient(glow, startCenter: middle, startRadius: 0, endCenter: middle, endRadius: 64, options: [])
+        }
+        var material = UnlitMaterial(applyPostProcessToneMap: false)
+        if let texture = image.cgImage.flatMap({ try? TextureResource(image: $0, options: .init(semantic: .color)) }) {
+            material.color = .init(tint: .white, texture: .init(texture))
+        }
+        material.blending = .transparent(opacity: 1.0)
+        return material
+    }()
+
+    private static func foam(_ color: UIColor, _ strength: Float) -> UnlitMaterial {
+        var material = UnlitMaterial(applyPostProcessToneMap: false)
+        if let flecks { material.color = .init(tint: color, texture: .init(flecks)) }
+        material.blending = .transparent(opacity: .init(floatLiteral: strength))
+        material.faceCulling = .none
+        return material
+    }
+
     /// A vertical fade between two colors, as a texture: `top` at the top.
     private static func fade(top: UIColor, bottom: UIColor) -> TextureResource? {
         let size = CGSize(width: 4, height: 128)
@@ -647,7 +876,7 @@ final class FishingRenderer {
     // MARK: Under the water
 
     /// Height of the sand at a point. The simulation's seabed, plus ripples that are only for looks.
-    private func ground(_ x: Float, _ z: Float) -> Float {
+    private func bed(_ x: Float, _ z: Float) -> Float {
         let ripples = 0.05 * sin(x * 1.3 + z * 0.7) + 0.03 * sin(x * 3.1 - z * 2.3) + 0.04 * sin(z * 1.7 + 1)
         return -Float(sim.seabedDepth(at: Double(x))) + ripples
     }
@@ -666,14 +895,14 @@ final class FishingRenderer {
         var uvs: [SIMD2<Float>] = []
         for x in xs {
             for z in zs {
-                positions.append(SIMD3(x, ground(x, z), z))
+                positions.append(SIMD3(x, bed(x, z), z))
                 uvs.append(SIMD2(x, z) / 1.6)
             }
         }
         let sand = MeshGeometry.grid(rows: xs.count, cols: zs.count, positions, uvs, closedAround: false, flip: true)
         let sandLook = SurfaceTexture.make(light: [0.78, 0.71, 0.56], dark: [0.52, 0.46, 0.35], cells: 32, ripples: 9,
                                            relief: 2.2, seed: 1)
-        anchor.addChild(ModelEntity(sand, material: sandLook?.material(roughness: 1) ?? SimpleMaterial()))
+        ground.addChild(ModelEntity(sand, material: sandLook?.material(roughness: 1) ?? SimpleMaterial()))
 
         // Scattered rocks give the eye something to judge the lure's movement against.
         let rockLook = SurfaceTexture.make(light: [0.5, 0.48, 0.44], dark: [0.16, 0.16, 0.17], cells: 8, relief: 3, seed: 2)
@@ -686,9 +915,9 @@ final class FishingRenderer {
             let size = 0.12 + pow(random(), 2) * 0.7
             let entity = ModelEntity(mesh: rockMeshes[i % rockMeshes.count], materials: [rockMaterial])
             entity.scale = SIMD3(size * (1 + random() * 0.6), size * (0.6 + random() * 0.4), size * (1 + random() * 0.4))
-            entity.position = SIMD3(x, ground(x, z) + entity.scale.y * 0.15, z)
+            entity.position = SIMD3(x, bed(x, z) + entity.scale.y * 0.15, z)
             entity.orientation = simd_quatf(angle: random() * 6.28, axis: [0, 1, 0])
-            anchor.addChild(entity)
+            ground.addChild(entity)
         }
 
         // Seaweed tufts that sway with the swell.
@@ -699,10 +928,10 @@ final class FishingRenderer {
             let x = 3 + random() * 44
             let z = random() < 0.8 ? -0.8 - random() * 6 : 0.8 + random() * 1.0
             let entity = ModelEntity(mesh: weedMeshes[i % weedMeshes.count], materials: [weedMaterial])
-            entity.position = SIMD3(x, ground(x, z) - 0.02, z)
+            entity.position = SIMD3(x, bed(x, z) - 0.02, z)
             entity.scale = SIMD3(repeating: 0.7 + random() * 0.8)
             seaweed.append((entity, random() * 6.28))
-            anchor.addChild(entity)
+            ground.addChild(entity)
         }
     }
 
@@ -785,6 +1014,8 @@ final class FishingRenderer {
         case .inWater, .bite, .fight: inWater = true
         default: inWater = false
         }
+        settle(at: sim.sea.place)
+        bailSwing += ((sim.bailOpen ? 1 : 0) - bailSwing) * ease(14)
         updateRod(dt: dt)
         let landedLure = updateLanding(dt: dt)
         updateSplash(dt: dt)
@@ -808,7 +1039,7 @@ final class FishingRenderer {
             }
         default:
             egiPosition = SIMD3(Float(sim.egiX), -Float(sim.egiDepth), 0)
-            egiPosition.y = max(egiPosition.y, ground(egiPosition.x, 0) + 0.03)
+            egiPosition.y = max(egiPosition.y, bed(egiPosition.x, 0) + 0.03)
         }
         if sim.phase != .flying { launch = nil }
         if let landedLure { egiPosition = landedLure }
@@ -835,7 +1066,7 @@ final class FishingRenderer {
         let lean: Float = squidClose ? 0.35 : 0.2
         cameraLean += (lean - cameraLean) * ease(1.5)
         var underEye = focus + SIMD3(cameraLean, 0.25, cameraDistance)
-        underEye.y = min(-0.3, max(underEye.y, ground(underEye.x, underEye.z) + 0.25))
+        underEye.y = min(-0.3, max(underEye.y, bed(underEye.x, underEye.z) + 0.25))
         // The controls cover the lower part of the screen, so the lure sits above the middle.
         let underGaze = focus + SIMD3(cameraLean, -0.15 * heightPerDistance * cameraDistance, 0)
 
@@ -869,6 +1100,11 @@ final class FishingRenderer {
         // But a squid on the line is looked at, wherever the head was.
         camera.look(at: simd_mix(gaze + SIMD3(0, trophy == nil ? 6 * tilt : 0, 0), underGaze, blend), from: eye, relativeTo: nil)
         camera.camera.fieldOfViewInDegrees = fieldOfView
+        if sim.sea.place == .boat, eye.y > 0 {
+            // A boat is never still.
+            let roll = 0.013 * sin(Float(time) * 0.8) + 0.006 * sin(Float(time) * 1.37)
+            camera.orientation *= simd_quatf(angle: roll, axis: [0, 0, 1])
+        }
 
         let under = eye.y < 0
         skyDome.isEnabled = !under
@@ -904,6 +1140,7 @@ final class FishingRenderer {
             farSea.model?.materials = [farSeaMaterial]
         }
 
+        updateFoam(under: under, dt: dt)
         updateLook(depth: Double(max(0, -eye.y)))
         for plane in hazePlanes {
             plane.position.x = eye.x
@@ -930,9 +1167,9 @@ final class FishingRenderer {
 
     /// Water color, haze, and light for the conditions and the camera's depth.
     private func updateLook(depth: Double) {
-        let next = Look(light: sim.light, water: sim.water, egi: sim.egi, depthStep: Int(depth * 4))
+        let next = Look(place: sim.sea.place, light: sim.light, water: sim.water, egi: sim.egi, depthStep: Int(depth * 4))
         guard next != look else { return }
-        let lightChanged = look?.light != next.light || look?.water != next.water || look?.egi != next.egi
+        let lightChanged = look?.place != next.place || look?.light != next.light || look?.water != next.water || look?.egi != next.egi
         look = next
 
         let stained = sim.water == .stained
@@ -954,7 +1191,7 @@ final class FishingRenderer {
         func color(_ rgb: SIMD3<Double>) -> UIColor {
             UIColor(red: rgb.x * dim, green: rgb.y * dim, blue: rgb.z * dim, alpha: 1)
         }
-        let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / EgingSimulation.maxDepth))))
+        let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / sim.sea.place.maxDepth))))
         view?.environment.background = .color(water)
 
         // Each sheet hides a little more than the one before it, and the last hides everything, edges and all.
@@ -987,6 +1224,23 @@ final class FishingRenderer {
             if let texture = Self.fade(top: plain(ridge), bottom: plain(foot)) { land.color = .init(tint: .white, texture: .init(texture)) }
             for island in islands { island.model?.materials = [land] }
             stars.isEnabled = sim.light == .night
+            let lit = sim.light != .day
+            for lamp in lamps {
+                for child in lamp.children where child.components[ModelComponent.self]?.materials.first is UnlitMaterial { child.isEnabled = lit }
+                lamp.model?.materials = [lit ? UnlitMaterial(color: UIColor(red: 1, green: 0.99, blue: 0.94, alpha: 1), applyPostProcessToneMap: false)
+                                             : GameAssets.material(tint: UIColor(white: 0.8, alpha: 1), roughness: 0.1) as any RealityKit.Material]
+            }
+            lampLight.isEnabled = lit && sim.sea.place != .breakwater
+            lampLight.position = sim.sea.place == .boat ? [1.2, 3.6, -0.6] : [-1.5, 5.5, 3]
+            lampLight.light.color = UIColor(red: 1, green: 0.96, blue: 0.84, alpha: 1)
+            lampLight.light.intensity = sim.light == .night ? 60_000 : 30_000
+            lampLight.light.attenuationRadius = 22
+            let foamLook: (UIColor, Float) = switch sim.light {
+            case .day: (.white, 0.75)
+            case .dusk: (UIColor(red: 1, green: 0.9, blue: 0.84, alpha: 1), 0.95)
+            case .night: (UIColor(red: 0.6, green: 0.7, blue: 0.85, alpha: 1), 0.55)
+            }
+            for line in foamLines { line.model?.materials = [Self.foam(foamLook.0, foamLook.1)] }
             // The sea has little color of its own: deep water below, and over it whatever the sky is doing.
             seaMaterial = GameAssets.material(tint: color(top * 0.4), roughness: 0.07)
             if let url = GameAssets.url("ripples.png"),
@@ -1138,7 +1392,7 @@ final class FishingRenderer {
                 manner = .idle
                 forward = heading
             }
-            center.y = max(center.y, ground(center.x, center.z) + 0.12)
+            center.y = max(center.y, bed(center.x, center.z) + 0.12)
             position = center - forward * Float(state.actor.mesh.centerZ) * scale
         }
 

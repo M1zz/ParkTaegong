@@ -25,7 +25,10 @@ struct GearSheet: View {
                     .listRowBackground(LinearGradient(colors: [Color.teal.opacity(0.32), Color.teal.opacity(0.08)],
                                                       startPoint: .top, endPoint: .bottom))
                 } footer: {
-                    Text("누르면 돌려 보고 튜닝할 수 있습니다")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("누르면 돌려 보고 튜닝할 수 있습니다")
+                        Text(sim.sea.summary).foregroundStyle(.teal)
+                    }
                 }
                 Section("에기") {
                     ForEach(GearCatalog.egis) { egi in

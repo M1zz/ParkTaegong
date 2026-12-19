@@ -345,7 +345,7 @@ enum GearModel {
 
     /// A reel with what turns on it: the handle about x, the rotor with its bail about z, and the spool that rides along z.
     struct ReelParts {
-        let root = Entity(), handle = Entity(), rotor = Entity(), spool = Entity()
+        let root = Entity(), handle = Entity(), rotor = Entity(), bail = Entity(), spool = Entity()
     }
 
     /// A spinning reel: foot, body, rotor and bail, spool with line on it, handle.
@@ -374,9 +374,11 @@ enum GearModel {
         parts.spool.addChild(bar([0, 0, 0.09], [0, 0, 0.097], 0.014, 0.011, metal))
         let bail = (0...20).map { k -> SIMD3<Double> in
             let angle = Double(k) / 20 * .pi
-            return SIMD3(0.036 * cos(angle), 0.01 * sin(angle), 0.05 + 0.06 * sin(angle))
+            return SIMD3(0.036 * cos(angle), 0.01 * sin(angle), 0.06 * sin(angle))
         }
-        parts.rotor.addChild(wire(bail, 0.0016, metal))
+        parts.bail.addChild(wire(bail, 0.0016, metal))      // on its hinge, so it can be flipped open
+        parts.bail.position.z = 0.05
+        parts.rotor.addChild(parts.bail)
         parts.handle.addChild(bar([0.012, 0, 0], [0.042, 0, 0], 0.0045, metal))
         parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.058, 0], 0.0052, 0.003, metal))
         parts.handle.addChild(bar([0.044, -0.058, 0], [0.068, -0.058, 0], 0.0075, 0.0098, dark))

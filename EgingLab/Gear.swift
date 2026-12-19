@@ -21,9 +21,9 @@ enum Light: String, CaseIterable, Identifiable {
 
 extension Light {
     /// The hour this light stands for, the picture of it, and what comes after.
+    var hour: Double { self == .day ? 14 : (self == .dusk ? 18.5 : 23) }
     var clock: String { self == .day ? "14:00" : (self == .dusk ? "18:30" : "23:00") }
     var symbol: String { self == .day ? "sun.max.fill" : (self == .dusk ? "sunset.fill" : "moon.stars.fill") }
-    var next: Light { self == .day ? .dusk : (self == .dusk ? .night : .day) }
 }
 
 enum Water: String, CaseIterable, Identifiable {

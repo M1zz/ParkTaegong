@@ -81,8 +81,8 @@ struct SquidMesh {
     var centerZ: Double { (shape.head.len * 0.8 + shape.arms.len * build.armLength - shape.mantle.len) / 2 }
 
     func parts(_ pose: SquidPose) -> [SquidMeshPart] {
-        [mantle(pose), head(), fin(side: 1, pose), fin(side: -1, pose), eye(side: 1), eye(side: -1)]
-            + arms(pose)
+        let fins = shape.fin.w.contains { $0 > 0 } ? [fin(side: 1, pose), fin(side: -1, pose)] : []     // an octopus has none
+        return [mantle(pose), head(), eye(side: 1), eye(side: -1)] + fins + arms(pose)
     }
 
     // MARK: Outline lookups
@@ -334,6 +334,9 @@ extension Species {
         switch self {
         case .bigfin: .init()
         case .cuttlefish: .init(armRatio: [0.9, 0.88, 0.94, 1], armRadius: 0.2, armLength: 1.12, finWaves: 2.6, height: 0.8)
+        case .octopus: .init(armRatio: [0.95, 1, 1, 0.92], armRadius: 0.3)
+        case .swordtip: .init(armRadius: 0.15)
+        case .flying: .init(armRadius: 0.18)
         }
     }
 }

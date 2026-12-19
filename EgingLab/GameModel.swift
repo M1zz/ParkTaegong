@@ -75,7 +75,10 @@ final class GameModel {
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
     @ObservationIgnored let handle = ReelHandle()          // for the scene to draw
-    @ObservationIgnored private var bailOpen = false
+    /// Whether the player has ever let line run off the reel by hand. Until then the screen says how.
+    private(set) var hasLoosed = UserDefaults.standard.bool(forKey: "hasLoosed")
+    /// Advice is for those still finding their way: after a handful of catches the sea speaks for itself.
+    var isBeginner: Bool { log.entries.count < 5 }
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()
 
@@ -240,14 +243,14 @@ final class GameModel {
         // The handle goes only as far as what is on the line lets it, and its teeth tick as it does.
         turnHandle(by: sim.handleSpeed * dt)
         sound.setReel(turns: lineOut ? sim.handleSpeed : 0, load: sim.phase == .fight ? min(1, sim.tension / 2) : 0)
-        // The bail snaps shut on the first turn of the handle after a cast.
-        if sim.phase == .flying { bailOpen = true }
-        if bailOpen, sim.reeling {
-            bailOpen = false
-            sound.click(pitch: 900, gain: 0.3, seconds: 0.05)
-            sound.click(pitch: 2300, gain: 0.2, seconds: 0.03)
-            haptics.play([HapticsEngine.Tap(time: 0, intensity: 0.5 * tuning.reel * tuning.master, sharpness: 0.8)])
-        }
+    }
+
+    /// A tap on the sea flips the bail open, and line runs off the spool.
+    func loosen() {
+        sim.openBail()
+        guard sim.bailOpen, sim.phase == .inWater, !hasLoosed else { return }
+        hasLoosed = true
+        UserDefaults.standard.set(true, forKey: "hasLoosed")
     }
 
     /// The thumb moved far enough to wind `turns` (a fraction of one turn). How far the handle follows is up to the squid.
@@ -334,7 +337,7 @@ final class GameModel {
             hasLooked = false
             if !sim.isWeary(of: sim.egi) {
                 if toldWeary == sim.egi.id { toldWeary = nil }
-            } else if toldWeary != sim.egi.id {
+            } else if toldWeary != sim.egi.id, isBeginner {
                 toldWeary = sim.egi.id
                 say("오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요")
             }
@@ -358,7 +361,7 @@ final class GameModel {
             // The squid breaks the surface: a deep crash of water with spray on top.
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled
-                log.add(record, light: sim.light, blind: !hasLooked)
+                log.add(record, sea: sim.sea, blind: !hasLooked)
                 isNewInCollection = SquidCollection(log.entries).filled > before
             }
             sinceLanding = 0
@@ -368,7 +371,10 @@ final class GameModel {
         case .lost:
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
         case .missed, .whiff:
-            say(sim.message)
+            if isBeginner { say(sim.message) }
+        case .bail(let open):
+            sound.click(pitch: open ? 1100 : 900, gain: 0.3, seconds: 0.05)
+            if !open { sound.click(pitch: 2300, gain: 0.2, seconds: 0.03) }
         case .bite:
             tally.bite(sim.egi)
         case .bottomTouch, .punch, .snagFreed, .jet:
@@ -446,6 +452,8 @@ enum HapticRecipe {
                      Tap(time: 0.06, intensity: 0.75 * heft, sharpness: 0.08)], tuning.fight)
         case .dragTick:
             return ([Tap(time: 0, intensity: 0.4, sharpness: 0.55 + 0.45 * dragSmoothness)], tuning.drag)
+        case .bail(let open):
+            return ([Tap(time: 0, intensity: open ? 0.35 : 0.5, sharpness: 0.8)], tuning.reel)
         case .snagFreed:
             return ([Tap(time: 0, intensity: 0.9, sharpness: 0.8)], tuning.line)
         case .landed:
@@ -490,6 +498,14 @@ extension GameModel {
                 holdAt = clock + at
                 sim.beginCharge()
                 if at > 0.5 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [sim] in sim.releaseCast(snap: 0.8) } }
+            }
+        case "bail":
+            // The line running off after a cast, or with `-shut YES` held by the bail.
+            let shut = UserDefaults.standard.bool(forKey: "shut")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [self] in
+                cast(power: 0.6)
+                holdAt = clock + 4
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [sim] in if shut { sim.jerk() } }
             }
         case "landed":
             // Close enough to come straight up, once the scene has had a moment to be built.

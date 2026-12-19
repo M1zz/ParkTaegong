@@ -15,6 +15,7 @@ final class CatchLog {
         var hour: String        // the hour in the game's world, as its clock showed it
         /// Caught by feel alone, never looking under the water. Nothing for those logged before this was kept.
         var blind: Bool?
+        var place: Place?       // nothing for those logged when there was only one
         var memo = ""
     }
 
@@ -31,9 +32,9 @@ final class CatchLog {
         entries = saved.flatMap { try? JSONDecoder().decode([Entry].self, from: $0) } ?? []
     }
 
-    func add(_ record: CatchRecord, light: Light, blind: Bool) {
+    func add(_ record: CatchRecord, sea: Sea, blind: Bool) {
         entries.insert(Entry(species: record.species, weightKg: record.weightKg, egiName: record.egiName,
-                             fightSeconds: record.fightSeconds, hour: light.clock, blind: blind), at: 0)
+                             fightSeconds: record.fightSeconds, hour: sea.light.clock, blind: blind, place: sea.place), at: 0)
     }
 }
 
@@ -49,6 +50,7 @@ extension CatchLog.Entry {
                   fightSeconds: try values.decode(Double.self, forKey: .fightSeconds),
                   hour: try values.decode(String.self, forKey: .hour),
                   blind: try values.decodeIfPresent(Bool.self, forKey: .blind),
+                  place: try values.decodeIfPresent(Place.self, forKey: .place),
                   memo: try values.decode(String.self, forKey: .memo))
     }
 }

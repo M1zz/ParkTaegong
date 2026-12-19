@@ -15,7 +15,9 @@ struct GameView: View {
     @State private var showCollection = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
-    @AppStorage("hour") private var hour = Light.dusk.rawValue
+    @AppStorage("hour") private var light = Light.dusk
+    @AppStorage("place") private var place = Place.breakwater
+    @State private var showSea = false
     @State private var showHapticLab = false
     @State private var showResult = false
     @State private var mountResult = false
@@ -54,7 +56,7 @@ struct GameView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
             if isLineOut {
-                WindingSurface { model.crank(turns: $0) }
+                WindingSurface(onTurn: { model.crank(turns: $0) }, onTap: { model.loosen() })
                     .ignoresSafeArea()
             }
             // Few words on screen: the rod, the line, the reel, and your hand tell you what is happening.
@@ -109,6 +111,15 @@ struct GameView: View {
             GearSheet(sim: sim, tally: model.tally, hasWatch: model.watch.hasWatch)
             #endif
         }
+        .sheet(isPresented: $showSea) {
+            SeaSheet(sim: sim, place: $place, light: $light) {
+                // One sheet has to be gone before the next can come up.
+                Task {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    showGear = true
+                }
+            }
+        }
         .sheet(isPresented: $showCollection) {
             CollectionSheet(log: model.log, opened: stagedPage)
         }
@@ -116,27 +127,30 @@ struct GameView: View {
             HapticLabView(model: model)
         }
         .onAppear {
-            sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
+            sim.go(to: today)
             model.start()
             #if DEBUG
             model.stage(scene)
+            showSea = scene == "sea"
             showGear = ["gear", "detail"].contains(scene ?? "")
             showCollection = ["log", "page"].contains(scene ?? "")
             #endif
         }
-        .onChange(of: showGear || showCollection || showHapticLab) { _, covered in model.mayCast = !covered }
-        .onChange(of: hour) { _, hour in
-            sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
-        }
+        .onChange(of: showGear || showCollection || showHapticLab || showSea) { _, covered in model.mayCast = !covered }
+        .onChange(of: light) { sim.go(to: today) }
+        .onChange(of: place) { sim.go(to: today) }
         .onDisappear { model.stop() }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 model.start()
+                if today.tide != sim.sea.tide { sim.go(to: today) }     // a new day
             } else {
                 model.stop()
             }
         }
     }
+
+    private var today: Sea { Sea.on(.now, at: place, light) }
 
     /// The page of the collection a staged screenshot opens on.
     private var stagedPage: SquidCollection.Place? {
@@ -150,45 +164,51 @@ struct GameView: View {
 
     // MARK: Top bar
 
-    /// Time of day and water color are not chosen here: they will come with the fishing spot (map).
+    /// Between casts: where and when to fish, the collection and the tackle. With the lure out only the way to look
+    /// under the water is left, and with a squid in hand nothing.
     private var topBar: some View {
-        HStack(spacing: 8) {
-            // The hour: tap to move from afternoon to dusk to night. The sky, the light, and the squid follow.
-            Button {
-                hour = (Light(rawValue: hour) ?? .dusk).next.rawValue
-            } label: {
-                let light = Light(rawValue: hour) ?? .dusk
-                HStack(spacing: 6) {
-                    Image(systemName: light.symbol)
-                        .font(.system(size: 17, weight: .semibold))
-                    Text(light.clock)
-                        .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+        let idle = sim.phase == .ready
+        return HStack(spacing: 8) {
+            if idle {
+                Button { showSea = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: light.symbol)
+                            .font(.system(size: 17, weight: .semibold))
+                        Text("\(place.name.localized) \(light.clock)")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 44)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
                 }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 12)
-                .frame(height: 44)
-                .background(.ultraThinMaterial, in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
+                .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
             }
-            .disabled(sim.phase != .ready)
-            .opacity(sim.phase == .ready ? 1 : 0.4)
             // Practice: look under the water.
-            Button {
-                model.blindMode.toggle()
-            } label: {
-                chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode)
+            if idle || isLineOut {
+                Button {
+                    model.blindMode.toggle()
+                } label: {
+                    chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode)
+                }
+                .accessibilityLabel("물속 보기")
             }
             Spacer()
-            Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
-                .accessibilityLabel("도감")
-                .disabled(sim.phase != .ready)
-                .opacity(sim.phase == .ready ? 1 : 0.4)
-            // Tackle box. Hold it for the hidden haptic tuning screen.
-            chip(systemImage: "backpack", active: true)
-                .onTapGesture { if sim.phase == .ready { showGear = true } }
-                .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
-                .opacity(sim.phase == .ready ? 1 : 0.4)
+            if idle {
+                Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
+                    .accessibilityLabel("도감")
+                // Tackle box. Hold it for the hidden haptic tuning screen.
+                chip(systemImage: "backpack", active: true)
+                    .onTapGesture { showGear = true }
+                    .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
+                    .accessibilityLabel("장비")
+                    .accessibilityAddTraits(.isButton)
+            }
         }
+        .frame(height: 44)
+        .transition(.opacity)
+        .animation(.easeOut(duration: 0.25), value: sim.phase)
     }
 
     private func chip(systemImage: String, active: Bool) -> some View {
@@ -210,9 +230,13 @@ struct GameView: View {
             if !model.hasSnapped { hint("폰을 뒤로 젖혔다가 앞으로 휙") }
         case .flying, .inWater, .bite, .fight:
             VStack(spacing: 14) {
-                if !model.hasWound { hint("아무 데나 문질러 릴을 감으세요") }
+                if !model.hasWound {
+                    hint("아무 데나 문질러 릴을 감으세요")
+                } else if !model.hasLoosed, sim.phase == .inWater, !sim.bailOpen, !sim.onBottom {
+                    hint("톡 치면 줄이 풀려 곧장 가라앉아요")
+                }
                 // In the corner the rod and reel leave free.
-                LineCounter(meters: sim.egiX, byWrist: model.isWristWinding)
+                LineCounter(meters: sim.phase == .flying ? sim.egiX : sim.lineOut, byWrist: model.isWristWinding)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .allowsHitTesting(false)
@@ -250,11 +274,13 @@ struct GameView: View {
     }
 }
 
-/// The whole sea is the reel: put a thumb down anywhere and move it, in any shape, to wind.
+/// The whole sea is the reel: put a thumb down anywhere and move it, in any shape, to wind. A tap flips the bail open.
 /// The reel on the rod turns with it (`HandReel`).
 struct WindingSurface: View {
     let onTurn: (Double) -> Void
+    let onTap: () -> Void
     @State private var winder: DragWinder?      // only while a thumb is down
+    @State private var began: Date?
 
     var body: some View {
         Color.clear
@@ -262,14 +288,20 @@ struct WindingSurface: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { drag in
+                        if began == nil { began = drag.time }
                         var thumb = winder ?? DragWinder()
                         let turns = thumb.move(to: drag.location)
                         winder = thumb
                         if turns > 0 { onTurn(turns) }
                     }
-                    .onEnded { _ in winder = nil }
+                    .onEnded { drag in
+                        winder = nil
+                        if began.map({ drag.time.timeIntervalSince($0) < 0.3 }) ?? false, hypot(drag.translation.width, drag.translation.height) < 10 { onTap() }
+                        began = nil
+                    }
             )
             .accessibilityLabel("릴")
+            .accessibilityAction(named: Text("줄 풀기")) { onTap() }
     }
 }
 

@@ -37,9 +37,10 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 큰 놈은 폰을 천천히 세워 끌어오고, 숙이면서 그만큼 줄을 감아야 올라옵니다.
 손목을 휙 던져 캐스팅하고, 릴은 손가락으로 직접 감습니다.
 
-두 가지 어종
+다섯 가지 어종
 무늬오징어는 에기를 채 올렸다가 가라앉힐 때 뭅니다. 먼저 톡톡 건드려 보고, 걸리면 차고 나갑니다.
 갑오징어는 바닥에 붙어 삽니다. 릴을 천천히 감아 바닥을 끌면 묵직하게 올라탑니다.
+문어는 걸린 뒤에도 바닥에 달라붙어 버팁니다. 한치와 살오징어는 밤에 떠오릅니다.
 
 장비를 고르고 다듬기
 에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
@@ -47,7 +48,10 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 무거운 에기는 빨리 가라앉고, 예민한 초릿대는 작은 건드림도 전해 줍니다.
 에기마다 적중률이 쌓입니다. 같은 에기만 던지면 오징어가 질리니 바꿔 가며 쓰세요.
 
-시간과 바다
+장소와 바다
+방파제, 내항, 선상에서 낚시합니다. 깊이도 나오는 어종도 다릅니다.
+물색과 물때, 조류는 날마다 바뀝니다. 오늘의 바다를 보고 에기를 고르세요.
+물이 차면 오징어가 발앞까지 들어오고, 빠지면 멀리 나갑니다. 물 위 거품 줄이 있는 곳을 노리세요.
 낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
 밤에는 야광 에기가 힘을 씁니다.
 기다리는 동안에는 잔잔한 음악이, 오징어가 걸리면 신나는 음악이 흐릅니다.
@@ -109,9 +113,10 @@ Wait for the pull to ease, then wind again.
 Bring in a big one with the rod: raise the phone slowly to draw it, then wind up the line as you lower it.
 Flick your wrist to cast, then wind the reel with your finger.
 
-Two kinds to catch
+Five kinds to catch
 Bigfin reef squid bite as a jerked lure sinks. They tap first to test it, and once hooked they run.
 Cuttlefish live on the bottom. Wind slowly, crawl the lure along the sand and wait for it to go heavy.
+An octopus clings to the bottom even after it is hooked. Swordtip and flying squid rise at night.
 
 Choose and tune your tackle
 There are 8 lures, 3 rods, 2 reels and 3 lines.
@@ -119,7 +124,10 @@ Turn each one around in 3D, then tune the sinker, the rod tip, the drag or the l
 A heavier lure sinks faster. A finer tip carries the faintest touch.
 Every lure keeps its own hit rate. Squid tire of the same one, so change it now and then.
 
-The hour and the sea
+The place and the sea
+Fish from a breakwater, inside a harbor or off a boat. Each has its own depth and its own catch.
+Water color, tide and current change every day. Read today's sea, then pick your lure.
+High tide brings the squid in close and low tide sends them out. Aim for the line of foam on the water.
 Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
 After dark a glow lure earns its keep.
 Calm music plays while you wait, and the pace picks up the moment a squid is on.

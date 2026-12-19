@@ -14,7 +14,7 @@ struct SquidCollection {
     /// Places where at least one was landed by feel alone.
     func golden(_ species: Species) -> Int { catches.count { $0.key.species == species && $0.value.contains { $0.blind == true } } }
     func filled(_ species: Species) -> Int { catches.keys.count { $0.species == species } }
-    static func total(_ species: Species) -> Int { species.sizes.count * Light.allCases.count }
+    static func total(_ species: Species) -> Int { species.sizes.count * species.lights.count }
 
     init(_ entries: [CatchLog.Entry]) {
         catches = Dictionary(grouping: entries.filter { $0.light != nil }) {
@@ -86,7 +86,7 @@ struct CollectionSheet: View {
         Grid(horizontalSpacing: 8, verticalSpacing: 8) {
             GridRow {
                 Color.clear.frame(width: 52, height: 1)
-                ForEach(Light.allCases) { light in
+                ForEach(species.lights) { light in
                     HStack(spacing: 4) {
                         Image(systemName: light.symbol)
                         Text(light.label.localized)
@@ -107,7 +107,7 @@ struct CollectionSheet: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .frame(width: 52, alignment: .leading)
-                    ForEach(Light.allCases) { light in
+                    ForEach(species.lights) { light in
                         let place = SquidCollection.Place(species: species, size: size, light: light)
                         Button { opened = place } label: { card(place, collection.catches[place]) }
                             .buttonStyle(.plain)
@@ -176,7 +176,7 @@ struct CollectionSheet: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        Text("\(entry.species.name.localized) · \(entry.egiName) · \(entry.hour)")
+                        Text("\(entry.species.name.localized) · \(entry.egiName) · \(entry.place.map { $0.name.localized + " " } ?? "")\(entry.hour)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         TextField("메모", text: $entry.memo, axis: .vertical)

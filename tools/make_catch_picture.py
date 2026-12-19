@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cuts the squid out of the kit's photo from above, along the outline measured from it, for the collection.
 
-Usage: python3 tools/make_catch_picture.py [aori|kouika]
+Usage: python3 tools/make_catch_picture.py [aori|kouika|hanchi|surume|madako]
 Input:  art-source/squid-kit/squid/<id>.json and <id>_dorsal.webp   (CC0)
 Output: Assets/squid_<id>_cutout.png
 """
@@ -13,8 +13,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ID = sys.argv[1] if len(sys.argv) > 1 else "aori"
 ROOT = Path(__file__).resolve().parent.parent
-shape = json.loads((ROOT / f"art-source/squid-kit/squid/{ID}.json").read_text())
-photo = Image.open(ROOT / f"art-source/squid-kit/squid/{ID}_dorsal.webp").convert("RGB")
+SRC = ROOT / ("art-source/squid-kit/squid" if ID in ("aori", "kouika") else "art-source/kin")
+shape = json.loads((SRC / f"{ID}.json").read_text())
+photo = Image.open(SRC / f"{ID}_dorsal.webp").convert("RGB")
 D, SS = shape["dorsal"], 3
 x0, yc, k = D["x0"], D["yc"], D["k"]
 

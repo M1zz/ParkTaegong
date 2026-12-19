@@ -6,17 +6,17 @@
 
 큰 오징어는 폰을 세워 끌고 숙이며 감으세요
 손목을 휙 던지면 에기가 날아갑니다
-오징어가 툭 치는 이카펀치가 생겼습니다
-오징어가 질리기 전에 에기를 바꿔 보세요
-갑오징어도 낚아 도감을 채워 보세요
+방파제와 내항, 선상에서 낚시할 수 있습니다
+갑오징어와 문어, 한치, 살오징어가 나옵니다
+오늘의 바다를 보고 에기를 골라 보세요
 
 ### App Store (English)
 
 Raise the phone to pull, wind as you lower it
 Flick your wrist to cast the lure
-Squid now punch the lure before they commit
-Squid tire of one lure, so swap often
-Fish for cuttlefish too and fill a collection
+Fish from a breakwater, a harbor or a boat
+Catch cuttlefish, octopus and two more squid
+Read today's sea and pick the right lure
 
 ## 2026.50.1
 
