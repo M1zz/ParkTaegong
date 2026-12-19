@@ -74,7 +74,7 @@ final class GameModel {
     @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
-    private(set) var handle = 0.0                          // turns of the handle in all; the handle round the thumb shows it
+    private(set) var handle = 0.0                          // turns of the handle in all
     @ObservationIgnored private var bailOpen = false
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()

@@ -54,7 +54,7 @@ struct GameView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
             if isLineOut {
-                WindingSurface(handle: model.handle) { model.crank(turns: $0) }
+                WindingSurface { model.crank(turns: $0) }
                     .ignoresSafeArea()
             }
             // Few words on screen: the rod, the line, the reel, and your hand tell you what is happening.
@@ -249,14 +249,10 @@ struct GameView: View {
 }
 
 /// The whole sea is the reel: put a thumb down anywhere and move it, in any shape, to wind.
-/// A faint handle shows round the thumb while it is down. It turns only as far as the weight on the line lets it,
-/// so a heavy squid is seen to hold it back.
+/// Nothing is drawn for it. The gear's ticks, the line counter and the bend of the rod say how it goes.
 struct WindingSurface: View {
-    let handle: Double      // where the handle is, in turns
     let onTurn: (Double) -> Void
-    @State private var winder = DragWinder()
-    @State private var thumb: CGPoint?
-    private let radius: CGFloat = 62      // wide enough to show past a thumb
+    @State private var winder: DragWinder?      // only while a thumb is down
 
     var body: some View {
         Color.clear
@@ -264,31 +260,13 @@ struct WindingSurface: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { drag in
-                        if thumb == nil { winder = DragWinder() }
-                        thumb = drag.location
-                        let turns = winder.move(to: drag.location)
+                        var thumb = winder ?? DragWinder()
+                        let turns = thumb.move(to: drag.location)
+                        winder = thumb
                         if turns > 0 { onTurn(turns) }
                     }
-                    .onEnded { _ in thumb = nil }
+                    .onEnded { _ in winder = nil }
             )
-            .overlay {
-                if let thumb {
-                    ZStack {
-                        Circle().stroke(.white.opacity(0.35), lineWidth: 3)
-                        Circle()
-                            .fill(.white.opacity(0.85))
-                            .frame(width: 20, height: 20)
-                            .offset(y: -radius)
-                            .rotationEffect(.degrees(handle * 360))
-                    }
-                    .frame(width: radius * 2, height: radius * 2)
-                    .shadow(color: .black.opacity(0.4), radius: 3)
-                    .position(thumb)
-                    .transition(.opacity)
-                    .allowsHitTesting(false)
-                }
-            }
-            .animation(.easeOut(duration: 0.2), value: thumb == nil)
             .accessibilityLabel("릴")
     }
 }
