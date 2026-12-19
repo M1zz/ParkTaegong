@@ -840,6 +840,28 @@
           }
         }
       }
+    },
+    "개발자 응원하기": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip the Developer"
+          }
+        }
+      }
+    },
+    "응원 고맙습니다": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you for the tip"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

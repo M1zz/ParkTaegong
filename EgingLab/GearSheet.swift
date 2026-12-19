@@ -64,7 +64,9 @@ struct GearSheet: View {
                     }
                 }
                 if !catchesFirst { catches }
+                Section { TipMenu() }
             }
+            .task { await TipJar.shared.start() }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }
             .navigationTitle("장비")
