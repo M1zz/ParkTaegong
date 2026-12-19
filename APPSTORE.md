@@ -47,7 +47,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 기다리는 동안에는 잔잔한 음악이, 오징어가 걸리면 신나는 음악이 흐릅니다.
 
 조과 기록
-잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록됩니다.
+잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록되고, 크기와 시간별로 도감에 담깁니다.
 그날의 메모를 남겨 둘 수 있습니다.
 
 연습 모드
@@ -112,7 +112,7 @@ After dark a glow lure earns its keep.
 Calm music plays while you wait, and the pace picks up the moment a squid is on.
 
 Catch log
-Every squid you land is logged with its weight, the date and the lure that caught it.
+Every squid you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
 Add a note to remember the day.
 
 Practice mode
@@ -148,7 +148,7 @@ How to play:
 4. Turn the reel handle at the bottom right with a finger to wind the squid in. Stop winding while the squid runs, or the line breaks.
 
 The eye button at the top (practice mode) shows the view under the water, which makes the squid easy to find and catch.
-The clock button at the top left changes the time of day. The backpack button opens the tackle screen and the catch log.
+The clock button at the top left changes the time of day. The book button opens the collection and the catch log, and the backpack button opens the tackle screen.
 
 The game is built around haptics and device motion, so it needs a real iPhone; on a simulator there is no haptic feedback and the phone cannot be moved.
 All music and sound effects are synthesized in code by the app. There are no in-app purchases.

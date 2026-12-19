@@ -455,6 +455,40 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     }
 }
 
+// MARK: - Collection
+
+@Suite struct CollectionTests {
+    private func entry(_ kg: Double, _ light: Light) -> CatchLog.Entry {
+        CatchLog.Entry(weightKg: kg, egiName: "egi", fightSeconds: 20, hour: light.clock)
+    }
+
+    @Test func everyCatchGoesToItsSizeAndHourHeaviestFirst() {
+        let book = SquidCollection([entry(0.3, .day), entry(1.1, .dusk), entry(1.4, .dusk), entry(1.2, .night)])
+        #expect(book.filled == 3 && SquidCollection.total == 15)
+        #expect(book.catches[.init(size: .kilo, light: .dusk)]?.map(\.weightKg) == [1.4, 1.1])
+        #expect(book.catches[.init(size: .potato, light: .day)]?.count == 1)
+        #expect(SquidCollection([]).filled == 0)
+    }
+
+    @Test func classesMeetAtTheirEdges() {
+        #expect(SquidClass(weightKg: 0.349) == .potato && SquidClass(weightKg: 0.35) == .sweetPotato)
+        #expect(SquidClass(weightKg: 0.999) == .middling && SquidClass(weightKg: 1) == .kilo)
+        #expect(SquidClass(weightKg: 1.5) == .trophy)
+        #expect(SquidClass.potato.range == "~0.35kg" && SquidClass.kilo.range == "1~1.5kg")
+    }
+
+    /// No place may be impossible to fill: every size has to swim at every hour.
+    @Test func everyPlaceCanBeFilled() {
+        for light in Light.allCases {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 2))
+            sim.setConditions(light: light, water: .clear)
+            var seen: Set<SquidClass> = []
+            for _ in 0..<100 { sim.respawnSquids(); seen.formUnion(sim.squids.map { SquidClass(weightKg: $0.weight) }) }
+            #expect(seen.count == SquidClass.allCases.count)
+        }
+    }
+}
+
 // MARK: - Casting
 
 @Suite struct CastSnapTests {

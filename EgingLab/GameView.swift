@@ -12,6 +12,7 @@ struct EgingLabApp: App {
 struct GameView: View {
     @State private var model = GameModel()
     @State private var showGear = false
+    @State private var showCollection = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
     @AppStorage("hour") private var hour = Light.dusk.rawValue
@@ -98,11 +99,14 @@ struct GameView: View {
             if scene == "detail" {
                 NavigationStack { GearDetailView(sim: sim, slot: .egi) }.preferredColorScheme(.dark)
             } else {
-                GearSheet(sim: sim, log: model.log, catchesFirst: scene == "log")
+                GearSheet(sim: sim)
             }
             #else
-            GearSheet(sim: sim, log: model.log)
+            GearSheet(sim: sim)
             #endif
+        }
+        .sheet(isPresented: $showCollection) {
+            CollectionSheet(log: model.log)
         }
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
@@ -112,10 +116,11 @@ struct GameView: View {
             model.start()
             #if DEBUG
             model.stage(scene)
-            showGear = ["gear", "detail", "log"].contains(scene ?? "")
+            showGear = ["gear", "detail"].contains(scene ?? "")
+            showCollection = scene == "log"
             #endif
         }
-        .onChange(of: showGear || showHapticLab) { _, covered in model.mayCast = !covered }
+        .onChange(of: showGear || showCollection || showHapticLab) { _, covered in model.mayCast = !covered }
         .onChange(of: hour) { _, hour in
             sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
         }
@@ -160,6 +165,10 @@ struct GameView: View {
                 chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode)
             }
             Spacer()
+            Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
+                .accessibilityLabel("도감")
+                .disabled(sim.phase != .ready)
+                .opacity(sim.phase == .ready ? 1 : 0.4)
             // Tackle box. Hold it for the hidden haptic tuning screen.
             chip(systemImage: "backpack", active: true)
                 .onTapGesture { if sim.phase == .ready { showGear = true } }
@@ -204,7 +213,7 @@ struct GameView: View {
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(weightKg: record.weightKg, reason: nil, tint: .teal) { sim.nextCast() }
+            ResultCard(weightKg: record.weightKg, reason: nil, tint: .teal, isNew: model.isNewInCollection) { sim.nextCast() }
         case .lost(let reason):
             ResultCard(weightKg: nil, reason: reason, tint: .red) { sim.nextCast() }
         default:
@@ -304,6 +313,7 @@ struct ResultCard: View {
     let weightKg: Double?
     let reason: String?
     let tint: Color
+    var isNew = false       // the first of its size at this hour
     let action: () -> Void
 
     var body: some View {
@@ -322,6 +332,12 @@ struct ResultCard: View {
                         .padding(.vertical, 6)
                         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
+                }
+                if isNew, let weightKg {
+                    Label(String(format: "도감에 새로 담음 · %@".localized, SquidClass(weightKg: weightKg).name.localized),
+                          systemImage: "book.closed.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
                 }
                 if let reason {
                     Text(reason.localized)

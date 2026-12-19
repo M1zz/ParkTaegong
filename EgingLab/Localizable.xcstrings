@@ -111,6 +111,16 @@
         }
       }
     },
+    "가장 무거운 것": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heaviest"
+          }
+        }
+      }
+    },
     "감도 %.3f": {
       "localizations": {
         "en": {
@@ -127,6 +137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sensitivity = rod × line"
+          }
+        }
+      }
+    },
+    "감자": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potato"
           }
         }
       }
@@ -157,6 +177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touch · bite"
+          }
+        }
+      }
+    },
+    "고구마": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yam"
           }
         }
       }
@@ -197,6 +227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Holds tight"
+          }
+        }
+      }
+    },
+    "낮": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
           }
         }
       }
@@ -261,12 +301,42 @@
         }
       }
     },
+    "대물": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trophy"
+          }
+        }
+      }
+    },
     "던지기": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Cast"
+          }
+        }
+      }
+    },
+    "도감": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection"
+          }
+        }
+      }
+    },
+    "도감에 새로 담음 · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New in your collection · %@"
           }
         }
       }
@@ -471,6 +541,16 @@
         }
       }
     },
+    "무늬오징어": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bigfin reef squid"
+          }
+        }
+      }
+    },
     "밑걸림으로 에기를 잃었습니다": {
       "localizations": {
         "en": {
@@ -497,6 +577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bottom touch"
+          }
+        }
+      }
+    },
+    "밤": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night"
           }
         }
       }
@@ -577,6 +667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sinker tuning"
+          }
+        }
+      }
+    },
+    "아직 못 잡음": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not caught yet"
           }
         }
       }
@@ -751,6 +851,26 @@
         }
       }
     },
+    "잡은 날": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caught on"
+          }
+        }
+      }
+    },
+    "잡은 수": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caught"
+          }
+        }
+      }
+    },
     "장비": {
       "localizations": {
         "en": {
@@ -791,6 +911,16 @@
         }
       }
     },
+    "중치": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeper"
+          }
+        }
+      }
+    },
     "초릿대 튜닝": {
       "localizations": {
         "en": {
@@ -817,6 +947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear keimura"
+          }
+        }
+      }
+    },
+    "키로급": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilo"
           }
         }
       }
@@ -877,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pink / rainbow tape"
+          }
+        }
+      }
+    },
+    "해질녘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dusk"
           }
         }
       }

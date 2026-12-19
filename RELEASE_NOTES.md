@@ -8,7 +8,7 @@
 손목을 휙 던지면 에기가 날아갑니다
 오징어가 툭 치는 이카펀치가 생겼습니다
 릴이 오징어 무게만큼 무겁게 감깁니다
-줄을 감아도 시야가 내려가지 않습니다
+잡은 오징어로 도감을 채워 보세요
 
 ### App Store (English)
 
@@ -16,7 +16,7 @@ Feel the line turn rough before it breaks
 Flick your wrist to cast the lure
 Squid now punch the lure before they commit
 The reel now turns as heavy as the squid on it
-The view no longer sinks as you wind in
+Fill a collection with the squid you land
 
 ## 2026.50.1
 
