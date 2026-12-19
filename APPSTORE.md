@@ -44,6 +44,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
 장비마다 3D로 돌려 볼 수 있고, 싱커와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
 무거운 에기는 빨리 가라앉고, 예민한 초릿대는 작은 건드림도 전해 줍니다.
+에기마다 적중률이 쌓입니다. 같은 에기만 던지면 오징어가 질리니 바꿔 가며 쓰세요.
 
 시간과 바다
 낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
@@ -52,6 +53,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 조과 기록
 잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록되고, 크기와 시간별로 도감에 담깁니다.
+물속을 보지 않고 손끝으로만 잡으면 도감에 금테가 둘러집니다.
 그날의 메모를 남겨 둘 수 있습니다.
 
 연습 모드
@@ -113,6 +115,7 @@ Choose and tune your tackle
 There are 8 lures, 3 rods, 2 reels and 3 lines.
 Turn each one around in 3D, then tune the sinker, the rod tip, the drag or the leader.
 A heavier lure sinks faster. A finer tip carries the faintest touch.
+Every lure keeps its own hit rate. Squid tire of the same one, so change it now and then.
 
 The hour and the sea
 Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
@@ -121,6 +124,7 @@ Calm music plays while you wait, and the pace picks up the moment a squid is on.
 
 Catch log
 Every squid you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
+Land one by feel alone, without looking under the water, and its place is framed in gold.
 Add a note to remember the day.
 
 Practice mode

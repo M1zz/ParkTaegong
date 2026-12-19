@@ -574,6 +574,44 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         }
     }
 
+    /// Squid tire of one egi and come back to it once others have been thrown.
+    @Test func sameEgiOverAndOverDrawsFewerBitesAndChangingItBringsThemBack() {
+        func bites(changing: Bool) -> (count: Int, weary: Bool) {
+            var total = 0, weary = false
+            for seed in 1...6 {
+                let angler = Angler(seed: UInt64(seed), egi: orange, light: .dusk)
+                let pair = [orange, egi("tg35d-purple"), egi("df30n-brown")]
+                var turn = 0
+                while angler.time < 900 {
+                    guard angler.secondsToFirstBite(limit: 900) != nil else { break }
+                    total += 1
+                    angler.sim.nextCast()
+                    turn += 1
+                    if changing { angler.sim.egi = pair[turn % 3] }
+                }
+                weary = weary || angler.sim.isWeary(of: orange)
+            }
+            return (total, weary)
+        }
+        let same = bites(changing: false), changed = bites(changing: true)
+        print("bites in 90 minutes, same egi \(same), changing \(changed)")
+        #expect(same.weary && !changed.weary)
+        #expect(Double(changed.count) > 1.3 * Double(same.count))
+        #expect(same.count > 45)        // tired of it, not gone: still a bite every two minutes
+    }
+
+    @Test func hitRateIsCastsThatDrewABite() {
+        let tally = EgiTally(counts: [:])
+        tally.saves = false
+        #expect(tally.counts[orange.id]?.rate == nil)
+        for bites in [0, 1, 3, 0] {
+            tally.cast(orange)
+            for _ in 0..<bites { tally.bite(orange) }
+        }
+        #expect(tally.counts[orange.id] == .init(casts: 4, bitten: 2))
+        #expect(tally.counts[orange.id]?.rate == 0.5 && tally.counts[glow.id] == nil)
+    }
+
     /// Pound for pound a cuttlefish is the heavier pull and the weaker kick.
     @Test func cuttlefishIsADeadWeightAndSquidAKick() {
         func fight(_ species: Species) -> (rest: Double, peak: Double, landed: Bool) {
@@ -619,11 +657,22 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(bigfin.sizes[0].range == "~0.35kg" && bigfin.sizes[3].range == "1~1.5kg" && bigfin.sizes[4].range == "1.5kg~")
     }
 
+    @Test func onlyCatchesMadeByFeelTurnAPlaceGold() {
+        var looked = entry(1.2, .dusk), felt = entry(0.3, .day)
+        looked.blind = false
+        felt.blind = true
+        let book = SquidCollection([looked, felt, entry(0.9, .night)])
+        #expect(book.filled(.bigfin) == 3 && book.golden(.bigfin) == 1 && book.golden(.cuttlefish) == 0)
+        looked.blind = true
+        #expect(SquidCollection([looked, felt]).golden(.bigfin) == 2)
+    }
+
     /// Logs kept by earlier versions must open whole.
     @Test func catchesLoggedBeforeThereWereTwoKindsAreBigfin() throws {
         let old = #"[{"id":"3F2504E0-4F89-41D3-9A0C-0305E82C3301","date":0,"weightKg":1.2,"egiName":"egi","fightSeconds":20,"hour":"18:30","memo":"첫 수"}]"#
         let entries = try JSONDecoder().decode([CatchLog.Entry].self, from: Data(old.utf8))
         #expect(entries.first?.species == .bigfin && entries.first?.memo == "첫 수")
+        #expect(entries.first?.blind == nil)        // unknown, and not claimed either way
         let cuttlefish = [entry(0.3, .day, .cuttlefish)]
         #expect(try JSONDecoder().decode([CatchLog.Entry].self, from: JSONEncoder().encode(cuttlefish)) == cuttlefish)
     }

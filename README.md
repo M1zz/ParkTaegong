@@ -44,6 +44,9 @@ practice mode, where it follows the lure under water.
 - Difficulty: a squid up to about 0.5 kg can be wound straight in; from 0.8 kg winding through its runs
   parts the line within seconds, and the hand turns rough first. Near the shore every one bolts once more.
   One squid at a time comes to the egi.
+- Squid tire of an egi with every bite on it (`weariness`) and forget while others are thrown. `EgiTally` keeps each
+  egi's hit rate: casts that drew a bite, shown in the tackle sheet and on the result card.
+- A squid landed without the practice view ever on since the splash counts as caught by feel (`blind`), gold in the collection.
 - Controls are rotary, like the tackle: circle a finger on the reel handle (`ReelCrank`) to wind at that
   speed, with a gear tick every sixth of a turn; it does not turn backward. Circle anywhere on the lower
   screen; under a squid the handle lags the thumb and all but stops while it runs. The drag is

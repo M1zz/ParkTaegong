@@ -3,6 +3,7 @@ import SwiftUI
 /// Loadout picker. Every item maps to simulation parameters, so swapping gear changes how the game plays and feels.
 struct GearSheet: View {
     let sim: EgingSimulation
+    let tally: EgiTally
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -12,7 +13,7 @@ struct GearSheet: View {
                     HStack(spacing: 0) {
                         ForEach(GearSlot.allCases) { slot in
                             NavigationLink {
-                                GearDetailView(sim: sim, slot: slot)
+                                GearDetailView(sim: sim, tally: tally, slot: slot)
                             } label: {
                                 worn(slot.picture(sim), slot.name(sim))
                             }
@@ -30,7 +31,9 @@ struct GearSheet: View {
                         row(title: "\(egi.name) · \(egi.colorLabel.localized)",
                             detail: egi.specText,
                             picture: .egi(egi),
-                            selected: sim.egi.id == egi.id) {
+                            selected: sim.egi.id == egi.id,
+                            rate: tally.counts[egi.id]?.rate,
+                            weary: sim.isWeary(of: egi)) {
                             sim.egi = egi
                         }
                     }
@@ -91,7 +94,7 @@ struct GearSheet: View {
     }
 
     private func row(title: String, detail: String, picture: GearPicture.Item, selected: Bool,
-                     action: @escaping () -> Void) -> some View {
+                     rate: Double? = nil, weary: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 GearPicture(item: picture)
@@ -105,8 +108,23 @@ struct GearSheet: View {
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if weary {
+                        Text("오징어가 질려 함")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.orange)
+                    }
                 }
                 Spacer()
+                if let rate {
+                    VStack(spacing: 1) {
+                        Text(rate, format: .percent.precision(.fractionLength(0)))
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.primary)
+                        Text("적중률")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if selected {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.teal)

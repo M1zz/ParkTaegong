@@ -97,12 +97,12 @@ struct GameView: View {
         .sheet(isPresented: $showGear) {
             #if DEBUG
             if scene == "detail" {
-                NavigationStack { GearDetailView(sim: sim, slot: .egi) }.preferredColorScheme(.dark)
+                NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: .egi) }.preferredColorScheme(.dark)
             } else {
-                GearSheet(sim: sim)
+                GearSheet(sim: sim, tally: model.tally)
             }
             #else
-            GearSheet(sim: sim)
+            GearSheet(sim: sim, tally: model.tally)
             #endif
         }
         .sheet(isPresented: $showCollection) {
@@ -219,13 +219,17 @@ struct GameView: View {
 
     // MARK: Result
 
+    /// The egi on the line and how it has been doing.
+    private var egiLine: String { "\(sim.egi.name)\n\(model.tally.summary(of: sim.egi))" }
+
     @ViewBuilder
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection) { sim.nextCast() }
+            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection,
+                       blind: model.log.entries.first?.blind, egi: egiLine) { sim.nextCast() }
         case .lost(let reason):
-            ResultCard(record: nil, reason: reason, tint: .red) { sim.nextCast() }
+            ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine) { sim.nextCast() }
         default:
             EmptyView()
         }
@@ -324,6 +328,8 @@ struct ResultCard: View {
     let reason: String?
     let tint: Color
     var isNew = false       // the first of its size at this hour
+    var blind: Bool?        // landed by feel, or while looking under the water
+    let egi: String
     let action: () -> Void
 
     var body: some View {
@@ -346,6 +352,12 @@ struct ResultCard: View {
                         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
                 }
+                if record != nil, let blind {
+                    Label((blind ? "손끝으로 낚음" : "물속을 보고 낚음").localized,
+                          systemImage: blind ? "hand.raised.fingers.spread.fill" : "eye.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(blind ? Color.byFeel : .white.opacity(0.65))
+                }
                 if isNew, let record {
                     Label(String(format: "도감에 새로 담음 · %@".localized, record.species.size(of: record.weightKg).name.localized),
                           systemImage: "book.closed.fill")
@@ -358,6 +370,10 @@ struct ResultCard: View {
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(0.9))
                 }
+                Text(egi)
+                    .font(.caption.monospacedDigit())
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.white.opacity(0.7))
                 Button(action: action) {
                     Image(systemName: "figure.fishing")
                         .font(.system(size: 24, weight: .bold))

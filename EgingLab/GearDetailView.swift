@@ -87,6 +87,7 @@ enum GearSlot: String, CaseIterable, Identifiable {
 /// One piece of gear up close: turn it with a finger, step through the others, tune it.
 struct GearDetailView: View {
     let sim: EgingSimulation
+    let tally: EgiTally
     let slot: GearSlot
 
     var body: some View {
@@ -105,6 +106,16 @@ struct GearDetailView: View {
                 Text(slot.spec(sim))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
+                if case .egi = slot {
+                    Text(tally.summary(of: sim.egi))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .padding(.top, 4)
+                    if sim.isWeary(of: sim.egi) {
+                        Text("오징어가 질려 함")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
             if case .reel = slot {
                 @Bindable var sim = sim

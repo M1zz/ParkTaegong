@@ -34,6 +34,10 @@ final class GameLoop: NSObject {
 final class GameModel {
     let sim = EgingSimulation()
     let log = CatchLog()
+    let tally = EgiTally()
+    /// Whether the water was looked into at any time since the lure went in.
+    @ObservationIgnored private var hasLooked = false
+    @ObservationIgnored private var toldWeary: String?     // the egi the angler was last told the squid are tired of
     /// Whether the squid just landed filled an empty place in the collection.
     private(set) var isNewInCollection = false
     /// Fishing by feel is the game: the camera stays above the water. Turning this off is practice
@@ -135,6 +139,7 @@ final class GameModel {
         if let holdAt, clock > holdAt { return }    // a staged scene, held still for its photograph
         sim.step(dt)
         if sim.phase != .ready, sim.phase != .charging { readySince = clock }
+        if !blindMode, [.inWater, .bite, .fight].contains(sim.phase) { hasLooked = true }
         if notice != nil, clock > noticeEnds || sim.phase != .inWater { notice = nil }
 
         // The continuous feel of the line.
@@ -289,6 +294,15 @@ final class GameModel {
             sound.click(pitch: 1100, gain: 0.25, seconds: 0.04)   // the bail flips open
             sound.burst(gain: 0.3, seconds: 0.25, brightness: 0.9)
         case .splash:
+            tally.cast(sim.egi)
+            hasLooked = false
+            if !sim.isWeary(of: sim.egi) {
+                if toldWeary == sim.egi.id { toldWeary = nil }
+            } else if toldWeary != sim.egi.id {
+                toldWeary = sim.egi.id
+                notice = "오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요"
+                noticeEnds = clock + 3.5
+            }
             sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
             sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)
         case .jerk(let rattle):
@@ -306,7 +320,7 @@ final class GameModel {
             // The squid breaks the surface: a deep crash of water with spray on top.
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled
-                log.add(record, light: sim.light)
+                log.add(record, light: sim.light, blind: !hasLooked)
                 isNewInCollection = SquidCollection(log.entries).filled > before
             }
             sinceLanding = 0
@@ -318,7 +332,9 @@ final class GameModel {
         case .missed, .whiff:
             notice = sim.message
             noticeEnds = clock + 3.5
-        case .bottomTouch, .punch, .bite, .snagFreed, .jet:
+        case .bite:
+            tally.bite(sim.egi)
+        case .bottomTouch, .punch, .snagFreed, .jet:
             break   // under water: felt, not heard
         }
     }
@@ -414,6 +430,10 @@ extension GameModel {
     func stage(_ scene: String?) {
         // `-species kouika` stages a cuttlefish.
         let species = UserDefaults.standard.string(forKey: "species").flatMap(Species.init) ?? .bigfin
+        if scene != nil {
+            tally.stage(["tg35n-sardine": .init(casts: 14, bitten: 8), "tg35n-orange": .init(casts: 23, bitten: 16),
+                         "nr35n-glow": .init(casts: 9, bitten: 6), "df30n-brown": .init(casts: 5, bitten: 2)])
+        }
         let korean = Locale.current.language.languageCode?.identifier == "ko"
         switch scene {
         case "fight":
@@ -437,13 +457,13 @@ extension GameModel {
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [
-                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "Tideglass 3.5 Normal", fightSeconds: 41, hour: "18:30",
+                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "Tideglass 3.5 Normal", fightSeconds: 41, hour: "18:30", blind: true,
                                memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
-                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "Nightreef 3.5 Normal", fightSeconds: 28, hour: "23:00",
+                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "Nightreef 3.5 Normal", fightSeconds: 28, hour: "23:00", blind: true,
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
-                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00",
+                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00", blind: false,
                                memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
-                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "Tideglass 3.5 Normal", fightSeconds: 22, hour: "14:00",
+                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "Tideglass 3.5 Normal", fightSeconds: 22, hour: "14:00", blind: true,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
         case "unlog":

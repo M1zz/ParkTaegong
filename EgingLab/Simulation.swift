@@ -107,6 +107,10 @@ final class EgingSimulation {
     private static let slackLimit = 2.4, tearLimit = 0.7, snapLimit = 0.9   // seconds; long enough to feel it and react
     private(set) var egiVY = 0.0        // m/s, positive = sinking
     private(set) var squids: [Squid] = []
+    /// How tired the squid here are of each egi, by its id: 0 is new to them. Every bite teaches them a
+    /// little more of it, and they forget while something else is thrown.
+    private(set) var weariness: [String: Double] = [:]
+    static let wearyFrom = 0.3
     private(set) var hooked: Squid?
     private(set) var catches: [CatchRecord] = []
     private(set) var message = "캐스팅 버튼을 길게 눌렀다 놓으세요"
@@ -168,6 +172,9 @@ final class EgingSimulation {
         let held = 0.4 * Feel.press(tension), run = 0.9 * surge * min(1, squid.weight)
         return handleTurnsPerSecond * (slipping ? 0.1 : (1 - held) * (1 - run))
     }
+    /// What the egi's color is worth right now, to squid that may have seen too much of it.
+    private var egiAppeal: Double { egi.appeal(light: light, water: water) * (1 - weariness[egi.id, default: 0]) }
+    func isWeary(of egi: Egi) -> Bool { weariness[egi.id, default: 0] >= Self.wearyFrom }
     var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
 
     func seabedDepth(at x: Double) -> Double {
@@ -243,6 +250,7 @@ final class EgingSimulation {
         bottomTime = 0
         count = 0
         phase = .inWater
+        for id in weariness.keys where id != egi.id { weariness[id] = max(0, weariness[id, default: 0] - 0.12) }
         message = String(format: "%.0fm 착수. 카운트를 세며 바닥을 기다리세요", egiX)
         emit(.splash)
     }
@@ -402,7 +410,7 @@ final class EgingSimulation {
     }
 
     private func exciteSquids(except struck: Set<UUID>) {
-        let appeal = egi.appeal(light: light, water: water)
+        let appeal = egiAppeal
         let radius = 4 + 5 * appeal
         func distance(_ index: Int) -> Double { hypot(squids[index].x - egiX, squids[index].depth - egiDepth) }
         // One of each kind at a time: whichever is already after the egi, or else the nearest. The others keep off,
@@ -430,7 +438,7 @@ final class EgingSimulation {
 
     private func stepSquids(_ dt: Double) {
         let falling = isFalling
-        let appeal = dragging ? egi.appeal(light: light, water: water) : 0
+        let appeal = dragging ? egiAppeal : 0
         for index in squids.indices {
             var squid = squids[index]
             let habits = squid.species.habits
@@ -519,6 +527,7 @@ final class EgingSimulation {
         biteClock = 0
         biteWindow = 1.2 + 1.3 * (1 - squids[index].wariness)
         reeling = false
+        weariness[egi.id] = min(0.4, weariness[egi.id, default: 0] + 0.11)
         phase = .bite
         emit(.bite)
     }

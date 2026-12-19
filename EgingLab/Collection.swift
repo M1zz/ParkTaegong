@@ -11,6 +11,8 @@ struct SquidCollection {
 
     let catches: [Place: [CatchLog.Entry]]      // heaviest first
     var filled: Int { catches.count }
+    /// Places where at least one was landed by feel alone.
+    func golden(_ species: Species) -> Int { catches.count { $0.key.species == species && $0.value.contains { $0.blind == true } } }
     func filled(_ species: Species) -> Int { catches.keys.count { $0.species == species } }
     static func total(_ species: Species) -> Int { species.sizes.count * Light.allCases.count }
 
@@ -63,6 +65,12 @@ struct CollectionSheet: View {
             HStack {
                 Text(species.name.localized)
                 Spacer()
+                Label("\(collection.golden(species))", systemImage: "hand.raised.fingers.spread.fill")
+                    .labelStyle(.titleAndIcon)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.byFeel)
+                    .padding(.trailing, 8)
+                    .accessibilityLabel(String(format: "손끝으로 채운 칸 %d".localized, collection.golden(species)))
                 Text("\(filled) / \(total)")
                     .monospacedDigit()
                     .foregroundStyle(filled == total ? Color.yellow : .secondary)
@@ -112,7 +120,8 @@ struct CollectionSheet: View {
 
     /// The photograph once one is landed, with the heaviest so far; until then only its shape.
     private func card(_ place: SquidCollection.Place, _ caught: [CatchLog.Entry]?) -> some View {
-        VStack(spacing: 4) {
+        let byFeel = caught?.contains { $0.blind == true } == true
+        return VStack(spacing: 4) {
             SquidPicture(species: place.species, size: place.size, found: caught != nil)
                 .frame(height: 46)
             Text(caught?.first.map { String(format: "%.2f kg", $0.weightKg) } ?? "?")
@@ -131,6 +140,16 @@ struct CollectionSheet: View {
                     .padding(5)
             }
         }
+        // Landed by feel it is framed in gold; only ever landed while looking, an eye says so.
+        .overlay { if byFeel { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.byFeel, lineWidth: 2) } }
+        .overlay(alignment: .topLeading) {
+            if let caught, !byFeel, caught.contains(where: { $0.blind == false }) {
+                Image(systemName: "eye.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(5)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(place.species.name.localized), \(place.size.name.localized), \(place.light.label.localized)")
         .accessibilityValue(caught?.first.map { String(format: "%.2f kg", $0.weightKg) } ?? "아직 못 잡음".localized)
@@ -146,6 +165,12 @@ struct CollectionSheet: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(String(format: "%.2f kg", entry.weightKg))
                                 .font(.headline.monospacedDigit())
+                            if let blind = entry.blind {
+                                Image(systemName: blind ? "hand.raised.fingers.spread.fill" : "eye.fill")
+                                    .font(.caption)
+                                    .foregroundStyle(blind ? Color.byFeel : .secondary)
+                                    .accessibilityLabel((blind ? "손끝으로 낚음" : "물속을 보고 낚음").localized)
+                            }
                             Spacer()
                             Text(entry.date.formatted(date: .abbreviated, time: .shortened))
                                 .font(.caption)
@@ -182,6 +207,7 @@ private struct CollectionPage: View {
                     LabeledContent("에기", value: best.egiName)
                     LabeledContent("잡은 날", value: best.date.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("잡은 수", value: "\(entries.count)")
+                    LabeledContent("손끝으로 낚은 수", value: "\(entries.count { $0.blind == true })")
                 }
             }
         }
@@ -209,6 +235,11 @@ struct SquidPicture: View {
                 .scaleEffect(0.5 + 0.5 * Double(size.id) / Double(species.sizes.count - 1))
         }
     }
+}
+
+extension Color {
+    /// What was caught without looking under the water.
+    static let byFeel = Color(red: 1, green: 0.8, blue: 0.3)
 }
 
 private extension Light {
