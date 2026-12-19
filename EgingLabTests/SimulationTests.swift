@@ -354,9 +354,36 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         }
         let limits = GearCatalog.lines.map(heaviest)
         print("heaviest squid wound straight in, by line: \(limits)")
-        #expect(limits[0] >= 0.7)                    // the thinnest line still takes the common squid
+        #expect(limits[0] >= 0.3)                    // the thinnest line still takes the small ones
         #expect(limits[0] < limits[1] && limits[1] < limits[2])
-        #expect(limits[1] < 1.8)                     // and the usual one does not take the big ones
+        #expect(limits[1] < 0.8)                     // and on the usual one anything decent has to be played
+    }
+
+    /// Brought in close it bolts once more, however tired, and only once.
+    @Test func squidMakesOneLastRunNearTheShore() {
+        var kicks: [(x: Double, force: Double)] = []
+        let sim = EgingSimulation(rng: SeededRNG(seed: 4))
+        sim.onEvent = { [unowned sim] in if case .jet(let force) = $0 { kicks.append((sim.egiX, force)) } }
+        sim.startFight(with: Squid(x: 25, depth: 3, weight: 1.2, wariness: 0.5), at: 25)
+        for _ in 0..<7200 where sim.phase == .fight {
+            sim.reeling = sim.surge < 0.1
+            sim.step(Angler.dt)
+        }
+        #expect(isLanded(sim.phase))
+        let tired = kicks.filter { $0.x > 7 }.suffix(4).map(\.force).max() ?? 0
+        let last = kicks.first { $0.x <= 7 }?.force ?? 0
+        #expect(last > 1.2 * tired, "last \(last), tired \(tired)")
+    }
+
+    /// Big squid must not stall: played well with the rod held up and the drag as it comes, every size comes in.
+    @Test func everySizeComesInWithinAMinuteOrTwoWhenPlayed() {
+        for weight in [0.5, 1.2, 2.0] {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 6))
+            sim.rodRaise = 0.5
+            sim.startFight(with: Squid(x: 25, depth: 3, weight: weight, wariness: 0.5), at: 25)
+            for _ in 0..<(100 * 60) where sim.phase == .fight { sim.reeling = sim.surge < 0.1; sim.step(Angler.dt) }
+            #expect(isLanded(sim.phase), "\(weight)kg: \(sim.phase) at \(sim.egiX) m")
+        }
     }
 
     /// Every jet starts with a kick the hand is told about, sized by the squid.
@@ -433,7 +460,7 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
             return (last, harshest)
         }
         let slack = feel(weight: 0.3, reeling: false, lift: -1)
-        let safe = feel(weight: 0.5, reeling: true, lift: 0)
+        let safe = feel(weight: 0.3, reeling: true, lift: 0)
         let overloaded = feel(weight: 2, reeling: true, lift: 0)
         #expect(slack.weight < 0.02 && slack.texture == 0)
         #expect(safe.weight > 0.15 && safe.texture == 0)
@@ -520,6 +547,31 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
             for squid in sim.squids { #expect(sim.seabedDepth(at: squid.x) - squid.depth < 0.5) }
         }
         #expect(punches == 0)
+    }
+
+    @Test func cuttlefishTearsOffWhenWoundFastAndComesInWhenWoundSlowly() {
+        func land(_ turns: Double) -> Phase {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 8))
+            sim.startFight(with: Squid(species: .cuttlefish, x: 20, depth: 4, weight: 0.4, wariness: 0.4), at: 20)
+            sim.reeling = true
+            sim.handleTurnsPerSecond = turns
+            for _ in 0..<7200 where sim.phase == .fight { sim.step(Angler.dt) }
+            return sim.phase
+        }
+        if case .landed = land(1.5) {} else { Issue.record("slow: \(land(1.5))") }
+        if case .lost(let reason) = land(3.8) { #expect(reason.contains("갑오징어")) } else { Issue.record("fast: \(land(3.8))") }
+    }
+
+    /// One squid at a time: its punches come singly, with room between them to think.
+    @Test func punchesComeFromOneSquidAtATime() {
+        for seed in 1...10 {
+            let angler = Angler(seed: UInt64(seed), egi: orange, light: .dusk)
+            var times: [Double] = []
+            angler.sim.onEvent = { [unowned angler] in if case .punch = $0 { times.append(angler.time) } }
+            _ = angler.secondsToFirstBite(limit: 120)
+            let gaps = zip(times.dropFirst(), times).map { $0 - $1 }
+            #expect(gaps.filter { $0 < 2 }.count * 5 <= gaps.count, "seed \(seed): \(gaps)")
+        }
     }
 
     /// Pound for pound a cuttlefish is the heavier pull and the weaker kick.

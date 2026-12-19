@@ -291,6 +291,16 @@
         }
       }
     },
+    "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The arms tore off\nCuttlefish arms are weak. Wind slowly"
+          }
+        }
+      }
+    },
     "다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요": {
       "localizations": {
         "en": {

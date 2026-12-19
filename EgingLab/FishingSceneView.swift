@@ -993,7 +993,7 @@ final class FishingRenderer {
                 manner.flush = 0.3 + 0.7 * squid.interest
                 forward = simd_normalize(egiPosition - center)
                 // A touch: a quick reach at the lure with the arms opening.
-                let sinceTouch = (1.2 - squid.touchCooldown) / 0.35
+                let sinceTouch = (Squid.punchRest - squid.touchCooldown) / 0.35
                 if squid.touchCooldown > 0, sinceTouch < 1 {
                     let lunge = Float(sin(Double.pi * sinceTouch))
                     center += forward * 0.3 * lunge

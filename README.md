@@ -41,6 +41,9 @@ practice mode, where it follows the lure under water.
 - The phone is the rod: tipping its top back toward you lifts (the line goes heavy, and in a fight the
   squid comes in), tipping it away drops the tip (the line goes slack and you feel nothing).
 - Jerking is a flick of the phone (CoreMotion), also used to set the hook; there is no button for it.
+- Difficulty: a squid up to about 0.5 kg can be wound straight in; from 0.8 kg winding through its runs
+  parts the line within seconds, and the hand turns rough first. Near the shore every one bolts once more.
+  One squid at a time comes to the egi.
 - Controls are rotary, like the tackle: circle a finger on the reel handle (`ReelCrank`) to wind at that
   speed, with a gear tick every sixth of a turn; it does not turn backward. Circle anywhere on the lower
   screen; under a squid the handle lags the thumb and all but stops while it runs. The drag is

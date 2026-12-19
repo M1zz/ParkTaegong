@@ -42,6 +42,7 @@ enum SimEvent {
 
 struct Squid: Identifiable {
     enum Mode { case idle, following, spooked }
+    static let punchRest = 3.0      // seconds between one punch and the next
 
     let id = UUID()
     var species = Species.bigfin
@@ -80,7 +81,7 @@ final class EgingSimulation {
     private var wasLifting = false
     private var hopSpeed = 0.0      // what is left of the last jerk: m/s up
     private var dartSpeed = 0.0     // and m/s toward shore
-    var drag = 1.2          // kg
+    var drag = 1.5          // kg
 
     // MARK: Observable state
 
@@ -103,7 +104,7 @@ final class EgingSimulation {
     private(set) var slackDanger = 0.0
     private(set) var breakDanger = 0.0
     static let slackPull = 0.12                                     // kg; less than this and the line is slack
-    private static let slackLimit = 3.0, tearLimit = 0.7, snapLimit = 0.6   // seconds; long enough to feel it and react
+    private static let slackLimit = 2.4, tearLimit = 0.7, snapLimit = 0.9   // seconds; long enough to feel it and react
     private(set) var egiVY = 0.0        // m/s, positive = sinking
     private(set) var squids: [Squid] = []
     private(set) var hooked: Squid?
@@ -129,6 +130,8 @@ final class EgingSimulation {
     private var jetPeriod = 1.0     // seconds from this jet's kick to the next
     private var jetPower = 1.0      // how hard this jet is, 0...1
     private var fightClock = 0.0
+    private var hasBolted = false   // the last run, made once within sight of the shore
+    private static let lastRun = 7.0    // meters out
     private var payoutAccumulator = 0.0
 
     /// Every random draw goes through this, so tests can pass a seeded generator.
@@ -400,15 +403,19 @@ final class EgingSimulation {
 
     private func exciteSquids(except struck: Set<UUID>) {
         let appeal = egi.appeal(light: light, water: water)
-        let radius = 6 + 8 * appeal
-        for index in squids.indices where squids[index].mode != .spooked && !struck.contains(squids[index].id) {
-            let dx = squids[index].x - egiX
-            let dy = squids[index].depth - egiDepth
-            guard (dx * dx + dy * dy).squareRoot() < radius else { continue }
-
+        let radius = 4 + 5 * appeal
+        func distance(_ index: Int) -> Double { hypot(squids[index].x - egiX, squids[index].depth - egiDepth) }
+        // One of each kind at a time: whichever is already after the egi, or else the nearest. The others keep off,
+        // so what comes up the line is a single animal making up its mind.
+        let near = squids.indices.filter { squids[$0].mode != .spooked && distance($0) < radius }
+        let suitors = Species.allCases.compactMap { species in
+            near.filter { squids[$0].species == species }
+                .min { (squids[$0].mode == .following ? 0 : 1, distance($0)) < (squids[$1].mode == .following ? 0 : 1, distance($1)) }
+        }
+        for index in suitors where !struck.contains(squids[index].id) {
             // Wary squid ignore an egi whose color does not suit the conditions.
             let pull = max(0, appeal - 0.45 * squids[index].wariness)
-            var gain = 0.30 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
+            var gain = 0.34 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
                 if lowVisibility {
@@ -476,7 +483,7 @@ final class EgingSimulation {
                     let distance = (ex * ex + ey * ey).squareRoot()
                     if distance < 1.0 {
                         if habits.punches, falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
-                            squid.touchCooldown = 1.2
+                            squid.touchCooldown = Squid.punchRest
                             squid.punchTime = Self.punchWindow
                             tipLoad += 0.08 * sensitivity
                             emit(.punch)
@@ -486,7 +493,7 @@ final class EgingSimulation {
                         let window = falling || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
                             let fallQuality = falling ? min(1.7, max(0.45, 0.33 / terminalSink)) : 0.6
-                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 1.2
+                            let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness)) * fallQuality * 0.11
                                 * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {
                                 squids[index] = squid
@@ -510,7 +517,7 @@ final class EgingSimulation {
     private func startBite(_ index: Int) {
         biteIndex = index
         biteClock = 0
-        biteWindow = 1.6 + 1.6 * (1 - squids[index].wariness)
+        biteWindow = 1.2 + 1.3 * (1 - squids[index].wariness)
         reeling = false
         phase = .bite
         emit(.bite)
@@ -574,6 +581,7 @@ final class EgingSimulation {
         jetPower = 0
         surgeClock = 0.5 * jetPeriod
         fightClock = 0
+        hasBolted = egiX < Self.lastRun     // hooked this close, it has no last run in it
         payoutAccumulator = 0
         tension = 0
         phase = .fight
@@ -591,6 +599,13 @@ final class EgingSimulation {
         surgeClock += dt
         stamina = max(0.3, stamina - 0.03 * dt * (reeling ? 1.5 : 1))
 
+        // Brought in close it sees the shore, and bolts once more with all it has left.
+        if !hasBolted, egiX < Self.lastRun {
+            hasBolted = true
+            stamina = max(stamina, 0.85)
+            surgeClock = jetPeriod
+        }
+
         // Squid pull in jets, not a steady run: a kick, a glide that fades, a rest. No two are alike,
         // so the next one has to be felt, not counted. A tired squid kicks less often.
         if surgeClock >= jetPeriod {
@@ -603,7 +618,7 @@ final class EgingSimulation {
         let cushion = rod.action == .regular ? 0.8 : 1.0
         let jet = squid.weight * 1.5 * pulse * cushion * stamina     // kg: the jet alone
         var raw = squid.weight * habits.heft * stamina + jet
-        if reeling { raw += 0.35 + 0.25 * squid.weight }
+        if reeling { raw += (0.35 + 0.25 * squid.weight) * min(1.6, max(0.4, handleTurnsPerSecond / 2.2)) }
         // Lifting the rod pulls against the squid's whole weight. Dropping the tip gives line,
         // and the tension falls away to nothing.
         let lift = max(0, rodLift), give = max(0, -rodLift)
@@ -646,7 +661,7 @@ final class EgingSimulation {
         }
 
         // Too much pressure tears the tentacles.
-        let armStrength = 1.0 + 0.9 * squid.weight     // kg
+        let armStrength = (1.0 + 0.9 * squid.weight) * habits.armStrength     // kg
         strain = effective / armStrength
         if effective > armStrength {
             tearTime += dt
@@ -654,21 +669,22 @@ final class EgingSimulation {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
         if tearTime > Self.tearLimit {
-            lose("다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
+            lose(habits.armStrength < 1 ? "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요"
+                 : "다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
             return
         }
 
         // Winding or heaving while the squid jets meets its run head-on, and that shock is on the line
         // before the drag can slip. How hard it lands is the squid's own weight: a small one can be
         // wound straight in, a big one has to be let run and pulled only as each jet fades.
-        let forcing = max(reeling ? min(1, handleTurnsPerSecond / 2.5) : 0, lift) * (1 - give)
-        let shock = jet * forcing * 3.8 * (1 - 0.3 * reel.dragSmoothness)
+        let forcing = max(reeling ? min(1, 0.25 + handleTurnsPerSecond / 3) : 0, lift) * (1 - give)
+        let shock = 10.6 * pow(squid.weight, 0.6) * pulse * cushion * stamina * forcing * (1 - 0.3 * reel.dragSmoothness)
         let lineLoad = (effective + shock) / line.strength
         strain = max(strain, lineLoad)
         if lineLoad > 1 {
             snapTime += dt
         } else if forcing < 0.1 {
-            snapTime = max(0, snapTime - dt)    // let go and the line recovers; keep winding and the wear adds up
+            snapTime = max(0, snapTime - 0.5 * dt)    // let go and the line recovers, slowly; keep winding and the wear adds up
         }
         slackDanger = min(1, slackTime / Self.slackLimit)
         breakDanger = min(1, max(tearTime / Self.tearLimit, snapTime / Self.snapLimit))

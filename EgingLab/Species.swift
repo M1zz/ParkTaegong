@@ -33,8 +33,8 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .bigfin: Habits()
         case .cuttlefish:
             Habits(weights: 0.1...0.6, rarity: 1.8, wariness: 0.2, height: 0.1...0.3, speed: 0.9,
-                   jerkAppeal: 0.4, dragAppeal: 0.2, bottomDweller: true, punches: false,
-                   heft: 0.5, kick: 0.5, rest: 1.4, rise: 0.12)
+                   jerkAppeal: 0.4, dragAppeal: 0.12, bottomDweller: true, punches: false,
+                   heft: 0.5, kick: 0.5, rest: 1.4, armStrength: 0.7, rise: 0.12)
         }
     }
 }
@@ -70,5 +70,6 @@ struct Habits {
     var heft = 0.25                 // the steady part of its pull, against its weight
     var kick = 1.0                  // how hard its jets are
     var rest = 1.0                  // how long it waits between them
+    var armStrength = 1.0           // how much pull its arms stand
     var rise = 0.25                 // m/s it comes up in the fight
 }
