@@ -45,6 +45,10 @@ final class GameModel {
         }
     }
 
+    /// A line shown for a few seconds when something went wrong that the hand alone would not explain.
+    private(set) var notice: String?
+    @ObservationIgnored private var noticeEnds = 0.0
+
     @ObservationIgnored private let haptics = HapticsEngine()
     @ObservationIgnored private let sound = SoundEngine()
     @ObservationIgnored private var clock = 0.0
@@ -117,6 +121,7 @@ final class GameModel {
         clock += dt
         if let holdAt, clock > holdAt { return }    // a staged scene, held still for its photograph
         sim.step(dt)
+        if notice != nil, clock > noticeEnds || sim.phase != .inWater { notice = nil }
 
         // The continuous feel of the line.
         sinceLanding += dt
@@ -254,7 +259,10 @@ final class GameModel {
             sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)
         case .lost:
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
-        case .bottomTouch, .touch, .bite, .missed, .snagFreed, .jet:
+        case .missed:
+            notice = sim.message
+            noticeEnds = clock + 3.5
+        case .bottomTouch, .touch, .bite, .snagFreed, .jet:
             break   // under water: felt, not heard
         }
     }
@@ -350,7 +358,9 @@ extension GameModel {
         let korean = Locale.current.language.languageCode?.identifier == "ko"
         switch scene {
         case "fight":
-            sim.startFight(with: Squid(x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: 16)
+            // `-distance 4` puts the squid nearer or farther.
+            let distance = UserDefaults.standard.double(forKey: "distance")
+            sim.startFight(with: Squid(x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
             sim.rodRaise = 0.6
             holdAt = clock + 1.6
         case "landed":

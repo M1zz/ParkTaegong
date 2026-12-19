@@ -319,6 +319,37 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(tap(1.5) > tap(0.3) * 1.8)
     }
 
+    /// The gauge turns red well before the line parts, so a player who sees it can still let go.
+    @Test func lettingGoWhenTheGaugeTurnsRedSavesABigSquid() {
+        for seed in 1...8 {
+            var redFor = 0.0, calmFor = 1.0
+            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { _, sim in
+                // Stops 0.3 s after seeing red, even if it has passed by then, and winds again after a moment of calm.
+                let red = sim.gauge > EgingSimulation.breakMark
+                if red || redFor > 0 {
+                    redFor += Angler.dt
+                    if redFor > 0.3 { calmFor = 0; if !red { redFor = 0 } }
+                } else {
+                    calmFor += Angler.dt
+                }
+                return calmFor > 0.6
+            }
+            #expect(isLanded(phase), "seed \(seed): \(phase)")
+        }
+    }
+
+    @Test func gaugeMarksMatchSlackAndOverload() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+        sim.startFight(with: Squid(x: 30, depth: 3, weight: 0.3, wariness: 0.5), at: 30)
+        sim.rodLift = -1     // giving line: nothing on it
+        for _ in 0..<60 { sim.step(Angler.dt) }
+        #expect(sim.gauge < EgingSimulation.slackMark && sim.slackDanger > 0)
+        sim.rodLift = 0
+        sim.reeling = true
+        for _ in 0..<60 { sim.step(Angler.dt) }
+        #expect(sim.gauge > EgingSimulation.slackMark && sim.gauge < EgingSimulation.breakMark)
+    }
+
     @Test func smallSquidLostToSlackWhenReelingStops() {
         let phase = fight(weight: 0.3, drag: 0.8, reel: roughReel) { t, _ in t < 3 }
         #expect(lostReason(phase)?.contains("느슨") == true, "got \(phase)")

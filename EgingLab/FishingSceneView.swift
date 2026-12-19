@@ -740,7 +740,8 @@ final class FishingRenderer {
         switch sim.phase {
         case .charging: gazeTarget = [20, 2.5, 0]
         case .flying: gazeTarget = egiPosition * SIMD3(1, 0.35, 1)   // follow it out, but keep the sea in view
-        case .inWater, .bite, .fight: gazeTarget = [min(25, max(6, Float(sim.egiX) * 0.7)), 0, 0]
+        // Fixed out to sea: following the line in would bow the head down to the angler's feet as it is wound.
+        case .inWater, .bite, .fight: gazeTarget = [20, 0, 0]
         case .landed where trophy != nil:
             // The squid on the line, and then the whole of it held up.
             gazeTarget = landingReal < Feel.Landing.grab ? (trophy?.position ?? egiPosition) + SIMD3(0, 0.12, 0) : held

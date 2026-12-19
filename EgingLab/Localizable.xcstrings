@@ -131,6 +131,16 @@
         }
       }
     },
+    "감으세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind in"
+          }
+        }
+      }
+    },
     "강하게": {
       "localizations": {
         "en": {
@@ -181,6 +191,16 @@
         }
       }
     },
+    "끊어짐": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breaks"
+          }
+        }
+      }
+    },
     "내추럴 정어리": {
       "localizations": {
         "en": {
@@ -191,12 +211,12 @@
         }
       }
     },
-    "너무 강하게 당겨 다리만 올라왔습니다": {
+    "너무 세게 당겨 다리만 올라왔어요\n드랙을 조금 풀어 보세요": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You pulled too hard. Only a tentacle came up."
+            "value": "You pulled too hard and only the arms came up.\nTry loosening the drag a little."
           }
         }
       }
@@ -281,6 +301,16 @@
         }
       }
     },
+    "드랙을 푸세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loosen the drag"
+          }
+        }
+      }
+    },
     "딥": {
       "localizations": {
         "en": {
@@ -297,16 +327,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Line"
-          }
-        }
-      }
-    },
-    "라인이 느슨해져 오징어가 빠졌습니다": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The line went slack and the squid came off."
           }
         }
       }
@@ -421,6 +441,16 @@
         }
       }
     },
+    "멈추세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
     "메모": {
       "localizations": {
         "en": {
@@ -487,6 +517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brown / gold tape"
+          }
+        }
+      }
+    },
+    "빠짐": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slips off"
           }
         }
       }
@@ -581,12 +621,12 @@
         }
       }
     },
-    "오징어가 차고 나갈 때 당겨 줄이 끊어졌습니다": {
+    "오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n게이지가 빨개지면 멈추고 기다리세요": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You pulled while the squid was running and the line broke."
+            "value": "You pulled while the squid was running and the line broke.\nWhen the gauge turns red, stop and wait."
           }
         }
       }
@@ -681,6 +721,16 @@
         }
       }
     },
+    "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 채세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You missed the bite.\nWhen it feels heavy, lift your phone right away."
+          }
+        }
+      }
+    },
     "장비": {
       "localizations": {
         "en": {
@@ -707,6 +757,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Catches"
+          }
+        }
+      }
+    },
+    "줄 당김": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line tension"
+          }
+        }
+      }
+    },
+    "줄이 느슨해져 오징어가 빠졌어요\n오징어가 쉴 때는 계속 감으세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The line went slack and the squid slipped off.\nKeep winding while it rests."
           }
         }
       }

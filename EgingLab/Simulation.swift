@@ -75,7 +75,7 @@ final class EgingSimulation {
     private var wasLifting = false
     private var hopSpeed = 0.0      // what is left of the last jerk: m/s up
     private var dartSpeed = 0.0     // and m/s toward shore
-    var drag = 0.8          // kg
+    var drag = 1.2          // kg
 
     // MARK: Observable state
 
@@ -92,6 +92,14 @@ final class EgingSimulation {
     private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
     /// How close something is to giving: the squid's arms tearing or the line parting, whichever is nearer. Past 1 it goes.
     private(set) var strain = 0.0
+    /// The line as a gauge shows it, 0...1: slack below `slackMark`, about to give above `breakMark`.
+    private(set) var gauge = 0.0
+    /// How much of the time allowed on each side of the safe band is used up. At 1 the squid is lost.
+    private(set) var slackDanger = 0.0
+    private(set) var breakDanger = 0.0
+    static let slackMark = 0.15, breakMark = 0.8
+    private static let slackPull = 0.12                                     // kg; less than this and the line is slack
+    private static let slackLimit = 3.0, tearLimit = 0.7, snapLimit = 0.6   // seconds; long enough to see it and react
     private(set) var egiVY = 0.0        // m/s, positive = sinking
     private(set) var squids: [Squid] = []
     private(set) var hooked: Squid?
@@ -428,7 +436,7 @@ final class EgingSimulation {
     private func startBite(_ index: Int) {
         biteIndex = index
         biteClock = 0
-        biteWindow = 0.9 + 1.6 * (1 - squids[index].wariness)
+        biteWindow = 1.6 + 1.6 * (1 - squids[index].wariness)
         reeling = false
         phase = .bite
         emit(.bite)
@@ -453,7 +461,7 @@ final class EgingSimulation {
             squids[index].interest = 0
             biteIndex = nil
             phase = .inWater
-            message = "입질을 놓쳤습니다. 오징어가 에기를 놓고 달아났어요"
+            message = "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 채세요"
             emit(.missed)
         }
     }
@@ -478,6 +486,9 @@ final class EgingSimulation {
         hooked = squid
         surge = 0
         strain = 0
+        gauge = Self.slackMark
+        slackDanger = 0
+        breakDanger = 0
         stamina = 1
         slackTime = 0
         tearTime = 0
@@ -546,26 +557,26 @@ final class EgingSimulation {
         egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - 0.25 * dt))
 
         // Egi hooks are barbless: slack line lets the squid drop off.
-        if effective < 0.12 {
+        if effective < Self.slackPull {
             slackTime += dt
         } else {
-            slackTime = max(0, slackTime - dt)
+            slackTime = max(0, slackTime - 2 * dt)
         }
-        if slackTime > 1.5 {
-            lose("라인이 느슨해져 오징어가 빠졌습니다")
+        if slackTime > Self.slackLimit {
+            lose("줄이 느슨해져 오징어가 빠졌어요\n오징어가 쉴 때는 계속 감으세요")
             return
         }
 
         // Too much pressure tears the tentacles.
-        let tearLimit = 1.0 + 0.9 * squid.weight
-        strain = effective / tearLimit
-        if effective > tearLimit {
+        let armStrength = 1.0 + 0.9 * squid.weight     // kg
+        strain = effective / armStrength
+        if effective > armStrength {
             tearTime += dt
         } else {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
-        if tearTime > 0.7 {
-            lose("너무 강하게 당겨 다리만 올라왔습니다")
+        if tearTime > Self.tearLimit {
+            lose("너무 세게 당겨 다리만 올라왔어요\n드랙을 조금 풀어 보세요")
             return
         }
 
@@ -573,16 +584,23 @@ final class EgingSimulation {
         // before the drag can slip. How hard it lands is the squid's own weight: a small one can be
         // wound straight in, a big one has to be let run and pulled only as each jet fades.
         let forcing = max(reeling ? min(1, handleTurnsPerSecond / 2.5) : 0, lift) * (1 - give)
-        let shock = jet * forcing * 2.6 * (1 - 0.3 * reel.dragSmoothness)
+        let shock = jet * forcing * 3.8 * (1 - 0.3 * reel.dragSmoothness)
         let lineLoad = (effective + shock) / line.strength
         strain = max(strain, lineLoad)
         if lineLoad > 1 {
             snapTime += dt
-        } else {
-            snapTime = max(0, snapTime - 0.5 * dt)
+        } else if forcing < 0.1 {
+            snapTime = max(0, snapTime - dt)    // let go and the line recovers; keep winding and the wear adds up
         }
-        if snapTime > 0.12 {     // a line parts in an instant
-            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌습니다")
+        // Both marks of the gauge fall exactly where the rules change: going slack, and starting to give.
+        let slackStrain = Self.slackPull / min(armStrength, line.strength)
+        let reading = Self.slackMark * min(1, effective / Self.slackPull)
+            + (Self.breakMark - Self.slackMark) * max(0, strain - slackStrain) / (1 - slackStrain)
+        gauge += (min(1, reading) - gauge) * min(1, 20 * dt)
+        slackDanger = min(1, slackTime / Self.slackLimit)
+        breakDanger = min(1, max(tearTime / Self.tearLimit, snapTime / Self.snapLimit))
+        if snapTime > Self.snapLimit {
+            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n게이지가 빨개지면 멈추고 기다리세요")
             return
         }
 
