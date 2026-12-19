@@ -62,7 +62,7 @@ final class GameModel {
     @ObservationIgnored private var wristTurnedAt = -Double.infinity
     /// The wrist is winding, so the thumb need not.
     private(set) var isWristWinding = false
-    /// Whether the player has ever wound the reel. After that it need not be drawn plainly: the hand knows it.
+    /// Whether the player has ever wound the reel. Until then the screen says how.
     private(set) var hasWound = UserDefaults.standard.bool(forKey: "hasWound")
     /// Whether the player has ever drawn a squid with the rod. Until then a heavy one brings a line that says how.
     @ObservationIgnored private var hasPumped = UserDefaults.standard.bool(forKey: "hasPumped")
@@ -74,7 +74,7 @@ final class GameModel {
     @ObservationIgnored private var crankPending = 0.0     // handle turns since the last frame
     @ObservationIgnored private var crankRate = 0.0        // turns per second, smoothed
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
-    private(set) var handle = 0.0                          // turns of the handle in all; the reel on screen shows it
+    private(set) var handle = 0.0                          // turns of the handle in all; the handle round the thumb shows it
     @ObservationIgnored private var bailOpen = false
     @ObservationIgnored private let loop = GameLoop()
     @ObservationIgnored private let motion = CMMotionManager()
@@ -232,7 +232,7 @@ final class GameModel {
         sound.setHiss(sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0)
         let lineOut = sim.phase == .inWater || sim.phase == .bite || sim.phase == .fight
 
-        // The reel turns as fast as the finger turns the handle.
+        // The reel turns as fast as the thumb moves.
         crankRate += (crankPending / dt - crankRate) * min(1, 10 * dt)
         crankPending = 0
         sim.handleTurnsPerSecond = min(4, crankRate)
@@ -250,7 +250,7 @@ final class GameModel {
         }
     }
 
-    /// The thumb went round by `turns` (a fraction of one turn). How far the handle follows is up to the squid.
+    /// The thumb moved far enough to wind `turns` (a fraction of one turn). How far the handle follows is up to the squid.
     func crank(turns: Double) {
         crankPending += turns
     }

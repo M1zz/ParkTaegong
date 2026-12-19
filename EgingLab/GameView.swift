@@ -53,6 +53,10 @@ struct GameView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
+            if isLineOut {
+                WindingSurface(handle: model.handle) { model.crank(turns: $0) }
+                    .ignoresSafeArea()
+            }
             // Few words on screen: the rod, the line, the reel, and your hand tell you what is happening.
             VStack(spacing: 10) {
                 topBar
@@ -203,20 +207,27 @@ struct GameView: View {
         switch sim.phase {
         case .ready, .charging:
             // No button: the phone is the rod. Only someone who has never thrown is told how.
-            if !model.hasSnapped {
-                Text("폰을 뒤로 젖혔다가 앞으로 휙")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.7), radius: 3)
-                    .padding(.bottom, 60)
-            }
+            if !model.hasSnapped { hint("폰을 뒤로 젖혔다가 앞으로 휙") }
         case .flying, .inWater, .bite, .fight:
-            ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle, isLearned: model.hasWound,
-                      byWrist: model.isWristWinding) { model.crank(turns: $0) }
+            VStack(spacing: 14) {
+                if !model.hasWound { hint("아무 데나 문질러 릴을 감으세요") }
+                LineCounter(meters: sim.egiX, byWrist: model.isWristWinding)
+            }
+            .allowsHitTesting(false)
         case .landed, .lost:
             EmptyView()
         }
     }
+
+    private func hint(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(.system(size: 20, weight: .bold, design: .rounded))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.7), radius: 3)
+            .padding(.bottom, sim.phase == .ready || sim.phase == .charging ? 60 : 0)
+    }
+
+    private var isLineOut: Bool { [.flying, .inWater, .bite, .fight].contains(sim.phase) }
 
     // MARK: Result
 
@@ -237,98 +248,71 @@ struct GameView: View {
     }
 }
 
-/// The reel. Circle a thumb clockwise anywhere on the lower part of the screen to wind; the handle on screen
-/// follows as far as the weight on the line lets it. It does not turn backward, like a real reel with its
-/// anti-reverse on.
-struct ReelCrank: View {
-    let size: CGFloat
-    /// Meters of line off the spool. Shown the way a reel shows it: a counter window, and a spool
-    /// that thins as line leaves it.
-    let lineOut: Double
+/// The whole sea is the reel: put a thumb down anywhere and move it, in any shape, to wind.
+/// A faint handle shows round the thumb while it is down. It turns only as far as the weight on the line lets it,
+/// so a heavy squid is seen to hold it back.
+struct WindingSurface: View {
     let handle: Double      // where the handle is, in turns
-    /// Nobody looks at a reel while winding: once the hand knows it, it fades and leaves the eyes to the rod tip and the line.
-    let isLearned: Bool
-    let byWrist: Bool       // a watch is winding
     let onTurn: (Double) -> Void
-    @State private var tracker: TurnTracker?    // only while a thumb is down
+    @State private var winder = DragWinder()
+    @State private var thumb: CGPoint?
+    private let radius: CGFloat = 62      // wide enough to show past a thumb
 
     var body: some View {
-        VStack(spacing: 4) {
-            // Line counter window
-            HStack(spacing: 4) {
-                if byWrist {
-                    Image(systemName: "applewatch.radiowaves.left.and.right")
-                        .font(.system(size: size * 0.1))
-                        .foregroundStyle(.cyan)
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        if thumb == nil { winder = DragWinder() }
+                        thumb = drag.location
+                        let turns = winder.move(to: drag.location)
+                        if turns > 0 { onTurn(turns) }
+                    }
+                    .onEnded { _ in thumb = nil }
+            )
+            .overlay {
+                if let thumb {
+                    ZStack {
+                        Circle().stroke(.white.opacity(0.35), lineWidth: 3)
+                        Circle()
+                            .fill(.white.opacity(0.85))
+                            .frame(width: 20, height: 20)
+                            .offset(y: -radius)
+                            .rotationEffect(.degrees(handle * 360))
+                    }
+                    .frame(width: radius * 2, height: radius * 2)
+                    .shadow(color: .black.opacity(0.4), radius: 3)
+                    .position(thumb)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
                 }
-                Text(String(format: "%03.0f", max(0, lineOut)))
-                    .font(.system(size: size * 0.13, weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
-            .overlay(RoundedRectangle(cornerRadius: 5).stroke(.white.opacity(0.3), lineWidth: 1))
-            reel
-                .opacity(!isLearned ? 1 : tracker != nil || byWrist ? 0 : 0.25)
-                .animation(.easeOut(duration: 0.4), value: tracker != nil || byWrist)
-        }
-        .frame(maxWidth: .infinity, minHeight: 320, alignment: .bottomTrailing)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    var thumb = tracker ?? TurnTracker()
-                    let turned = thumb.move(to: value.location)
-                    tracker = thumb
-                    if turned > 0 { onTurn(turned) }
-                }
-                .onEnded { _ in tracker = nil }
-        )
-        .accessibilityLabel("릴 핸들")
+            .animation(.easeOut(duration: 0.2), value: thumb == nil)
+            .accessibilityLabel("릴")
     }
+}
 
-    private var reel: some View {
-        // A full spool holds about 75 m; the band of line narrows as it pays out.
-        let fill = max(0, min(1, 1 - lineOut / 75))
-        let band = size * (0.03 + 0.11 * fill)
-        return ZStack {
-            // Reel body
-            Circle()
-                .fill(RadialGradient(colors: [Color(white: 0.35), Color(white: 0.12)],
-                                     center: UnitPoint(x: 0.4, y: 0.3), startRadius: 2, endRadius: size * 0.6))
-                .overlay(Circle().stroke(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.05)],
-                                                        startPoint: .top, endPoint: .bottom), lineWidth: 2))
-                .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
-            // Spool of braided line, wound around the hub
-            Circle()
-                .strokeBorder(AngularGradient(colors: [Color(red: 0.75, green: 0.95, blue: 0.3), Color(red: 0.5, green: 0.75, blue: 0.2),
-                                                       Color(red: 0.75, green: 0.95, blue: 0.3)], center: .center),
-                              lineWidth: band)
-                .frame(width: size * 0.3 + band * 2, height: size * 0.3 + band * 2)
-                .rotationEffect(.degrees(handle * 360))
-            Image(systemName: "arrow.clockwise")
-                .font(.system(size: size * 0.12, weight: .bold))
-                .foregroundStyle(.white.opacity(0.35))
-                .offset(y: size * 0.24)
-            // Handle arm and knob
-            Capsule()
-                .fill(LinearGradient(colors: [Color(white: 0.85), Color(white: 0.5)], startPoint: .top, endPoint: .bottom))
-                .frame(width: size * 0.36, height: size * 0.09)
-                .offset(x: size * 0.18)
-                .rotationEffect(.degrees(handle * 360))
-            Circle()
-                .fill(RadialGradient(colors: [.cyan, .blue], center: UnitPoint(x: 0.4, y: 0.3), startRadius: 1, endRadius: size * 0.14))
-                .overlay(Circle().stroke(.white.opacity(0.7), lineWidth: 1.5))
-                .frame(width: size * 0.24, height: size * 0.24)
-                .shadow(color: .cyan.opacity(tracker == nil ? 0.3 : 0.9), radius: tracker == nil ? 4 : 12)
-                .offset(x: size * 0.34)
-                .rotationEffect(.degrees(handle * 360))
-            Circle()
-                .fill(Color(white: 0.7))
-                .frame(width: size * 0.1, height: size * 0.1)
+/// Meters of line still out, the way a reel with a counter shows it.
+struct LineCounter: View {
+    let meters: Double
+    let byWrist: Bool       // a watch is winding
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if byWrist {
+                Image(systemName: "applewatch.radiowaves.left.and.right")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.cyan)
+            }
+            Text(String(format: "%03.0f", max(0, meters)))
+                .font(.system(size: 20, weight: .bold, design: .monospaced))
+                .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
         }
-        .frame(width: size, height: size)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 2)
+        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 5))
+        .overlay(RoundedRectangle(cornerRadius: 5).stroke(.white.opacity(0.3), lineWidth: 1))
     }
 }
 

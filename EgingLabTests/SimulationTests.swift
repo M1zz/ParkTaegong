@@ -827,33 +827,34 @@ struct Pumper {
 
 // MARK: - Winding
 
-@Suite struct TurnTrackerTests {
-    /// Turns read from a thumb circling `laps` times, its middle drifting as it goes.
-    private func wind(radius: Double, laps: Double = 5, drift: Double = 0, clockwise: Bool = true) -> Double {
-        var tracker = TurnTracker(), total = 0.0
-        let steps = Int(laps * 40)
-        for i in 0...steps {
-            let turn = 2 * Double.pi * Double(i) / 40 * (clockwise ? 1 : -1)
-            total += tracker.move(to: CGPoint(x: 200 + drift * Double(i) / 40 + radius * cos(turn), y: 600 + radius * sin(turn)))
-        }
+@Suite struct DragWinderTests {
+    /// Turns wound by a thumb that follows `path` (0...1) at 60 samples a second.
+    private func wind(seconds: Double = 2, _ path: (Double) -> CGPoint) -> Double {
+        var winder = DragWinder(), total = 0.0
+        let steps = Int(seconds * 60)
+        for i in 0...steps { total += winder.move(to: path(Double(i) / Double(steps))) }
         return total
     }
 
-    @Test func onceRoundIsOneTurnWhateverTheSizeOrPlace() {
-        for (radius, drift) in [(30.0, 0.0), (60, 0), (110, 0), (50, 25)] {
-            #expect(abs(wind(radius: radius, drift: drift) - 5) < 0.4, "radius \(radius), drift \(drift)")
+    @Test func everyShapeWindsByHowFarTheThumbMoves() {
+        let length = 4 * DragWinder.pointsPerTurn
+        let round = wind { t in      // four laps, each a turn long
+            let r = DragWinder.pointsPerTurn / (2 * .pi), a = 8 * Double.pi * t
+            return CGPoint(x: 200 + r * cos(a), y: 400 - r * sin(a))      // and it does not matter which way
         }
+        let stroke = wind { t in     // up and down, four times
+            let leg = (t * 8).truncatingRemainder(dividingBy: 2)
+            return CGPoint(x: 200, y: 400 + length / 8 * (leg < 1 ? leg : 2 - leg))
+        }
+        let line = wind { t in CGPoint(x: 10 + 0.6 * length * t, y: 100 + 0.8 * length * t) }
+        for turns in [round, stroke, line] { #expect(abs(turns - 4) < 0.25, "\(turns)") }
     }
 
-    @Test func twiddlingAndWindingBackwardGainNothing() {
-        #expect(wind(radius: 7) < 3)
-        #expect(wind(radius: 50, clockwise: false) == 0)
-    }
-
-    @Test func strokingBackAndForthDoesNotWind() {
-        var tracker = TurnTracker(), total = 0.0
-        for i in 0..<400 { total += tracker.move(to: CGPoint(x: 200 + 60 * sin(Double(i) * 0.15), y: 600)) }
-        #expect(total < 0.1)
+    @Test func thumbAtRestWindsNothingAndAnEasyPaceIsSlowEnoughToDragTheEgi() {
+        #expect(wind { t in CGPoint(x: 200 + sin(t * 90), y: 400 + cos(t * 70)) } == 0)
+        // A thumb crossing a third of the screen in a second crawls the lure along the bottom.
+        let slow = wind(seconds: 1) { t in CGPoint(x: 200, y: 300 + 150 * t) }
+        #expect(slow > 0.5 && slow < EgingSimulation.dragPace)
     }
 }
 
