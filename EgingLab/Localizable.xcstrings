@@ -142,7 +142,6 @@
       }
     },
     "개발자 응원하기": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -242,16 +241,6 @@
         }
       }
     },
-    "누른 채 폰을 앞으로 휙": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep holding and flick forward"
-          }
-        }
-      }
-    },
     "다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요": {
       "localizations": {
         "en": {
@@ -268,6 +257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        }
+      }
+    },
+    "던지기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cast"
           }
         }
       }
@@ -482,6 +481,16 @@
         }
       }
     },
+    "바다": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sea"
+          }
+        }
+      }
+    },
     "바닥 착지": {
       "localizations": {
         "en": {
@@ -663,7 +672,6 @@
       }
     },
     "응원 고맙습니다": {
-      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -839,6 +847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Purple / red tape"
+          }
+        }
+      }
+    },
+    "폰을 뒤로 젖혔다가 앞으로 휙": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip back, then flick forward"
           }
         }
       }

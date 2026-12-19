@@ -194,6 +194,13 @@ final class EgingSimulation {
         phase = .charging
     }
 
+    /// The rod comes forward again with nothing thrown.
+    func cancelCharge() {
+        guard phase == .charging else { return }
+        phase = .ready
+        castPower = 0
+    }
+
     /// Lets the lure go. `snap` is the power of a throw made with the wrist; without one, how far back the rod was drawn.
     func releaseCast(snap: Double? = nil) {
         guard phase == .charging else { return }

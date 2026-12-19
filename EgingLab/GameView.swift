@@ -39,6 +39,11 @@ struct GameView: View {
                         viewTilt = max(-1, min(1, from + drag.translation.height / 300))
                     }
                     .onEnded { _ in tiltAtTouch = nil })
+                // For whoever cannot swing the phone, two taps on the sea throw too.
+                .onTapGesture(count: 2) { model.cast(power: 0.7) }
+                .accessibilityElement()
+                .accessibilityLabel("바다")
+                .accessibilityAction(named: Text("던지기")) { model.cast(power: 0.7) }
             // Darken the edges so the HUD reads over a bright sky or pale sand.
             LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0),
                                    .init(color: .clear, location: 0.22),
@@ -110,6 +115,7 @@ struct GameView: View {
             showGear = ["gear", "detail", "log"].contains(scene ?? "")
             #endif
         }
+        .onChange(of: showGear || showHapticLab) { _, covered in model.mayCast = !covered }
         .onChange(of: hour) { _, hour in
             sim.setConditions(light: Light(rawValue: hour) ?? .dusk, water: sim.water)
         }
@@ -177,21 +183,14 @@ struct GameView: View {
     private var controls: some View {
         switch sim.phase {
         case .ready, .charging:
-            ActionButton(systemImage: "figure.fishing", color: .teal, size: 116,
-                         ring: sim.phase == .charging ? sim.castPower : 0,
-                         onPress: { model.beginCast() },
-                         onRelease: { model.endCast() })
-                .overlay(alignment: .top) {
-                    if sim.phase == .charging, model.canSnap, !model.hasSnapped {
-                        Text("누른 채 폰을 앞으로 휙")
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.7), radius: 3)
-                            .fixedSize()
-                            .offset(y: -62)
-                    }
-                }
-                .frame(maxWidth: .infinity)
+            // No button: the phone is the rod. Only someone who has never thrown is told how.
+            if !model.hasSnapped {
+                Text("폰을 뒤로 젖혔다가 앞으로 휙")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.7), radius: 3)
+                    .padding(.bottom, 60)
+            }
         case .flying, .inWater, .bite, .fight:
             ReelCrank(size: 150, lineOut: sim.egiX, handle: model.handle) { model.crank(turns: $0) }
         case .landed, .lost:
@@ -210,86 +209,6 @@ struct GameView: View {
             ResultCard(weightKg: nil, reason: reason, tint: .red) { sim.nextCast() }
         default:
             EmptyView()
-        }
-    }
-}
-
-/// A round game button. Fires on touch-down and again on release: hold to reel, tap to jerk.
-/// `ring` (0...1) draws a power arc around it.
-struct ActionButton: View {
-    let systemImage: String
-    let color: Color
-    let size: CGFloat
-    let ring: Double
-    let onPress: () -> Void
-    let onRelease: () -> Void
-    @State private var pressed = false
-    @State private var rippled = true
-
-    var body: some View {
-        ZStack {
-            // What the finger covers has to show around it: a glow that swells while the button is held,
-            // and a ring thrown outward the moment it goes down.
-            Circle()
-                .fill(color.opacity(pressed ? 0.45 : 0))
-                .blur(radius: 18)
-                .scaleEffect(pressed ? 1.9 : 1)
-            Circle()
-                .stroke(.white, lineWidth: 5)
-                .scaleEffect(rippled ? 2.6 : 1)
-                .opacity(rippled ? 0 : (pressed ? 0.9 : 0))
-            // Power ring, outside the finger.
-            Circle()
-                .stroke(.black.opacity(0.35), lineWidth: 10)
-                .padding(-18)
-            Circle()
-                .trim(from: 0, to: ring)
-                .stroke(AngularGradient(colors: [.yellow, .orange, .red], center: .center),
-                        style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .padding(-18)
-            // Button face: lit from above, darker rim.
-            Circle()
-                .fill(RadialGradient(colors: [color.opacity(pressed ? 1 : 0.95), color.opacity(0.55)],
-                                     center: UnitPoint(x: 0.5, y: 0.3), startRadius: 2, endRadius: size * 0.6))
-                .overlay(Circle().stroke(LinearGradient(colors: [.white.opacity(0.7), .white.opacity(0.05)],
-                                                        startPoint: .top, endPoint: .bottom), lineWidth: 2))
-                .overlay(Circle().fill(.white.opacity(pressed ? 0.3 : 0)))     // lit while it is held
-                .padding(9)
-                .shadow(color: color.opacity(pressed ? 1 : 0.35), radius: pressed ? 26 : 8)
-            Image(systemName: systemImage)
-                .font(.system(size: size * 0.36, weight: .bold))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
-        }
-        .frame(width: size, height: size)
-        .scaleEffect(pressed ? 0.86 : 1)
-        .animation(.spring(duration: 0.15), value: pressed)
-        .contentShape(Circle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !pressed {
-                        pressed = true
-                        onPress()
-                        var still = Transaction()
-                        still.disablesAnimations = true
-                        withTransaction(still) { rippled = false }
-                        withAnimation(.easeOut(duration: 0.55)) { rippled = true }
-                    }
-                }
-                .onEnded { _ in
-                    pressed = false
-                    onRelease()
-                }
-        )
-        // A phase change can swap this button out mid-press; the gesture then never ends,
-        // so treat disappearing while held as a release.
-        .onDisappear {
-            if pressed {
-                pressed = false
-                onRelease()
-            }
         }
     }
 }

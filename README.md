@@ -44,7 +44,7 @@ practice mode, where it follows the lure under water.
 - Controls are rotary, like the tackle: circle a finger on the reel handle (`ReelCrank`) to wind at that
   speed, with a gear tick every sixth of a turn; it does not turn backward. Circle anywhere on the lower
   screen; under a squid the handle lags the thumb and all but stops while it runs. The drag is
-  set on the reel's page in the tackle sheet. To cast, hold the button and snap the phone forward (`CastSnap`).
+  set on the reel's page in the tackle sheet. To cast, tip the phone back and snap it forward (`CastSnap`), or double-tap the sea.
 - `Sound.swift`: sounds made in code, no audio files: the reel's whir as you wind (pitch follows the
   handle, rougher under load), gear ticks, the bail opening and closing, drag clicks, line through the
   guides, cast swish, splash, the landing, sea.
@@ -57,7 +57,7 @@ None of this can be felt in the simulator. The numbers are first guesses to be t
 ## Squid, lure, and the play scene
 
 The whole screen is one 3D scene. Before the cast you stand on a breakwater with the rod in hand:
-sky, moving sea, the lure hanging from the tip. Hold to load the rod, snap the phone forward (or release), and the lure flies out
+sky, moving sea, the lure hanging from the tip. Tip the phone back to load the rod, snap it forward, and the lure flies out
 and splashes down (`Phase.flying`; the splash haptic fires on landing). The camera then goes under
 with the lure and follows it at real size, seen from the side: squid come in, follow, reach, take it,
 and fight. A small 2D cross-section shows where everything is across the whole cast. In blind mode

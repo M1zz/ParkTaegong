@@ -27,7 +27,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 화면을 보는 대신 손에 오는 진동과 소리로 물속을 읽습니다.
 
 손으로 하는 낚시
-버튼을 누른 채 폰을 앞으로 휙 던지면 에기가 날아갑니다. 손목이 빠를수록 멀리 갑니다.
+폰을 뒤로 젖혔다가 앞으로 휙 던지면 에기가 날아갑니다. 손목이 빠를수록 멀리 갑니다.
 폰을 세워 채면 물속의 에기가 그만큼 튀어 오릅니다. 천천히 들면 천천히, 빠르게 채면 빠르게 따라옵니다.
 에기가 바닥에 닿는 느낌, 오징어가 툭 건드리는 느낌, 올라타는 무게가 진동으로 전해집니다.
 
@@ -92,7 +92,7 @@ A squid fishing game where your iPhone is the rod.
 You read the water through haptics and sound, not by staring at the screen.
 
 Fishing by hand
-Hold the button and flick your phone forward to send the lure flying. A faster wrist throws farther.
+Tip your phone back and flick it forward to send the lure flying. A faster wrist throws farther.
 Snap the phone up and the lure darts up with it. Lift slowly and it follows slowly; lift hard and it jumps.
 The tap of the lure on the bottom, the brush of a curious squid and the weight when it grabs all come through your hand.
 
@@ -142,7 +142,7 @@ https://m1zz.github.io/ParkTaegong/en/
 No account or sign-in is needed, and the app makes no network connections.
 
 How to play:
-1. Hold the large round button at the bottom to draw the rod back, then flick the phone forward to cast (or simply release the button).
+1. Tip the phone back and flick it forward to cast (or double-tap the sea).
 2. Wait a few seconds for the lure to sink. Snap the top of the phone back toward you to jerk the lure.
 3. When a squid bites (a heavy throb in the haptics), snap the phone up again to set the hook.
 4. Turn the reel handle at the bottom right with a finger to wind the squid in. Stop winding while the squid runs, or the line breaks.

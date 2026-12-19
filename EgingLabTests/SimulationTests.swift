@@ -458,32 +458,42 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
 // MARK: - Casting
 
 @Suite struct CastSnapTests {
-    /// One swing of the wrist: drawn back, then snapped forward to `speed` radians per second, read 60 times a second.
-    private func throwing(speed: Double) -> [Double] {
-        var snap = CastSnap(), thrown: [Double] = []
-        for i in 0..<20 { if let power = snap.feel(forward: -3 * sin(.pi * Double(i) / 20)) { thrown.append(power) } }
-        for i in 0..<12 { if let power = snap.feel(forward: speed * sin(.pi * Double(i) / 11)) { thrown.append(power) } }
-        for _ in 0..<20 { if let power = snap.feel(forward: 0) { thrown.append(power) } }
-        return thrown
+    /// A swing of the wrist, read 60 times a second: drawn back at `back`, snapped forward at `speed` (radians per second), then rest.
+    private func swing(back: Double, speed: Double) -> [CastSnap.Move] {
+        var snap = CastSnap(), moves: [CastSnap.Move] = []
+        func feel(_ rate: Double) { if let move = snap.feel(forward: rate, dt: 1.0 / 60) { moves.append(move) } }
+        for i in 0..<20 { feel(-back * sin(.pi * Double(i) / 20)) }
+        for i in 0..<12 { feel(speed * sin(.pi * Double(i) / 11)) }
+        for _ in 0..<120 { feel(0) }
+        return moves
     }
 
-    @Test func eachSnapThrowsOnceAndHarderThrowsFarther() throws {
-        let soft = throwing(speed: 6), hard = throwing(speed: 12)
-        #expect(soft.count == 1 && hard.count == 1)
-        #expect(try #require(hard.first) > #require(soft.first) + 0.4)
-        #expect(throwing(speed: 30).first == 1)
+    private func power(_ moves: [CastSnap.Move]) -> Double? {
+        for case .thrown(let power) in moves { return power }
+        return nil
+    }
+
+    @Test func drawingBackAndSnappingThrowsOnceAndHarderGoesFarther() throws {
+        let soft = swing(back: 4, speed: 6), hard = swing(back: 4, speed: 12)
+        #expect(soft.count == 2 && soft.first == .drawn && hard.count == 2 && hard.first == .drawn)
+        #expect(try #require(power(hard)) > #require(power(soft)) + 0.4)
         func distance(_ power: Double) -> Double {
             let sim = EgingSimulation(rng: SeededRNG(seed: 1))
             sim.beginCharge()
-            sim.step(1)
             sim.releaseCast(snap: power)
             return sim.castDistance
         }
         #expect(distance(1) > distance(0.2) * 1.5)
     }
 
-    @Test func movingThePhoneAboutDoesNotThrow() {
-        #expect(throwing(speed: 3).isEmpty)
+    @Test func withoutDrawingBackOnlyAHardSnapThrows() {
+        #expect(swing(back: 0, speed: 6).isEmpty)
+        #expect(power(swing(back: 0, speed: 10)) != nil)
+    }
+
+    @Test func drawingBackAndThinkingBetterOfItLowersTheRod() {
+        #expect(swing(back: 4, speed: 2) == [.drawn, .lowered])
+        #expect(swing(back: 2, speed: 3).isEmpty)
     }
 }
 
