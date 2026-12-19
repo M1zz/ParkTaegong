@@ -92,14 +92,11 @@ final class EgingSimulation {
     private(set) var surge = 0.0        // 0...1, the hooked squid's jet pulse right now
     /// How close something is to giving: the squid's arms tearing or the line parting, whichever is nearer. Past 1 it goes.
     private(set) var strain = 0.0
-    /// The line as a gauge shows it, 0...1: slack below `slackMark`, about to give above `breakMark`.
-    private(set) var gauge = 0.0
-    /// How much of the time allowed on each side of the safe band is used up. At 1 the squid is lost.
+    /// How much of the time allowed with the line slack, or overloaded, is used up. At 1 the squid is lost.
     private(set) var slackDanger = 0.0
     private(set) var breakDanger = 0.0
-    static let slackMark = 0.15, breakMark = 0.8
-    private static let slackPull = 0.12                                     // kg; less than this and the line is slack
-    private static let slackLimit = 3.0, tearLimit = 0.7, snapLimit = 0.6   // seconds; long enough to see it and react
+    static let slackPull = 0.12                                     // kg; less than this and the line is slack
+    private static let slackLimit = 3.0, tearLimit = 0.7, snapLimit = 0.6   // seconds; long enough to feel it and react
     private(set) var egiVY = 0.0        // m/s, positive = sinking
     private(set) var squids: [Squid] = []
     private(set) var hooked: Squid?
@@ -486,7 +483,6 @@ final class EgingSimulation {
         hooked = squid
         surge = 0
         strain = 0
-        gauge = Self.slackMark
         slackDanger = 0
         breakDanger = 0
         stamina = 1
@@ -563,7 +559,7 @@ final class EgingSimulation {
             slackTime = max(0, slackTime - 2 * dt)
         }
         if slackTime > Self.slackLimit {
-            lose("줄이 느슨해져 오징어가 빠졌어요\n오징어가 쉴 때는 계속 감으세요")
+            lose("줄이 느슨해져 오징어가 빠졌어요\n손이 텅 비면 바로 감으세요")
             return
         }
 
@@ -592,15 +588,10 @@ final class EgingSimulation {
         } else if forcing < 0.1 {
             snapTime = max(0, snapTime - dt)    // let go and the line recovers; keep winding and the wear adds up
         }
-        // Both marks of the gauge fall exactly where the rules change: going slack, and starting to give.
-        let slackStrain = Self.slackPull / min(armStrength, line.strength)
-        let reading = Self.slackMark * min(1, effective / Self.slackPull)
-            + (Self.breakMark - Self.slackMark) * max(0, strain - slackStrain) / (1 - slackStrain)
-        gauge += (min(1, reading) - gauge) * min(1, 20 * dt)
         slackDanger = min(1, slackTime / Self.slackLimit)
         breakDanger = min(1, max(tearTime / Self.tearLimit, snapTime / Self.snapLimit))
         if snapTime > Self.snapLimit {
-            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n게이지가 빨개지면 멈추고 기다리세요")
+            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요")
             return
         }
 

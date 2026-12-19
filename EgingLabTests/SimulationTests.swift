@@ -319,16 +319,16 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(tap(1.5) > tap(0.3) * 1.8)
     }
 
-    /// The gauge turns red well before the line parts, so a player who sees it can still let go.
-    @Test func lettingGoWhenTheGaugeTurnsRedSavesABigSquid() {
+    /// The hand turns harsh well before the line parts, so a player who feels it can still let go.
+    @Test func lettingGoWhenTheHandTurnsHarshSavesABigSquid() {
         for seed in 1...8 {
-            var redFor = 0.0, calmFor = 1.0
-            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { _, sim in
-                // Stops 0.3 s after seeing red, even if it has passed by then, and winds again after a moment of calm.
-                let red = sim.gauge > EgingSimulation.breakMark
-                if red || redFor > 0 {
-                    redFor += Angler.dt
-                    if redFor > 0.3 { calmFor = 0; if !red { redFor = 0 } }
+            var harshFor = 0.0, calmFor = 1.0
+            let phase = fight(weight: 1.8, drag: 1.5, reel: roughReel, seed: UInt64(seed)) { t, sim in
+                // Stops 0.3 s after feeling it, even if it has passed by then, and winds again after a moment of calm.
+                let harsh = Feel.frame(sim, time: t, tuning: FeelTuning()).texture.intensity > 0.3
+                if harsh || harshFor > 0 {
+                    harshFor += Angler.dt
+                    if harshFor > 0.3 { calmFor = 0; if !harsh { harshFor = 0 } }
                 } else {
                     calmFor += Angler.dt
                 }
@@ -338,16 +338,29 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         }
     }
 
-    @Test func gaugeMarksMatchSlackAndOverload() {
-        let sim = EgingSimulation(rng: SeededRNG(seed: 5))
-        sim.startFight(with: Squid(x: 30, depth: 3, weight: 0.3, wariness: 0.5), at: 30)
-        sim.rodLift = -1     // giving line: nothing on it
-        for _ in 0..<60 { sim.step(Angler.dt) }
-        #expect(sim.gauge < EgingSimulation.slackMark && sim.slackDanger > 0)
-        sim.rodLift = 0
-        sim.reeling = true
-        for _ in 0..<60 { sim.step(Angler.dt) }
-        #expect(sim.gauge > EgingSimulation.slackMark && sim.gauge < EgingSimulation.breakMark)
+    /// Each way of losing a squid has its own feel: an empty hand, and a harsh one. Between them it is smooth.
+    @Test func slackSafeAndOverloadedLinesFeelDifferent() {
+        func feel(weight: Double, reeling: Bool, lift: Double) -> (weight: Double, texture: Double) {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 5))
+            sim.startFight(with: Squid(x: 30, depth: 3, weight: weight, wariness: 0.5), at: 30)
+            sim.drag = 1.5
+            sim.reeling = reeling
+            sim.rodLift = lift
+            var last = 0.0, harshest = 0.0
+            for step in 0..<120 where sim.phase == .fight {
+                sim.step(Angler.dt)
+                let frame = Feel.frame(sim, time: Double(step) * Angler.dt, tuning: FeelTuning())
+                last = frame.weight.intensity
+                harshest = max(harshest, frame.texture.intensity)
+            }
+            return (last, harshest)
+        }
+        let slack = feel(weight: 0.3, reeling: false, lift: -1)
+        let safe = feel(weight: 0.5, reeling: true, lift: 0)
+        let overloaded = feel(weight: 2, reeling: true, lift: 0)
+        #expect(slack.weight < 0.02 && slack.texture == 0)
+        #expect(safe.weight > 0.15 && safe.texture == 0)
+        #expect(overloaded.texture > 0.4)
     }
 
     @Test func smallSquidLostToSlackWhenReelingStops() {

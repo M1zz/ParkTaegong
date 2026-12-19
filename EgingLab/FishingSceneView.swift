@@ -330,6 +330,10 @@ final class FishingRenderer {
         rodAngle += rodSwing * step
         let loaded = sim.phase == .bite || sim.phase == .fight
         var load = loaded ? Float(sim.tipLoad) : 0
+        if sim.phase == .fight, sim.reeling || sim.rodLift > 0.12 {
+            // Forced past the line's strength, the blank bows deeper and shivers.
+            load += Float(sim.breakDanger) * (0.3 + 0.06 * Float(sin(time * 60)))
+        }
         if trophy != nil, case .landed(let record) = sim.phase {
             // The rod bows to what hangs from it, until the hand takes the weight.
             let heft = Float(0.35 + 0.65 * Feel.press(1.75 * record.weightKg))
@@ -891,7 +895,12 @@ final class FishingRenderer {
         let start = egi.root.convert(position: egi.lineEye, to: nil)
         let end = rodTip
         let length = simd_distance(start, end)
-        let sag: Float = sim.phase == .inWater ? (sim.onBottom ? 0.07 : (sim.reeling ? 0 : 0.02)) : 0
+        let sag: Float
+        switch sim.phase {
+        case .inWater: sag = sim.onBottom ? 0.07 : (sim.reeling ? 0 : 0.02)
+        case .fight: sag = 0.12 * Float(sim.slackDanger)
+        default: sag = 0
+        }
         lineSag += (sag - lineSag) * Float(min(1, 4 * dt))
         let control = (start + end) / 2 - SIMD3(0, lineSag * length, 0)
         func point(_ i: Int) -> SIMD3<Float> {

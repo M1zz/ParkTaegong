@@ -47,7 +47,7 @@ struct GameView: View {
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
-            // Few words on screen: the hand tells you what is happening, and the gauge says how close the line is to giving.
+            // Few words on screen: the rod, the line, the reel, and your hand tell you what is happening.
             VStack(spacing: 10) {
                 topBar
                 if let notice = model.notice {
@@ -61,11 +61,6 @@ struct GameView: View {
                         .transition(.opacity)
                 }
                 Spacer(minLength: 0)
-                if sim.phase == .fight {
-                    LineGauge(value: sim.gauge, slackDanger: sim.slackDanger, breakDanger: sim.breakDanger,
-                              pulling: sim.reeling || sim.rodLift > 0.12)
-                        .padding(.bottom, 14)
-                }
                 controls
             }
             .padding(.horizontal, 16)
@@ -396,64 +391,6 @@ struct ReelCrank: View {
                 .onEnded { _ in lastTouch = nil }
         )
         .accessibilityLabel("릴 핸들")
-    }
-}
-
-/// How hard the line is pulled. Keep the marker in the green: left of it the squid slips off, right of it
-/// something breaks. The end it is heading for lights up as the time to act runs out.
-struct LineGauge: View {
-    let value: Double       // 0...1
-    let slackDanger: Double // 0...1, how close the squid is to slipping off
-    let breakDanger: Double // 0...1, how close something is to breaking
-    let pulling: Bool
-
-    private var slack: Bool { value < EgingSimulation.slackMark }
-    private var tight: Bool { value > EgingSimulation.breakMark }
-
-    private var advice: String {
-        // Wear stays on a line that is still being wound, so the warning stays up with it.
-        if pulling, tight || breakDanger > 0.3 { return "멈추세요" }
-        if tight { return "드랙을 푸세요" }
-        if slack { return "감으세요" }
-        return " "
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Text(advice.localized)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
-                .foregroundStyle(slack ? Color.yellow : .red)
-                .shadow(color: .black.opacity(0.7), radius: 3)
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                let slackWidth = width * EgingSimulation.slackMark, breakWidth = width * (1 - EgingSimulation.breakMark)
-                ZStack(alignment: .leading) {
-                    HStack(spacing: 2) {
-                        Color.yellow.opacity(0.35 + 0.65 * slackDanger).frame(width: slackWidth - 1)
-                        Color.green.opacity(slack || tight ? 0.3 : 0.75)
-                        Color.red.opacity(0.35 + 0.65 * breakDanger).frame(width: breakWidth - 1)
-                    }
-                    .frame(height: 16)
-                    .clipShape(Capsule())
-                    Capsule()
-                        .fill(.white)
-                        .frame(width: 8, height: 30)
-                        .shadow(color: .black.opacity(0.6), radius: 3)
-                        .offset(x: (width - 8) * max(0, min(1, value)))
-                }
-            }
-            .frame(height: 30)
-            HStack {
-                Text("빠짐")
-                Spacer()
-                Text("끊어짐")
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.85))
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("줄 당김")
-        .accessibilityValue("\(Int(value * 100))%")
     }
 }
 

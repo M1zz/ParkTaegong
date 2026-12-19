@@ -131,16 +131,6 @@
         }
       }
     },
-    "감으세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wind in"
-          }
-        }
-      }
-    },
     "강하게": {
       "localizations": {
         "en": {
@@ -187,16 +177,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gear ratio %.1f · %.0f cm/turn · max drag %.1f kg"
-          }
-        }
-      }
-    },
-    "끊어짐": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Breaks"
           }
         }
       }
@@ -297,16 +277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Drag tuning"
-          }
-        }
-      }
-    },
-    "드랙을 푸세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loosen the drag"
           }
         }
       }
@@ -441,16 +411,6 @@
         }
       }
     },
-    "멈추세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop"
-          }
-        }
-      }
-    },
     "메모": {
       "localizations": {
         "en": {
@@ -517,16 +477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brown / gold tape"
-          }
-        }
-      }
-    },
-    "빠짐": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slips off"
           }
         }
       }
@@ -621,12 +571,12 @@
         }
       }
     },
-    "오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n게이지가 빨개지면 멈추고 기다리세요": {
+    "오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You pulled while the squid was running and the line broke.\nWhen the gauge turns red, stop and wait."
+            "value": "You pulled while the squid was running and the line broke.\nWhen it turns rough in your hand, stop and wait."
           }
         }
       }
@@ -761,22 +711,12 @@
         }
       }
     },
-    "줄 당김": {
+    "줄이 느슨해져 오징어가 빠졌어요\n손이 텅 비면 바로 감으세요": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Line tension"
-          }
-        }
-      }
-    },
-    "줄이 느슨해져 오징어가 빠졌어요\n오징어가 쉴 때는 계속 감으세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The line went slack and the squid slipped off.\nKeep winding while it rests."
+            "value": "The line went slack and the squid slipped off.\nWhen your hand feels empty, wind in."
           }
         }
       }

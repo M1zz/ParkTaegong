@@ -113,6 +113,8 @@ final class GameModel {
     // MARK: Frame update
 
     @ObservationIgnored private var chargeNotch = 0
+    @ObservationIgnored private var strandsGone = 0
+    @ObservationIgnored private var hookSlips = 0
     @ObservationIgnored private var holdAt: Double?
     @ObservationIgnored private var fightTune = 0
     @ObservationIgnored private var calmTune = SoundEngine.calmTunes.randomElement() ?? 0
@@ -160,6 +162,21 @@ final class GameModel {
                 sound.click(pitch: 1000 + 250 * Double(notch), gain: 0.1 + 0.03 * Double(notch))
             }
         }
+        // Strands of the line part one by one as it wears, each sharper and louder than the last; on a slack
+        // line the hooks slip through the arms in small, loose taps. The last of either is the squid gone.
+        let strands = sim.phase == .fight ? Int(sim.breakDanger * 6) : 0
+        if strands > strandsGone {
+            let near = Double(strands) / 6
+            haptics.play([HapticsEngine.Tap(time: 0, intensity: (0.55 + 0.45 * near) * tuning.fight * tuning.master, sharpness: 1)])
+            sound.click(pitch: 2200 + 1600 * near, gain: 0.2 + 0.25 * near, seconds: 0.03)
+        }
+        strandsGone = strands
+        let slips = sim.phase == .fight ? Int(sim.slackDanger * 6) : 0
+        if slips > hookSlips {
+            haptics.play([HapticsEngine.Tap(time: 0, intensity: (0.2 + 0.05 * Double(slips)) * tuning.fight * tuning.master, sharpness: 0.6),
+                          HapticsEngine.Tap(time: 0.09, intensity: 0.15 * tuning.fight * tuning.master, sharpness: 0.4)])
+        }
+        hookSlips = slips
         // Something slow and healing until a squid is on; the fight has its own music; the landing has none.
         switch sim.phase {
         case .fight: sound.setTune(fightTune)

@@ -120,14 +120,20 @@ enum Feel {
             let pull = (0.28 * lift + 0.08 * raise) * press(0.5 + weight)
             // Your own winding: the handle's stroke comes round once a turn, harder under load.
             let wind = sim.reeling ? tuning.reel * 0.07 * (0.3 + press(sim.tension)) * (0.5 + 0.5 * sin(2 * Double.pi * handle)) : 0
-            frame.weight = Channel(intensity: tuning.fight * min(1, hold + jet + pull + wind) * (1 - give),
+            // A line gone slack carries nothing: the hand empties, and that is the sign to wind.
+            let taut = pow(min(1, sim.tension / EgingSimulation.slackPull), 2)
+            // Within its strength the line is smooth. Past it the pull turns gritty, then harsh, and stays so
+            // for as long as you keep forcing a line that is wearing through. Let go and it is smooth again.
+            let near = max(0, min(1, (sim.strain - 0.8) / 0.2))
+            let forcing = sim.reeling || lift > 0.12
+            let grit = max(0.6 * near * near, forcing && sim.breakDanger > 0.05 ? 0.35 + 0.65 * sim.breakDanger : 0)
+            // The smooth pull steps back as the grit comes, so the one is not buried under the other.
+            frame.weight = Channel(intensity: tuning.fight * min(1, hold + jet + pull + wind) * (1 - give) * taut * (1 - 0.5 * grit),
                                    // The squid's surge is a thud; the blank creaks as you load it.
                                    sharpness: max(0, min(1, 0.2 - 0.12 * sim.surge + 0.3 * lift)))
-            // Something is close to giving, arms or line: the pull turns gritty, then harsh.
-            if sim.strain > 0.65 {
-                let near = min(1, (sim.strain - 0.65) / 0.35)
-                let grit = 0.5 + 0.5 * sin(2 * Double.pi * (sim.strain > 0.85 ? 23 : 11) * time)
-                frame.texture = Channel(intensity: tuning.fight * (0.05 + 0.6 * near * near) * grit, sharpness: 0.7 + 0.3 * near)
+            if grit > 0 {
+                let rasp = 0.6 + 0.4 * sin(2 * Double.pi * 17 * time)
+                frame.texture = Channel(intensity: tuning.fight * grit * rasp, sharpness: 0.7 + 0.3 * grit)
             }
 
         case .landed(let record):
