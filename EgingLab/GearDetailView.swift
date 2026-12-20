@@ -344,7 +344,7 @@ enum GearModel {
     }
 
     /// A reel with what turns on it: the handle about x, the rotor with its bail about z, and the spool that rides along z.
-    struct ReelParts {
+    @MainActor struct ReelParts {
         let root = Entity(), handle = Entity(), rotor = Entity(), bail = Entity(), spool = Entity()
     }
 
