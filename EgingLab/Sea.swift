@@ -95,7 +95,7 @@ struct Sea: Equatable {
         case .bigfin: 0
         case .cuttlefish: -4
         case .octopus: -7
-        case .swordtip: 3
+        case .swordtip: place == .breakwater ? -2 : 3       // from the shore, drawn in by the lamps
         case .flying: 6
         }
         return min(place.reach.upperBound + 4, max(6, school + off))

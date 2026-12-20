@@ -203,51 +203,62 @@ struct GameView: View {
     /// under the water is left, and with a squid in hand nothing.
     private var topBar: some View {
         let idle = sim.phase == .ready
-        return HStack(spacing: 8) {
+        return Group {
             if idle {
-                Button { showSea = true } label: {
-                    // Where, when, and the weather if it is not fair.
-                    HStack(spacing: 10) {
-                        Image(systemName: place.symbol)
-                        Image(systemName: light.symbol)
-                        if sim.sea.sky != .fair { Image(systemName: sim.sea.skySymbol) }
+                // All in a row where there is room. On a narrow screen, or one set to larger text, the trip goes on a row of its own.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { trip; look; Spacer(minLength: 0); shelves }
+                    VStack(alignment: .leading, spacing: 8) {
+                        trip
+                        HStack(spacing: 6) { look; Spacer(minLength: 0); shelves }
                     }
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .frame(height: 44)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
                 }
-                .accessibilityLabel([place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
-                .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
-            }
-            // Practice: look under the water.
-            if idle || isLineOut {
-                Button {
-                    model.blindMode.toggle()
-                } label: {
-                    chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode)
-                }
-                .accessibilityLabel("물속 보기")
-            }
-            Spacer()
-            if idle {
-                Button { showMarket = true } label: { chip(systemImage: "storefront", active: true) }
-                    .accessibilityLabel("어시장")
-                Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
-                    .accessibilityLabel("도감")
-                // Tackle box. Hold it for the hidden haptic tuning screen.
-                chip(systemImage: "backpack", active: true)
-                    .onTapGesture { showGear = true }
-                    .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
-                    .accessibilityLabel("장비")
-                    .accessibilityAddTraits(.isButton)
+            } else {
+                HStack { if isLineOut { look }; Spacer() }.frame(height: 44)
             }
         }
-        .frame(height: 44)
         .transition(.opacity)
         .animation(.easeOut(duration: 0.25), value: sim.phase)
+    }
+
+    /// Where, when, and the weather if it is not fair.
+    private var trip: some View {
+        Button { showSea = true } label: {
+            HStack(spacing: 8) {
+                Image(systemName: place.symbol)
+                Image(systemName: light.symbol)
+                if sim.sea.sky != .fair { Image(systemName: sim.sea.skySymbol) }
+            }
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(.white)
+            .fixedSize()
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .background(.ultraThinMaterial, in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
+        }
+        .accessibilityLabel([place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
+        .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
+    }
+
+    /// Practice: look under the water.
+    private var look: some View {
+        Button { model.blindMode.toggle() } label: { chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode) }
+            .accessibilityLabel("물속 보기")
+    }
+
+    @ViewBuilder
+    private var shelves: some View {
+        Button { showMarket = true } label: { chip(systemImage: "storefront", active: true) }
+            .accessibilityLabel("어시장")
+        Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
+            .accessibilityLabel("도감")
+        // Tackle box. Hold it for the hidden haptic tuning screen.
+        chip(systemImage: "backpack", active: true)
+            .onTapGesture { showGear = true }
+            .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
+            .accessibilityLabel("장비")
+            .accessibilityAddTraits(.isButton)
     }
 
     private func chip(systemImage: String, active: Bool) -> some View {
@@ -297,7 +308,7 @@ struct GameView: View {
     // MARK: Result
 
     /// The egi on the line and how it has been doing.
-    private var egiLine: String { "\(sim.egi.name)\n\(model.tally.summary(of: sim.egi))" }
+    private var egiLine: String { "\(sim.egi.name.localized)\n\(model.tally.summary(of: sim.egi))" }
 
     @ViewBuilder
     private var resultOverlay: some View {

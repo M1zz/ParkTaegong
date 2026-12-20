@@ -222,6 +222,50 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     }
 }
 
+// MARK: - The wrong rig
+
+@Suite struct RefusalTests {
+    /// Fishes for five minutes; whether anything bit, and what the ones that turned away did not like.
+    private func fish(_ egi: Egi, _ light: Light, _ species: Species, line: Line = GearCatalog.lines[0], seed: UInt64) -> (bit: Bool, refused: [Refusal]) {
+        let angler = Angler(seed: seed, egi: egi, light: light, residents: Array(repeating: species, count: 4))
+        angler.sim.line = line
+        var refused: [Refusal] = []
+        angler.sim.onEvent = { if case .refused(let why) = $0 { refused.append(why) } }
+        return (angler.secondsToFirstBite(limit: 300) != nil, refused)
+    }
+
+    @Test func theWrongRigIsLookedAtAndNeverTaken() {
+        let big = egi("bw40n-mackerel"), small = egi("sp20s-shrimp"), thick = GearCatalog.lines.first { $0.id == "pe08" }!
+        let wrong: [(Egi, Light, Species, Line, Refusal)] = [
+            (big, .dusk, .swordtip, GearCatalog.lines[0], .tooBig), (small, .day, .bigfin, GearCatalog.lines[0], .tooSmall),
+            (sardine, .night, .bigfin, GearCatalog.lines[0], .unseen), (sardine, .day, .bigfin, thick, .lineSeen)]
+        for (egi, light, species, line, why) in wrong {
+            let runs = (1...8).map { fish(egi, light, species, line: line, seed: $0) }
+            #expect(runs.allSatisfy { !$0.bit && $0.refused.allSatisfy { $0 == why } })
+            #expect(runs.count { !$0.refused.isEmpty } >= 6, "\(why)")      // seen to come, look and leave
+        }
+        // The same thick line is no matter if it is the color of water.
+        let faint = GearCatalog.lines.first(where: \.faint)!
+        #expect((1...8).count { fish(sardine, .day, .bigfin, line: faint, seed: $0).bit } >= 6)
+    }
+
+    /// Nobody is ever left without a rig that is taken, with only what everyone starts with.
+    @Test func whatEveryoneHasAlwaysSuitsEveryKind() {
+        let start = Date(timeIntervalSince1970: 1_797_600_000), sim = EgingSimulation(residents: [])
+        for day in 0..<60 {
+            for place in Place.allCases {
+                for light in Light.allCases {
+                    sim.go(to: Sea.on(start.addingTimeInterval(Double(day) * 86_400), at: place, light))
+                    for species in sim.sea.kinds {
+                        Tackle.best(for: species, in: sim).put(on: sim)
+                        #expect(sim.refusal(of: species) == nil, "\(species) \(place) \(light) \(sim.water) \(sim.egi.id)")
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Punch
 
 @Suite struct PunchTests {
@@ -1043,8 +1087,8 @@ struct Pumper {
         let all = EgingSimulation(residents: [])
         func sold<W: Ware>(_ wares: [W]) -> [String] { wares.filter { $0.price > 0 }.map { $0.id } }
         all.bought = Set(sold(GearCatalog.egis) + sold(GearCatalog.rods) + sold(GearCatalog.reels) + sold(GearCatalog.lines))
-        #expect(all.bought.count == 10 && all.bought == Set(GearCatalog.pitch.keys))
-        var chosen: Set<String> = []
+        #expect(all.bought.count == 28 && all.bought == Set(GearCatalog.pitch.keys))
+        var chosen: Set<String> = [], better: Set<String> = []
         for i in 0..<30 {
             for place in Place.allCases {
                 for light in Light.allCases {
@@ -1052,14 +1096,21 @@ struct Pumper {
                     sim.go(to: sea)
                     all.go(to: sea)
                     for species in sea.kinds {
-                        let rig = Tackle.best(for: species, in: sim), better = Tackle.best(for: species, in: all)
+                        let rig = Tackle.best(for: species, in: sim), dream = Tackle.best(for: species, in: all)
                         #expect(sim.owns(rig.egi) && sim.owns(rig.rod) && sim.owns(rig.reel) && sim.owns(rig.line))
-                        chosen.formUnion([better.egi.id, better.rod.id, better.reel.id, better.line.id])
+                        chosen.formUnion([dream.rod.id, dream.reel.id, dream.line.id])
+                        let line = GearCatalog.lines[0]
+                        func worth(_ egi: Egi) -> Double { all.worth(egi, on: line, to: species) }
+                        let best = GearCatalog.egis.filter(sim.owns).map(worth).max()!
+                        better.formUnion(GearCatalog.egis.filter { $0.price > 0 && worth($0) > best }.map(\.id))
                     }
                 }
             }
         }
-        #expect(all.bought.subtracting(chosen).count <= 2)  // nearly all of it is the best at something
+        // Every egi sold outdoes the ones everyone has somewhere, and nearly all the rest is the best at something.
+        #expect(better == Set(sold(GearCatalog.egis)), "\(Set(sold(GearCatalog.egis)).subtracting(better))")
+        let rest = Set(sold(GearCatalog.rods) + sold(GearCatalog.reels) + sold(GearCatalog.lines)).subtracting(chosen)
+        #expect(rest.count <= 2, "\(rest)")
     }
 }
 

@@ -14,9 +14,11 @@ struct Tackle: Equatable {
         }
         let weakArms = habits.armStrength < 0.8, hard = sea.wind > 5 || sea.current > 0.6
         let far = sea.ground(of: species) ?? 20
-        let line = first(habits.clings ? ["pe08x12", "pe08"] : hard || far > 30 ? ["pe05"] : ["pe06x12", "pe06"], GearCatalog.lines) ?? sim.line
+        let line = first(habits.clings ? ["pe10", "pe08x12", "pe08"] : habits.armStrength < 0.8 && far > 24 ? ["pe04", "pe05"]
+            : hard || far > 30 ? ["pe05"] : habits.weights.upperBound > 1 ? ["pe08clear", "pe06x12", "pe06"] : ["pe06x12", "pe06"], GearCatalog.lines) ?? sim.line
         // One that cannot be thrown as far as they are is no use, however much they like it.
-        let rod = first(weakArms ? ["shoreline-83ml"] : habits.clings ? ["stiletto-90mh", "stiletto-86m"]
+        let rod = first(weakArms ? (far < 20 ? ["reedtip-76l", "shoreline-83ml"] : ["shoreline-83ml"])
+            : habits.clings ? ["wall-80h", "stiletto-90mh", "stiletto-86m"] : far > 28 ? ["longwind-96m", "phantom-90mx", "phantom-86mls"]
             : hard ? ["phantom-90mx", "phantom-86mls"] : ["phantom-90mx", "stiletto-90mh", "stiletto-86m"], GearCatalog.rods) ?? sim.rod
         func worth(_ egi: Egi) -> Double {
             let reach = 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi)
@@ -25,7 +27,8 @@ struct Tackle: Equatable {
             return sim.worth(egi, on: line, to: species) * min(1, pow(reach / (far + 1), 8)) / (1 + sinking / (habits.bottomDweller ? 60 : 25))
         }
         let egi = GearCatalog.egis.filter(sim.owns).max { worth($0) < worth($1) } ?? sim.egi
-        let reel = first(habits.clings ? ["current-2500s"] : ["zephyr-3000xg", "current-3000sw", "current-3000hg"], GearCatalog.reels) ?? sim.reel
+        let reel = first(habits.clings ? ["anchor-4000pg", "current-2500s"] : habits.bottomDweller ? ["pebble-2000s", "current-3000hg"] 
+            : hard ? ["current-3000sw", "zephyr-3000xg", "current-3000hg"] : ["zephyr-3000xg", "current-3000hg"], GearCatalog.reels) ?? sim.reel
         return Tackle(egi: egi, rod: rod, reel: reel, line: line,
                       drag: weakArms ? 0.8 : habits.clings ? 2.6 : 1.5, reasons: [
             habits.egiSize < 3 && egi.size <= 3 ? "작은 먹이를 쫓아요. 작은 에기가 잘 먹혀요"
@@ -62,6 +65,27 @@ extension Species {
         case .octopus: "가까이 던져 벽 아래 바닥을 천천히 끄세요. 묵직하면 채고 버티세요"
         case .swordtip: "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요"
         case .flying: "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요"
+        }
+    }
+}
+
+extension Refusal {
+    /// Told on the water, the moment one turns away.
+    var advice: String {
+        switch self {
+        case .tooBig: "보기만 하고 돌아갔어요\n에기가 너무 커요. 더 작은 호수로 바꿔 보세요"
+        case .tooSmall: "보기만 하고 돌아갔어요\n에기가 너무 작아요. 더 큰 호수로 바꿔 보세요"
+        case .unseen: "보기만 하고 돌아갔어요\n어두워서 이 색이 안 보여요. 야광이나 진한 색으로"
+        case .lineSeen: "보기만 하고 돌아갔어요\n맑은 낮이라 굵은 줄이 보여요. 가는 줄로 바꿔 보세요"
+        }
+    }
+    /// The same in a word or two, beside its name.
+    var short: String {
+        switch self {
+        case .tooBig: "에기가 커서 안 물어요"
+        case .tooSmall: "에기가 작아서 안 물어요"
+        case .unseen: "색이 안 보여서 안 물어요"
+        case .lineSeen: "줄이 보여서 안 물어요"
         }
     }
 }

@@ -78,6 +78,7 @@ final class GameModel {
     @ObservationIgnored private var gearTurn = 0.0         // toward the next gear tick
     @ObservationIgnored let handle = ReelHandle()          // for the scene to draw
     /// Whether the player has ever let line run off the reel by hand. Until then the screen says how.
+    @ObservationIgnored private var toldRefusal = ""
     private(set) var hasLoosed = UserDefaults.standard.bool(forKey: "hasLoosed")
     /// Advice is for those still finding their way: after a handful of catches the sea speaks for itself.
     var isBeginner: Bool { log.entries.count < 5 }
@@ -410,6 +411,13 @@ final class GameModel {
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
         case .missed, .whiff:
             if isBeginner { say(sim.message) }
+        case .refused(let why):
+            // Said once for each thing wrong with each rig, to anyone: nothing else would tell them.
+            let key = "\(sim.egi.id) \(sim.line.id) \(why)"
+            if toldRefusal != key {
+                toldRefusal = key
+                say(why.advice, for: 4.5)
+            }
         case .bail(let open):
             sound.click(pitch: open ? 1100 : 900, gain: 0.3, seconds: 0.05)
             if !open { sound.click(pitch: 2300, gain: 0.2, seconds: 0.03) }
@@ -469,7 +477,7 @@ enum HapticRecipe {
             // opposite of a bite. Any gear passes it on; sensitive gear makes it plainer.
             return ([Tap(time: 0, intensity: 0.3 + 0.45 * feel, sharpness: 1),
                      Tap(time: 0.07, intensity: 0.2 + 0.4 * feel, sharpness: 1)], tuning.bite)
-        case .whiff:
+        case .whiff, .refused:
             return ([], 1)      // an empty strike: only the jerk itself
         case .bite:
             // No tick at all: weight sliding onto the line.
@@ -570,19 +578,19 @@ extension GameModel {
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [
-                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "Tideglass 3.5 Normal", fightSeconds: 41, hour: "18:30", blind: true,
+                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "물비늘 3.5".localized, fightSeconds: 41, hour: "18:30", blind: true,
                                memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
-                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "Nightreef 3.5 Normal", fightSeconds: 28, hour: "23:00", blind: true,
+                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true,
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
-                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "Dartfin 3.0 Normal", fightSeconds: 19, hour: "14:00", blind: false,
+                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false,
                                memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
-                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "Tideglass 3.5 Normal", fightSeconds: 22, hour: "14:00", blind: true,
+                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
         case "market", "shop":
             log.saves = false
-            log.entries = [1.62, 0.85, 0.48].map { CatchLog.Entry(weightKg: $0, egiName: "Tideglass 3.5 Normal", fightSeconds: 30, hour: "18:30") }
-                + [CatchLog.Entry(species: .octopus, weightKg: 1.1, egiName: "Tideglass 3.5 Deep", fightSeconds: 50, hour: "14:00")]
+            log.entries = [1.62, 0.85, 0.48].map { CatchLog.Entry(weightKg: $0, egiName: "물비늘 3.5".localized, fightSeconds: 30, hour: "18:30") }
+                + [CatchLog.Entry(species: .octopus, weightKg: 1.1, egiName: "물비늘 3.5 딥".localized, fightSeconds: 50, hour: "14:00")]
         case "unlog":
             // Takes out examples an earlier build wrote into the real log.
             let first = Date(timeIntervalSince1970: 1_797_000_000)

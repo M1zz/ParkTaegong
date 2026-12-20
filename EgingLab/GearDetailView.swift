@@ -7,6 +7,7 @@ import UIKit
 enum GearSlot: String, CaseIterable, Identifiable {
     case egi, rod, reel, line
     var id: String { rawValue }
+    var label: String { self == .egi ? "에기" : self == .rod ? "로드" : self == .reel ? "릴" : "라인" }
 
     func picture(_ sim: EgingSimulation) -> GearPicture.Item {
         switch self {
@@ -19,9 +20,9 @@ enum GearSlot: String, CaseIterable, Identifiable {
 
     func name(_ sim: EgingSimulation) -> String {
         switch self {
-        case .egi: sim.egi.name
-        case .rod: sim.rod.name
-        case .reel: sim.reel.name
+        case .egi: sim.egi.name.localized
+        case .rod: sim.rod.name.localized
+        case .reel: sim.reel.name.localized
         case .line: String(format: "PE %.1f호".localized, sim.line.pe)
         }
     }
@@ -165,8 +166,8 @@ struct GearDetailView: View {
     }
 
     private var title: String {
-        if case .egi = slot { return "\(sim.egi.name) · \(sim.egi.colorLabel.localized)" }
-        if case .line = slot { return "\(sim.line.name) \(slot.name(sim))" }
+        if case .egi = slot { return "\(sim.egi.name.localized) · \(sim.egi.colorLabel.localized)" }
+        if case .line = slot { return "\(sim.line.name.localized) \(slot.name(sim))" }
         return slot.name(sim)
     }
 
@@ -198,7 +199,7 @@ struct GearModelView: UIViewRepresentable {
     func makeUIView(context: Context) -> ARView {
         let view = ModelView(frame: .zero, cameraMode: .nonAR, automaticallyConfigureSession: false)
         view.environment.background = .color(UIColor(red: 0.1, green: 0.14, blue: 0.2, alpha: 1))
-        context.coordinator.attach(to: view, model: GearModel.entity(for: item))
+        context.coordinator.attach(to: view, model: GearModel.entity(for: item), radius: item.closeUp)
         return view
     }
 
@@ -213,12 +214,12 @@ struct GearModelView: UIViewRepresentable {
 final class GearRenderer: NSObject {
     private let turntable = Entity()
     private var updates: (any Cancellable)?
-    private var yaw = 0.9
+    private var yaw = 1.2
     private var tilt = 0.25
     private var dragging = false
 
-    func attach(to view: ARView, model: Entity) {
-        turntable.addChild(GearModel.fitted(model))
+    func attach(to view: ARView, model: Entity, radius: Float) {
+        turntable.addChild(GearModel.fitted(model, radius: radius))
         view.scene.addAnchor(GearModel.studio(around: turntable))
         view.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(pan(_:))))
         updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] event in
@@ -321,8 +322,7 @@ enum GearModel {
     private static func rod(_ rod: Rod) -> Entity {
         let root = Entity(), length = rod.lengthMeters, thick = 3.5
         let cork = GameAssets.material(tint: UIColor(red: 0.72, green: 0.55, blue: 0.36, alpha: 1), roughness: 0.9)
-        // A livelier rod wears a paler, finer tip.
-        let blank = paint(UIColor(red: 0.08, green: 0.2 + 0.25 * rod.sensitivity, blue: 0.3 + 0.3 * rod.sensitivity, alpha: 1), metallic: 0.4)
+        let blank = paint(rod.finish.ui, metallic: 0.4)
         root.addChild(bar([0, 0, 0], [0, 0, 0.3], 0.012 * thick, cork))
         root.addChild(bar([0, 0, 0.3], [0, 0, 0.42], 0.011 * thick, dark))
         root.addChild(bar([0, 0, 0.42], [0, 0, 0.5], 0.012 * thick, cork))
@@ -352,14 +352,13 @@ enum GearModel {
     static func reel(_ reel: Reel) -> ReelParts {
         let parts = ReelParts(), root = parts.root
         for part in [parts.handle, parts.rotor, parts.spool] { root.addChild(part) }
-        let accent = paint(reel.dragSmoothness > 0.8 ? UIColor(red: 0.95, green: 0.76, blue: 0.3, alpha: 1)
-                                                     : UIColor(red: 0.1, green: 0.65, blue: 0.7, alpha: 1))
-        let body = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [metal])
+        let accent = paint(reel.finish.ui), shell = paint(reel.shell.ui, metallic: 0.8)
+        let body = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [shell])
         body.scale = [0.42, 0.86, 1.02]
         root.addChild(body)
         // The gear housing is a drum across the body, closed by a plate on each side; behind it the body tapers to a cap.
         root.addChild(bar([-0.015, 0, 0], [0.015, 0, 0], 0.0245, dark))
-        for side in [-1.0, 1.0] { root.addChild(bar([0.015 * side, 0, 0], [0.0185 * side, 0, 0], 0.0225, 0.019, metal)) }
+        for side in [-1.0, 1.0] { root.addChild(bar([0.015 * side, 0, 0], [0.0185 * side, 0, 0], 0.0225, 0.019, shell)) }
         root.addChild(bar([0.0185, 0, 0], [0.0215, 0, 0], 0.0095, accent))
         root.addChild(bar([0, -0.001, -0.018], [0, -0.001, -0.037], 0.0165, 0.009, dark))
         root.addChild(bar([0, 0.02, 0], [0, 0.078, 0.004], 0.008, 0.006, metal))
@@ -383,6 +382,11 @@ enum GearModel {
         parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.058, 0], 0.0052, 0.003, metal))
         parts.handle.addChild(bar([0.044, -0.058, 0], [0.068, -0.058, 0], 0.0075, 0.0098, dark))
         parts.handle.addChild(bar([0.068, -0.058, 0], [0.0695, -0.058, 0], 0.0085, accent))
+        if reel.maxDrag >= 6 {      // made to be leaned on: a round knob that fills the palm
+            let knob = ModelEntity(mesh: .generateSphere(radius: 0.0155), materials: [accent])
+            knob.position = [0.06, -0.058, 0]
+            parts.handle.addChild(knob)
+        }
         return parts
     }
 
@@ -419,10 +423,15 @@ enum GearModel {
         let plastic = GameAssets.material(tint: UIColor(white: 0.2, alpha: 1), roughness: 0.5)
         root.addChild(bar([0, 0, -0.013], [0, 0, -0.01], 0.04, plastic))
         root.addChild(bar([0, 0, 0.01], [0, 0, 0.013], 0.04, plastic))
-        root.addChild(bar([0, 0, -0.01], [0, 0, 0.01], 0.016 + 0.022 * line.pe, braid))
+        root.addChild(bar([0, 0, -0.01], [0, 0, 0.01], 0.016 + 0.022 * min(1, line.pe), GameAssets.material(tint: line.dye.ui, roughness: 0.9)))
         root.addChild(bar([0, 0, -0.015], [0, 0, 0.015], 0.008, metal))
         return root
     }
+}
+
+extension GearPicture.Item: Hashable {
+    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+    func hash(into hasher: inout Hasher) { hasher.combine(key) }
 }
 
 /// Thumbnails are photographs of the 3D models, taken once each and kept.
@@ -446,13 +455,22 @@ extension GearPicture.Item {
         }
     }
 
+    /// How large it stands on the turntable. Long, low things have the width of the view to turn in.
+    fileprivate var closeUp: Float {
+        switch self {
+        case .egi: 0.31
+        case .rod: 0.36
+        case .reel, .line: 0.24
+        }
+    }
+
     /// How each kind of gear is photographed: turn, tilt, and how large. Long things are shot closer,
     /// and the rod from its grip end, so it does not come out as a hair.
     fileprivate var pose: (yaw: Float, tilt: Float, size: Float) {
         switch self {
-        case .egi: (1.25, 0.15, 0.36)
+        case .egi: (1.25, 0.15, 0.33)
         case .rod: (1.2, 0.3, 0.42)
-        case .reel: (0.75, 0.15, 0.27)
+        case .reel: (0.75, 0.15, 0.23)
         case .line: (0.6, 0.3, 0.27)
         }
     }

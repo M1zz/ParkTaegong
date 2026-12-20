@@ -52,6 +52,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 방파제, 내항, 선상에서 낚시합니다. 깊이도 나오는 어종도 다릅니다.
 안개와 비, 천둥, 바람, 파도, 물색, 물때, 조류가 날마다 바뀝니다.
 어떤 어종이 어디쯤 있는지 짐작해 보고, 노리는 어종에 맞는 채비로 바꾸세요.
+에기 크기나 색, 줄 굵기가 맞지 않으면 다가와 보기만 하고 돌아갑니다.
 물이 차면 오징어가 발앞까지 들어오고, 빠지면 멀리 나갑니다. 물 위 거품 줄이 있는 곳을 노리세요.
 낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
 밤에는 야광 에기가 힘을 씁니다.
@@ -133,6 +134,7 @@ The place and the sea
 Fish from a breakwater, inside a harbor or off a boat. Each has its own depth and its own catch.
 Fog, rain, thunder, wind, waves, water color, tide and current change every day.
 See roughly which species are where, then switch to the rig that suits the one you want.
+Get the egi size, color or line wrong and it will look, then swim away.
 High tide brings the squid in close and low tide sends them out. Aim for the line of foam on the water.
 Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
 After dark a glow lure earns its keep.

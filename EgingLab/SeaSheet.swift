@@ -8,6 +8,7 @@ struct SeaSheet: View {
     let skies: (Light) -> Sea.Sky       // the forecast for each hour of today
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var looking: GearPicture.Item?
     @AppStorage("target") private var wanted = Species.bigfin
 
     /// What they are after, or if it does not live here, what most does.
@@ -82,6 +83,7 @@ struct SeaSheet: View {
                 }
             }
             .tint(.white)
+            .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
             .navigationTitle("출조")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -101,6 +103,9 @@ struct SeaSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(species.name.localized).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     Text(sim.sea.whereabouts(of: species)).font(.caption).foregroundStyle(.secondary)
+                    if let why = sim.refusal(of: species) {     // with what is on the rod now
+                        Text(why.short.localized).font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                    }
                 }
                 Spacer()
                 Image(systemName: chosen ? "scope" : "circle")
@@ -117,11 +122,11 @@ struct SeaSheet: View {
     private var rig: some View {
         let best = Tackle.best(for: target, in: sim), done = best.fits(sim)
         let parts: [(GearPicture.Item, String)] = [
-            (.egi(best.egi), "\(best.egi.name) · \(best.egi.colorLabel.localized)"), (.rod(best.rod), best.rod.name), (.reel(best.reel), best.reel.name),
+            (.egi(best.egi), "\(best.egi.name.localized) · \(best.egi.colorLabel.localized)"), (.rod(best.rod), best.rod.name.localized), (.reel(best.reel), best.reel.name.localized),
             (.line(best.line), String(format: "PE %.1f호".localized, best.line.pe) + " · " + String(format: "드랙 %.1fkg".localized, best.drag))]
         return Section {
             ForEach(parts.indices, id: \.self) { i in
-                HStack(spacing: 12) {
+                Button { looking = parts[i].0 } label: { HStack(spacing: 12) {
                     GearPicture(item: parts[i].0)
                         .frame(width: 64, height: 44)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
@@ -129,7 +134,7 @@ struct SeaSheet: View {
                         Text(parts[i].1).font(.subheadline.weight(.semibold))
                         Text(best.reasons[i].localized).font(.caption).foregroundStyle(.secondary)
                     }
-                }
+                } }
                 .accessibilityElement(children: .combine)
             }
             Button { withAnimation { best.put(on: sim) } } label: {
@@ -173,7 +178,7 @@ struct SeaSheet: View {
 
     private func fact(_ symbol: String, _ title: String, _ value: String, _ advice: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: symbol).foregroundStyle(.teal).frame(width: 24).padding(.top, 2)
+            Image(systemName: symbol).foregroundStyle(.teal).frame(width: 30).padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
                     Text(title.localized).foregroundStyle(.secondary)

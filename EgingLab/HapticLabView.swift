@@ -53,7 +53,7 @@ struct HapticLabView: View {
                     }
                     Picker("릴 (드랙 소리)", selection: $reel) {
                         ForEach(GearCatalog.reels) { reel in
-                            Text(String(format: "%@ · 부드러움 %.2f".localized, reel.name, reel.dragSmoothness)).tag(reel)
+                            Text(String(format: "%@ · 부드러움 %.2f".localized, reel.name.localized, reel.dragSmoothness)).tag(reel)
                         }
                     }
                 } header: {
@@ -78,7 +78,7 @@ struct HapticLabView: View {
                 Section("로드 × 라인 조합") {
                     ForEach(GearCatalog.rods) { rod in
                         HStack(spacing: 8) {
-                            Text(rod.name)
+                            Text(rod.name.localized)
                                 .font(.caption)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             ForEach(GearCatalog.lines) { line in

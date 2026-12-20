@@ -1,7 +1,7 @@
 import RealityKit
 import UIKit
 
-// RealityKit entities for the photo-based squid and lure, shared by the play scene and the landing card.
+// RealityKit entities for the photo-based squid and the painted lure, shared by the play scene and the landing card.
 
 enum GameAssets {
     /// Files from the project's Assets folder, which is copied into the app bundle as a folder.
@@ -130,24 +130,28 @@ final class EgiActor {
     /// Where the line ties on, in the lure's own space.
     private(set) var lineEye = SIMD3<Float>(0, 0, 0.05)
     private var cloth: ModelEntity?
+    private var painted: (id: String, texture: TextureResource)?
 
     init() {
         guard let url = GameAssets.url("egi.json"), let shape = try? EgiShape.load(from: url) else { return }
         let mesh = EgiMesh(shape: shape)
         lineEye = SIMD3<Float>(mesh.lineEye)
-        let cloth = ModelEntity(mesh.body, material: GameAssets.material(texture: "egi_cloth.jpg", roughness: 0.75))
+        let cloth = ModelEntity(mesh.body, material: GameAssets.material(roughness: 0.75))
         self.cloth = cloth
         root.addChild(cloth)
-        root.addChild(ModelEntity(mesh.sinker, material: GameAssets.material(texture: "egi_cloth.jpg", roughness: 0.45, metallic: 0.5)))
+        root.addChild(ModelEntity(mesh.sinker, material: GameAssets.material(tint: UIColor(white: 0.5, alpha: 1), roughness: 0.5, metallic: 0.6)))
         root.addChild(ModelEntity(mesh.hooks, material: GameAssets.material(tint: UIColor(white: 0.82, alpha: 1), roughness: 0.2, metallic: 0.95)))
     }
 
     /// Colors and sizes the lure. `glow` (0...1) makes the cloth shine by itself, for luminous lures at night.
     func dress(as egi: Egi, glow: Double) {
         root.scale = SIMD3(repeating: Float(egi.size / 3.5))
-        let color = UIColor(red: egi.body.r, green: egi.body.g, blue: egi.body.b, alpha: 1)
-        var material = GameAssets.material(texture: "egi_cloth.jpg", tint: color, roughness: 0.75)
-        material.emissiveColor = .init(color: color)
+        if painted?.id != egi.id, let cloth = EgiPaint.cloth(egi), let texture = try? TextureResource(image: cloth, options: .init(semantic: .color)) {
+            painted = (egi.id, texture)
+        }
+        var material = GameAssets.material(roughness: egi.pattern == .shine ? 0.35 : 0.7)
+        if let painted { material.baseColor = .init(texture: .init(painted.texture)) }
+        material.emissiveColor = .init(color: egi.body.ui)
         material.emissiveIntensity = Float(glow)
         cloth?.model?.materials = [material]
     }

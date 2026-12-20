@@ -4,6 +4,8 @@ import SwiftUI
 struct MarketSheet: View {
     let model: GameModel
     @State var shopping = false
+    @State private var kind = GearSlot.egi
+    @State private var opened: GearPicture.Item?
     @Environment(\.dismiss) private var dismiss
 
     private var sim: EgingSimulation { model.sim }
@@ -32,6 +34,7 @@ struct MarketSheet: View {
             }
             // The photographs of what is for sale are taken here if the tackle box was never opened.
             .background { GearDarkroom().frame(width: 180, height: 124) }
+            .navigationDestination(item: $opened) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationTitle("어시장")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -125,55 +128,73 @@ struct MarketSheet: View {
 
     // MARK: The shop
 
-    @ViewBuilder
-    private var shop: some View {
-        Section("에기") {
-            ForEach(GearCatalog.egis.filter { $0.price > 0 }) { egi in
-                ware(egi, "\(egi.name) · \(egi.colorLabel.localized)", egi.specText, .egi(egi), worn: sim.egi.id == egi.id) { sim.egi = egi }
-            }
-        }
-        Section("로드") {
-            ForEach(GearCatalog.rods.filter { $0.price > 0 }) { rod in
-                ware(rod, rod.name, rod.specText, .rod(rod), worn: sim.rod.id == rod.id) { sim.rod = rod }
-            }
-        }
-        Section("릴") {
-            ForEach(GearCatalog.reels.filter { $0.price > 0 }) { reel in
-                ware(reel, reel.name, reel.specText, .reel(reel), worn: sim.reel.id == reel.id) {
-                    sim.reel = reel
-                    sim.drag = min(sim.drag, reel.maxDrag)
-                }
-            }
-        }
-        Section("라인") {
-            ForEach(GearCatalog.lines.filter { $0.price > 0 }) { line in
-                ware(line, line.name, line.specText, .line(line), worn: sim.line.id == line.id) { sim.line = line }
-            }
+    private var shelf: [GearPicture.Item] {
+        switch kind {
+        case .egi: GearCatalog.egis.map(GearPicture.Item.egi)
+        case .rod: GearCatalog.rods.map(GearPicture.Item.rod)
+        case .reel: GearCatalog.reels.map(GearPicture.Item.reel)
+        case .line: GearCatalog.lines.map(GearPicture.Item.line)
         }
     }
 
-    private func ware(_ item: some Ware, _ title: String, _ spec: String, _ picture: GearPicture.Item, worn: Bool,
-                      wear: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
-            GearPicture(item: picture)
-                .frame(width: 72, height: 50)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text((GearCatalog.pitch[item.id] ?? "").localized).font(.caption)
-                Text(spec).font(.caption2).foregroundStyle(.secondary)
+    private var shop: some View {
+        Section {
+            Picker("종류", selection: $kind) {
+                ForEach(GearSlot.allCases) { Text($0.label.localized).tag($0) }
             }
-            Spacer(minLength: 4)
-            if worn {
-                Text("쓰는 중").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            } else if sim.owns(item) {
-                tag("쓰기".localized, action: wear)
-            } else {
-                tag(item.price.won) { withAnimation { purse.buy(item, for: sim) } }
-                    .disabled(purse.money < item.price)
-                    .accessibilityLabel(String(format: "%@에 사기".localized, item.price.won))
+            .pickerStyle(.segmented)
+            .listRowInsets(EdgeInsets())
+            // A plain grid in one row: pressed anywhere, a card opens.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: 12)], spacing: 12) {
+                ForEach(shelf.filter { $0.ware.price > 0 }) { card($0) }
             }
+            .listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 0, trailing: 0))
         }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
+    private func card(_ item: GearPicture.Item) -> some View {
+        let owned = sim.owns(item.ware), worn = item.isWorn(sim), short = !owned && purse.money < item.ware.price
+        return Button { opened = item } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                GearPicture(item: item)
+                    .frame(height: 104)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        if owned {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.white, .teal).font(.system(size: 18)).padding(8)
+                        }
+                    }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.title).font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2, reservesSpace: kind == .reel)
+                    if case .egi = item, let takers = item.takers(sim) {
+                        // Who would take it today; the others stand as shadows.
+                        HStack(spacing: 4) {
+                            ForEach(takers, id: \.species) { taker in
+                                SquidPicture(species: taker.species, size: taker.species.sizes[taker.species.sizes.count - 1], found: taker.why == nil)
+                                    .frame(width: 26, height: 15)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                    Text(worn ? "쓰는 중".localized : owned ? "가지고 있음".localized : item.ware.price.won)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(short || worn ? AnyShapeStyle(.secondary) : AnyShapeStyle(.teal))
+                }
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+            }
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(.white)
+            .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18))
+            .clipShape(RoundedRectangle(cornerRadius: 18))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.teal.opacity(worn ? 0.9 : 0), lineWidth: 1.5))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     private func tag(_ text: String, action: @escaping () -> Void) -> some View {

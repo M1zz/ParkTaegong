@@ -76,8 +76,8 @@ The squid and lure are built in code from photos, not loaded from model files:
 - `art-source/squid-kit/`: the CC0 "squid kit" this is ported from (photos, measured outlines, and the
   original three.js code, from https://cda-social.github.io/fish/gallery.html). No credit is required.
 - `tools/bake_squid.py`: blends the three squid photos (back, belly, side) into the textures in `Assets/`.
-- `tools/bake_egi.py`: turns the lure photo into a neutral cloth texture, tinted per lure color in the app.
-  Run either again only if the source photos or outlines change.
+- `EgiPaint.swift`: paints each lure's cloth in code from its colors and pattern (back, belly, tape, weave, eye, feather). No photo is
+  used for a lure in the app; only the kit's measured outline (`Assets/egi.json`) is. Run `tools/bake_squid.py` again only if the squid photos change.
 - `SquidMesh.swift`, `EgiMesh.swift`, `MeshGeometry.swift`: Swift ports of the kit's geometry. No rendering code.
 - `Actors.swift`: RealityKit entities for the squid and the lure.
 - `FishingSceneView.swift`: the play scene (shore, sea, rod, underwater, camera). It only reads the simulation: squid behavior is drawn from
@@ -93,7 +93,8 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
 
 ## Files
 
-- `Gear.swift`: gear models and the catalog (all brands are fictional)
+- `Gear.swift`: gear models and the catalog. Names are made up in Korean and translated; before adding one, check it is not a tackle brand
+- `WareView.swift`: one piece of gear up close, from the shop, the tackle box or the trip screen: its model, its strengths next to what is in use, who would bite
 - `Species.swift`: the kinds that live here and their habits (where they swim, what draws them, how they fight). The simulation
   only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`
   and `tools/make_catch_picture.py <id>`. The octopus, swordtip and flying squid are stretched and recolored from the kit's two
@@ -105,6 +106,8 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   after each one landed the school moves on. The scene shows it as a line of foam with small fish leaping.
 - `SeaSheet.swift`: the trip: place and hour, roughly which kinds are where (`GroundsMap.swift`), the rig for the one wanted, and the
   day's weather, wind, waves, color, current and depth. Every line of advice there has to stay true of the simulation.
+- `Refusal` (`Simulation.swift`, `Tackle.swift`): an egi too big, too small or unseen, or a thick line in clear daylight, is looked at and
+  never taken. What everyone starts with must always hold a rig that is taken (`RefusalTests`)
 - `Market.swift`, `MarketSheet.swift`: the day's price for each kind, selling from the catch log, and the shop. A sold squid stays in
   the log. Tackle with a `price` is the shop's; the rest everyone has from the start, and none of it may move into the shop.
   The money is only the game's own: it has nothing to do with the tip jar.

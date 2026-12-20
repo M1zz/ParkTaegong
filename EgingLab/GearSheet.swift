@@ -7,6 +7,7 @@ struct GearSheet: View {
     var hasWatch = false
     @Environment(\.dismiss) private var dismiss
     @State private var opened: GearSlot?
+    @State private var looking: GearPicture.Item?
     @AppStorage("tapFreesLine") private var tapFreesLine = false
 
     var body: some View {
@@ -31,7 +32,7 @@ struct GearSheet: View {
                 }
                 Section("에기") {
                     ForEach(GearCatalog.egis.filter(sim.owns)) { egi in
-                        row(title: "\(egi.name) · \(egi.colorLabel.localized)",
+                        row(title: "\(egi.name.localized) · \(egi.colorLabel.localized)",
                             detail: egi.specText,
                             picture: .egi(egi),
                             selected: sim.egi.id == egi.id,
@@ -43,14 +44,14 @@ struct GearSheet: View {
                 }
                 Section("로드") {
                     ForEach(GearCatalog.rods.filter(sim.owns)) { rod in
-                        row(title: rod.name, detail: rod.specText, picture: .rod(rod), selected: sim.rod.id == rod.id) {
+                        row(title: rod.name.localized, detail: rod.specText, picture: .rod(rod), selected: sim.rod.id == rod.id) {
                             sim.rod = rod
                         }
                     }
                 }
                 Section {
                     ForEach(GearCatalog.reels.filter(sim.owns)) { reel in
-                        row(title: reel.name, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
+                        row(title: reel.name.localized, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
                             sim.reel = reel
                             sim.drag = min(sim.drag, reel.maxDrag)
                         }
@@ -62,7 +63,7 @@ struct GearSheet: View {
                 }
                 Section("라인") {
                     ForEach(GearCatalog.lines.filter(sim.owns)) { line in
-                        row(title: String(format: "%@ %.1f호".localized, line.name, line.pe),
+                        row(title: String(format: "%@ %.1f호".localized, line.name.localized, line.pe),
                             detail: line.specText,
                             picture: .line(line),
                             selected: sim.line.id == line.id) {
@@ -81,6 +82,7 @@ struct GearSheet: View {
                 }
                 Section { TipMenu() }
             }
+            .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
             .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0) }
             .task { await TipJar.shared.start() }
             .tint(.white)
@@ -112,12 +114,17 @@ struct GearSheet: View {
 
     private func row(title: String, detail: String, picture: GearPicture.Item, selected: Bool,
                      rate: Double? = nil, weary: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
+        HStack(spacing: 12) {
+            // The picture opens it up close; the rest of the row ties it on.
+            Button { looking = picture } label: {
                 GearPicture(item: picture)
                     .frame(width: 84, height: 58)
                     .background(Color.white.opacity(selected ? 0.14 : 0.06), in: RoundedRectangle(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.teal.opacity(selected ? 0.9 : 0), lineWidth: 1.5))
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("크게 보기")
+            Button(action: action) { HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
@@ -147,6 +154,9 @@ struct GearSheet: View {
                         .foregroundStyle(.teal)
                 }
             }
+            .contentShape(Rectangle()) }
+            .buttonStyle(.borderless)
+            .tint(.primary)
         }
     }
 }

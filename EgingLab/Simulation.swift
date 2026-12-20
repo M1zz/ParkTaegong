@@ -30,6 +30,7 @@ enum SimEvent {
     case jerk(rattle: Bool)
     case punch      // a squid jabs the egi with its two long arms to test it, without taking hold
     case whiff      // the rod was struck on a punch: nothing there to hook
+    case refused(Refusal)   // one came for a look at a rig that does not suit it, and turned away
     case bite
     case hookset
     case missed
@@ -40,6 +41,11 @@ enum SimEvent {
     case bail(open: Bool)
     case landed
     case lost
+}
+
+/// Why a squid that has come up to the egi will not take it, however it is worked.
+enum Refusal: Equatable {
+    case tooBig, tooSmall, unseen, lineSeen
 }
 
 struct Squid: Identifiable {
@@ -57,6 +63,7 @@ struct Squid: Identifiable {
     var spookTime: Double = 0
     var touchCooldown: Double = 0
     var punchTime: Double = 0       // seconds left in which striking at its punch only puts it off
+    var lookTime: Double = 0        // seconds spent looking over a rig that does not suit it
     var temptedTime: Double = 0     // seconds left of being keener, for having been left alone after one
 }
 
@@ -160,6 +167,7 @@ final class EgingSimulation {
     /// Every random draw goes through this, so tests can pass a seeded generator.
     @ObservationIgnored private var rng: any RandomNumberGenerator
 
+    static let lookingOver = 2.2    // seconds before one that will not bite turns away
     static let punchWindow = 0.6, whiffCost = 0.1
     static let maxDistance = 45.0
     static let freeFall = 1.4       // how much faster the egi drops with the bail open
@@ -189,10 +197,21 @@ final class EgingSimulation {
     }
     /// A wary squid lets its guard down for an egi that hangs in front of it, and not for one that drops past.
     private func caution(_ pace: Double) -> Double { max(0.55, min(1.35, pace / 0.3)) }
+    /// What is wrong with this rig for one kind, here and now. Nothing, and it may bite.
+    func refusal(of species: Species, egi: Egi? = nil, line: Line? = nil) -> Refusal? {
+        let egi = egi ?? self.egi, line = line ?? self.line, habits = species.habits
+        if egi.size - habits.egiSize > 0.9 { return .tooBig }
+        if habits.egiSize - egi.size > 0.9 { return .tooSmall }
+        if egi.appeal(light: light, water: water) < 0.3 { return .unseen }
+        // Those on the bottom see the egi and not the line; the others look along it, in clear water by day.
+        if line.pe > 0.7, !line.faint, light == .day, water == .clear, !habits.bottomDweller { return .lineSeen }
+        return nil
+    }
     /// How readily one kind would take this egi, here and now, by the same rules it bites by.
     func worth(_ egi: Egi, on line: Line, to species: Species) -> Double {
         let habits = species.habits, pace = sinkPace(egi, line)
         let appeal = egi.appeal(light: light, water: water) * (1 - weariness[egi.id, default: 0]) * habits.liking(egi)
+            * (refusal(of: species, egi: egi, line: line) == nil ? 1 : 0.01)
         if habits.bottomDweller { return appeal }       // it is led along the bottom, and how it falls is no matter
         return max(0.01, appeal * (0.8 + 0.2 * egi.dart) - 0.6 * habits.wariness * caution(pace)) * fallQuality(pace)
     }
@@ -520,7 +539,9 @@ final class EgingSimulation {
         }
         for index in suitors where !struck.contains(squids[index].id) {
             // Wary squid ignore an egi whose color does not suit the conditions.
-            let pull = max(0, appeal * squids[index].species.habits.liking(egi) - 0.45 * squids[index].wariness)
+            let keen = max(0, appeal * squids[index].species.habits.liking(egi) - 0.45 * squids[index].wariness)
+            // One that will not bite still comes to see what it is.
+            let pull = refusal(of: squids[index].species) == nil ? keen : max(0.3, keen)
             var gain = 0.34 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
@@ -539,12 +560,12 @@ final class EgingSimulation {
         let appeal = dragging ? egiAppeal : 0
         for index in squids.indices {
             var squid = squids[index]
-            let habits = squid.species.habits
+            let habits = squid.species.habits, refusal = self.refusal(of: squid.species)
             // A falling egi holds attention; one lying on the bottom loses it quickly.
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
             if dragging, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
                 // The trail of sand it raises is what draws one that lives down there.
-                squid.interest = min(1, squid.interest + habits.dragAppeal * max(0, appeal * habits.liking(egi) - 0.45 * squid.wariness) * dt)
+                squid.interest = min(1, squid.interest + habits.dragAppeal * max(refusal == nil ? 0 : 0.3, appeal * habits.liking(egi) - 0.45 * squid.wariness) * dt)
             }
             squid.touchCooldown = max(0, squid.touchCooldown - dt)
             squid.temptedTime = max(0, squid.temptedTime - dt)
@@ -589,7 +610,16 @@ final class EgingSimulation {
                     let ex = egiX - squid.x
                     let ey = egiDepth - squid.depth
                     let distance = (ex * ex + ey * ey).squareRoot()
-                    if distance < 1.0 {
+                    if distance < 1.0, let refusal {
+                        squid.lookTime += dt
+                        if squid.lookTime > Self.lookingOver {
+                            squid.lookTime = 0
+                            squid.interest = 0
+                            squid.mode = .spooked
+                            squid.spookTime = 8
+                            emit(.refused(refusal))
+                        }
+                    } else if distance < 1.0 {
                         if habits.punches, falling, squid.touchCooldown <= 0, chance(rate: 0.8, dt: dt) {
                             squid.touchCooldown = Squid.punchRest
                             squid.punchTime = Self.punchWindow
@@ -855,7 +885,7 @@ final class EgingSimulation {
         }
 
         if egiX <= 2.5, egiDepth <= 2.5 {
-            let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name) \(egi.colorLabel)", fightSeconds: fightClock)
+            let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name.localized) \(egi.colorLabel.localized)", fightSeconds: fightClock)
             catches.insert(record, at: 0)
             hooked = nil
             reeling = false
