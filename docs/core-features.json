@@ -1,0 +1,73 @@
+{
+  "features": [
+    {
+      "id": "bite-and-hook",
+      "test": "EgingLabTests/SpeciesTests",
+      "title": "다섯 어종이 저마다의 방식으로 물고 걸림",
+      "steps": [
+        "에기를 던져 가라앉힌 뒤 채거나 바닥을 끈다",
+        "묵직해지면 폰을 세워 챈다"
+      ],
+      "expect": "어종마다 좋아하는 움직임에 물고, 채면 걸린다"
+    },
+    {
+      "id": "fight-and-land",
+      "test": "EgingLabTests/FightTests",
+      "title": "버티고 감아 끌어올리기",
+      "steps": [
+        "걸린 오징어가 차고 나갈 때 버틴다",
+        "잦아들면 감아 들인다"
+      ],
+      "expect": "버티면 올라오고, 억지로 감으면 줄이나 다리가 끊어진다"
+    },
+    {
+      "id": "right-rig",
+      "test": "EgingLabTests/RefusalTests",
+      "title": "채비가 안 맞으면 보기만 하고 돌아감",
+      "steps": [
+        "맞지 않는 크기의 에기를 던진다",
+        "알맞은 에기로 바꿔 던진다"
+      ],
+      "expect": "안 맞으면 이유를 알려 주며 돌아가고, 맞으면 문다"
+    },
+    {
+      "id": "cast",
+      "test": "EgingLabTests/CastSnapTests",
+      "title": "손목으로 던지기",
+      "steps": [
+        "폰을 뒤로 젖혔다가 앞으로 휙 던진다"
+      ],
+      "expect": "에기가 날아가고, 빠를수록 멀리 간다"
+    },
+    {
+      "id": "collection",
+      "test": "EgingLabTests/CollectionTests",
+      "title": "잡은 것이 도감에 남음",
+      "steps": [
+        "한 마리를 낚는다",
+        "도감을 연다"
+      ],
+      "expect": "그 어종의 크기와 시간 칸에 무게가 보인다"
+    },
+    {
+      "id": "market",
+      "test": "EgingLabTests/MarketTests",
+      "title": "팔아서 새 채비 사기",
+      "steps": [
+        "어시장에서 잡은 것을 판다",
+        "상점에서 에기를 산다"
+      ],
+      "expect": "시세만큼 돈이 늘고, 산 것을 쓸 수 있다"
+    },
+    {
+      "id": "month-contest",
+      "test": "EgingLabTests/ContestTests",
+      "title": "이달의 박태공 무게 셈",
+      "steps": [
+        "그달에 여섯 마리 넘게 낚는다",
+        "도감 맨 위를 본다"
+      ],
+      "expect": "가장 무거운 다섯 마리의 합이 내 기록으로 나온다"
+    }
+  ]
+}

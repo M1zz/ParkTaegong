@@ -1,38 +1,52 @@
 {
-  "sourceLanguage": "ko",
-  "version": "1.0",
-  "strings": {
-    "CFBundleDisplayName": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "박태공"
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Park Taegong"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Park Taegong"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "박태공"
           }
         }
       }
     },
-    "NSPhotoLibraryAddUsageDescription": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saves the picture of your catch to Photos."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "EgingLab"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - Photo Library Additions Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the picture of your catch to Photos."
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "잡은 사진을 사진 앱에 저장합니다."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잡은 사진을 사진 앱에 저장합니다."
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }

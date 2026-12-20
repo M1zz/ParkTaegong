@@ -118,7 +118,6 @@
         }
       }
     },
-    "%@m" : {},
     "%@에 사기" : {
       "extractionState" : "stale",
       "localizations" : {

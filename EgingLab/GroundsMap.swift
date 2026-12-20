@@ -111,7 +111,7 @@ struct GroundsMap: View {
         context.draw(Text(String(format: "최대 %.0fm".localized, sim.longestCast)).font(.caption2.weight(.semibold)).foregroundColor(.white),
                      at: CGPoint(x: x(far, size) - 4, y: surface - 24), anchor: .trailing)
         for meters in stride(from: 10.0, to: across - 3, by: 10) {
-            context.draw(Text("\(Int(meters))m").font(.caption2).foregroundColor(.white.opacity(0.75)), at: CGPoint(x: x(meters, size), y: size.height - 8))
+            context.draw(Text(verbatim: "\(Int(meters))m").font(.caption2).foregroundColor(.white.opacity(0.75)), at: CGPoint(x: x(meters, size), y: size.height - 8))
         }
     }
 }

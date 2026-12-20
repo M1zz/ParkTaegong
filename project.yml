@@ -53,6 +53,10 @@ targets:
     sources:
       - path: EgingLabWatch
         type: syncedFolder
+        excludes: [Assets.xcassets]
+      # Named on its own so that the target gets a resources phase; without one neither the icon nor the translations go in.
+      - path: EgingLabWatch/Assets.xcassets
+        buildPhase: resources
       - path: Shared
         type: syncedFolder
     settings:

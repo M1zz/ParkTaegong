@@ -577,7 +577,7 @@ extension GameModel {
             sim.startFight(with: Squid(species: species, x: 12, depth: 3, weight: species == .bigfin ? 0.9 : 0.45, wariness: 0.5), at: 12)
             holdAt = clock + 2.5
         case "log", "page":
-            MainActor.assumeIsolated { contest.stage() }
+            MainActor.assumeIsolated { contest.stage(korean: korean) }
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [

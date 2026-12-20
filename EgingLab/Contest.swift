@@ -40,7 +40,7 @@ final class Contest {
         weigh(log)
         GKLocalPlayer.local.authenticateHandler = { [weak self] door, _ in
             MainActor.assumeIsolated {
-                guard let self else { return }
+                guard let self, log.saves else { return }       // not over a staged screenshot
                 self.door = door
                 self.isIn = GKLocalPlayer.local.isAuthenticated
                 if self.isIn { self.refresh(log) }
@@ -97,11 +97,11 @@ final class Contest {
     }
 
     #if DEBUG
-    func stage() {
+    func stage(korean: Bool) {
         isIn = true
-        champion = Standing(name: "먼바다", grams: 7420, rank: 1)
-        last = Standing(name: "물때표", grams: 8130, rank: 1)
-        mine = Standing(name: "나", grams: 3110, rank: 12)
+        champion = Standing(name: korean ? "먼바다" : "Farwater", grams: 7420, rank: 1)
+        last = Standing(name: korean ? "물때표" : "TideTable", grams: 8130, rank: 1)
+        mine = Standing(name: "", grams: 3110, rank: 12)
         grams = 3110
         ends = Date.now.addingTimeInterval(11 * 86_400)
     }

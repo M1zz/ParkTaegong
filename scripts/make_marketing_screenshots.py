@@ -24,20 +24,22 @@ STORE = {"en": "en-US"}      # 앱 언어 → 스토어 로케일
 # (원본, 배치, 헤드라인, 보조 문장) — 헤드라인은 그 장의 화면에 실제로 보이는 것만 말한다.
 SHOTS = {
     "ko": [
-        ("01-ready.png",      "hero-bleed",  "아이폰이<br>낚싯대가 됩니다", "누르고 있다가 놓으면 캐스팅"),
-        ("02-fight.png",      "left-text",   "차고 나가면 버티고<br>잦아들면 감기", "릴은 손가락으로 돌리고<br>드랙은 노브로 맞춥니다"),
+        ("01-ready.png",      "hero-bleed",  "아이폰이<br>낚싯대가 됩니다", "손목을 휙 던지면 캐스팅"),
+        ("02-fight.png",      "left-text",   "차고 나가면 버티고<br>잦아들면 감기", "릴은 손가락으로 돌려 감습니다"),
         ("03-landed.png",     "text-bottom", "묵직한 한 마리", "올라온 오징어를 돌려 볼 수 있어요"),
+        ("06-sea.png",        "hero-bleed",  "오늘 바다를 읽고<br>채비 고르기", "다섯 어종이 저마다 다른 채비에 물어요"),
+        ("05-shop.png",       "flat-rotate", "잡은 것을 팔아<br>새 채비로", "상점에 28가지가 기다립니다"),
+        ("07-log.png",        "dark",        "이달의 박태공에<br>도전하세요", "그달 가장 무거운 다섯 마리로 겨룹니다"),
         ("04-underwater.png", "flat-rotate", "물속이 보이는<br>연습 모드", "에기와 오징어의 움직임을 눈으로 익히세요"),
-        ("06-detail.png",     "hero-bleed",  "장비를 돌려 보고<br>튜닝하기", "싱커를 더하면 더 빨리 가라앉습니다"),
-        ("07-log.png",        "dark",        "잡은 오징어는<br>자동으로 기록", "그날의 메모도 함께 남기세요"),
     ],
     "en": [
-        ("01-ready.png",      "hero-bleed",  "Your iPhone<br>is the rod", "Hold to draw back, release to cast"),
-        ("02-fight.png",      "left-text",   "Hold when it runs,<br>wind when it eases", "Turn the reel with a finger,<br>set the drag with the knob"),
+        ("01-ready.png",      "hero-bleed",  "Your iPhone<br>is the rod", "Flick your wrist to cast"),
+        ("02-fight.png",      "left-text",   "Hold when it runs,<br>wind when it eases", "Turn the reel with your finger"),
         ("03-landed.png",     "text-bottom", "Land a heavy one", "Turn your catch around and take a look"),
+        ("06-sea.png",        "hero-bleed",  "Read the sea,<br>pick your rig", "Five species, each with its own taste"),
+        ("05-shop.png",       "flat-rotate", "Sell your catch,<br>buy new tackle", "28 pieces are waiting in the shop"),
+        ("07-log.png",        "dark",        "Be the Angler<br>of the Month", "Your five heaviest squid, weighed together"),
         ("04-underwater.png", "flat-rotate", "Look under<br>the water", "Practice mode shows the lure and the squid"),
-        ("06-detail.png",     "hero-bleed",  "Spin your tackle,<br>then tune it", "Add weight to the sinker for a faster fall"),
-        ("07-log.png",        "dark",        "Every catch,<br>logged for you", "Add a note to remember the day"),
     ],
 }
 

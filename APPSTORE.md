@@ -15,7 +15,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 ### 키워드
 
-오징어,루어,바다,에기,릴,캐스팅,낚싯대,피싱,한치,갑오징어,주꾸미,방파제,햅틱,힐링,시뮬레이션,스포츠,샤크리,조과,밤바다,선상,원투,찌,민물,바다낚시게임
+오징어,루어,바다,에기,릴,캐스팅,낚싯대,피싱,한치,갑오징어,살오징어,방파제,햅틱,힐링,시뮬레이션,스포츠,샤크리,조과,밤바다,선상,문어,어시장,랭킹,바다낚시게임
 
 ### 프로모션 텍스트
 
@@ -43,7 +43,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 문어는 걸린 뒤에도 바닥에 달라붙어 버팁니다. 한치와 살오징어는 밤에 떠오릅니다.
 
 장비를 고르고 다듬기
-에기 8종, 로드 3종, 릴 2종, 라인 3종이 있습니다.
+에기와 로드, 릴, 라인이 처음부터 16종 들어 있고, 상점에 28종이 더 있습니다.
 장비마다 3D로 돌려 볼 수 있고, 싱커와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
 무거운 에기는 빨리 가라앉고, 예민한 초릿대는 작은 건드림도 전해 줍니다.
 에기마다 적중률이 쌓입니다. 같은 에기만 던지면 오징어가 질리니 바꿔 가며 쓰세요.
@@ -128,7 +128,7 @@ Cuttlefish live on the bottom. Wind slowly, crawl the lure along the sand and wa
 An octopus clings to the bottom even after it is hooked. Swordtip and flying squid rise at night.
 
 Choose and tune your tackle
-There are 8 lures, 3 rods, 2 reels and 3 lines.
+You start with 16 lures, rods, reels and lines, and the shop has 28 more.
 Turn each one around in 3D, then tune the sinker, the rod tip, the drag or the leader.
 A heavier lure sinks faster. A finer tip carries the faintest touch.
 Every lure keeps its own hit rate. Squid tire of the same one, so change it now and then.

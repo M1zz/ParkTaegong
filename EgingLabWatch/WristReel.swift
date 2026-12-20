@@ -77,7 +77,10 @@ extension WristReel: WCSessionDelegate {
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) {
-        let near = session.isReachable
-        DispatchQueue.main.async { self.isNearPhone = near }
+        var near = session.isReachable
+        #if DEBUG
+        if UserDefaults.standard.double(forKey: "wind") > 0 { near = true }     // a screenshot, with no phone beside it
+        #endif
+        DispatchQueue.main.async { [near] in self.isNearPhone = near }
     }
 }

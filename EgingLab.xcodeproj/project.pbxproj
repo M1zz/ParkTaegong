@@ -184,6 +184,7 @@
 			buildConfigurationList = F1EEBDD1EE72B86F207D5279 /* Build configuration list for PBXNativeTarget "EgingLabWatch" */;
 			buildPhases = (
 				4E6206789094D97961A99FD9 /* Sources */,
+				7C1D5E90A2B34F6C8D9E0A1B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -249,6 +250,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				8CEEECEA0EBD8B5ACF17D03F /* Assets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C1D5E90A2B34F6C8D9E0A1B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

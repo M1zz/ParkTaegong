@@ -15,12 +15,13 @@ for LANG_CODE in "$@"; do
   mkdir -p "$OUT"
   # 이름 : 장면 : 게임 속 시간 : 띄운 뒤 기다릴 초
   for SHOT in "01-ready:ready:dusk:20" "02-fight:fight:dusk:9" "03-landed:landed:dusk:18" "04-underwater:underwater:day:10" \
-              "05-gear:gear:night:12" "06-detail:detail:night:9" "07-log:log:night:9"; do
+              "05-shop:shop:dusk:12" "06-sea:sea:dusk:10" "07-log:log:night:9"; do
     NAME="${SHOT%%:*}"; REST="${SHOT#*:}"; SCENE="${REST%%:*}"; REST="${REST#*:}"; HOUR="${REST%%:*}"; WAIT="${REST#*:}"
     [ -n "$ONLY" ] && [ "$NAME" != "$ONLY" ] && continue    # ONLY=03-landed 로 한 장만 다시 찍는다
     xcrun simctl terminate "$U" com.leeo.EgingLab 2>/dev/null
     rm -f "$OUT/$NAME.png"
-    xcrun simctl launch "$U" com.leeo.EgingLab -scene "$SCENE" -hour "$HOUR" -viewTilt 0.15 \
+    xcrun simctl launch "$U" com.leeo.EgingLab -scene "$SCENE" -hour "$HOUR" -sky fair -viewTilt 0.15 \
+      -hasPumped YES -hasWound YES -hasSnapped YES -money 84000 \
       -AppleLanguages "($LANG_CODE)" -AppleLocale "$([ "$LANG_CODE" = ko ] && echo ko_KR || echo en_US)" >/dev/null
     sleep "$WAIT"
     xcrun simctl io "$U" screenshot "$OUT/$NAME.png" >/dev/null 2>&1
