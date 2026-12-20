@@ -62,7 +62,8 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 기다리는 동안에는 잔잔한 음악이, 오징어가 걸리면 신나는 음악이 흐릅니다.
 
 조과 기록
-잡은 오징어는 무게와 날짜, 쓴 에기와 함께 자동으로 기록되고, 크기와 시간별로 도감에 담깁니다.
+잡은 것은 무게와 길이, 날짜, 쓴 루어와 함께 자동으로 기록되고, 크기와 시간별로 도감에 담깁니다.
+똑같은 놈은 없습니다. 암컷과 수컷, 알배기, 살 오른 놈, 짙거나 옅은 빛깔, 아주 드문 금빛까지 모아 보세요.
 물속을 보지 않고 손끝으로만 잡으면 도감에 금테가 둘러집니다.
 그날의 메모를 남기고, 사진으로 친구에게 자랑할 수 있습니다.
 
@@ -150,7 +151,8 @@ After dark a glow lure earns its keep.
 Calm music plays while you wait, and the pace picks up the moment a squid is on.
 
 Catch log
-Everything you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
+Everything you land is logged with its weight, length, date and lure, and fills a collection by size and hour.
+No two are alike. Collect females and males, ones full of roe, plump or slim, dark or pale, and the very rare golden one.
 Land one by feel alone, without looking under the water, and its place is framed in gold.
 Add a note to remember the day, and send its picture to friends.
 

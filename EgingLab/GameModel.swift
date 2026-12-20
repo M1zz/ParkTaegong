@@ -43,6 +43,7 @@ final class GameModel {
     @ObservationIgnored private var toldWeary: String?     // the egi the angler was last told the squid are tired of
     /// Whether the squid just landed filled an empty place in the collection.
     private(set) var isNewInCollection = false
+    private(set) var newTraits: [Individual.Trait] = []     // seen for the first time in this kind
     /// Fishing by feel is the game: the camera stays above the water. Turning this off is practice
     /// mode, where the camera follows the lure under water.
     var blindMode = true
@@ -421,10 +422,11 @@ final class GameModel {
             if log.saves { purse.keep(sim) }
             // The squid breaks the surface: a deep crash of water with spray on top.
             if case .landed(let record) = sim.phase {
-                let before = SquidCollection(log.entries).filled
+                let before = SquidCollection(log.entries).filled, seen = log.entries.filter { $0.species == record.species }.flatMap(\.individual.traits)
                 log.add(record, sea: sim.sea, blind: !hasLooked)
                 MainActor.assumeIsolated { contest.refresh(log) }
                 isNewInCollection = SquidCollection(log.entries).filled > before
+                newTraits = (log.entries.first?.individual.traits ?? []).filter { !seen.contains($0) }
             }
             sinceLanding = 0
             trophyPhoto = nil
@@ -564,7 +566,7 @@ extension GameModel {
             handle.turns = UserDefaults.standard.double(forKey: "turns")
             // `-distance 4` puts the squid nearer or farther.
             let distance = UserDefaults.standard.double(forKey: "distance")
-            sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: species.isFish ? species.habits.weights.upperBound / 2 : 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
+            sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: species.isFish ? species.habits.weights.upperBound * 0.4732 : 1.237, wariness: 0.5), at: distance > 0 ? distance : 16)
             let raise = UserDefaults.standard.double(forKey: "raise")
             sim.rodRaise = raise > 0 ? raise : 0.6
             // `-live YES` lets it run on, to wind it with a watch.
@@ -595,7 +597,7 @@ extension GameModel {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in
                 // `-weight 0.3` lands a squid of another size.
                 let weight = UserDefaults.standard.double(forKey: "weight")
-                sim.startFight(with: Squid(species: species, x: 2.4, depth: 1, weight: weight > 0 ? weight : species == .bigfin ? 1.2 : species.isFish ? species.habits.weights.upperBound / 2 : 0.45, wariness: 0.5), at: 2.4)
+                sim.startFight(with: Squid(species: species, x: 2.4, depth: 1, weight: weight > 0 ? weight : species == .bigfin ? 1.237 : species.isFish ? species.habits.weights.upperBound * 0.4732 : 0.436, wariness: 0.5), at: 2.4)
             }
         case "demo":
             // Fishes by itself for a film, `-weight 1.5`. The game's sound goes to Documents/film.caf.
@@ -617,19 +619,19 @@ extension GameModel {
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [
-                CatchLog.Entry(date: first, weightKg: 1.2, egiName: "물비늘 3.5".localized, fightSeconds: 41, hour: "18:30", blind: true,
+                CatchLog.Entry(date: first, weightKg: 1.237, egiName: "물비늘 3.5".localized, fightSeconds: 41, hour: "18:30", blind: true,
                                memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
-                CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true,
+                CatchLog.Entry(date: first - day, weightKg: 0.846, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true,
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
-                CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false,
+                CatchLog.Entry(date: first - 3 * day, weightKg: 0.618, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false,
                                memo: korean ? "낮에는 예민하다. 작은 것으로 천천히" : "Wary by day. Small lure, slow fall."),
-                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true,
+                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.442, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
         case "market", "shop":
             log.saves = false
-            log.entries = [1.62, 0.85, 0.48].map { CatchLog.Entry(weightKg: $0, egiName: "물비늘 3.5".localized, fightSeconds: 30, hour: "18:30") }
-                + [CatchLog.Entry(species: .octopus, weightKg: 1.1, egiName: "물비늘 3.5 딥".localized, fightSeconds: 50, hour: "14:00")]
+            log.entries = [1.618, 0.846, 0.483].map { CatchLog.Entry(weightKg: $0, egiName: "물비늘 3.5".localized, fightSeconds: 30, hour: "18:30") }
+                + [CatchLog.Entry(species: .octopus, weightKg: 1.094, egiName: "물비늘 3.5 딥".localized, fightSeconds: 50, hour: "14:00")]
         case "unlog":
             // Takes out examples an earlier build wrote into the real log.
             let first = Date(timeIntervalSince1970: 1_797_000_000)

@@ -111,7 +111,8 @@ struct MarketSheet: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("\(entry.species.name.localized) · \(entry.species.size(of: entry.weightKg).name.localized)")
                                 .font(.subheadline.weight(.semibold))
-                            Text(String(format: "%.2f kg", entry.weightKg)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(entry.weightKg.kilos + " · " + entry.individual.summary).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            TraitLine(traits: entry.individual.marks)
                         }
                         Spacer()
                         tag(worth(entry).won) { sell([entry]) }
@@ -126,7 +127,7 @@ struct MarketSheet: View {
         }
     }
 
-    private func worth(_ entry: CatchLog.Entry) -> Int { Market.price(entry.species, weightKg: entry.weightKg, on: .now, freshness: sim.freshness) }
+    private func worth(_ entry: CatchLog.Entry) -> Int { Market.price(entry.species, weightKg: entry.weightKg, on: .now, freshness: sim.freshness, individual: entry.individual) }
     private func sell(_ entries: [CatchLog.Entry]) {
         withAnimation { purse.sell(Set(entries.map(\.id)), of: model.log, on: .now, freshness: sim.freshness) }
     }

@@ -88,7 +88,7 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .octopus: SizeClass.ladder([("잔문어", 0), ("중간", 0.6), ("왕문어", 1.3)])
         case .swordtip: SizeClass.ladder([("잔챙이", 0), ("중간", 0.2), ("대포한치", 0.45)])
         case .flying: SizeClass.ladder([("총알오징어", 0), ("중간", 0.2), ("대짜", 0.4)])
-        case .webfoot: SizeClass.ladder([("잔챙이", 0), ("중간", 0.12), ("알배기", 0.22)])
+        case .webfoot: SizeClass.ladder([("잔챙이", 0), ("중간", 0.12), ("왕주꾸미", 0.22)])
         case .rockfish: SizeClass.ladder([("젓볼락", 0), ("중간", 0.12), ("왕사미", 0.25)])
         case .blackRockfish: SizeClass.ladder([("애럭", 0), ("중간", 0.5), ("개우럭", 1.2)])
         case .flounder: SizeClass.ladder([("깻잎", 0), ("중간", 1.0), ("대광어", 2.2)])

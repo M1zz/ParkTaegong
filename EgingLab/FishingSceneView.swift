@@ -368,7 +368,7 @@ final class FishingRenderer {
             ground.addChild(boulder)
         }
         // A few stacks stand off the point.
-        let stacks: [(SIMD3<Float>, SIMD3<Float>)] = [([24, -0.5, -22], [4, 4.5, 3.4]), ([31, -0.6, -27], [2.6, 2.6, 2.4]), ([19, -0.6, 25], [3, 2.2, 3.6])]
+        let stacks: [(SIMD3<Float>, SIMD3<Float>)] = [([40, -0.6, -10], [5, 4.2, 3.6]), ([33, -0.6, -6.2], [2, 1.3, 1.7]), ([46, -0.6, 11], [4, 2.6, 4.4]), ([24, -0.5, -22], [4, 4.5, 3.4]), ([19, -0.6, 25], [3, 2.2, 3.6])]
         for (at, size) in stacks {
             let stack = ModelEntity(mesh: shapes[Int(size.x) % shapes.count], materials: [stone])
             stack.position = at
@@ -590,6 +590,7 @@ final class FishingRenderer {
                 trophy = SquidState(actor: actor, seed: 0.3)
                 anchor.addChild(actor.root)
             }
+            (trophy?.actor as? FishActor)?.turnSide()
             buildHands()
             breach = [Float(sim.egiX), 0, 0]
             splashClock = 0

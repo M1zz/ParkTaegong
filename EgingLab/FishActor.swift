@@ -117,6 +117,11 @@ final class FishActor: SeaActor {
         skin = GameAssets.material(texture: "fish_\(id).png", roughness: shape.flat ? 0.55 : 0.34, metallic: shape.flat ? 0 : 0.12, wet: true)
         fin = GameAssets.material(texture: "fish_\(id).png", roughness: 0.5, translucent: true)
         paddle = GameAssets.material(texture: "fish_\(id)_fin.png", roughness: 0.5, translucent: true)
+        let cast = Individual(species, weightKg: weightKg).cast
+        let tint = UIColor(red: cast.red, green: cast.green, blue: cast.blue, alpha: 1)
+        skin.baseColor.tint = tint
+        fin.baseColor.tint = tint
+        paddle.baseColor.tint = tint
         blind = GameAssets.material(tint: UIColor(red: 0.93, green: 0.91, blue: 0.87, alpha: 1), roughness: 0.4, wet: true)
         // Cut out along the edge of the fins: the clear part around them would still shine.
         fin.opacityThreshold = 0.3
@@ -127,9 +132,12 @@ final class FishActor: SeaActor {
             parts.append(part)
             body.addChild(part)
         }
-        if shape.flat { body.orientation = simd_quatf(angle: .pi / 2, axis: [0, 0, 1]) }
+        if shape.flat { turnSide() }
         root.scale = SIMD3(repeating: Float(min(1.7, max(0.5, pow(max(0.03, weightKg) / shape.weight, 1.0 / 3)))))
     }
+
+    /// Hung up out of the water, it is its side that is seen.
+    func turnSide() { body.orientation = simd_quatf(angle: .pi / 2, axis: [0, 0, 1]) }
 
     private func geometries(_ pose: SquidPose) -> [MeshGeometry] {
         let both = [mesh.side(true, pose), mesh.side(false, pose), mesh.sheet(pose), mesh.pectoral(true, pose)]

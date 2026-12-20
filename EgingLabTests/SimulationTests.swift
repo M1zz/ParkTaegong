@@ -1112,7 +1112,7 @@ struct Pumper {
         let log = CatchLog(), purse = Purse(store: store())
         log.saves = false
         log.entries = [0.5, 1.2].map { CatchLog.Entry(weightKg: $0, egiName: "", fightSeconds: 1, hour: "18:30") }
-        let first = log.entries[0].id, won = Market.price(.bigfin, weightKg: 0.5, on: day(1))
+        let first = log.entries[0].id, won = Market.price(.bigfin, weightKg: 0.5, on: day(1), individual: log.entries[0].individual)
         purse.sell([first], of: log, on: day(1))
         purse.sell([first], of: log, on: day(2))
         #expect(purse.money == won && log.entries.count == 2 && log.entries[0].soldFor == won && log.entries[1].soldFor == nil)
@@ -1272,6 +1272,55 @@ struct Pumper {
         // A thumb crossing a third of the screen in a second crawls the lure along the bottom.
         let slow = wind(seconds: 1) { t in CGPoint(x: 200, y: 300 + 150 * t) }
         #expect(slow > 0.5 && slow < EgingSimulation.dragPace)
+    }
+}
+
+// MARK: - No two alike
+
+@Suite struct IndividualTests {
+    private let january = Date(timeIntervalSince1970: 1_799_000_000), may = Date(timeIntervalSince1970: 1_810_000_000)
+
+    private func many(_ species: Species, on date: Date, from: Double = 0, to: Double = 1) -> [Individual] {
+        let range = species.habits.weights
+        var rng = SeededRNG(seed: 9)
+        return (0..<3_000).map { _ in Individual(species, weightKg: range.lowerBound + (range.upperBound - range.lowerBound) * .random(in: from...to, using: &rng), on: date) }
+    }
+
+    @Test(arguments: Species.allCases) func everyLookCanBeFoundInEveryKind(_ species: Species) {
+        for date in [january, may] {
+            let all = many(species, on: date)
+            let seen = Dictionary(grouping: all.flatMap(\.traits)) { $0 }.mapValues(\.count)
+            #expect(Set(seen.keys) == Set(Individual.Trait.allCases), "\(species)")
+            #expect(seen[.golden]! < 80 && seen[.female]! > 400 && seen[.male]! > 400, "\(species) \(seen)")
+            #expect(all.allSatisfy { !$0.traits.contains(.roe) || $0.isFemale })
+            #expect(all.allSatisfy { (0.75...1.35).contains($0.girth) && abs($0.shade) <= 1 })
+        }
+    }
+
+    @Test func oneIsTheSameWheneverItIsLookedAt() throws {
+        let weight = 1.2345678901234567
+        let entry = CatchLog.Entry(weightKg: weight, egiName: "", fightSeconds: 1, hour: "18:30")
+        let kept = try JSONDecoder().decode(CatchLog.Entry.self, from: JSONEncoder().encode(entry))
+        #expect(kept.individual == Individual(.bigfin, weightKg: weight, on: entry.date))
+        // A gram apart, they are not the same animal.
+        #expect(Set((0..<50).compactMap { Individual(.bigfin, weightKg: 1 + Double($0) / 1000, on: may).length.map { Int($0 * 10) } }).count > 20)
+    }
+
+    @Test func theyGrowAsTheyReallyDo() {
+        func females(_ species: Species, _ from: Double, _ to: Double) -> Int { many(species, on: may, from: from, to: to).count(where: \.isFemale) }
+        #expect(females(.blackBream, 0.8, 1) > 2 * females(.blackBream, 0, 0.2))     // they begin as males
+        #expect(females(.flounder, 0.8, 1) > females(.flounder, 0, 0.2))
+        let roe = [january, may].map { many(.blackBream, on: $0).count { $0.traits.contains(.roe) } }
+        #expect(roe[1] > 2 * roe[0])
+    }
+
+    @Test func looksAreCollectedAndPaidFor() {
+        let entries = (0..<200).map { CatchLog.Entry(date: may, weightKg: 0.3 + Double($0) * 0.00713, egiName: "", fightSeconds: 1, hour: "18:30") }
+        let book = SquidCollection(entries)
+        let females = book.looks[.init(species: .bigfin, trait: .female)]?.count ?? 0, males = book.looks[.init(species: .bigfin, trait: .male)]?.count ?? 0
+        #expect(females + males == 200 && females > 20 && males > 20)
+        let roe = entries.first { $0.individual.traits == [.female, .roe] }!, plain = entries.first { $0.individual.traits == [.male] }!
+        #expect(roe.individual.worth > plain.individual.worth)
     }
 }
 

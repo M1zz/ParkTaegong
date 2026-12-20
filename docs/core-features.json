@@ -50,6 +50,16 @@
       "expect": "그 어종의 크기와 시간 칸에 무게가 보인다"
     },
     {
+      "id": "individuals",
+      "test": "EgingLabTests/IndividualTests",
+      "title": "한 마리마다 다른 암수 · 길이 · 생김새",
+      "steps": [
+        "같은 어종을 여러 마리 낚는다",
+        "도감에서 생김새 칸을 연다"
+      ],
+      "expect": "마리마다 무게와 길이, 생김새가 다르고 도감에 모인다"
+    },
+    {
       "id": "market",
       "test": "EgingLabTests/MarketTests",
       "title": "팔아서 새 채비 사기",

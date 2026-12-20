@@ -40,6 +40,15 @@ enum GameAssets {
     }
 }
 
+extension Individual {
+    /// What its color is multiplied by: darker or paler than its kind, or gold.
+    var cast: (red: Double, green: Double, blue: Double) {
+        if traits.contains(.golden) { return (1, 0.76, 0.26) }
+        let light = 0.86 - 0.28 * max(0, shade) + 0.14 * max(0, -shade)
+        return (light, light, light)
+    }
+}
+
 extension MeshResource.Contents {
     init(_ geometry: MeshGeometry) {
         var part = MeshResource.Part(id: "part", materialIndex: 0)
@@ -75,7 +84,11 @@ protocol SeaActor: AnyObject {
 
 @MainActor
 func makeActor(_ species: Species, weightKg: Double) -> (any SeaActor)? {
-    species.isFish ? FishActor(species, weightKg: weightKg) : SquidActor(species, weightKg: weightKg)
+    let actor: (any SeaActor)? = species.isFish ? FishActor(species, weightKg: weightKg) : SquidActor(species, weightKg: weightKg)
+    // As thick and as long as it is: the weight stays the same.
+    let girth = Float(Individual(species, weightKg: weightKg).girth)
+    actor?.root.scale *= SIMD3(pow(girth, 1 / 3), pow(girth, 1 / 3), pow(girth, -2 / 3))
+    return actor
 }
 
 /// A live squid. Its vertices are rebuilt from a pose every frame; there are no bones.
@@ -108,8 +121,11 @@ final class SquidActor: SeaActor {
         Float(min(1.35, max(0.55, pow(max(0.05, kg) / weight(species), 1.0 / 3.0))))
     }
 
+    private let cast: (red: Double, green: Double, blue: Double)
+
     init?(_ species: Species, weightKg: Double) {
         let id = species.rawValue
+        cast = Individual(species, weightKg: weightKg).cast
         guard let url = GameAssets.url("squid_\(id).json"), let shape = try? SquidShape.load(from: url) else { return nil }
         mesh = SquidMesh(shape: shape, build: species.build)
         materials = [
@@ -129,7 +145,7 @@ final class SquidActor: SeaActor {
     /// `flush` runs from -1 (blanched) through 0 (calm) to 1 (dark red-brown).
     func update(pose: SquidPose, flush: Double) {
         let pale = max(0, -flush), dark = max(0, flush)
-        let tint = UIColor(red: 1.0, green: 0.9 + 0.1 * pale - 0.2 * dark, blue: 0.86 + 0.14 * pale - 0.26 * dark, alpha: 1)
+        let tint = UIColor(red: cast.red, green: cast.green * (0.9 + 0.1 * pale - 0.2 * dark), blue: cast.blue * (0.86 + 0.14 * pale - 0.26 * dark), alpha: 1)
         for skin in [SquidMeshPart.Skin.body, .arm] {
             materials[skin]?.baseColor.tint = tint
         }

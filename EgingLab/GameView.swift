@@ -328,7 +328,7 @@ struct GameView: View {
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection,
+            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection, newTraits: model.newTraits,
                        blind: model.log.entries.first?.blind, egi: egiLine, freshness: sim.freshness,
                        share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
@@ -408,6 +408,7 @@ struct ResultCard: View {
     let reason: String?
     let tint: Color
     var isNew = false       // the first of its size at this hour
+    var newTraits: [Individual.Trait] = []
     var blind: Bool?        // landed by feel, or while looking under the water
     let egi: String
     var freshness = 1.0
@@ -427,16 +428,20 @@ struct ResultCard: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                     // Digital scale readout
-                    Text(String(format: "%.2f kg", record.weightKg))
+                    Text(record.weightKg.kilos)
                         .font(.system(size: 34, weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
                         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
+                    let individual = Individual(record.species, weightKg: record.weightKg)
+                    Text(individual.summary).font(.headline.monospacedDigit()).foregroundStyle(.white)
+                    TraitLine(traits: individual.marks)
                 }
                 if let record {
-                    Label(String(format: "오늘 시세로 %@".localized, Market.price(record.species, weightKg: record.weightKg, on: .now, freshness: freshness).won),
+                    Label(String(format: "오늘 시세로 %@".localized, Market.price(record.species, weightKg: record.weightKg, on: .now, freshness: freshness,
+                                                                             individual: Individual(record.species, weightKg: record.weightKg)).won),
                           systemImage: "storefront")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.85))
@@ -452,6 +457,11 @@ struct ResultCard: View {
                           systemImage: "book.closed.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
+                }
+                if !newTraits.isEmpty {
+                    Label(String(format: "처음 만난 생김새 · %@".localized, newTraits.map { $0.rawValue.localized }.joined(separator: ", ")), systemImage: "sparkles")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
                 }
                 if let reason {
                     Text(reason.localized)

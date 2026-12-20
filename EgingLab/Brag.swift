@@ -44,8 +44,8 @@ private struct BragCard: View {
                         .foregroundStyle(Color.byFeel)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(String(format: "%.2f kg", entry.weightKg))
-                        .font(.system(size: 46, weight: .heavy, design: .rounded).monospacedDigit())
+                    Text(entry.weightKg.kilos)
+                        .font(.system(size: 42, weight: .heavy, design: .rounded).monospacedDigit())
                         .foregroundStyle(Color(red: 1, green: 0.85, blue: 0.4))
                         .fixedSize()
                     Text("\(entry.species.name.localized) · \(size.name.localized)")
@@ -53,6 +53,8 @@ private struct BragCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
+                Text(([entry.individual.summary] + entry.individual.marks.map { $0.rawValue.localized }).joined(separator: " · "))
+                    .font(.system(size: 15, weight: .semibold))
                 HStack {
                     Text("\(entry.date.formatted(date: .abbreviated, time: .omitted)) · \(entry.place.map { $0.name.localized + " " } ?? "")\(entry.hour)")
                     Spacer()

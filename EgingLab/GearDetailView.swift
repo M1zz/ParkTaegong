@@ -574,9 +574,11 @@ struct GearDarkroom: UIViewRepresentable {
 
         func start(in view: ARView) {
             self.view = view
-            let catalog = GearCatalog.egis.map(GearPicture.Item.egi) + GearCatalog.rods.map(GearPicture.Item.rod)
-                + GearCatalog.reels.map(GearPicture.Item.reel) + GearCatalog.lines.map(GearPicture.Item.line) + GearCatalog.kits.map(GearPicture.Item.kit)
-            waiting = catalog.filter { GearThumbnails.shared.images[$0.key] == nil }
+            // What each shelf of the shop shows first is taken first.
+            let shelves = [GearCatalog.egis.filter { $0.kind == .egi }.map(GearPicture.Item.egi), GearCatalog.egis.filter { $0.kind != .egi }.map(GearPicture.Item.egi),
+                           GearCatalog.kits.map(GearPicture.Item.kit), GearCatalog.rods.map(GearPicture.Item.rod),
+                           GearCatalog.reels.map(GearPicture.Item.reel), GearCatalog.lines.map(GearPicture.Item.line)]
+            waiting = (shelves.flatMap { $0.prefix(6) } + shelves.flatMap { $0.dropFirst(6) }).filter { GearThumbnails.shared.images[$0.key] == nil }
             view.scene.addAnchor(GearModel.studio(around: stage))
             updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in self?.frame() }
             next()

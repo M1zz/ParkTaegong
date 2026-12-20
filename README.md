@@ -101,6 +101,7 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   by `tools/make_kin.py` (`art-source/kin/`). Adding to the kit's CC0 photos, they need no credit either.
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
 - `FishActor.swift`: fish as solids, from the outline and picture `tools/make_fish.py <id>` draws in code. `SeaActor` is what squid and fish share.
+- `Individual.swift`: sex, length, build and color of one animal, all worked out from its exact weight and the day. Nothing more is saved, so never change its numbers: it would change what people have caught
 - `LureModel.swift`: worms, metal jigs, minnows and tairabas, all made in code. `Habits.takes` says which lures are food to a kind; others are not even looked at
 - `Sea.swift`: the five places (breakwater and harbor free; rocks, boat and offshore for a `fare` paid on each trip, good for the day) with their depth, reach and animals, and the sea of a given day:
   water color, tide, current and how far out the squid have gathered (`school`). High water and dusk bring them in, low

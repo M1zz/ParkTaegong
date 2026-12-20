@@ -38,9 +38,9 @@ enum Market {
     }
 
     /// For one squid: by weight, and a large one is worth more for every gram of it.
-    static func price(_ species: Species, weightKg: Double, on date: Date, freshness: Double = 1, calendar: Calendar = .current) -> Int {
+    static func price(_ species: Species, weightKg: Double, on date: Date, freshness: Double = 1, individual: Individual? = nil, calendar: Calendar = .current) -> Int {
         let size = species.size(of: weightKg), grade = 0.85 + 0.4 * Double(size.id) / Double(species.sizes.count - 1)
-        return max(500, Int((Double(perKilo(species, on: date, calendar: calendar)) * weightKg * grade * freshness / 100).rounded()) * 100)
+        return max(500, Int((Double(perKilo(species, on: date, calendar: calendar)) * weightKg * grade * freshness * (individual?.worth ?? 1) / 100).rounded()) * 100)
     }
 }
 
@@ -95,7 +95,7 @@ final class Purse {
         var sum = 0
         var entries = log.entries
         for i in entries.indices where ids.contains(entries[i].id) && entries[i].soldFor == nil {
-            let won = Market.price(entries[i].species, weightKg: entries[i].weightKg, on: date, freshness: freshness)
+            let won = Market.price(entries[i].species, weightKg: entries[i].weightKg, on: date, freshness: freshness, individual: entries[i].individual)
             entries[i].soldFor = won
             sum += won
         }

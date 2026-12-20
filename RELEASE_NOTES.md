@@ -4,7 +4,7 @@
 
 ### 앱스토어 (한국어)
 
-큰 오징어는 폰을 세워 끌고 숙이며 감으세요
+암수와 길이, 빛깔까지 한 마리 한 마리 달라요
 볼락부터 참돔까지 열여섯 어종을 낚습니다
 갯바위와 먼바다로 뱃삯을 내고 떠나세요
 장비가 낡고 닳으니 상점에서 채우세요
@@ -12,7 +12,7 @@
 
 ### App Store (English)
 
-Raise the phone to pull, wind as you lower it
+No two alike: sex, length, build and color
 Sixteen species, from rockfish to seabream
 Pay the fare to fish the rocks and offshore
 Tackle wears out, so restock at the shop
