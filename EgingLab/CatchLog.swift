@@ -17,6 +17,7 @@ final class CatchLog {
         var blind: Bool?
         var place: Place?       // nothing for those logged when there was only one
         var memo = ""
+        var soldFor: Int?       // won, once it went to the market
     }
 
     private static let key = "catchLog"
@@ -51,6 +52,7 @@ extension CatchLog.Entry {
                   hour: try values.decode(String.self, forKey: .hour),
                   blind: try values.decodeIfPresent(Bool.self, forKey: .blind),
                   place: try values.decodeIfPresent(Place.self, forKey: .place),
-                  memo: try values.decode(String.self, forKey: .memo))
+                  memo: try values.decode(String.self, forKey: .memo),
+                  soldFor: try values.decodeIfPresent(Int.self, forKey: .soldFor))
     }
 }

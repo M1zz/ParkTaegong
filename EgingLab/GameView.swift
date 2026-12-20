@@ -18,6 +18,9 @@ struct GameView: View {
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
     @State private var showSea = false
+    @State private var showMarket = false
+    /// A tap on the sea opens the bail. Off unless asked for: winding is easily mistaken for it.
+    @AppStorage("tapFreesLine") private var tapFreesLine = false
     @State private var showHapticLab = false
     @State private var showResult = false
     @State private var mountResult = false
@@ -60,7 +63,7 @@ struct GameView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
             if isLineOut {
-                WindingSurface(onTurn: { model.crank(turns: $0) }, onTap: { model.loosen() })
+                WindingSurface(onTurn: { model.crank(turns: $0) }, onTap: tapFreesLine ? { model.loosen() } : nil)
                     .ignoresSafeArea()
             }
             // Few words on screen: the rod, the line, the reel, and your hand tell you what is happening.
@@ -124,6 +127,9 @@ struct GameView: View {
                 }
             }
         }
+        .sheet(isPresented: $showMarket) {
+            MarketSheet(model: model, shopping: stagedShop)
+        }
         .sheet(isPresented: $showCollection) {
             CollectionSheet(log: model.log, opened: stagedPage)
         }
@@ -137,11 +143,15 @@ struct GameView: View {
             #if DEBUG
             model.stage(scene)
             showSea = scene == "sea"
+            showMarket = ["market", "shop"].contains(scene ?? "")
             showGear = ["gear", "detail"].contains(scene ?? "")
             showCollection = ["log", "page"].contains(scene ?? "")
             #endif
         }
-        .onChange(of: showGear || showCollection || showHapticLab || showSea) { _, covered in model.mayCast = !covered }
+        .onChange(of: showGear || showCollection || showHapticLab || showSea || showMarket) { _, covered in
+            model.mayCast = !covered
+            if !covered { model.purse.remember(sim) }
+        }
         .onChange(of: light) { sim.go(to: today) }
         .onChange(of: place) { sim.go(to: today) }
         .onDisappear { model.stop() }
@@ -163,6 +173,14 @@ struct GameView: View {
         let date = Date.now
         #endif
         return Sea.on(date, at: place, light)
+    }
+
+    private var stagedShop: Bool {
+        #if DEBUG
+        scene == "shop"
+        #else
+        false
+        #endif
     }
 
     /// The page of the collection a staged screenshot opens on.
@@ -187,8 +205,9 @@ struct GameView: View {
                     HStack(spacing: 6) {
                         Image(systemName: light.symbol)
                             .font(.system(size: 17, weight: .semibold))
-                        Text("\(place.name.localized) \(light.clock)")
-                            .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                        Text(place.name.localized)
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .lineLimit(1)
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
@@ -196,6 +215,7 @@ struct GameView: View {
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
                 }
+                .accessibilityLabel("\(place.name.localized), \(light.label.localized)")
                 .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
             }
             // Practice: look under the water.
@@ -209,6 +229,8 @@ struct GameView: View {
             }
             Spacer()
             if idle {
+                Button { showMarket = true } label: { chip(systemImage: "storefront", active: true) }
+                    .accessibilityLabel("어시장")
                 Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
                     .accessibilityLabel("도감")
                 // Tackle box. Hold it for the hidden haptic tuning screen.
@@ -245,7 +267,7 @@ struct GameView: View {
             VStack(spacing: 14) {
                 if !model.hasWound {
                     hint("아무 데나 문질러 릴을 감으세요")
-                } else if !model.hasLoosed, sim.phase == .inWater, !sim.bailOpen, !sim.onBottom {
+                } else if tapFreesLine, !model.hasLoosed, sim.phase == .inWater, !sim.bailOpen, !sim.onBottom {
                     hint("톡 치면 줄이 풀려 곧장 가라앉아요")
                 }
                 // In the corner the rod and reel leave free.
@@ -292,7 +314,7 @@ struct GameView: View {
 /// The reel on the rod turns with it (`HandReel`).
 struct WindingSurface: View {
     let onTurn: (Double) -> Void
-    let onTap: () -> Void
+    let onTap: (() -> Void)?
     @State private var winder: DragWinder?      // only while a thumb is down
     @State private var began: Date?
 
@@ -310,12 +332,12 @@ struct WindingSurface: View {
                     }
                     .onEnded { drag in
                         winder = nil
-                        if began.map({ drag.time.timeIntervalSince($0) < 0.3 }) ?? false, hypot(drag.translation.width, drag.translation.height) < 10 { onTap() }
+                        if began.map({ drag.time.timeIntervalSince($0) < 0.3 }) ?? false, hypot(drag.translation.width, drag.translation.height) < 10 { onTap?() }
                         began = nil
                     }
             )
             .accessibilityLabel("릴")
-            .accessibilityAction(named: Text("줄 풀기")) { onTap() }
+            .accessibilityActions { if let onTap { Button("줄 풀기", action: onTap) } }
     }
 }
 
@@ -373,6 +395,12 @@ struct ResultCard: View {
                         .padding(.vertical, 6)
                         .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
+                }
+                if let record {
+                    Label(String(format: "오늘 시세로 %@".localized, Market.price(record.species, weightKg: record.weightKg, on: .now).won),
+                          systemImage: "storefront")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.85))
                 }
                 if record != nil, let blind {
                     Label((blind ? "손끝으로 낚음" : "물속을 보고 낚음").localized,

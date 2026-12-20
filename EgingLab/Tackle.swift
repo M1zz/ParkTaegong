@@ -8,22 +8,24 @@ struct Tackle: Equatable {
 
     static func best(for species: Species, in sim: EgingSimulation) -> Tackle {
         let habits = species.habits, sea = sim.sea
-        func rod(_ id: String) -> Rod { GearCatalog.rods.first { $0.id == id } ?? sim.rod }
-        func reel(_ id: String) -> Reel { GearCatalog.reels.first { $0.id == id } ?? sim.reel }
-        func line(_ id: String) -> Line { GearCatalog.lines.first { $0.id == id } ?? sim.line }
+        /// The first of these that is owned.
+        func first<W: Ware>(_ ids: [String], _ all: [W]) -> W? {
+            ids.lazy.compactMap { id in all.first { $0.id == id && sim.owns($0) } }.first
+        }
         let weakArms = habits.armStrength < 0.8, hard = sea.wind > 5 || sea.current > 0.6
         let far = sea.ground(of: species) ?? 20
-        let line = line(habits.clings ? "pe08" : hard || far > 30 ? "pe05" : "pe06")
+        let line = first(habits.clings ? ["pe08x12", "pe08"] : hard || far > 30 ? ["pe05"] : ["pe06x12", "pe06"], GearCatalog.lines) ?? sim.line
         // One that cannot be thrown as far as they are is no use, however much they like it.
-        let rod = rod(weakArms ? "shoreline-83ml" : habits.clings ? "stiletto-86m" : hard ? "phantom-86mls" : "stiletto-86m")
+        let rod = first(weakArms ? ["shoreline-83ml"] : habits.clings ? ["stiletto-90mh", "stiletto-86m"]
+            : hard ? ["phantom-90mx", "phantom-86mls"] : ["phantom-90mx", "stiletto-90mh", "stiletto-86m"], GearCatalog.rods) ?? sim.rod
         func worth(_ egi: Egi) -> Double {
             let reach = 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi)
             // And the slower it sinks the fewer times a day it is shown to them.
             let sinking = sim.seabedDepth(at: far) * egi.secondsPerMeter / sea.place.rig
             return sim.worth(egi, on: line, to: species) * min(1, pow(reach / (far + 1), 8)) / (1 + sinking / (habits.bottomDweller ? 60 : 25))
         }
-        let egi = GearCatalog.egis.max { worth($0) < worth($1) } ?? sim.egi
-        let reel = reel(habits.clings ? "current-2500s" : "current-3000hg")
+        let egi = GearCatalog.egis.filter(sim.owns).max { worth($0) < worth($1) } ?? sim.egi
+        let reel = first(habits.clings ? ["current-2500s"] : ["zephyr-3000xg", "current-3000sw", "current-3000hg"], GearCatalog.reels) ?? sim.reel
         return Tackle(egi: egi, rod: rod, reel: reel, line: line,
                       drag: weakArms ? 0.8 : habits.clings ? 2.6 : 1.5, reasons: [
             habits.egiSize < 3 && egi.size <= 3 ? "작은 먹이를 쫓아요. 작은 에기가 잘 먹혀요"

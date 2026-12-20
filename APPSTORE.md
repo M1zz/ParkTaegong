@@ -62,6 +62,10 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 물속을 보지 않고 손끝으로만 잡으면 도감에 금테가 둘러집니다.
 그날의 메모를 남기고, 사진으로 친구에게 자랑할 수 있습니다.
 
+어시장
+시세는 날마다 오르내립니다. 값이 좋은 날 잡은 것을 파세요.
+번 돈으로 상점에서 새 에기와 로드, 릴, 라인을 살 수 있습니다. 게임 안의 돈이며 실제 결제는 없습니다.
+
 연습 모드
 눈 모양 버튼을 누르면 물속이 보입니다. 에기가 어떻게 움직이고 오징어가 어떻게 다가오는지 보면서 감을 익히세요.
 
@@ -138,6 +142,10 @@ Catch log
 Every squid you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
 Land one by feel alone, without looking under the water, and its place is framed in gold.
 Add a note to remember the day, and send its picture to friends.
+
+Fish market
+Prices rise and fall every day. Sell your catch when they are good.
+Spend what you earn on new lures, rods, reels and lines. It is in-game money only, with no real payment.
 
 Practice mode
 Tap the eye button to look under the water. Watch how the lure moves and how the squid come in, and learn the feel.

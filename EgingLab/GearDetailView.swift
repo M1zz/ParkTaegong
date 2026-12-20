@@ -74,12 +74,12 @@ enum GearSlot: String, CaseIterable, Identifiable {
             return items[(index + by + items.count) % items.count]
         }
         switch self {
-        case .egi: sim.egi = next(GearCatalog.egis, after: sim.egi)
-        case .rod: sim.rod = next(GearCatalog.rods, after: sim.rod)
+        case .egi: sim.egi = next(GearCatalog.egis.filter(sim.owns), after: sim.egi)
+        case .rod: sim.rod = next(GearCatalog.rods.filter(sim.owns), after: sim.rod)
         case .reel:
-            sim.reel = next(GearCatalog.reels, after: sim.reel)
+            sim.reel = next(GearCatalog.reels.filter(sim.owns), after: sim.reel)
             sim.drag = min(sim.drag, sim.reel.maxDrag)
-        case .line: sim.line = next(GearCatalog.lines, after: sim.line)
+        case .line: sim.line = next(GearCatalog.lines.filter(sim.owns), after: sim.line)
         }
     }
 }

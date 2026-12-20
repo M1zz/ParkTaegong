@@ -106,7 +106,7 @@ struct Sea: Equatable {
     /// The sea of a given day. High water brings the squid in to feed in the shallows, low water sends them out to
     /// the deep, and at dusk they come closer. The tide turns about twice a day, and runs hardest between its turns.
     static func on(_ date: Date, at place: Place, _ light: Light, calendar: Calendar = .current) -> Sea {
-        let day = calendar.dateComponents([.day], from: Date(timeIntervalSince1970: 0), to: calendar.startOfDay(for: date)).day ?? 0
+        let day = day(of: date, calendar: calendar)
         let turn = (Double(day) * 24 + light.hour) / 12.42 * 2 * .pi
         let range = 0.7 + 0.3 * cos(Double(day) / 14.77 * 2 * .pi)      // spring tides and neaps
         var chance = DayChance(state: UInt64(bitPattern: Int64(day)) &* 31 &+ UInt64(Place.allCases.firstIndex(of: place) ?? 0))
@@ -127,7 +127,12 @@ struct Sea: Equatable {
                    sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind, wave: wave)
     }
 
-    private struct DayChance {
+    /// Days counted from a fixed one, for what changes once a day.
+    static func day(of date: Date, calendar: Calendar) -> Int {
+        calendar.dateComponents([.day], from: Date(timeIntervalSince1970: 0), to: calendar.startOfDay(for: date)).day ?? 0
+    }
+
+    struct DayChance {
         var state: UInt64
         mutating func next() -> Double {
             state &+= 0x9E37_79B9_7F4A_7C15

@@ -5,16 +5,16 @@
 ### 앱스토어 (한국어)
 
 큰 오징어는 폰을 세워 끌고 숙이며 감으세요
-손목을 휙 던지면 에기가 날아갑니다
 방파제, 내항, 선상에서 다섯 어종을 낚습니다
+잡은 오징어를 시세대로 팔아 새 채비를 사세요
 노리는 어종에 맞는 채비와 어군 위치를 봅니다
 잡은 오징어를 친구에게 자랑해 보세요
 
 ### App Store (English)
 
 Raise the phone to pull, wind as you lower it
-Flick your wrist to cast the lure
 Five species from shore, harbor and boat
+Sell your catch and shop for new tackle
 See where they are and rig up for them
 Show your catch off to friends
 

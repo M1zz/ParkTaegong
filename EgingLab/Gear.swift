@@ -62,6 +62,7 @@ struct Egi: Identifiable, Equatable {
     var body: RGB
     var colorLabel: String
     var tune = 0.0              // -1 lighter sinker ... 1 heavier
+    var price = 0               // won in the shop; nothing for what everyone has
 
     /// Sinker tuning: lead added falls faster and casts farther but darts less; lead shaved off does the reverse.
     func tuned(_ tune: Double) -> Egi {
@@ -108,6 +109,7 @@ struct Rod: Identifiable, Equatable {
     var jerkPower: Double   // lift per jerk multiplier
     var castFactor: Double
     var tune = 0.0          // -1 a stouter tip ... 1 a finer one
+    var price = 0
 
     /// Tip tuning: a finer tip carries more to the hand and moves the egi less; a stouter one the reverse.
     func tuned(_ tune: Double) -> Rod {
@@ -131,6 +133,7 @@ struct Reel: Identifiable, Hashable {
     var dragSmoothness: Double  // 0...1, how well the drag absorbs surges
     var maxDrag: Double         // kg
     var tune = 0.0              // -1 harder drag washers ... 1 softer
+    var price = 0
 
     /// Drag tuning: soft washers give line smoothly but hold less; hard ones hold more and grab.
     func tuned(_ tune: Double) -> Reel {
@@ -156,6 +159,7 @@ struct Line: Identifiable, Equatable {
     var sinkFactor: Double    // thicker line slows the fall
     var snagRecovery: Double  // chance to pull free from a snag
     var tune = 0.0            // -1 a finer leader ... 1 a heavier one
+    var price = 0
 
     /// Leader tuning: a heavier leader is stronger and pulls free of snags, but dulls the line and the cast.
     func tuned(_ tune: Double) -> Line {
@@ -208,7 +212,24 @@ enum GearCatalog {
         Egi(id: "tg25s-keimura", name: "Tideglass 2.5 Shallow", size: 2.5, typeLabel: "섈로우", weight: 10,
             secondsPerMeter: 5.5, dart: 0.7, rattle: false, castFactor: 0.75,
             flash: 0.95, silhouette: 0.3, glow: 0.1,
-            body: RGB(r: 0.8, g: 0.85, b: 0.95), colorLabel: "클리어 케이무라")
+            body: RGB(r: 0.8, g: 0.85, b: 0.95), colorLabel: "클리어 케이무라"),
+        // From the shop.
+        Egi(id: "nr25s-glow", name: "Nightreef 2.5 Shallow", size: 2.5, typeLabel: "섈로우", weight: 11,
+            secondsPerMeter: 5.0, dart: 0.75, rattle: false, castFactor: 0.82,
+            flash: 0.4, silhouette: 0.45, glow: 1,
+            body: RGB(r: 0.6, g: 0.95, b: 0.9), colorLabel: "블루 야광", price: 14_000),
+        Egi(id: "nr30d-glow", name: "Nightreef 3.0 Deep", size: 3.0, typeLabel: "딥", weight: 19,
+            secondsPerMeter: 2.4, dart: 0.55, rattle: true, castFactor: 0.97,
+            flash: 0.45, silhouette: 0.85, glow: 0.95,
+            body: RGB(r: 0.95, g: 0.35, b: 0.3), colorLabel: "레드 야광", price: 18_000),
+        Egi(id: "ab35x-black", name: "Abyss 3.5 Super Deep", size: 3.5, typeLabel: "딥", weight: 30,
+            secondsPerMeter: 1.6, dart: 0.5, rattle: true, castFactor: 1.12,
+            flash: 0.5, silhouette: 1, glow: 0.5,
+            body: RGB(r: 0.2, g: 0.18, b: 0.28), colorLabel: "블랙 / 금테이프", price: 22_000),
+        Egi(id: "pr35s-aurora", name: "Prism 3.5 Shallow", size: 3.5, typeLabel: "섈로우", weight: 19.5,
+            secondsPerMeter: 5.0, dart: 0.95, rattle: false, castFactor: 1.03,
+            flash: 1, silhouette: 0.9, glow: 0.4,
+            body: RGB(r: 0.75, g: 0.7, b: 0.98), colorLabel: "오로라 홀로그램", price: 38_000)
     ]
 
     static let rods: [Rod] = [
@@ -217,14 +238,22 @@ enum GearCatalog {
         Rod(id: "stiletto-86m", name: "Stiletto 86M", lengthMeters: 2.59, action: .fast,
             sensitivity: 0.8, jerkPower: 1.0, castFactor: 1.0),
         Rod(id: "phantom-86mls", name: "Phantom Tip 86ML-S", lengthMeters: 2.59, action: .fast,
-            sensitivity: 0.97, jerkPower: 0.92, castFactor: 1.03)
+            sensitivity: 0.97, jerkPower: 0.92, castFactor: 1.03),
+        Rod(id: "stiletto-90mh", name: "Stiletto 90MH", lengthMeters: 2.74, action: .fast,
+            sensitivity: 0.84, jerkPower: 1.2, castFactor: 1.08, price: 120_000),
+        Rod(id: "phantom-90mx", name: "Phantom Tip 90M-X", lengthMeters: 2.74, action: .fast,
+            sensitivity: 1, jerkPower: 1.1, castFactor: 1.12, price: 280_000)
     ]
 
     static let reels: [Reel] = [
         Reel(id: "current-2500s", name: "Current 2500S", gearRatio: 5.1, retrievePerTurn: 0.73,
              dragSmoothness: 0.6, maxDrag: 3.0),
         Reel(id: "current-3000hg", name: "Current 3000S-HG", gearRatio: 6.0, retrievePerTurn: 0.88,
-             dragSmoothness: 0.92, maxDrag: 4.5)
+             dragSmoothness: 0.92, maxDrag: 4.5),
+        Reel(id: "current-3000sw", name: "Current 3000 SW", gearRatio: 5.6, retrievePerTurn: 0.83,
+             dragSmoothness: 0.95, maxDrag: 6.0, price: 110_000),
+        Reel(id: "zephyr-3000xg", name: "Zephyr 3000-XG", gearRatio: 6.4, retrievePerTurn: 0.95,
+             dragSmoothness: 1, maxDrag: 5.5, price: 260_000)
     ]
 
     static let lines: [Line] = [
@@ -233,6 +262,24 @@ enum GearCatalog {
         Line(id: "pe06", name: "Featherbraid X8", pe: 0.6, strength: 5.0, sensitivity: 0.93,
              castFactor: 1.0, sinkFactor: 0.96, snagRecovery: 0.3),
         Line(id: "pe08", name: "Featherbraid X8", pe: 0.8, strength: 6.5, sensitivity: 0.82,
-             castFactor: 0.92, sinkFactor: 0.9, snagRecovery: 0.5)
+             castFactor: 0.92, sinkFactor: 0.9, snagRecovery: 0.5),
+        Line(id: "pe06x12", name: "Silkbraid X12", pe: 0.6, strength: 6.0, sensitivity: 1.0,
+             castFactor: 1.05, sinkFactor: 0.98, snagRecovery: 0.35, price: 45_000),
+        Line(id: "pe08x12", name: "Silkbraid X12", pe: 0.8, strength: 7.8, sensitivity: 0.92,
+             castFactor: 0.99, sinkFactor: 0.94, snagRecovery: 0.6, price: 52_000)
+    ]
+
+    /// What the shop says of each.
+    static let pitch = [
+        "nr25s-glow": "밤에 떠다니는 한치와 살오징어에게",
+        "nr30d-glow": "밤 바닥의 갑오징어와 문어에게",
+        "ab35x-black": "조류가 센 날과 깊은 바다에",
+        "pr35s-aurora": "낮에도 저녁에도 잘 보이고 크게 튑니다",
+        "stiletto-90mh": "더 멀리 던지고 더 힘 있게 챕니다",
+        "phantom-90mx": "작은 입질까지 손에 전해집니다",
+        "current-3000sw": "큰 것이 차고 나가도 꽉 버팁니다",
+        "zephyr-3000xg": "가장 매끄럽고 빠르게 감깁니다",
+        "pe06x12": "가늘어도 질기고 멀리 날아갑니다",
+        "pe08x12": "바위와 대물 앞에서도 든든합니다"
     ]
 }

@@ -7,6 +7,7 @@ struct GearSheet: View {
     var hasWatch = false
     @Environment(\.dismiss) private var dismiss
     @State private var opened: GearSlot?
+    @AppStorage("tapFreesLine") private var tapFreesLine = false
 
     var body: some View {
         NavigationStack {
@@ -29,7 +30,7 @@ struct GearSheet: View {
                     }
                 }
                 Section("에기") {
-                    ForEach(GearCatalog.egis) { egi in
+                    ForEach(GearCatalog.egis.filter(sim.owns)) { egi in
                         row(title: "\(egi.name) · \(egi.colorLabel.localized)",
                             detail: egi.specText,
                             picture: .egi(egi),
@@ -41,14 +42,14 @@ struct GearSheet: View {
                     }
                 }
                 Section("로드") {
-                    ForEach(GearCatalog.rods) { rod in
+                    ForEach(GearCatalog.rods.filter(sim.owns)) { rod in
                         row(title: rod.name, detail: rod.specText, picture: .rod(rod), selected: sim.rod.id == rod.id) {
                             sim.rod = rod
                         }
                     }
                 }
                 Section {
-                    ForEach(GearCatalog.reels) { reel in
+                    ForEach(GearCatalog.reels.filter(sim.owns)) { reel in
                         row(title: reel.name, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
                             sim.reel = reel
                             sim.drag = min(sim.drag, reel.maxDrag)
@@ -60,7 +61,7 @@ struct GearSheet: View {
                     if hasWatch { Text("감는 손에 애플워치를 차고 워치에서 박태공을 열면, 손목을 돌려 감을 수 있습니다") }
                 }
                 Section("라인") {
-                    ForEach(GearCatalog.lines) { line in
+                    ForEach(GearCatalog.lines.filter(sim.owns)) { line in
                         row(title: String(format: "%@ %.1f호".localized, line.name, line.pe),
                             detail: line.specText,
                             picture: .line(line),
@@ -68,6 +69,15 @@ struct GearSheet: View {
                             sim.line = line
                         }
                     }
+                }
+                Section("설정") {
+                    Toggle(isOn: $tapFreesLine) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("톡 쳐서 줄 풀기")
+                            Text("낚시 중에 화면을 톡 치면 줄이 풀려 에기가 곧장 가라앉아요").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(.teal)
                 }
                 Section { TipMenu() }
             }

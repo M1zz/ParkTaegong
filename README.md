@@ -105,11 +105,14 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   after each one landed the school moves on. The scene shows it as a line of foam with small fish leaping.
 - `SeaSheet.swift`: the trip: place and hour, roughly which kinds are where (`GroundsMap.swift`), the rig for the one wanted, and the
   day's weather, wind, waves, color, current and depth. Every line of advice there has to stay true of the simulation.
+- `Market.swift`, `MarketSheet.swift`: the day's price for each kind, selling from the catch log, and the shop. A sold squid stays in
+  the log. Tackle with a `price` is the shop's; the rest everyone has from the start, and none of it may move into the shop.
+  The money is only the game's own: it has nothing to do with the tip jar.
 - `Dangle.swift`: the lure swinging under the rod tip as the phone is moved sideways, before a cast.
 - `Tackle.swift`: picks the rig for a kind by `EgingSimulation.worth`, the same numbers it bites by.
 - `Rain.swift`: rain before the eyes. The sky behind cloud is made in `FishingSceneView.clouded`. `-days 3` shows the sea three days on.
 - `Brag.swift`: the picture of a catch to send to friends, and the screen asking for support once it was sent.
-- The bail: a tap opens it (it is open after a cast too). Line runs free, so the egi drops 1.4 times as fast and straight
+- The bail: it is open after a cast, and a tap opens it again if that is turned on in the tackle box (off at first). Line runs free, so the egi drops 1.4 times as fast and straight
   down but the hand feels half as much; shut, it falls slowly in an arc. Winding or a jerk shuts it. It stays shut in a fight.
 - Pumping: past about half a kilo the reel alone brings in little (`winch`). Raising the phone draws the squid, and
   lowering it leaves `slack` that has to be wound up. Raising into a run wears the line faster than winding into one.

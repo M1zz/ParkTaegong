@@ -65,6 +65,8 @@ final class EgingSimulation {
 
     // MARK: Loadout and conditions
 
+    /// What was bought in the shop, by id.
+    var bought: Set<String> = []
     var egi: Egi = GearCatalog.egis[1]
     var rod: Rod = GearCatalog.rods[1]
     var reel: Reel = GearCatalog.reels[0]

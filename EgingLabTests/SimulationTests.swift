@@ -981,6 +981,84 @@ struct Pumper {
     }
 }
 
+// MARK: - The market
+
+@Suite struct MarketTests {
+    private let start = Date(timeIntervalSince1970: 1_797_600_000)
+    private func day(_ i: Int) -> Date { start.addingTimeInterval(Double(i) * 86_400) }
+    private func store() -> UserDefaults {
+        let name = "market-test-\(UUID())"
+        return UserDefaults(suiteName: name)!
+    }
+
+    @Test func pricesMoveADayAtATimeAndStaySensible() {
+        for species in Species.allCases {
+            let prices = (0..<200).map { Market.perKilo(species, on: day($0)) }
+            #expect(Set(prices).count > 60 && Double(prices.max()!) < 3 * Double(prices.min()!) && prices.min()! > 5_000)
+            #expect(zip(prices, prices.dropFirst()).allSatisfy { Double($1) / Double($0) < 1.8 && Double($0) / Double($1) < 1.8 })
+            #expect(Market.perKilo(species, on: day(3)) == Market.perKilo(species, on: day(3).addingTimeInterval(60)))
+            let weights = stride(from: 0.1, through: 2.5, by: 0.1).map { Market.price(species, weightKg: $0, on: day(3)) }
+            #expect(weights == weights.sorted())
+        }
+        // Two small ones are worth less than one of their weight together.
+        #expect(2 * Market.price(.bigfin, weightKg: 0.8, on: day(3)) < Market.price(.bigfin, weightKg: 1.6, on: day(3)))
+    }
+
+    @Test func aSquidIsSoldOnceAndStaysInTheLog() {
+        let log = CatchLog(), purse = Purse(store: store())
+        log.saves = false
+        log.entries = [0.5, 1.2].map { CatchLog.Entry(weightKg: $0, egiName: "", fightSeconds: 1, hour: "18:30") }
+        let first = log.entries[0].id, won = Market.price(.bigfin, weightKg: 0.5, on: day(1))
+        purse.sell([first], of: log, on: day(1))
+        purse.sell([first], of: log, on: day(2))
+        #expect(purse.money == won && log.entries.count == 2 && log.entries[0].soldFor == won && log.entries[1].soldFor == nil)
+        #expect(SquidCollection(log.entries).filled == 2)
+    }
+
+    @Test func buyingTakesTheMoneyOnceAndIsKept() throws {
+        let kept = store(), purse = Purse(store: kept), sim = EgingSimulation()
+        let rod = try #require(GearCatalog.rods.last)
+        purse.buy(rod, for: sim)
+        #expect(!sim.owns(rod) && purse.money == 0)         // not without the money
+        purse.earn(rod.price + 1_000)
+        purse.buy(rod, for: sim)
+        purse.buy(rod, for: sim)
+        #expect(sim.owns(rod) && purse.money == 1_000)
+        sim.rod = rod.tuned(0.5)
+        purse.remember(sim)
+        let again = EgingSimulation(), later = Purse(store: kept)
+        later.dress(again)
+        #expect(later.money == 1_000 && again.owns(rod) && again.rod.id == rod.id && again.rod.tune == 0.5)
+    }
+
+    /// Everyone keeps what there was before the shop, and a rig is never made of what is not owned.
+    @Test func theShopOnlyAdds() {
+        let sim = EgingSimulation(residents: [])
+        #expect(GearCatalog.egis.count(where: sim.owns) == 8 && GearCatalog.rods.count(where: sim.owns) == 3)
+        #expect(GearCatalog.reels.count(where: sim.owns) == 2 && GearCatalog.lines.count(where: sim.owns) == 3)
+        let all = EgingSimulation(residents: [])
+        func sold<W: Ware>(_ wares: [W]) -> [String] { wares.filter { $0.price > 0 }.map { $0.id } }
+        all.bought = Set(sold(GearCatalog.egis) + sold(GearCatalog.rods) + sold(GearCatalog.reels) + sold(GearCatalog.lines))
+        #expect(all.bought.count == 10 && all.bought == Set(GearCatalog.pitch.keys))
+        var chosen: Set<String> = []
+        for i in 0..<30 {
+            for place in Place.allCases {
+                for light in Light.allCases {
+                    let sea = Sea.on(day(i), at: place, light)
+                    sim.go(to: sea)
+                    all.go(to: sea)
+                    for species in sea.kinds {
+                        let rig = Tackle.best(for: species, in: sim), better = Tackle.best(for: species, in: all)
+                        #expect(sim.owns(rig.egi) && sim.owns(rig.rod) && sim.owns(rig.reel) && sim.owns(rig.line))
+                        chosen.formUnion([better.egi.id, better.rod.id, better.reel.id, better.line.id])
+                    }
+                }
+            }
+        }
+        #expect(all.bought.subtracting(chosen).count <= 2)  // nearly all of it is the best at something
+    }
+}
+
 // MARK: - The lure before a cast
 
 @Suite struct DangleTests {

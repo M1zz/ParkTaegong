@@ -35,6 +35,7 @@ final class GameLoop: NSObject {
 final class GameModel {
     let sim = EgingSimulation()
     let log = CatchLog()
+    let purse = Purse()
     let tally = EgiTally()
     /// Whether the water was looked into at any time since the lure went in.
     @ObservationIgnored private var hasLooked = false
@@ -84,6 +85,7 @@ final class GameModel {
     @ObservationIgnored private let motion = CMMotionManager()
 
     init() {
+        purse.dress(sim)
         sim.onEvent = { [weak self] event in
             self?.handle(event)
         }
@@ -552,6 +554,10 @@ extension GameModel {
                 CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "Tideglass 3.5 Normal", fightSeconds: 22, hour: "14:00", blind: true,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
+        case "market", "shop":
+            log.saves = false
+            log.entries = [1.62, 0.85, 0.48].map { CatchLog.Entry(weightKg: $0, egiName: "Tideglass 3.5 Normal", fightSeconds: 30, hour: "18:30") }
+                + [CatchLog.Entry(species: .octopus, weightKg: 1.1, egiName: "Tideglass 3.5 Deep", fightSeconds: 50, hour: "14:00")]
         case "unlog":
             // Takes out examples an earlier build wrote into the real log.
             let first = Date(timeIntervalSince1970: 1_797_000_000)
