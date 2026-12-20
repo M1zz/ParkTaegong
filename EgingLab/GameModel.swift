@@ -156,6 +156,30 @@ final class GameModel {
     /// Off while something covers the sea, so moving the phone there throws nothing.
     @ObservationIgnored var mayCast = true
     @ObservationIgnored let dangle = Dangle()
+
+    /// When lightning last struck. The thunder comes after it, later the farther off it was.
+    private(set) var bolt: Date?
+    @ObservationIgnored private var nextBolt = 4.0
+    @ObservationIgnored private var thunderAt = Double.infinity
+    @ObservationIgnored private var boltNear = 0.0
+
+    /// The wind in the ears and on the hanging lure, and the storm if there is one.
+    private func blow() {
+        let sea = sim.sea, gust = sea.gust(clock), across = gust * sqrt(max(0, 1 - sea.headwind * sea.headwind))
+        sound.setWind(min(1, gust / 11))
+        dangle.breeze = 0.07 * across * across
+        guard sea.sky == .storm else { return thunderAt = .infinity }
+        if clock >= nextBolt {
+            bolt = .now
+            boltNear = .random(in: 0...1)
+            thunderAt = clock + 0.8 + 3 * (1 - boltNear)
+            nextBolt = clock + .random(in: 9...24)
+        }
+        if clock >= thunderAt {
+            thunderAt = .infinity
+            sound.thunder(near: boltNear)
+        }
+    }
     /// The last squid as it was held up over the water, to show to friends.
     @ObservationIgnored var trophyPhoto: UIImage?
     /// When the rod was last ready to throw; the jerks that brought the lure in must not send it out again.
@@ -241,7 +265,8 @@ final class GameModel {
         haptics.setContinuous(.weight, intensity: frame.weight.intensity, sharpness: frame.weight.sharpness)
         haptics.setContinuous(.texture, intensity: frame.texture.intensity, sharpness: frame.texture.sharpness)
         // Line: hissing off the spool in flight, and silent after.
-        sound.setHiss((sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0) + (sim.sea.sky == .rain ? 0.035 : 0))
+        sound.setHiss((sim.phase == .flying ? 0.12 * (1 - sim.flightProgress) : 0) + (sim.sea.raining ? 0.035 : 0))
+        blow()
         let lineOut = sim.phase == .inWater || sim.phase == .bite || sim.phase == .fight
 
         // The reel turns as fast as the thumb moves.

@@ -110,7 +110,9 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   The money is only the game's own: it has nothing to do with the tip jar.
 - `Dangle.swift`: the lure swinging under the rod tip as the phone is moved sideways, before a cast.
 - `Tackle.swift`: picks the rig for a kind by `EgingSimulation.worth`, the same numbers it bites by.
-- `Rain.swift`: rain before the eyes. The sky behind cloud is made in `FishingSceneView.clouded`. `-days 3` shows the sea three days on.
+- `Rain.swift`: rain before the eyes, and lightning. The sky behind cloud is made in `FishingSceneView.clouded`, fog and the rings of the
+  drops in `buildWeather`; `GameModel.blow` drives the wind's sound, the lure in the wind and the thunder. Each hour of a day has its own
+  weather. `-days 3` shows the sea three days on, `-sky fog` (fair, overcast, fog, rain, storm) puts that weather over it.
 - `Brag.swift`: the picture of a catch to send to friends, and the screen asking for support once it was sent.
 - The bail: it is open after a cast, and a tap opens it again if that is turned on in the tackle box (off at first). Line runs free, so the egi drops 1.4 times as fast and straight
   down but the hand feels half as much; shut, it falls slowly in an arc. Winding or a jerk shuts it. It stays shut in a fight.

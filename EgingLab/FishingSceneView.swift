@@ -64,6 +64,8 @@ final class FishingRenderer {
     private var squids: [UUID: SquidState] = [:]
     private var seaweed: [(entity: ModelEntity, phase: Float)] = []
     private var islands: [ModelEntity] = []
+    private var fogSheets: [ModelEntity] = []
+    private var rings: [(entity: ModelEntity, seed: Float)] = []      // where drops hit the water
     private var ground = Entity()           // all that belongs to the place: where the angler stands and the sea floor
     private var built: Place?
     private var waterfront: Waterfront?     // the village or the boats across the water
@@ -197,6 +199,7 @@ final class FishingRenderer {
         buildFoam()
         buildSurface()
         buildHaze()
+        buildWeather()
         buildShafts()
         buildSnow()
         buildLine()
@@ -749,7 +752,7 @@ final class FishingRenderer {
         let name = light.rawValue + (cloud.map { "\($0)" } ?? "")
         if let made = mirrored[name] { return made }
         guard let url = GameAssets.url("sky_\(light.rawValue).jpg"), let clear = UIImage(contentsOfFile: url.path)?.cgImage,
-              let image = cloud.map({ Self.clouded(clear, $0) }) ?? clear,
+              let image = cloud.map({ Self.clouded(clear, $0, thick: sim.sea.sky != .overcast) }) ?? clear,
               let sky = try? EnvironmentResource(equirectangular: image) else { return nil }
         mirrored[name] = sky
         return sky
@@ -758,17 +761,24 @@ final class FishingRenderer {
     /// The color the clouds turn the sky, if there are any.
     private static func cloud(_ sky: Sea.Sky, _ light: Light) -> SIMD3<Double>? {
         guard sky != .fair else { return nil }
+        if sky == .fog {
+            return switch light {
+            case .day: [0.74, 0.77, 0.79]
+            case .dusk: [0.56, 0.47, 0.47]
+            case .night: [0.075, 0.09, 0.115]
+            }
+        }
         let gray: SIMD3<Double> = switch light {
         case .day: [0.66, 0.7, 0.74]
         case .dusk: [0.45, 0.39, 0.42]
         case .night: [0.045, 0.06, 0.09]
         }
-        return gray * (sky == .rain ? 0.72 : 1)
+        return gray * (sky == .storm ? 0.55 : sky == .rain ? 0.72 : 1)
     }
 
-    /// The same sky behind cloud: most of it gone to gray, the sun no more than a pale patch.
-    private static func clouded(_ image: CGImage, _ cloud: SIMD3<Double>) -> CGImage? {
-        let gray = 0.22, keep = 0.1, over = 0.68
+    /// The same sky behind cloud: most of it gone to gray, the sun no more than a pale patch, and not even that through rain or fog.
+    private static func clouded(_ image: CGImage, _ cloud: SIMD3<Double>, thick: Bool) -> CGImage? {
+        let gray = thick ? 0.1 : 0.22, keep = thick ? 0.02 : 0.1, over = thick ? 0.88 : 0.68
         func row(_ i: Int) -> CIVector {
             var v = SIMD3<Double>(0.3, 0.59, 0.11) * gray
             v[i] += keep
@@ -782,9 +792,9 @@ final class FishingRenderer {
         return CIContext(options: [.workingColorSpace: NSNull()]).createCGImage(made, from: source.extent, format: .RGBA8, colorSpace: image.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB)!)
     }
 
-    private static func sky(_ file: String, under cloud: SIMD3<Double>?) -> UnlitMaterial {
+    private static func sky(_ file: String, under cloud: SIMD3<Double>?, thick: Bool) -> UnlitMaterial {
         var material = UnlitMaterial(applyPostProcessToneMap: false)
-        if let cloud, let url = GameAssets.url(file), let clear = UIImage(contentsOfFile: url.path)?.cgImage, let image = clouded(clear, cloud),
+        if let cloud, let url = GameAssets.url(file), let clear = UIImage(contentsOfFile: url.path)?.cgImage, let image = clouded(clear, cloud, thick: thick),
            let texture = try? TextureResource(image: image, options: .init(semantic: .color)) {
             material.color = .init(tint: .white, texture: .init(texture))
             return material
@@ -912,6 +922,45 @@ final class FishingRenderer {
             plane.position.z = z
             hazePlanes.append(plane)
             anchor.addChild(plane)
+        }
+    }
+
+    /// Fog stands over the sea in sheets, each hiding a little of what is behind it. Rain leaves rings on the water.
+    private func buildWeather() {
+        for i in 0..<12 {
+            let far = 6 * pow(1.5, Float(i))
+            let sheet = ModelEntity(mesh: .generatePlane(width: 4 * far, height: 4 * far), materials: [UnlitMaterial()])
+            sheet.position.x = far
+            sheet.orientation = simd_quatf(angle: -.pi / 2, axis: [0, 1, 0])
+            fogSheets.append(sheet)
+            anchor.addChild(sheet)
+        }
+        let turn = (0...20).map { Float($0) / 20 * 2 * .pi }
+        let ring = MeshGeometry.grid(rows: 2, cols: turn.count, [0.82, 1].flatMap { r in turn.map { SIMD3(r * cos($0), 0, r * sin($0)) } },
+                                     [0, 1].flatMap { v in turn.map { SIMD2($0, v) } }, closedAround: false)
+        var white = UnlitMaterial(color: .white)
+        white.blending = .transparent(opacity: 0.5)
+        white.faceCulling = .none
+        for i in 0..<60 {
+            let entity = ModelEntity(ring, material: white)
+            rings.append((entity, Float(i) * 0.618))
+            anchor.addChild(entity)
+        }
+    }
+
+    private func updateWeather(under: Bool) {
+        for sheet in fogSheets { sheet.isEnabled = !under && sim.sea.sky == .fog }
+        let shown = !under && sim.sea.raining
+        for (ring, seed) in rings {
+            ring.isEnabled = shown
+            guard shown else { continue }
+            // Each lives half a second, then falls somewhere else.
+            let beat = Float(time) / 0.5 + seed, turn = beat.rounded(.down), t = beat - turn
+            func chance(_ k: Float) -> Float { let v = sin(turn * 12.9898 + seed * k) * 4375.85; return v - v.rounded(.down) }
+            let x = 1.5 + 13 * chance(78.2) * chance(31.7), z = (chance(45.1) - 0.5) * (2.5 + 1.1 * x)
+            ring.position = [x, seaHeight(x, z) + 0.012, z]
+            ring.scale = SIMD3(repeating: 0.02 + 0.11 * t)
+            ring.components.set(OpacityComponent(opacity: 1 - t))
         }
     }
 
@@ -1108,6 +1157,7 @@ final class FishingRenderer {
         waterfront?.root.isEnabled = !under
         if !under { waterfront?.move(time, swell: swell) }
         updateFoam(under: under, dt: dt)
+        updateWeather(under: under)
         updateLook(depth: Double(max(0, -eye.y)))
         for plane in hazePlanes {
             plane.position.x = eye.x
@@ -1171,14 +1221,14 @@ final class FishingRenderer {
         }
         surface.model?.materials = [UnlitMaterial(color: color(simd_mix(top, [1, 1, 1], SIMD3(repeating: 0.45))))]
 
-        sun.light.intensity = depth > 0 ? sunlight : skylight * (cloud == nil ? 1 : 0.4)     // clouds leave hardly a shadow
+        sun.light.intensity = depth > 0 ? sunlight : skylight * (cloud == nil ? 1 : sim.sea.sky == .overcast ? 0.4 : 0.008)     // no sun on the water in rain or fog
         sun.light.color = depth > 0 || cloud != nil ? .white : glare
         view?.environment.lighting.intensityExponent = depth > 0 ? ambient : mirror
 
         if lightChanged {
             let hour = sim.light.rawValue
-            skyDome.model?.materials = [Self.sky("sky_\(hour).jpg", under: cloud)]
-            skyView.model?.materials = [Self.sky("view_\(hour).jpg", under: cloud)]
+            skyDome.model?.materials = [Self.sky("sky_\(hour).jpg", under: cloud, thick: sim.sea.sky != .overcast)]
+            skyView.model?.materials = [Self.sky("view_\(hour).jpg", under: cloud, thick: sim.sea.sky != .overcast)]
             view?.environment.lighting.resource = mirroredSky(sim.light, under: cloud)
             // Far islands: a dark ridge whose foot dissolves into the air over the sea.
             let ridge: SIMD3<Double>, foot: SIMD3<Double>
@@ -1188,12 +1238,20 @@ final class FishingRenderer {
             case .night: ridge = [0.025, 0.045, 0.085]; foot = [0.06, 0.105, 0.175]
             }
             func plain(_ rgb: SIMD3<Double>) -> UIColor {
-                let rgb = cloud.map { simd_mix(rgb, $0, SIMD3(repeating: 0.6)) } ?? rgb
+                let rgb = cloud.map { simd_mix(rgb, $0, SIMD3(repeating: sim.sea.sky == .overcast ? 0.6 : 0.85)) } ?? rgb
                 return UIColor(red: rgb.x, green: rgb.y, blue: rgb.z, alpha: 1)
             }
             var land = UnlitMaterial(applyPostProcessToneMap: false)
             if let texture = Self.fade(top: plain(ridge), bottom: plain(foot)) { land.color = .init(tint: .white, texture: .init(texture)) }
             for island in islands { island.model?.materials = [land] }
+            if sim.sea.sky == .fog, let cloud {
+                for (i, sheet) in fogSheets.enumerated() {
+                    var fog = UnlitMaterial(applyPostProcessToneMap: false)
+                    fog.color = .init(tint: UIColor(red: cloud.x, green: cloud.y, blue: cloud.z, alpha: 1))
+                    fog.blending = .transparent(opacity: .init(floatLiteral: 0.1 + 0.02 * Float(i)))
+                    sheet.model?.materials = [fog]
+                }
+            }
             stars.isEnabled = sim.light == .night && cloud == nil
             let lit = sim.light != .day
             waterfront?.light(sim.light)
@@ -1209,7 +1267,7 @@ final class FishingRenderer {
             }
             for line in foamLines { line.entity.model?.materials = [Self.foam(foamLook.0, foamLook.1)] }
             // The sea has little color of its own: deep water below, and over it whatever the sky is doing.
-            seaMaterial = GameAssets.material(tint: color(top * 0.4), roughness: 0.07)
+            seaMaterial = GameAssets.material(tint: color(top * 0.4), roughness: sim.sea.raining ? 0.18 : 0.07)     // drops break the mirror
             if let url = GameAssets.url("ripples.png"),
                let ripples = try? TextureResource.load(contentsOf: url, options: .init(semantic: .normal)) {
                 seaMaterial.normal = .init(texture: .init(ripples))

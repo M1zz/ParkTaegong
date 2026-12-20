@@ -50,7 +50,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 장소와 바다
 방파제, 내항, 선상에서 낚시합니다. 깊이도 나오는 어종도 다릅니다.
-날씨와 바람, 파도, 물색, 물때, 조류가 날마다 바뀝니다.
+안개와 비, 천둥, 바람, 파도, 물색, 물때, 조류가 날마다 바뀝니다.
 어떤 어종이 어디쯤 있는지 짐작해 보고, 노리는 어종에 맞는 채비로 바꾸세요.
 물이 차면 오징어가 발앞까지 들어오고, 빠지면 멀리 나갑니다. 물 위 거품 줄이 있는 곳을 노리세요.
 낮, 해질녘, 밤을 고를 수 있습니다. 하늘과 빛이 바뀌고 오징어의 경계심도 달라집니다.
@@ -131,7 +131,7 @@ Every lure keeps its own hit rate. Squid tire of the same one, so change it now 
 
 The place and the sea
 Fish from a breakwater, inside a harbor or off a boat. Each has its own depth and its own catch.
-Weather, wind, waves, water color, tide and current change every day.
+Fog, rain, thunder, wind, waves, water color, tide and current change every day.
 See roughly which species are where, then switch to the rig that suits the one you want.
 High tide brings the squid in close and low tide sends them out. Aim for the line of foam on the water.
 Fish in the afternoon, at dusk or at night. The sky and the light change, and so does how wary the squid are.
@@ -180,10 +180,10 @@ How to play:
 4. Turn the reel handle at the bottom right with a finger to wind the squid in. Stop winding while the squid runs, or the line breaks.
 
 The eye button at the top (practice mode) shows the view under the water, which makes the squid easy to find and catch.
-The clock button at the top left changes the time of day. The book button opens the collection and the catch log, and the backpack button opens the tackle screen.
+The button at the top left changes the place and the time of day. The book button opens the collection and the catch log, and the backpack button opens the tackle screen.
 
 The game is built around haptics and device motion, so it needs a real iPhone; on a simulator there is no haptic feedback and the phone cannot be moved.
-All music and sound effects are synthesized in code by the app. There are no in-app purchases.
+All music and sound effects are synthesized in code by the app. The money in the fish market is in-game only. The only in-app purchases are optional tips to the developer, which unlock nothing.
 
 ## 연령 등급
 

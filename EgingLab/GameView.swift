@@ -51,8 +51,8 @@ struct GameView: View {
                 .accessibilityElement()
                 .accessibilityLabel("바다")
                 .accessibilityAction(named: Text("던지기")) { model.cast(power: 0.7) }
-            if sim.sea.sky == .rain, model.blindMode || !isLineOut {
-                RainView(slant: sim.sea.headwind * sim.sea.wind).ignoresSafeArea().allowsHitTesting(false)
+            if sim.sea.raining, model.blindMode || !isLineOut {
+                RainView(slant: sim.sea.headwind * sim.sea.wind, bolt: sim.sea.sky == .storm ? model.bolt : nil).ignoresSafeArea().allowsHitTesting(false)
             }
             // Darken the edges so the HUD reads over a bright sky or pale sand.
             LinearGradient(stops: [.init(color: .black.opacity(0.45), location: 0),
@@ -119,7 +119,7 @@ struct GameView: View {
             #endif
         }
         .sheet(isPresented: $showSea) {
-            SeaSheet(sim: sim, place: $place, light: $light) {
+            SeaSheet(sim: sim, place: $place, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
@@ -165,14 +165,18 @@ struct GameView: View {
         }
     }
 
-    private var today: Sea {
+    private var today: Sea { sea(at: light) }
+
+    private func sea(at light: Light) -> Sea {
         #if DEBUG
         // `-days 3` is the sea three days on, to see other weather.
-        let date = Date.now.addingTimeInterval(86_400 * UserDefaults.standard.double(forKey: "days"))
+        var sea = Sea.on(Date.now.addingTimeInterval(86_400 * UserDefaults.standard.double(forKey: "days")), at: place, light)
+        // `-sky fog` puts that weather over it.
+        if let sky = UserDefaults.standard.string(forKey: "sky").flatMap(Sea.Sky.init) { sea.sky = sky }
+        return sea
         #else
-        let date = Date.now
+        return Sea.on(.now, at: place, light)
         #endif
-        return Sea.on(date, at: place, light)
     }
 
     private var stagedShop: Bool {
@@ -202,20 +206,20 @@ struct GameView: View {
         return HStack(spacing: 8) {
             if idle {
                 Button { showSea = true } label: {
-                    HStack(spacing: 6) {
+                    // Where, when, and the weather if it is not fair.
+                    HStack(spacing: 10) {
+                        Image(systemName: place.symbol)
                         Image(systemName: light.symbol)
-                            .font(.system(size: 17, weight: .semibold))
-                        Text(place.name.localized)
-                            .font(.system(size: 15, weight: .semibold, design: .rounded))
-                            .lineLimit(1)
+                        if sim.sea.sky != .fair { Image(systemName: sim.sea.skySymbol) }
                     }
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .frame(height: 44)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
                 }
-                .accessibilityLabel("\(place.name.localized), \(light.label.localized)")
+                .accessibilityLabel([place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
                 .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
             }
             // Practice: look under the water.

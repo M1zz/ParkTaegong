@@ -923,7 +923,11 @@ struct Pumper {
         let thin = GearCatalog.lines[0], thick = GearCatalog.lines[2]
         #expect(calm.quiet(thick) == 1 && gale.quiet(thick) < gale.quiet(thin) && gale.quiet(thick) >= 0.6)
         let days = (0..<200).map { Sea.on(Date(timeIntervalSince1970: 1_797_600_000 + Double($0) * 86_400), at: .breakwater, .day) }
-        #expect((15...45).contains(days.count { $0.sky == .rain }) && days.allSatisfy { (0...12).contains($0.wind) && (0.1...2).contains($0.wave) })
+        #expect((15...45).contains(days.count(where: \.raining)) && days.allSatisfy { (0...12).contains($0.wind) && (0.1...2).contains($0.wave) })
+        // Every weather comes round, fog lies on still air, and a day's hours do not all share one sky.
+        #expect(Set(days.map(\.sky)).count == 5 && days.allSatisfy { $0.sky != .fog || $0.wind < 2 })
+        let nights = (0..<200).map { Sea.on(Date(timeIntervalSince1970: 1_797_600_000 + Double($0) * 86_400), at: .breakwater, .night) }
+        #expect(zip(days, nights).contains { $0.sky != $1.sky } && days.allSatisfy { day in (0..<60).allSatisfy { (0...day.wind).contains(day.gust(Double($0))) } })
     }
 
     @Test func openBailDropsTheEgiFastAndStraightAndDullsTheLine() {

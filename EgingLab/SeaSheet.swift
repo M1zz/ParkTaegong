@@ -5,6 +5,7 @@ struct SeaSheet: View {
     let sim: EgingSimulation
     @Binding var place: Place
     @Binding var light: Light
+    let skies: (Light) -> Sea.Sky       // the forecast for each hour of today
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage("target") private var wanted = Species.bigfin
@@ -17,14 +18,36 @@ struct SeaSheet: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 10) { ForEach(Place.allCases) { card($0) } }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    Picker("시간", selection: $light) {
-                        ForEach(Light.allCases) { Text($0.label.localized).tag($0) }
+                    HStack(spacing: 10) {
+                        ForEach(Place.allCases) { choice in
+                            card(choice.name, chosen: place == choice) { place = choice } content: {
+                                Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
+                                Text(choice.name.localized)
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                        }
                     }
-                    .pickerStyle(.segmented)
                     .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    // The hour, and what the weather will be at it.
+                    HStack(spacing: 10) {
+                        ForEach(Light.allCases) { choice in
+                            let then = Sea(light: choice, sky: skies(choice))
+                            card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice) { light = choice } content: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: choice.symbol)
+                                    if then.sky != .fair { Image(systemName: then.skySymbol) }
+                                }
+                                .font(.system(size: 20, weight: .medium))
+                                .frame(height: 24)
+                            }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 } footer: {
                     Text(sea.place.character.localized)
@@ -134,16 +157,9 @@ struct SeaSheet: View {
         }
     }
 
-    private func card(_ choice: Place) -> some View {
-        let chosen = place == choice
-        return Button { place = choice } label: {
-            VStack(spacing: 8) {
-                Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
-                Text(choice.name.localized)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
+    private func card(_ label: String, chosen: Bool, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
+        Button(action: choose) {
+            VStack(spacing: 8, content: content)
             .foregroundStyle(chosen ? .white : .secondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
@@ -151,6 +167,7 @@ struct SeaSheet: View {
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.teal.opacity(chosen ? 0.9 : 0), lineWidth: 1.5))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label.localized)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
@@ -209,14 +226,26 @@ extension Sea {
         switch sky {
         case .fair: light == .night ? "moon.stars.fill" : "sun.max.fill"
         case .overcast: "cloud.fill"
+        case .fog: "cloud.fog.fill"
         case .rain: "cloud.rain.fill"
+        case .storm: "cloud.bolt.rain.fill"
         }
     }
-    var skyLabel: String { sky == .fair ? "맑음" : sky == .overcast ? "흐림" : "비" }
+    var skyLabel: String {
+        switch sky {
+        case .fair: "맑음"
+        case .overcast: "흐림"
+        case .fog: "안개"
+        case .rain: "비"
+        case .storm: "천둥비"
+        }
+    }
     var skyAdvice: String {
         switch sky {
         case .fair: light == .day ? "햇빛이 밝아 오징어가 조심스러워요. 튀지 않는 색으로 천천히" : "하늘이 맑아요"
         case .overcast: light == .day ? "해가 가려 낮에도 경계가 덜해요" : "구름이 덮였어요. 물색을 보고 색을 고르세요"
+        case .fog: "안개가 끼면 바람이 잔잔해 입질이 잘 느껴져요"
+        case .storm: "물이 흐려지기 쉽고 바람도 세요. 진짜 바다라면 낚싯대를 접고 피해야 해요"
         case .rain: "비 오는 날은 물이 흐려지기 쉽고 바람도 세요"
         }
     }
@@ -224,7 +253,7 @@ extension Sea {
     var windLabel: String { wind < 2 ? "잔잔함" : headwind > 0.35 ? "앞바람" : headwind < -0.35 ? "뒷바람" : "옆바람" }
     var windAdvice: String {
         wind < 2 ? "줄이 날리지 않아 입질이 잘 느껴져요"
-            : headwind > 0.35 && wind > 3.5 ? "던져도 덜 날아가요. 무거운 에기가 유리해요"
+            : headwind > 0.35 && wind > 3.5 ? "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 에기가 유리해요"
             : headwind < -0.35 && wind > 3.5 ? "바람을 타고 더 멀리 날아가요"
             : wind > 5 ? "줄이 날려 입질이 무뎌져요. 가는 줄이 좋아요" : "낚시하기 좋은 바람이에요"
     }

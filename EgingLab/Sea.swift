@@ -82,7 +82,10 @@ struct Sea: Equatable {
     var headwind = 0.0      // -1 from behind the angler ... 1 in the face
     var wave = 0.0          // meters
 
-    enum Sky { case fair, overcast, rain }
+    enum Sky: String { case fair, overcast, fog, rain, storm }
+    var raining: Bool { sky == .rain || sky == .storm }
+    /// The wind at a moment, in m/s: it comes in gusts.
+    func gust(_ time: Double) -> Double { wind * (0.7 + 0.2 * sin(0.9 * time) + 0.1 * sin(2.3 * time + 1)) }
 
     /// Where each kind keeps, in meters out. The bigfin hunt the bait itself; cuttlefish lie on the sand inside of it and
     /// octopus along the foot of the wall; those of the open water pass farther out.
@@ -115,15 +118,19 @@ struct Sea: Equatable {
         let near = min(1, (tide + 1) / 2 + (light == .dusk ? 0.2 : 0))
         let reach = place.reach
         let school = reach.upperBound - (reach.upperBound - reach.lowerBound) * near + (chance.next() - 0.5) * 6
-        // The weather is the same wherever they go that day: a front comes through every week or so.
-        var weather = DayChance(state: UInt64(bitPattern: Int64(day)) &* 7919)
-        let front = weather.next(), sky: Sky = front < 0.14 ? .rain : front < 0.42 ? .overcast : .fair
-        let wind = (1 + 5 * weather.next() + (sky == .rain ? 4 : sky == .overcast ? 1.5 : 0)) * (light == .day ? 1.1 : light == .dusk ? 0.9 : 0.75)
-        let headwind = 2 * weather.next() - 1
+        // The weather is the same wherever they go, and turns over the day: rain at noon may clear by night.
+        var weather = DayChance(state: UInt64(bitPattern: Int64(day * Light.allCases.count + (Light.allCases.firstIndex(of: light) ?? 0))) &* 7919)
+        let front = weather.next()
+        let sky: Sky = front < 0.05 ? .storm : front < 0.17 ? .rain : front < 0.25 ? .fog : front < 0.46 ? .overcast : .fair
+        let blow = weather.next(), headwind = 2 * weather.next() - 1
+        let wet = sky == .rain || sky == .storm
+        // Fog only lies on still air.
+        let wind = sky == .fog ? 0.5 + blow : (1 + 5 * blow + (wet ? 4 : sky == .overcast ? 1.5 : 0)) * (light == .day ? 1.1 : light == .dusk ? 0.9 : 0.75)
+        let inshore = 0.75 * max(0, wind * headwind)      // a wind off the sea pushes the bait in with it
         let wave = (0.15 + 0.11 * wind * (0.8 + 0.4 * headwind)) * (place == .harbor ? 0.2 : place == .boat ? 1.3 : 1)
-        let stained = murk < (place == .harbor ? 0.4 : 0.2) + (sky == .rain ? 0.4 : 0) + 0.12 * wave
+        let stained = murk < (place == .harbor ? 0.4 : 0.2) + (wet ? 0.4 : 0) + 0.12 * wave
         return Sea(place: place, light: light, water: stained ? .stained : .clear, tide: tide, rising: sin(turn) < 0,
-                   current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school)),
+                   current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school - inshore)),
                    sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind, wave: wave)
     }
 

@@ -7,6 +7,8 @@ final class Dangle {
     private static let damping = 0.9, widest = 1.25
     private static let reach = 0.45 // meters from the wrist to the top of the line, for how far a turn of the phone moves it
 
+    /// How hard the wind pushes the lure, in m/s², to the right.
+    var breeze = 0.0
     private(set) var angle = 0.0    // radians from straight down, to the right
     private var speed = 0.0
     private var lastTurn = 0.0
@@ -22,7 +24,7 @@ final class Dangle {
         // In small steps, so a slow frame does not add swing of its own.
         let steps = max(1, Int((dt * 120).rounded(.up))), h = min(dt, 0.1) / Double(steps)
         for _ in 0..<steps {
-            speed += (-9.8 / Self.length * sin(angle) - Self.damping * speed) * h
+            speed += ((breeze * cos(angle) - 9.8 * sin(angle)) / Self.length - Self.damping * speed) * h
             angle += speed * h
         }
         // Past this it would wrap round the rod.

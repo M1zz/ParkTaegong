@@ -22,7 +22,7 @@ enum Market {
             var chance = Sea.DayChance(state: UInt64(bitPattern: Int64((day - back) * 101 + kind * 13 + 5)))
             return chance.next()
         }.reduce(0.0, +) / 3
-        let rain = Sea.on(date, at: .breakwater, .day, calendar: calendar).sky == .rain ? 1.15 : 1
+        let rain = Sea.on(date, at: .breakwater, .day, calendar: calendar).raining ? 1.15 : 1
         return Int((usual(species) * (0.6 + 0.8 * mood) * rain / 100).rounded()) * 100
     }
 

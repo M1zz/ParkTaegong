@@ -81,6 +81,7 @@ final class SoundEngine {
     struct Levels {
         var volume: Float = 0.7
         var hiss: Float = 0         // line leaving the spool or sliding through the guides
+        var wind: Float = 0         // 0 still air ... 1 a gale
         var reelTurns: Float = 0    // handle turns per second; 0 is a still reel
         var reelLoad: Float = 0     // 0 winding slack ... 1 winding against a heavy squid
         var tune = 0                // which fight tune is playing, counted from 1; 0 is none
@@ -90,6 +91,7 @@ final class SoundEngine {
     private final class RenderState: @unchecked Sendable {
         var voices: [Voice] = []
         private var seaLow: Float = 0, seaSwell: Float = 0, hissNow: Float = 0, hissLow: Float = 0
+        private var windNow: Float = 0, windLow: Float = 0, windLower: Float = 0
         private var turns: Float = 0, load: Float = 0, gear: Float = 0
         private var seed: UInt32 = 22222   // a tiny generator: nothing on the audio thread may block
         private var tune = 0, step = 0, untilStep: Float = 0
@@ -161,6 +163,11 @@ final class SoundEngine {
             hissNow += (hissTarget - hissNow) * 0.001
             hissLow += (white - hissLow) * 0.5
             sample += (white - hissLow) * hissNow
+            // Wind: a hollow band of noise that opens up as it gusts.
+            windNow += (levels.wind - windNow) * 0.00005
+            windLow += (white - windLow) * (0.02 + 0.05 * windNow)
+            windLower += (windLow - windLower) * 0.012
+            sample += (windLow - windLower) * windNow * 0.8
             // Reel: only a faint hum of the gears under the ratchet's ticks, lower and fuller under load.
             // No noise in it: any hiss here sounds like sweeping dust.
             turns += (levels.reelTurns - turns) * 0.0008
@@ -271,6 +278,17 @@ final class SoundEngine {
     /// Steady bright noise: line leaving the spool. 0 is off.
     func setHiss(_ level: Double) {
         levels.withLock { $0.hiss = Float(level) }
+    }
+
+    /// The wind in the ears, 0...1.
+    func setWind(_ level: Double) {
+        levels.withLock { $0.wind = Float(level) }
+    }
+
+    /// Thunder: a dull crack, then a long roll that swells after it.
+    func thunder(near: Double) {
+        add(Voice(gain: Float(1.2 * near), decay: decay(over: 0.9), step: 0, noise: 1, smooth: 0.05, attack: 1 / (0.02 * sampleRate)))
+        add(Voice(gain: Float(3 + 2 * near), decay: decay(over: 5.5), step: 0, noise: 1, smooth: 0.008, attack: 1 / (0.5 * sampleRate)))
     }
 
     /// The reel being wound: `turns` handle turns per second against `load` (0...1).

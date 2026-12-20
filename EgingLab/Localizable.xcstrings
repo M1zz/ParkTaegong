@@ -687,17 +687,6 @@
         }
       }
     },
-    "던져도 덜 날아가요. 무거운 에기가 유리해요": {
-      "extractionState": "stale",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casts fall short. A heavier egi helps"
-          }
-        }
-      }
-    },
     "던지기": {
       "localizations": {
         "en": {
@@ -2970,6 +2959,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dependable against rock and trophies"
+          }
+        }
+      }
+    },
+    "안개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fog"
+          }
+        }
+      }
+    },
+    "천둥비": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunderstorm"
+          }
+        }
+      }
+    },
+    "안개가 끼면 바람이 잔잔해 입질이 잘 느껴져요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fog means still air, so bites come through clearly"
+          }
+        }
+      }
+    },
+    "물이 흐려지기 쉽고 바람도 세요. 진짜 바다라면 낚싯대를 접고 피해야 해요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The water clouds easily and the wind is strong. On a real sea, put the rod down and take shelter"
+          }
+        }
+      }
+    },
+    "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 에기가 유리해요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casts fall short, but the bait is pushed in toward you. A heavier egi helps"
           }
         }
       }
