@@ -85,7 +85,7 @@ struct GroundsMap: View {
         context.stroke(ground, with: .color(Color(red: 0.75, green: 0.66, blue: 0.48).opacity(0.5)), lineWidth: 1)
         // Where the angler stands.
         var stand = Path()
-        if sea.place == .boat {
+        if sea.place.isAfloat {
             stand.move(to: CGPoint(x: -10, y: surface - 12))
             stand.addLine(to: CGPoint(x: 24, y: surface - 12))
             stand.addLine(to: CGPoint(x: 16, y: surface + 7))
@@ -93,7 +93,7 @@ struct GroundsMap: View {
         } else {
             stand.addRect(CGRect(x: 0, y: surface - 10, width: 20, height: size.height))
         }
-        context.fill(stand, with: .color(Color(white: sea.place == .boat ? 0.85 : 0.5)))
+        context.fill(stand, with: .color(Color(white: sea.place.isAfloat ? 0.85 : 0.5)))
         context.draw(Text(Image(systemName: "figure.fishing")).font(.system(size: 20, weight: .semibold)).foregroundColor(.white), at: CGPoint(x: 14, y: surface - 22))
         // Foam over the bait.
         if let school = sea.school {

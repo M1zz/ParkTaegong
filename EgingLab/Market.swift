@@ -12,6 +12,17 @@ enum Market {
         case .octopus: 28_000
         case .swordtip: 36_000
         case .flying: 16_000
+        case .webfoot: 30_000
+        case .rockfish: 42_000
+        case .blackRockfish: 24_000
+        case .flounder: 30_000
+        case .seaBass: 22_000
+        case .scad: 14_000
+        case .mackerel: 10_000
+        case .blackBream: 38_000
+        case .redBream: 33_000
+        case .hairtail: 34_000
+        case .kingMackerel: 15_000
         }
     }
 
@@ -27,23 +38,40 @@ enum Market {
     }
 
     /// For one squid: by weight, and a large one is worth more for every gram of it.
-    static func price(_ species: Species, weightKg: Double, on date: Date, calendar: Calendar = .current) -> Int {
+    static func price(_ species: Species, weightKg: Double, on date: Date, freshness: Double = 1, calendar: Calendar = .current) -> Int {
         let size = species.size(of: weightKg), grade = 0.85 + 0.4 * Double(size.id) / Double(species.sizes.count - 1)
-        return max(500, Int((Double(perKilo(species, on: date, calendar: calendar)) * weightKg * grade / 100).rounded()) * 100)
+        return max(500, Int((Double(perKilo(species, on: date, calendar: calendar)) * weightKg * grade * freshness / 100).rounded()) * 100)
     }
 }
 
 /// Something the shop may sell. What costs nothing every angler has from the start.
 protocol Ware: Identifiable where ID == String {
     var price: Int { get }
+    /// What another costs, for what came with the game.
+    static var common: Int { get }
 }
-extension Egi: Ware {}
-extension Rod: Ware {}
-extension Reel: Ware {}
-extension Line: Ware {}
+extension Ware {
+    var cost: Int { price > 0 ? price : Self.common }
+}
+extension Egi: Ware { static let common = 5_000 }
+extension Rod: Ware { static let common = 60_000 }
+extension Reel: Ware { static let common = 60_000 }
+extension Line: Ware { static let common = 16_000 }
+extension Extra: Ware { static let common = 0 }
 
 extension EgingSimulation {
-    func owns(_ ware: some Ware) -> Bool { ware.price == 0 || bought.contains(ware.id) }
+    func owns(_ ware: some Ware) -> Bool {
+        if let egi = ware as? Egi { return left(egi) > 0 }
+        if let kit = ware as? Extra, kit.isUsedUp { return stock[kit.id, default: 0] > 0 }
+        return ware.price == 0 || bought.contains(ware.id)
+    }
+    /// Won to make it as good as new: the worse it is, the more. Nothing while it hardly shows.
+    func mending(_ ware: some Ware) -> Int? {
+        let worn = 1 - health(of: ware)
+        return worn < 0.05 ? nil : max(1_000, Int((0.45 * worn * Double(ware.cost) / 500).rounded()) * 500)
+    }
+    /// How much more the market gives for what comes in on ice.
+    var freshness: Double { bought.contains("box-large") ? 1.12 : bought.contains("box-small") ? 1.05 : 1 }
 }
 
 /// The angler's money, what it bought, and the tackle last in use, kept between launches.
@@ -63,11 +91,11 @@ final class Purse {
     }
 
     /// Sells those of `log` that are named. They stay in the log and the collection, only marked as sold.
-    func sell(_ ids: Set<UUID>, of log: CatchLog, on date: Date) {
+    func sell(_ ids: Set<UUID>, of log: CatchLog, on date: Date, freshness: Double = 1) {
         var sum = 0
         var entries = log.entries
         for i in entries.indices where ids.contains(entries[i].id) && entries[i].soldFor == nil {
-            let won = Market.price(entries[i].species, weightKg: entries[i].weightKg, on: date)
+            let won = Market.price(entries[i].species, weightKg: entries[i].weightKg, on: date, freshness: freshness)
             entries[i].soldFor = won
             sum += won
         }
@@ -77,15 +105,49 @@ final class Purse {
     }
 
     func buy(_ ware: some Ware, for sim: EgingSimulation) {
-        guard !sim.owns(ware), money >= ware.price else { return }
-        sim.bought.insert(ware.id)
+        let runsOut = ware is Egi || (ware as? Extra)?.isUsedUp == true
+        guard runsOut || !sim.owns(ware), money >= ware.cost else { return }
+        if let egi = ware as? Egi {
+            sim.stock[egi.id] = sim.left(egi) + 1
+        } else if runsOut {
+            sim.stock[ware.id, default: 0] += 1
+        }
+        if ware.price > 0 { sim.bought.insert(ware.id) }
+        keep(sim)
+        earn(-ware.cost)
+    }
+
+    func mend(_ ware: some Ware, for sim: EgingSimulation) {
+        guard let cost = sim.mending(ware), money >= cost else { return }
+        sim.mend(ware)
+        keep(sim)
+        earn(-cost)
+    }
+
+    /// Pays for the way to a place. Whoever stays there past the day comes home.
+    func pay(for place: Place) -> Bool {
+        guard money >= place.fare else { return false }
+        if place.fare > 0 {
+            earn(-place.fare)
+            store.set(Sea.day(of: .now, calendar: .current), forKey: "tripDay")
+        }
+        return true
+    }
+    /// Whether the trip paid for is still going.
+    func isAway(on date: Date = .now) -> Bool { store.object(forKey: "tripDay") as? Int == Sea.day(of: date, calendar: .current) }
+
+    /// What is left in the box, and how worn it all is.
+    func keep(_ sim: EgingSimulation) {
         store.set(sim.bought.sorted(), forKey: "bought")
-        earn(-ware.price)
+        store.set(sim.stock, forKey: "stock")
+        store.set(sim.health, forKey: "health")
     }
 
     /// What was on the rod when the game was last played goes back on it.
     func dress(_ sim: EgingSimulation) {
         sim.bought = Set(store.stringArray(forKey: "bought") ?? [])
+        sim.stock = store.dictionary(forKey: "stock") as? [String: Int] ?? [:]
+        sim.setHealth(store.dictionary(forKey: "health") as? [String: Double] ?? [:])
         guard let worn = store.dictionary(forKey: "worn") as? [String: String] else { return }
         let tune = store.dictionary(forKey: "tunes") as? [String: Double] ?? [:]
         func last<W: Ware>(_ slot: String, _ all: [W]) -> W? { all.first { $0.id == worn[slot] && sim.owns($0) } }

@@ -3,7 +3,7 @@
     {
       "id": "bite-and-hook",
       "test": "EgingLabTests/SpeciesTests",
-      "title": "다섯 어종이 저마다의 방식으로 물고 걸림",
+      "title": "어종이 저마다의 방식으로 물고 걸림",
       "steps": [
         "에기를 던져 가라앉힌 뒤 채거나 바닥을 끈다",
         "묵직해지면 폰을 세워 챈다"
@@ -58,6 +58,17 @@
         "상점에서 에기를 산다"
       ],
       "expect": "시세만큼 돈이 늘고, 산 것을 쓸 수 있다"
+    },
+    {
+      "id": "wear-and-trips",
+      "test": "EgingLabTests/WearTests",
+      "title": "장비가 닳고 뱃삯을 내고 떠남",
+      "steps": [
+        "줄이 끊어질 때까지 억지로 감는다",
+        "상점에서 루어를 채우고 줄을 새로 감는다",
+        "갯바위를 골라 뱃삯을 낸다"
+      ],
+      "expect": "잃은 만큼 루어가 줄고, 손보면 새것이 되며, 뱃삯만큼 돈이 준다"
     },
     {
       "id": "month-contest",

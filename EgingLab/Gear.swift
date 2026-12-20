@@ -46,10 +46,25 @@ struct RGB: Hashable {
     let b: Double
 }
 
+/// What is tied to the end of the line. Squid take an egi; each fish has its own taste.
+enum Lure: String, CaseIterable {
+    case egi, worm, jig, minnow, tairaba
+    var label: String {
+        switch self {
+        case .egi: "에기"
+        case .worm: "웜"
+        case .jig: "메탈지그"
+        case .minnow: "미노우"
+        case .tairaba: "타이라바"
+        }
+    }
+}
+
 struct Egi: Identifiable, Equatable {
+    var kind = Lure.egi
     var id: String
     var name: String
-    var size: Double            // "ho" size, e.g. 3.5
+    var size: Double            // "ho" size, e.g. 3.5: about 3 cm of length for each
     var typeLabel: String       // Normal / Shallow / Deep
     var weight: Double          // grams
     var secondsPerMeter: Double // sink time per meter (higher = slower fall)
@@ -95,6 +110,7 @@ struct Egi: Identifiable, Equatable {
 
     var specText: String {
         let rattleText = rattle ? " · 래틀".localized : ""
+        if kind != .egi { return String(format: "%@ %.0fcm · %.0fg · %.1f초/m%@".localized, kind.label.localized, size * 3, weight, secondsPerMeter, rattleText) }
         return String(format: "%.1f호 %@ · %.0fg · %.1f초/m%@".localized, size, typeLabel.localized, weight, secondsPerMeter, rattleText)
     }
 }
@@ -186,9 +202,33 @@ struct Line: Identifiable, Equatable {
     }
 }
 
+// MARK: - The rest of the bag
+
+/// What is not on the rod but helps all the same. Once owned it is always along; what is thrown in the sea is used up.
+struct Extra: Identifiable, Equatable {
+    var id: String
+    var name: String
+    var effect: String
+    var isUsedUp = false
+    var tint = RGB(r: 0.2, g: 0.6, b: 0.7)
+    var price = 0
+}
+
 // MARK: - Catalog
 
 enum GearCatalog {
+    /// The one lure that never runs out, so that nobody is left without.
+    static let endless = "tg35n-orange"
+
+    static let kits: [Extra] = [
+        Extra(id: "net-short", name: "작은 뜰채", effect: "발밑 3.5m에서 건져 올립니다", tint: RGB(r: 0.2, g: 0.6, b: 0.7), price: 35_000),
+        Extra(id: "net-long", name: "긴 뜰채", effect: "발밑 5m에서 건져 올립니다", tint: RGB(r: 0.85, g: 0.35, b: 0.2), price: 98_000),
+        Extra(id: "lamp", name: "집어등", effect: "밤에 먹이가 가까이 모이고, 어떤 색이든 보입니다", tint: RGB(r: 0.3, g: 0.95, b: 0.75), price: 78_000),
+        Extra(id: "box-small", name: "아이스박스", effect: "싱싱해서 5% 더 받습니다", tint: RGB(r: 0.25, g: 0.5, b: 0.8), price: 42_000),
+        Extra(id: "box-large", name: "큰 아이스박스", effect: "얼음이 넉넉해 12% 더 받습니다", tint: RGB(r: 0.92, g: 0.93, b: 0.95), price: 130_000),
+        Extra(id: "chum", name: "밑밥", effect: "뿌리면 먹이가 가까이 모이고 경계가 풀립니다", isUsedUp: true, tint: RGB(r: 0.62, g: 0.42, b: 0.28), price: 5_000)
+    ]
+
     static let egis: [Egi] = [
         Egi(id: "tg35n-sardine", name: "물비늘 3.5", size: 3.5, typeLabel: "노멀", weight: 20,
             secondsPerMeter: 3.2, dart: 0.6, rattle: false, castFactor: 1.0,
@@ -300,7 +340,84 @@ enum GearCatalog {
             secondsPerMeter: 5.0, dart: 0.95, rattle: false, castFactor: 1.03,
             flash: 1, silhouette: 0.9, glow: 0.4,
             body: RGB(r: 0.72, g: 0.65, b: 0.96), colorLabel: "오로라 홀로그램",
-            belly: RGB(r: 1, g: 0.9, b: 0.97), pattern: .shine, price: 38_000)
+            belly: RGB(r: 1, g: 0.9, b: 0.97), pattern: .shine, price: 38_000),
+        Egi(id: "bb18d-bulb", name: "알전구 1.8", size: 1.8, typeLabel: "딥", weight: 12,
+            secondsPerMeter: 2.4, dart: 0.4, rattle: false, castFactor: 0.82,
+            flash: 0.95, silhouette: 0.85, glow: 0.5,
+            body: RGB(r: 0.98, g: 0.82, b: 0.2), colorLabel: "노랑 / 빨간 점",
+            belly: RGB(r: 1, g: 0.95, b: 0.7), pattern: .dots, price: 7_000),
+        Egi(id: "wm30n-melon", name: "한여름 3.0", size: 3.0, typeLabel: "노멀", weight: 16,
+            secondsPerMeter: 3.4, dart: 0.85, rattle: false, castFactor: 0.94,
+            flash: 0.9, silhouette: 0.85, glow: 0.2,
+            body: RGB(r: 0.2, g: 0.55, b: 0.25), colorLabel: "수박 줄무늬",
+            belly: RGB(r: 0.98, g: 0.35, b: 0.35), pattern: .bands, price: 17_000),
+        Egi(id: "ss35s-sunset", name: "노을 3.5 섈로우", size: 3.5, typeLabel: "섈로우", weight: 19,
+            secondsPerMeter: 6.5, dart: 0.75, rattle: false, castFactor: 0.99,
+            flash: 0.65, silhouette: 0.95, glow: 0.3,
+            body: RGB(r: 0.95, g: 0.35, b: 0.25), colorLabel: "노을빛 / 금테이프",
+            belly: RGB(r: 1, g: 0.75, b: 0.4), pattern: .waves, price: 24_000),
+        Egi(id: "dp40x-abyss", name: "깊은골 4.0", size: 4.0, typeLabel: "딥", weight: 40,
+            secondsPerMeter: 1.4, dart: 0.55, rattle: true, castFactor: 1.15,
+            flash: 0.9, silhouette: 0.95, glow: 0.6,
+            body: RGB(r: 0.5, g: 0.12, b: 0.2), colorLabel: "검붉은 새우",
+            belly: RGB(r: 0.95, g: 0.6, b: 0.4), pattern: .bands, price: 29_000),
+        // For fish. Two worms and a jig come with the game.
+        Egi(kind: .worm, id: "wr15-shrimp", name: "잔새우 웜", size: 1.7, typeLabel: "섈로우", weight: 3,
+            secondsPerMeter: 4.6, dart: 0.5, rattle: false, castFactor: 0.78,
+            flash: 0.7, silhouette: 0.55, glow: 0.7,
+            body: RGB(r: 0.98, g: 0.75, b: 0.6), colorLabel: "새우살색", belly: RGB(r: 1, g: 0.92, b: 0.85), pattern: .plain),
+        Egi(kind: .worm, id: "wr30-curl", name: "꼬리춤 웜", size: 3.0, typeLabel: "딥", weight: 14,
+            secondsPerMeter: 2.4, dart: 0.5, rattle: false, castFactor: 0.95,
+            flash: 0.7, silhouette: 0.75, glow: 0.4,
+            body: RGB(r: 0.75, g: 0.3, b: 0.2), colorLabel: "붉은 갯지렁이", belly: RGB(r: 0.95, g: 0.6, b: 0.45), pattern: .plain),
+        Egi(kind: .jig, id: "jg20-silver", name: "은쪽 지그 20g", size: 2.1, typeLabel: "딥", weight: 20,
+            secondsPerMeter: 1.5, dart: 0.7, rattle: false, castFactor: 1.05,
+            flash: 1, silhouette: 0.5, glow: 0.35,
+            body: RGB(r: 0.55, g: 0.7, b: 0.82), colorLabel: "은빛 / 파란 등", belly: RGB(r: 0.95, g: 0.97, b: 1), pattern: .shine),
+        Egi(kind: .worm, id: "wr17-glow", name: "밤톨 웜", size: 1.7, typeLabel: "섈로우", weight: 2.5,
+            secondsPerMeter: 5.4, dart: 0.65, rattle: false, castFactor: 0.76,
+            flash: 0.5, silhouette: 0.6, glow: 1,
+            body: RGB(r: 0.75, g: 0.98, b: 0.7), colorLabel: "풀 야광", belly: RGB(r: 0.95, g: 1, b: 0.9), pattern: .plain, price: 4_000),
+        Egi(kind: .worm, id: "wr25-nereis", name: "갯지렁이 웜", size: 2.6, typeLabel: "딥", weight: 10,
+            secondsPerMeter: 2.8, dart: 0.6, rattle: false, castFactor: 0.94,
+            flash: 0.85, silhouette: 0.9, glow: 0.5,
+            body: RGB(r: 0.42, g: 0.2, b: 0.16), colorLabel: "진한 갈색", belly: RGB(r: 0.7, g: 0.4, b: 0.3), pattern: .bands, price: 5_000),
+        Egi(kind: .worm, id: "wr40-shad", name: "큰꼬리 웜", size: 3.8, typeLabel: "딥", weight: 24,
+            secondsPerMeter: 2.0, dart: 0.6, rattle: false, castFactor: 1.04,
+            flash: 0.95, silhouette: 0.9, glow: 0.4,
+            body: RGB(r: 0.95, g: 0.95, b: 0.98), colorLabel: "멸치 은빛", belly: RGB(r: 1, g: 1, b: 1), pattern: .shine, price: 7_000),
+        Egi(kind: .jig, id: "jg25-dawn", name: "새벽 지그 25g", size: 2.0, typeLabel: "딥", weight: 25,
+            secondsPerMeter: 1.4, dart: 0.9, rattle: false, castFactor: 1.1,
+            flash: 0.95, silhouette: 0.85, glow: 0.8,
+            body: RGB(r: 0.98, g: 0.5, b: 0.65), colorLabel: "핑크 / 은빛 배", belly: RGB(r: 1, g: 0.95, b: 0.97), pattern: .shine, price: 9_000),
+        Egi(kind: .jig, id: "jg40-blue", name: "파란등 지그 40g", size: 2.9, typeLabel: "딥", weight: 40,
+            secondsPerMeter: 1.2, dart: 0.8, rattle: false, castFactor: 1.15,
+            flash: 1, silhouette: 0.85, glow: 0.4,
+            body: RGB(r: 0.12, g: 0.35, b: 0.8), colorLabel: "파란 등 / 거울 배", belly: RGB(r: 0.92, g: 0.96, b: 1), pattern: .shine, price: 13_000),
+        Egi(kind: .jig, id: "jg80-blade", name: "밤칼 지그 80g", size: 3.4, typeLabel: "딥", weight: 80,
+            secondsPerMeter: 0.9, dart: 0.85, rattle: false, castFactor: 1.1,
+            flash: 0.6, silhouette: 0.85, glow: 1,
+            body: RGB(r: 0.8, g: 0.9, b: 0.98), colorLabel: "야광 줄무늬", belly: RGB(r: 0.75, g: 1, b: 0.85), pattern: .bands, price: 17_000),
+        Egi(kind: .minnow, id: "mn90-sardine", name: "물살 미노우 9", size: 3.0, typeLabel: "섈로우", weight: 14,
+            secondsPerMeter: 4.5, dart: 0.7, rattle: true, castFactor: 0.98,
+            flash: 1, silhouette: 0.75, glow: 0.3,
+            body: RGB(r: 0.25, g: 0.5, b: 0.45), colorLabel: "정어리 등", belly: RGB(r: 0.97, g: 0.98, b: 0.95), pattern: .shine, price: 19_000),
+        Egi(kind: .minnow, id: "mn120-red", name: "물살 미노우 12", size: 3.9, typeLabel: "섈로우", weight: 22,
+            secondsPerMeter: 4.0, dart: 0.75, rattle: true, castFactor: 1.08,
+            flash: 0.85, silhouette: 0.95, glow: 0.6,
+            body: RGB(r: 0.96, g: 0.95, b: 0.92), colorLabel: "흰 몸 / 붉은 머리", belly: RGB(r: 1, g: 1, b: 1), pattern: .head, price: 26_000),
+        Egi(kind: .minnow, id: "mn120-night", name: "밤물살 미노우 12", size: 3.9, typeLabel: "섈로우", weight: 23,
+            secondsPerMeter: 3.8, dart: 0.75, rattle: true, castFactor: 1.1,
+            flash: 0.5, silhouette: 0.95, glow: 1,
+            body: RGB(r: 0.15, g: 0.16, b: 0.22), colorLabel: "검정 / 야광 배", belly: RGB(r: 0.75, g: 1, b: 0.8), pattern: .waves, price: 28_000),
+        Egi(kind: .tairaba, id: "tr60-red", name: "붉은치마 60g", size: 3.2, typeLabel: "딥", weight: 60,
+            secondsPerMeter: 1.1, dart: 0.4, rattle: false, castFactor: 0.95,
+            flash: 0.75, silhouette: 0.9, glow: 0.4,
+            body: RGB(r: 0.9, g: 0.25, b: 0.18), colorLabel: "빨강 / 주황 치마", belly: RGB(r: 1, g: 0.55, b: 0.25), pattern: .plain, price: 15_000),
+        Egi(kind: .tairaba, id: "tr90-gold", name: "금빛치마 90g", size: 3.4, typeLabel: "딥", weight: 90,
+            secondsPerMeter: 0.9, dart: 0.4, rattle: true, castFactor: 1.0,
+            flash: 0.95, silhouette: 0.95, glow: 0.6,
+            body: RGB(r: 0.95, g: 0.75, b: 0.2), colorLabel: "금색 / 검은 치마", belly: RGB(r: 0.2, g: 0.18, b: 0.2), pattern: .plain, price: 22_000)
     ]
 
     static let rods: [Rod] = [
@@ -319,7 +436,19 @@ enum GearCatalog {
         Rod(id: "longwind-96m", name: "먼바람 96M", lengthMeters: 2.9, action: .fast,
             sensitivity: 0.88, jerkPower: 1.05, castFactor: 1.2, finish: RGB(r: 0.79, g: 0.64, b: 0.23), price: 190_000),
         Rod(id: "phantom-90mx", name: "귓속말 90M", lengthMeters: 2.74, action: .fast,
-            sensitivity: 1, jerkPower: 1.1, castFactor: 1.12, finish: RGB(r: 0.55, g: 0.31, b: 0.71), price: 280_000)
+            sensitivity: 1, jerkPower: 1.1, castFactor: 1.12, finish: RGB(r: 0.55, g: 0.31, b: 0.71), price: 280_000),
+        Rod(id: "grass-74ul", name: "풀잎 74UL", lengthMeters: 2.24, action: .regular,
+            sensitivity: 0.95, jerkPower: 0.62, castFactor: 0.94, finish: RGB(r: 0.36, g: 0.62, b: 0.4), price: 72_000),
+        Rod(id: "sandbar-80m", name: "모래톱 80M", lengthMeters: 2.44, action: .fast,
+            sensitivity: 0.86, jerkPower: 1.1, castFactor: 1.04, finish: RGB(r: 0.74, g: 0.6, b: 0.4), price: 88_000),
+        Rod(id: "bowsprit-63b", name: "뱃머리 63B", lengthMeters: 1.91, action: .fast,
+            sensitivity: 0.82, jerkPower: 1.5, castFactor: 0.86, finish: RGB(r: 0.16, g: 0.2, b: 0.26), price: 135_000),
+        Rod(id: "paperboat-67m", name: "종이배 67M", lengthMeters: 2.01, action: .regular,
+            sensitivity: 0.93, jerkPower: 0.8, castFactor: 0.88, finish: RGB(r: 0.8, g: 0.36, b: 0.3), price: 145_000),
+        Rod(id: "surf-96ml", name: "갯바람 96ML", lengthMeters: 2.9, action: .regular,
+            sensitivity: 0.87, jerkPower: 0.95, castFactor: 1.22, finish: RGB(r: 0.2, g: 0.52, b: 0.62), price: 165_000),
+        Rod(id: "lifelong-88m", name: "한평생 88M", lengthMeters: 2.69, action: .regular,
+            sensitivity: 1, jerkPower: 1.2, castFactor: 1.18, finish: RGB(r: 0.12, g: 0.1, b: 0.1), price: 480_000)
     ]
 
     static let reels: [Reel] = [
@@ -334,7 +463,15 @@ enum GearCatalog {
         Reel(id: "anchor-4000pg", name: "닻돌 4000PG", gearRatio: 4.4, retrievePerTurn: 0.72,
              dragSmoothness: 0.92, maxDrag: 8.0, finish: RGB(r: 0.76, g: 0.23, b: 0.2), shell: RGB(r: 0.29, g: 0.31, b: 0.34), price: 150_000),
         Reel(id: "zephyr-3000xg", name: "바람결 3000XG", gearRatio: 6.4, retrievePerTurn: 0.95,
-             dragSmoothness: 1, maxDrag: 5.5, finish: RGB(r: 0.73, g: 0.55, b: 0.92), shell: RGB(r: 0.95, g: 0.93, b: 0.97), price: 260_000)
+             dragSmoothness: 1, maxDrag: 5.5, finish: RGB(r: 0.73, g: 0.55, b: 0.92), shell: RGB(r: 0.95, g: 0.93, b: 0.97), price: 260_000),
+        Reel(id: "dew-1000s", name: "이슬 1000S", gearRatio: 5.0, retrievePerTurn: 0.55,
+             dragSmoothness: 0.96, maxDrag: 2.0, finish: RGB(r: 0.45, g: 0.8, b: 0.6), shell: RGB(r: 0.92, g: 0.95, b: 0.93), price: 56_000),
+        Reel(id: "current-4000xg", name: "여울 4000XG", gearRatio: 6.2, retrievePerTurn: 1.01,
+             dragSmoothness: 0.94, maxDrag: 7.5, finish: RGB(r: 0.85, g: 0.45, b: 0.2), shell: RGB(r: 0.75, g: 0.77, b: 0.8), price: 170_000),
+        Reel(id: "anchor-5000hg", name: "닻돌 5000HG", gearRatio: 5.7, retrievePerTurn: 0.99,
+             dragSmoothness: 0.95, maxDrag: 11.0, finish: RGB(r: 0.7, g: 0.58, b: 0.25), shell: RGB(r: 0.2, g: 0.21, b: 0.24), price: 240_000),
+        Reel(id: "breeze-4000", name: "바람결 4000", gearRatio: 5.8, retrievePerTurn: 0.97,
+             dragSmoothness: 1, maxDrag: 9.0, finish: RGB(r: 0.35, g: 0.75, b: 0.85), shell: RGB(r: 0.12, g: 0.13, b: 0.16), price: 390_000)
     ]
 
     static let lines: [Line] = [
@@ -353,7 +490,13 @@ enum GearCatalog {
         Line(id: "pe08x12", name: "비단줄 X12", pe: 0.8, strength: 7.8, sensitivity: 0.92,
              castFactor: 0.99, sinkFactor: 0.94, snagRecovery: 0.6, dye: RGB(r: 0.35, g: 0.82, b: 0.95), price: 52_000),
         Line(id: "pe08clear", name: "숨은결 X9", pe: 0.8, strength: 7.2, sensitivity: 0.94,
-             castFactor: 0.98, sinkFactor: 0.95, snagRecovery: 0.5, faint: true, dye: RGB(r: 0.73, g: 0.81, b: 0.84), price: 64_000)
+             castFactor: 0.98, sinkFactor: 0.95, snagRecovery: 0.5, faint: true, dye: RGB(r: 0.73, g: 0.81, b: 0.84), price: 64_000),
+        Line(id: "pe03", name: "거미결 X8", pe: 0.3, strength: 2.7, sensitivity: 1.05,
+             castFactor: 1.14, sinkFactor: 1.04, snagRecovery: 0.08, dye: RGB(r: 0.98, g: 0.95, b: 0.5), price: 26_000),
+        Line(id: "pe10x12", name: "비단줄 X12", pe: 1.0, strength: 10.5, sensitivity: 0.9,
+             castFactor: 0.97, sinkFactor: 0.92, snagRecovery: 0.75, faint: true, dye: RGB(r: 0.3, g: 0.6, b: 0.8), price: 72_000),
+        Line(id: "pe15", name: "밧줄 X8", pe: 1.5, strength: 13.0, sensitivity: 0.74,
+             castFactor: 0.84, sinkFactor: 0.82, snagRecovery: 0.9, dye: RGB(r: 0.95, g: 0.35, b: 0.25), price: 38_000)
     ]
 
     /// What the shop says of each.
@@ -385,6 +528,40 @@ enum GearCatalog {
         "pe10": "밑걸림도 문어도 힘으로 떼어 냅니다",
         "pe06x12": "가늘어도 질기고 멀리 날아갑니다",
         "pe08x12": "바위와 대물 앞에서도 든든합니다",
-        "pe08clear": "물빛이라 굵어도 들키지 않습니다"
+        "pe08clear": "물빛이라 굵어도 들키지 않습니다",
+        "bb18d-bulb": "바닥에 앉은 주꾸미가 올라탑니다",
+        "wm30n-melon": "맑은 날에도 흐린 날에도 또렷합니다",
+        "ss35s-sunset": "해질녘 잔잔한 바다에 천천히",
+        "dp40x-abyss": "먼바다 대물 앞까지 곧장 내려갑니다",
+        "wr17-glow": "밤 볼락과 전갱이가 줄지어 따라옵니다",
+        "wr25-nereis": "감성돔과 우럭이 갯지렁이로 압니다",
+        "wr40-shad": "모래에 엎드린 광어가 벌떡 일어납니다",
+        "jg25-dawn": "이른 저녁 고등어와 전갱이 떼에게",
+        "jg40-blue": "삼치가 물살을 가르며 쫓아옵니다",
+        "jg80-blade": "깊은 밤바다의 갈치에게 빛납니다",
+        "mn90-sardine": "쫓기는 정어리처럼 헤엄칩니다",
+        "mn120-red": "파도 속 농어가 놓치지 않습니다",
+        "mn120-night": "어두운 갯바위에서 농어를 부릅니다",
+        "tr60-red": "감기만 해도 치마가 참돔을 홀립니다",
+        "tr90-gold": "깊고 물살 센 바다의 큰 참돔에게",
+        "grass-74ul": "볼락의 숨소리까지 전해집니다",
+        "sandbar-80m": "광어와 우럭을 바닥에서 띄웁니다",
+        "bowsprit-63b": "배 위에서 무거운 지그를 힘껏 챕니다",
+        "paperboat-67m": "부드럽게 휘어 참돔을 놓치지 않습니다",
+        "surf-96ml": "파도 너머 농어에게 미노우를 보냅니다",
+        "lifelong-88m": "무엇이든 가장 잘하는 한 자루",
+        "dew-1000s": "작고 가벼워 잔 손맛이 살아납니다",
+        "current-4000xg": "한 바퀴에 1m, 빠른 물고기를 따라잡습니다",
+        "anchor-5000hg": "먼바다 대물을 버텨 내는 힘입니다",
+        "breeze-4000": "힘과 매끄러움을 모두 가졌습니다",
+        "pe03": "볼락과 전갱이의 톡 하는 입질까지",
+        "pe10x12": "굵고 질긴데 물빛이라 안 보입니다",
+        "pe15": "바위에 쓸려도 좀처럼 안 끊어집니다",
+        "net-short": "발앞에서 털려 놓치는 일이 줄어듭니다",
+        "net-long": "마지막으로 차고 나가기 전에 담습니다",
+        "lamp": "밤바다에 나만의 불빛을 켭니다",
+        "box-small": "얼음을 채워 싱싱하게 가져갑니다",
+        "box-large": "하루 종일 잡아도 넉넉합니다",
+        "chum": "한 자리에서 오래 승부할 때"
     ]
 }

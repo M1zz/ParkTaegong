@@ -44,23 +44,32 @@ final class ModelView: ARView {
 
 @MainActor
 final class SquidRenderer: NSObject {
-    private var squid: SquidActor?
+    private var squid: (any SeaActor)?
     private let turntable = Entity()
     private var updates: (any Cancellable)?
     private var time = 0.0
     private var yaw = 0.6
     private var tilt = 0.0
     private var dragging = false
+    private var swings = false      // to and fro, rather than round and round
 
     func attach(to view: ARView, species: Species, weightKg: Double) {
-        guard let squid = SquidActor(species, weightKg: weightKg) else { return }
+        guard let squid = makeActor(species, weightKg: weightKg) else { return }
         self.squid = squid
+        if species.isFish {      // shown from its side, and one that lies flat from above
+            swings = true
+            yaw = -1.5
+            tilt = [.flounder].contains(species) ? 0.5 : -0.35
+        }
 
         // Lay the squid across the view, centered, back up.
         let centered = Entity()
         centered.addChild(squid.root)
-        squid.root.position = [0, 0, -Float(squid.mesh.centerZ)] * squid.root.scale
+        squid.root.position = [0, 0, -Float(squid.centerZ)] * squid.root.scale
         turntable.addChild(centered)
+        // A long fish is drawn back from until all of it is in the picture.
+        let long = squid.root.visualBounds(relativeTo: nil).extents.z
+        if species.isFish { centered.scale = SIMD3(repeating: 0.44 / max(0.2, long) * min(1.12, max(0.78, squid.root.scale.x))) }
 
         let anchor = AnchorEntity(world: .zero)
         anchor.addChild(turntable)
@@ -98,7 +107,7 @@ final class SquidRenderer: NSObject {
 
     private func update(_ dt: TimeInterval) {
         time += dt
-        if !dragging { yaw += dt * 0.35 }
+        if !dragging { yaw += dt * (swings ? 0.3 * cos(time * 0.5) : 0.35) }
         turntable.orientation = simd_quatf(angle: Float(tilt), axis: [1, 0, 0])
             * simd_quatf(angle: Float(yaw), axis: [0, 1, 0])
 

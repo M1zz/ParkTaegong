@@ -4,6 +4,7 @@ import SwiftUI
 struct GearSheet: View {
     let sim: EgingSimulation
     let tally: EgiTally
+    let purse: Purse
     var hasWatch = false
     @Environment(\.dismiss) private var dismiss
     @State private var opened: GearSlot?
@@ -30,28 +31,18 @@ struct GearSheet: View {
                         Text(sim.sea.summary).foregroundStyle(.teal)
                     }
                 }
-                Section("에기") {
-                    ForEach(GearCatalog.egis.filter(sim.owns)) { egi in
-                        row(title: "\(egi.name.localized) · \(egi.colorLabel.localized)",
-                            detail: egi.specText,
-                            picture: .egi(egi),
-                            selected: sim.egi.id == egi.id,
-                            rate: tally.counts[egi.id]?.rate,
-                            weary: sim.isWeary(of: egi)) {
-                            sim.egi = egi
-                        }
-                    }
-                }
+                Section("에기") { lures { $0.kind == .egi } }
+                Section("물고기 루어") { lures { $0.kind != .egi } }
                 Section("로드") {
                     ForEach(GearCatalog.rods.filter(sim.owns)) { rod in
-                        row(title: rod.name.localized, detail: rod.specText, picture: .rod(rod), selected: sim.rod.id == rod.id) {
+                        row(title: rod.name.localized, detail: rod.specText, note: wear(rod), picture: .rod(rod), selected: sim.rod.id == rod.id) {
                             sim.rod = rod
                         }
                     }
                 }
                 Section {
                     ForEach(GearCatalog.reels.filter(sim.owns)) { reel in
-                        row(title: reel.name.localized, detail: reel.specText, picture: .reel(reel), selected: sim.reel.id == reel.id) {
+                        row(title: reel.name.localized, detail: reel.specText, note: wear(reel), picture: .reel(reel), selected: sim.reel.id == reel.id) {
                             sim.reel = reel
                             sim.drag = min(sim.drag, reel.maxDrag)
                         }
@@ -65,9 +56,19 @@ struct GearSheet: View {
                     ForEach(GearCatalog.lines.filter(sim.owns)) { line in
                         row(title: String(format: "%@ %.1f호".localized, line.name.localized, line.pe),
                             detail: line.specText,
+                            note: wear(line),
                             picture: .line(line),
                             selected: sim.line.id == line.id) {
                             sim.line = line
+                        }
+                    }
+                }
+                if GearCatalog.kits.contains(where: sim.owns) {
+                    Section("소품") {
+                        ForEach(GearCatalog.kits.filter(sim.owns)) { kit in
+                            row(title: kit.name.localized, detail: kit.effect.localized,
+                                note: kit.isUsedUp ? String(format: "%d개 남음".localized, sim.stock[kit.id, default: 0]) : nil,
+                                picture: .kit(kit), selected: false) { looking = .kit(kit) }
                         }
                     }
                 }
@@ -75,14 +76,14 @@ struct GearSheet: View {
                     Toggle(isOn: $tapFreesLine) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("톡 쳐서 줄 풀기")
-                            Text("낚시 중에 화면을 톡 치면 줄이 풀려 에기가 곧장 가라앉아요").font(.caption).foregroundStyle(.secondary)
+                            Text("낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     .tint(.teal)
                 }
                 Section { TipMenu() }
             }
-            .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
+            .navigationDestination(item: $looking) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0) }
             .task { await TipJar.shared.start() }
             .tint(.white)
@@ -96,6 +97,26 @@ struct GearSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private func lures(_ which: (Egi) -> Bool) -> some View {
+        ForEach(GearCatalog.egis.filter { which($0) && sim.owns($0) }) { egi in
+            row(title: "\(egi.name.localized) · \(egi.colorLabel.localized)",
+                detail: egi.specText,
+                note: egi.id == GearCatalog.endless ? nil : String(format: "%d개 남음".localized, sim.left(egi)),
+                picture: .egi(egi),
+                selected: sim.egi.id == egi.id,
+                rate: tally.counts[egi.id]?.rate,
+                weary: sim.isWeary(of: egi)) {
+                sim.egi = egi
+            }
+        }
+    }
+
+    /// Said once it shows, and not before.
+    private func wear(_ ware: some Ware) -> String? {
+        let health = sim.health(of: ware)
+        return health > 0.8 ? nil : String(format: "상태 %d%%".localized, Int((health * 100).rounded()))
     }
 
     /// One piece of what is on the rod now, drawn large.
@@ -112,7 +133,7 @@ struct GearSheet: View {
         .padding(.horizontal, 4)
     }
 
-    private func row(title: String, detail: String, picture: GearPicture.Item, selected: Bool,
+    private func row(title: String, detail: String, note: String? = nil, picture: GearPicture.Item, selected: Bool,
                      rate: Double? = nil, weary: Bool = false, action: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
             // The picture opens it up close; the rest of the row ties it on.
@@ -132,8 +153,9 @@ struct GearSheet: View {
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    if let note { Text(note).font(.caption.monospacedDigit()).foregroundStyle(.teal) }
                     if weary {
-                        Text("오징어가 질려 함")
+                        Text("다들 질려 함")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
@@ -165,7 +187,7 @@ struct GearSheet: View {
 /// the egi's color and size, how the rod bends, the reel's size, the line's thickness.
 struct GearPicture: View {
     enum Item {
-        case egi(Egi), rod(Rod), reel(Reel), line(Line)
+        case egi(Egi), rod(Rod), reel(Reel), line(Line), kit(Extra)
     }
     let item: Item
 
@@ -263,6 +285,8 @@ struct GearPicture: View {
                 context.stroke(ring(r * 0.3 + band / 2), with: .color(Color(red: 0.6, green: 0.95, blue: 0.3)), lineWidth: band)
                 context.stroke(ring(r), with: .color(Color(white: 0.8)), lineWidth: 1.5)
                 context.fill(ring(r * 0.14), with: .color(.black))
+            case .kit(let kit):
+                context.fill(Path(ellipseIn: CGRect(x: w / 2 - h * 0.2, y: h * 0.3, width: h * 0.4, height: h * 0.4)), with: .color(kit.tint.color))
             }
         }
     }

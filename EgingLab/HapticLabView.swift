@@ -34,9 +34,9 @@ struct HapticLabView: View {
         ("이카펀치", .punch),
         ("입질", .bite),
         ("훅셋", .hookset),
-        ("오징어가 참 (0.3kg)", .jet(force: 0.3)),
-        ("오징어가 참 (1kg)", .jet(force: 1)),
-        ("오징어가 참 (2kg)", .jet(force: 2)),
+        ("차고 나감 (0.3kg)", .jet(force: 0.3)),
+        ("차고 나감 (1kg)", .jet(force: 1)),
+        ("차고 나감 (2kg)", .jet(force: 2)),
         ("드랙 소리", .dragTick),
         ("랜딩", .landed),
         ("놓침", .lost)

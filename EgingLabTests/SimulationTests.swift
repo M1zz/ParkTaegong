@@ -249,7 +249,39 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect((1...8).count { fish(sardine, .day, .bigfin, line: faint, seed: $0).bit } >= 6)
     }
 
+    /// What is not food to it is not even looked at: no bite, and no turning away either.
+    @Test func eachFishTakesItsOwnKindOfLure() {
+        let worm = egi("wr15-shrimp"), jig = egi("jg20-silver")
+        for seed in 1...4 as ClosedRange<UInt64> {
+            for (lure, species) in [(sardine, Species.rockfish), (worm, .bigfin), (worm, .mackerel)] {
+                let run = fish(lure, .dusk, species, seed: seed)
+                #expect(!run.bit && run.refused.isEmpty, "\(lure.id) \(species)")
+            }
+        }
+        #expect((1...6).count { fish(worm, .dusk, .rockfish, seed: $0).bit } >= 4)
+        #expect((1...6).count { fish(jig, .dusk, .mackerel, seed: $0).bit } >= 4)
+    }
+
+    /// Fish that chase take a lure that swims steadily past, off the bottom.
+    @Test func aSwimmingLureIsChased() {
+        func bites(winding: Bool) -> Int {
+            (1...6 as ClosedRange<UInt64>).count { seed in
+                let angler = Angler(seed: seed, egi: egi("mn120-red"), light: .dusk, residents: Array(repeating: .seaBass, count: 4))
+                angler.castFull()
+                let sim = angler.sim
+                for _ in 0..<(60 * 60) where sim.phase == .inWater || sim.phase == .flying {
+                    sim.reeling = winding && (sim.reeling || sim.egiDepth > 1.5)
+                    sim.handleTurnsPerSecond = 1.4
+                    sim.step(Angler.dt)
+                }
+                return sim.phase == .bite
+            }
+        }
+        #expect(bites(winding: true) >= 4 && bites(winding: false) <= 1)
+    }
+
     /// Nobody is ever left without a rig that is taken, with only what everyone starts with.
+    /// A few fish are for the lures in the shop, but never all that live in a place.
     @Test func whatEveryoneHasAlwaysSuitsEveryKind() {
         let start = Date(timeIntervalSince1970: 1_797_600_000), sim = EgingSimulation(residents: [])
         for day in 0..<60 {
@@ -258,6 +290,11 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
                     sim.go(to: Sea.on(start.addingTimeInterval(Double(day) * 86_400), at: place, light))
                     for species in sim.sea.kinds {
                         Tackle.best(for: species, in: sim).put(on: sim)
+                        if [.seaBass, .redBream, .hairtail].contains(species) {
+                            let sold = GearCatalog.egis.contains { sim.refusal(of: species, egi: $0, line: GearCatalog.lines[0]) == nil }
+                            #expect(sim.refusal(of: species) != nil && sold, "\(species) \(place) \(light) \(sim.water)")
+                            continue
+                        }
                         #expect(sim.refusal(of: species) == nil, "\(species) \(place) \(light) \(sim.water) \(sim.egi.id)")
                     }
                 }
@@ -953,7 +990,7 @@ struct Pumper {
                     for species in sim.sea.kinds {
                         let rig = Tackle.best(for: species, in: sim)
                         rig.put(on: sim)
-                        #expect(rig.fits(sim) && rig.reasons.count == 4 && sim.longestCast > (sim.sea.ground(of: species) ?? 99) - 4)
+                        #expect(sim.owns(rig.egi) && rig.reasons.count == 4 && sim.longestCast > (sim.sea.ground(of: species) ?? 99) - 4)
                     }
                 }
             }
@@ -1101,12 +1138,12 @@ struct Pumper {
     /// Everyone keeps what there was before the shop, and a rig is never made of what is not owned.
     @Test func theShopOnlyAdds() {
         let sim = EgingSimulation(residents: [])
-        #expect(GearCatalog.egis.count(where: sim.owns) == 8 && GearCatalog.rods.count(where: sim.owns) == 3)
+        #expect(GearCatalog.egis.count(where: sim.owns) == 11 && GearCatalog.rods.count(where: sim.owns) == 3)
         #expect(GearCatalog.reels.count(where: sim.owns) == 2 && GearCatalog.lines.count(where: sim.owns) == 3)
         let all = EgingSimulation(residents: [])
         func sold<W: Ware>(_ wares: [W]) -> [String] { wares.filter { $0.price > 0 }.map { $0.id } }
         all.bought = Set(sold(GearCatalog.egis) + sold(GearCatalog.rods) + sold(GearCatalog.reels) + sold(GearCatalog.lines))
-        #expect(all.bought.count == 28 && all.bought == Set(GearCatalog.pitch.keys))
+        #expect(all.bought.union(sold(GearCatalog.kits)) == Set(GearCatalog.pitch.keys))
         var chosen: Set<String> = [], better: Set<String> = []
         for i in 0..<30 {
             for place in Place.allCases {
@@ -1238,10 +1275,98 @@ struct Pumper {
     }
 }
 
+// MARK: - Wear, and the way there
+
+@Suite struct WearTests {
+    private func fought(_ sim: EgingSimulation, times: Int) {
+        for _ in 0..<times {
+            sim.startFight(with: Squid(x: 2, depth: 1, weight: 1, wariness: 0.2), at: 2)
+            for _ in 0..<2_000 where sim.phase == .fight { sim.reeling = true; sim.handleTurnsPerSecond = 2; sim.step(Angler.dt) }
+            sim.nextCast()
+        }
+    }
+
+    @Test func tackleWearsWithEveryFightAndIsMadeGoodForMoney() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 1), residents: [])
+        let purse = Purse(store: UserDefaults(suiteName: "wear-\(UUID())")!)
+        #expect(sim.mending(sim.line) == nil)
+        fought(sim, times: 10)
+        #expect(sim.health(of: sim.line) < sim.health(of: sim.reel) && sim.health(of: sim.reel) < sim.health(of: sim.rod) && sim.health(of: sim.rod) < 1)
+        fought(sim, times: 200)
+        #expect(sim.health(of: sim.line) == 0 && sim.sensitivity > 0.5 * sim.rod.sensitivity)      // worn out, and still fishes
+        let cost = sim.mending(sim.line)!
+        purse.mend(sim.line, for: sim)
+        #expect(sim.health(of: sim.line) == 0)          // not without the money
+        purse.earn(cost)
+        purse.mend(sim.line, for: sim)
+        #expect(sim.health(of: sim.line) == 1 && purse.money == 0 && cost < sim.line.cost)
+    }
+
+    @Test func aBrokenLineTakesTheLureWithIt() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 4), residents: [])
+        sim.egi = sardine
+        sim.drag = sim.reel.maxDrag
+        func breakOff() {
+            sim.startFight(with: Squid(x: 30, depth: 3, weight: 2, wariness: 0.4), at: 30)
+            for _ in 0..<20_000 where sim.phase == .fight { sim.reeling = true; sim.handleTurnsPerSecond = 3; sim.step(Angler.dt) }
+        }
+        for left in [2, 1, 0] {
+            sim.drag = sim.reel.maxDrag
+            for _ in 0..<20 where sim.left(sardine) > left { breakOff(); if sim.lostLure == nil { sim.nextCast() } }
+            #expect(sim.left(sardine) == left && sim.lostLure?.id == sardine.id)
+            sim.nextCast()
+        }
+        // Out of them, the one that never runs out is on the line, and stays however often it is lost.
+        #expect(!sim.owns(sardine) && sim.egi.id == GearCatalog.endless)
+        for _ in 0..<3 { breakOff(); sim.nextCast() }
+        #expect(sim.owns(sim.egi) && sim.egi.id == GearCatalog.endless)
+    }
+
+    @Test func luresAreBoughtOneByOneAndKept() {
+        let kept = UserDefaults(suiteName: "stock-\(UUID())")!, purse = Purse(store: kept), sim = EgingSimulation(residents: [])
+        purse.earn(100_000)
+        purse.buy(sardine, for: sim)
+        purse.buy(GearCatalog.kits.last!, for: sim)
+        #expect(sim.left(sardine) == 4 && sim.stock["chum"] == 1)
+        sim.go(to: Sea(place: .breakwater, light: .dusk))
+        sim.scatter()
+        sim.scatter()
+        #expect(sim.isBaited && sim.stock["chum"] == 0 && (sim.sea.school ?? 99) <= 13)
+        purse.keep(sim)
+        let again = EgingSimulation(residents: [])
+        Purse(store: kept).dress(again)
+        #expect(again.left(sardine) == 4 && again.stock["chum"] == 0)
+        #expect(Purse(store: kept).money == 100_000 - sardine.cost - 5_000)
+    }
+
+    @Test func theNetAndTheIceBoxHelp() {
+        func landed(_ bought: Set<String>) -> Double {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+            sim.bought = bought
+            sim.startFight(with: Squid(x: 8, depth: 1, weight: 0.4, wariness: 0.2), at: 8)
+            for _ in 0..<5_000 where sim.phase == .fight { sim.reeling = true; sim.handleTurnsPerSecond = 2; sim.step(Angler.dt) }
+            return sim.egiX
+        }
+        #expect(landed(["net-long"]) > landed(["net-short"]) && landed(["net-short"]) > landed([]))
+        let now = Date(timeIntervalSince1970: 1_797_600_000), sim = EgingSimulation(residents: [])
+        sim.bought = ["box-large"]
+        #expect(Market.price(.bigfin, weightKg: 1, on: now, freshness: sim.freshness) > Market.price(.bigfin, weightKg: 1, on: now))
+    }
+
+    @Test func aFarPlaceIsPaidForAndLastsTheDay() {
+        let purse = Purse(store: UserDefaults(suiteName: "trip-\(UUID())")!)
+        #expect(Place.allCases.map(\.fare) == Place.allCases.map(\.fare).sorted() && Place.breakwater.fare == 0 && Place.harbor.fare == 0)
+        #expect(!purse.pay(for: .offshore) && !purse.isAway() && purse.pay(for: .harbor))
+        purse.earn(Place.offshore.fare + 1)
+        #expect(purse.pay(for: .offshore) && purse.money == 1)
+        #expect(purse.isAway() && !purse.isAway(on: .now.addingTimeInterval(86_400)))
+    }
+}
+
 // MARK: - Squid model
 
 @Suite struct SquidMeshTests {
-    @Test(arguments: Species.allCases) func meshBuildsFromBundledOutline(_ species: Species) throws {
+    @Test(arguments: Species.allCases.filter { !$0.isFish }) func meshBuildsFromBundledOutline(_ species: Species) throws {
         let url = try #require(Bundle.main.url(forResource: "squid_\(species.rawValue).json", withExtension: nil, subdirectory: "Assets"))
         let mesh = SquidMesh(shape: try SquidShape.load(from: url), build: species.build)
         var pose = SquidPose()
@@ -1249,14 +1374,32 @@ struct Pumper {
         pose.breath = 0.04
         pose.finAmp = 0.3
         let parts = mesh.parts(pose)
-        #expect(parts.count == (species == .octopus ? 12 : 14))   // mantle, head, 2 fins, 2 eyes, 8 arms; an octopus has no fins
+        #expect(parts.count == ([.octopus, .webfoot].contains(species) ? 12 : 14))   // mantle, head, 2 fins, 2 eyes, 8 arms; an octopus has no fins
         for part in parts.map(\.geometry) {
             #expect(part.positions.count == part.uvs.count && part.positions.count == part.normals.count)
             #expect(part.positions.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
             #expect(part.indices.allSatisfy { Int($0) < part.positions.count })
         }
         // Real size: a 30 cm mantle, or the cuttlefish's 16, plus head and arms.
-        #expect(species == .cuttlefish ? (0.2...0.3).contains(mesh.totalLength) : (0.38...0.56).contains(mesh.totalLength))
+        #expect([.cuttlefish, .webfoot].contains(species) ? (0.18...0.3).contains(mesh.totalLength) : (0.38...0.56).contains(mesh.totalLength))
+    }
+
+    @Test(arguments: Species.allCases.filter(\.isFish)) func fishBuildsFromItsOutline(_ species: Species) throws {
+        let mesh = FishMesh(shape: try #require(FishShape.load(species.rawValue)))
+        var pose = SquidPose()
+        pose.finAmp = 0.3
+        pose.finPhase = 2
+        for part in [mesh.side(true, pose), mesh.side(false, pose), mesh.sheet(pose), mesh.pectoral(true, pose), mesh.pectoral(false, pose)] {
+            #expect(part.positions.count == part.uvs.count && part.positions.count == part.normals.count)
+            #expect(part.positions.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
+            #expect(part.normals.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
+            #expect(part.uvs.allSatisfy { (-0.02...1.02).contains($0.x) && (-0.02...1.02).contains($0.y) })
+        }
+        // Each side faces outward, or it would be seen from inside.
+        for left in [true, false] {
+            let side = mesh.side(left, SquidPose()), out: Float = left ? 1 : -1
+            #expect(side.normals.map { $0.x * out }.reduce(0, +) > 0)
+        }
     }
 
     @Test func lureMeshBuildsFromBundledOutline() throws {

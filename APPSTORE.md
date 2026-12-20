@@ -15,7 +15,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 ### 키워드
 
-오징어,루어,바다,에기,릴,캐스팅,낚싯대,피싱,한치,갑오징어,살오징어,방파제,햅틱,힐링,시뮬레이션,스포츠,샤크리,조과,밤바다,선상,문어,어시장,랭킹,바다낚시게임
+오징어,루어,바다,에기,릴,낚싯대,피싱,한치,갑오징어,주꾸미,볼락,광어,우럭,농어,감성돔,참돔,갈치,고등어,방파제,갯바위,선상,문어,햅틱,힐링,바다낚시게임
 
 ### 프로모션 텍스트
 
@@ -37,19 +37,22 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 큰 놈은 폰을 천천히 세워 끌어오고, 숙이면서 그만큼 줄을 감아야 올라옵니다.
 손목을 휙 던져 캐스팅하고, 릴은 손가락으로 직접 감습니다.
 
-다섯 가지 어종
+열여섯 가지 어종
 무늬오징어는 에기를 채 올렸다가 가라앉힐 때 뭅니다. 먼저 톡톡 건드려 보고, 걸리면 차고 나갑니다.
 갑오징어는 바닥에 붙어 삽니다. 릴을 천천히 감아 바닥을 끌면 묵직하게 올라탑니다.
-문어는 걸린 뒤에도 바닥에 달라붙어 버팁니다. 한치와 살오징어는 밤에 떠오릅니다.
+문어는 걸린 뒤에도 바닥에 달라붙어 버팁니다. 한치와 살오징어는 밤에 떠오르고, 주꾸미는 모래바닥에 앉아 있습니다.
+볼락, 우럭, 광어, 농어, 전갱이, 고등어, 감성돔, 참돔, 갈치, 삼치도 낚습니다.
+물고기는 에기를 물지 않습니다. 웜과 메탈지그, 미노우, 타이라바 가운데 맞는 루어를 쓰세요.
 
 장비를 고르고 다듬기
-에기와 로드, 릴, 라인이 처음부터 16종 들어 있고, 상점에 28종이 더 있습니다.
-장비마다 3D로 돌려 볼 수 있고, 싱커와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
+루어와 로드, 릴, 라인이 처음부터 19종 들어 있고, 상점에 62종이 더 있습니다.
+장비마다 3D로 돌려 볼 수 있고, 무게와 초릿대, 드랙, 리더를 하나씩 튜닝할 수 있습니다.
 무거운 에기는 빨리 가라앉고, 예민한 초릿대는 작은 건드림도 전해 줍니다.
-에기마다 적중률이 쌓입니다. 같은 에기만 던지면 오징어가 질리니 바꿔 가며 쓰세요.
+에기마다 적중률이 쌓입니다. 같은 루어만 던지면 다들 질리니 바꿔 가며 쓰세요.
+줄이 끊어지거나 밑걸림에 걸리면 루어를 잃고, 로드와 릴, 라인은 쓸수록 낡습니다. 상점에서 채우고 손보세요.
 
 장소와 바다
-방파제, 내항, 선상에서 낚시합니다. 깊이도 나오는 어종도 다릅니다.
+방파제와 내항은 그냥 갈 수 있고, 갯바위와 선상, 먼바다는 뱃삯을 내고 갑니다. 비싼 곳일수록 크고 귀한 고기가 있습니다.
 안개와 비, 천둥, 바람, 파도, 물색, 물때, 조류가 날마다 바뀝니다.
 어떤 어종이 어디쯤 있는지 짐작해 보고, 노리는 어종에 맞는 채비로 바꾸세요.
 에기 크기나 색, 줄 굵기가 맞지 않으면 다가와 보기만 하고 돌아갑니다.
@@ -68,7 +71,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 
 어시장
 시세는 날마다 오르내립니다. 값이 좋은 날 잡은 것을 파세요.
-번 돈으로 상점에서 새 에기와 로드, 릴, 라인을 살 수 있습니다. 게임 안의 돈이며 실제 결제는 없습니다.
+번 돈으로 상점에서 새 루어와 로드, 릴, 라인, 뜰채와 집어등 같은 소품을 살 수 있습니다. 게임 안의 돈이며 실제 결제는 없습니다.
 
 연습 모드
 눈 모양 버튼을 누르면 물속이 보입니다. 에기가 어떻게 움직이고 오징어가 어떻게 다가오는지 보면서 감을 익히세요.
@@ -100,7 +103,7 @@ Feel the bite in your hand
 
 ### 키워드
 
-eging,egi,lure,sea,ocean,reel,cast,rod,angler,haptic,relax,simulator,sports,game,cuttlefish,jig
+eging,egi,lure,sea,ocean,reel,rod,angler,haptic,relax,simulator,game,jig,bass,flounder,mackerel
 
 ### 프로모션 텍스트
 
@@ -122,19 +125,22 @@ Wait for the pull to ease, then wind again.
 Bring in a big one with the rod: raise the phone slowly to draw it, then wind up the line as you lower it.
 Flick your wrist to cast, then wind the reel with your finger.
 
-Five kinds to catch
+Sixteen kinds to catch
 Bigfin reef squid bite as a jerked lure sinks. They tap first to test it, and once hooked they run.
 Cuttlefish live on the bottom. Wind slowly, crawl the lure along the sand and wait for it to go heavy.
-An octopus clings to the bottom even after it is hooked. Swordtip and flying squid rise at night.
+An octopus clings to the bottom even after it is hooked. Swordtip and flying squid rise at night, and webfoot octopus sit on the sand.
+Go after fish too: rockfish, flounder, sea bass, horse mackerel, mackerel, black and red seabream, hairtail and Spanish mackerel.
+Fish will not take an egi. Tie on the worm, metal jig, minnow or tairaba that suits them.
 
 Choose and tune your tackle
-You start with 16 lures, rods, reels and lines, and the shop has 28 more.
-Turn each one around in 3D, then tune the sinker, the rod tip, the drag or the leader.
+You start with 19 lures, rods, reels and lines, and the shop has 62 more items.
+Turn each one around in 3D, then tune the weight, the rod tip, the drag or the leader.
 A heavier lure sinks faster. A finer tip carries the faintest touch.
-Every lure keeps its own hit rate. Squid tire of the same one, so change it now and then.
+Every lure keeps its own hit rate. They tire of the same one, so change it now and then.
+A broken line or a snag takes the lure with it, and rods, reels and lines wear with use. Restock and mend them at the shop.
 
 The place and the sea
-Fish from a breakwater, inside a harbor or off a boat. Each has its own depth and its own catch.
+The breakwater and the harbor are free. The rocks, the boat and the open sea cost a fare, and the dearer the trip, the bigger and rarer the fish.
 Fog, rain, thunder, wind, waves, water color, tide and current change every day.
 See roughly which species are where, then switch to the rig that suits the one you want.
 Get the egi size, color or line wrong and it will look, then swim away.
@@ -144,16 +150,16 @@ After dark a glow lure earns its keep.
 Calm music plays while you wait, and the pace picks up the moment a squid is on.
 
 Catch log
-Every squid you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
+Everything you land is logged with its weight, the date and the lure that caught it, and fills a collection by size and hour.
 Land one by feel alone, without looking under the water, and its place is framed in gold.
 Add a note to remember the day, and send its picture to friends.
 
 Angler of the Month
-Your five heaviest squid of the month are weighed together and ranked on Game Center. Each catch is entered for you.
+Your five heaviest catches of the month are weighed together and ranked on Game Center. Each catch is entered for you.
 
 Fish market
 Prices rise and fall every day. Sell your catch when they are good.
-Spend what you earn on new lures, rods, reels and lines. It is in-game money only, with no real payment.
+Spend what you earn on new lures, rods, reels and lines, or extras like a landing net and a fishing lamp. It is in-game money only, with no real payment.
 
 Practice mode
 Tap the eye button to look under the water. Watch how the lure moves and how the squid come in, and learn the feel.

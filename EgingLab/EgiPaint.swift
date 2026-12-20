@@ -143,7 +143,7 @@ extension RGB {
     var ui: UIColor { UIColor(red: r, green: g, blue: b, alpha: 1) }
 }
 
-private extension UIColor {
+extension UIColor {
     func mixed(with other: UIColor, _ share: CGFloat) -> UIColor {
         var a = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0)), b = a
         getRed(&a.0, green: &a.1, blue: &a.2, alpha: &a.3)

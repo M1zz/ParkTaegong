@@ -5,17 +5,17 @@
 ### 앱스토어 (한국어)
 
 큰 오징어는 폰을 세워 끌고 숙이며 감으세요
-방파제, 내항, 선상에서 다섯 어종을 낚습니다
-잡은 오징어를 시세대로 팔아 새 채비를 사세요
-어종에 맞는 채비를 골라야 물어요
+볼락부터 참돔까지 열여섯 어종을 낚습니다
+갯바위와 먼바다로 뱃삯을 내고 떠나세요
+장비가 낡고 닳으니 상점에서 채우세요
 이달의 박태공 순위에 도전해 보세요
 
 ### App Store (English)
 
 Raise the phone to pull, wind as you lower it
-Five species from shore, harbor and boat
-Sell your catch and shop for new tackle
-Pick the right rig or they will not bite
+Sixteen species, from rockfish to seabream
+Pay the fare to fish the rocks and offshore
+Tackle wears out, so restock at the shop
 Compete to be Angler of the Month
 
 ## 2026.50.1

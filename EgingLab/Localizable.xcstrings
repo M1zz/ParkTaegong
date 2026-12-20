@@ -305,17 +305,6 @@
         }
       }
     },
-    "가벼운 에기는 떠밀려요. 무거운 딥과 가는 줄이 좋아요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light lures get swept away. A heavy deep type and thin line do better"
-          }
-        }
-      }
-    },
     "가볍게 · 느린 폴" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -677,17 +666,6 @@
         }
       }
     },
-    "깊습니다. 큰 무늬가 있고, 밤에는 한치와 살오징어가 떠오릅니다." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep water. Big bigfin, and at night swordtip and flying squid come up."
-          }
-        }
-      }
-    },
     "깊은 밤, 배 밑으로 빨리 내립니다" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -749,16 +727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holds tight"
-          }
-        }
-      }
-    },
-    "낚시 중에 화면을 톡 치면 줄이 풀려 에기가 곧장 가라앉아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While fishing, a tap opens the bail and the egi drops straight down"
           }
         }
       }
@@ -1075,17 +1043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cast"
-          }
-        }
-      }
-    },
-    "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 에기가 유리해요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casts fall short, but the bait is pushed in toward you. A heavier egi helps"
           }
         }
       }
@@ -1441,17 +1398,6 @@
         }
       }
     },
-    "멀리 던질수록 깊어집니다. 무늬오징어가 주인입니다." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The farther you cast, the deeper it gets. Bigfin reef squid rule here."
-          }
-        }
-      }
-    },
     "메모" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1580,17 +1526,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rough water lowers their guard but tends to cloud up"
-          }
-        }
-      }
-    },
-    "물결이 없어 오징어가 줄과 사람을 잘 알아채요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flat water. Squid easily notice you and the line"
           }
         }
       }
@@ -1756,17 +1691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulls free snags and octopus alike"
-          }
-        }
-      }
-    },
-    "밑걸림으로 에기를 잃었습니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snagged on the bottom. The egi is lost."
           }
         }
       }
@@ -2156,28 +2080,6 @@
         }
       }
     },
-    "보기만 하고 돌아갔어요\n에기가 너무 작아요. 더 큰 호수로 바꿔 보세요" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It looked and turned away\nThe egi is too small. Try a bigger size"
-          }
-        }
-      }
-    },
-    "보기만 하고 돌아갔어요\n에기가 너무 커요. 더 작은 호수로 바꿔 보세요" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It looked and turned away\nThe egi is too big. Try a smaller size"
-          }
-        }
-      }
-    },
     "보내 주신 마음으로 더 좋은 바다를 만들게요." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2528,17 +2430,6 @@
         }
       }
     },
-    "싱커 튜닝" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sinker tuning"
-          }
-        }
-      }
-    },
     "쏜살 3.0" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2660,17 +2551,6 @@
         }
       }
     },
-    "얕고 잔잔합니다. 잔 무늬와 갑오징어, 문어가 바닥에 붙어 삽니다." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shallow and calm. Small bigfin about, with cuttlefish and octopus along the bottom."
-          }
-        }
-      }
-    },
     "얕고 잔잔해요. 천천히 가라앉는 섈로우가 좋아요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2747,28 +2627,6 @@
         }
       }
     },
-    "에기가 작아서 안 물어요" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Won't bite: egi too small"
-          }
-        }
-      }
-    },
-    "에기가 커서 안 물어요" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Won't bite: egi too big"
-          }
-        }
-      }
-    },
     "에기를 채 올렸다가 가라앉힐 때 뭅니다. 먼저 톡톡 건드려 봅니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2776,17 +2634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jerk the egi up, then let it sink: it bites on the fall. It taps first to test it."
-          }
-        }
-      }
-    },
-    "에기를 힘 있게 채 올려요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snaps the egi up with authority"
           }
         }
       }
@@ -2928,71 +2775,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aurora hologram"
-          }
-        }
-      }
-    },
-    "오징어가 질려 함" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squid are tired of it"
-          }
-        }
-      }
-    },
-    "오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You pulled while the squid was running and the line broke.\nWhen it turns rough in your hand, stop and wait."
-          }
-        }
-      }
-    },
-    "오징어가 참 (0.3kg)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squid kicks (0.3 kg)"
-          }
-        }
-      }
-    },
-    "오징어가 참 (1kg)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squid kicks (1 kg)"
-          }
-        }
-      }
-    },
-    "오징어가 참 (2kg)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squid kicks (2 kg)"
-          }
-        }
-      }
-    },
-    "오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The squid are tired of this egi\nTry another one"
           }
         }
       }
@@ -3473,17 +3255,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The line stays straight, so bites come through clearly"
-          }
-        }
-      }
-    },
-    "줄이 느슨해져 오징어가 빠졌어요\n손이 텅 비면 바로 감으세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The line went slack and the squid slipped off.\nWhen your hand feels empty, wind in."
           }
         }
       }
@@ -3978,17 +3749,6 @@
         }
       }
     },
-    "햇빛이 밝아 오징어가 조심스러워요. 튀지 않는 색으로 천천히" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bright sun makes squid wary. Go slow with a natural color"
-          }
-        }
-      }
-    },
     "훅셋" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4194,6 +3954,2126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your five heaviest of the month are weighed together. Each catch is entered for you, and others see your Game Center name."
+          }
+        }
+      }
+    },
+    "낚싯대가 많이 낡았어요\n상점에서 손보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rod is badly worn\nHave it mended at the shop"
+          }
+        }
+      }
+    },
+    "릴이 뻑뻑해졌어요\n상점에서 손보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reel is running rough\nHave it serviced at the shop"
+          }
+        }
+      }
+    },
+    "줄이 많이 낡았어요\n상점에서 새로 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your line is badly worn\nHave fresh line put on at the shop"
+          }
+        }
+      }
+    },
+    "이 루어에 다들 질렸어요\n다른 것으로 바꿔 보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are tired of this lure\nTry a different one"
+          }
+        }
+      }
+    },
+    "%@ 하나를 잃었어요 · %d개 남음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lost one %@ · %d left"
+          }
+        }
+      }
+    },
+    "마지막 %@마저 잃었어요. 기본 에기로 바꿨어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That was your last %@. Switched to the basic egi"
+          }
+        }
+      }
+    },
+    "%@ %.0fcm · %.0fg · %.1f초/m%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %.0f cm · %.0f g · %.1f s/m%@"
+          }
+        }
+      }
+    },
+    "감기만 해도 치마가 참돔을 홀립니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just wind it, and the skirt charms red seabream"
+          }
+        }
+      }
+    },
+    "감성돔과 우럭이 갯지렁이로 압니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black seabream and rockfish take it for a ragworm"
+          }
+        }
+      }
+    },
+    "갯바람 96ML" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seabreeze 96ML"
+          }
+        }
+      }
+    },
+    "갯지렁이 웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ragworm"
+          }
+        }
+      }
+    },
+    "검붉은 새우" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark red shrimp"
+          }
+        }
+      }
+    },
+    "검정 / 야광 배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black / glow belly"
+          }
+        }
+      }
+    },
+    "광어와 우럭을 바닥에서 띄웁니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings flounder and rockfish up off the bottom"
+          }
+        }
+      }
+    },
+    "굵고 질긴데 물빛이라 안 보입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thick and tough, yet the color of water"
+          }
+        }
+      }
+    },
+    "금빛치마 90g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold Skirt 90g"
+          }
+        }
+      }
+    },
+    "금색 / 검은 치마" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gold / black skirt"
+          }
+        }
+      }
+    },
+    "긴 뜰채" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long Net"
+          }
+        }
+      }
+    },
+    "깊고 물살 센 바다의 큰 참돔에게" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For big red seabream in deep, fast water"
+          }
+        }
+      }
+    },
+    "깊은 밤바다의 갈치에게 빛납니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glows for hairtail in the deep night sea"
+          }
+        }
+      }
+    },
+    "깊은골 4.0" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Trench 4.0"
+          }
+        }
+      }
+    },
+    "꼬리춤 웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dancing Tail Worm"
+          }
+        }
+      }
+    },
+    "노랑 / 빨간 점" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow / red dots"
+          }
+        }
+      }
+    },
+    "노을 3.5 섈로우" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunset 3.5 Shallow"
+          }
+        }
+      }
+    },
+    "노을빛 / 금테이프" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunset / gold tape"
+          }
+        }
+      }
+    },
+    "닻돌 5000HG" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchorstone 5000HG"
+          }
+        }
+      }
+    },
+    "마지막으로 차고 나가기 전에 담습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoops it up before that last run"
+          }
+        }
+      }
+    },
+    "맑은 날에도 흐린 날에도 또렷합니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy to see on clear days and gray ones"
+          }
+        }
+      }
+    },
+    "먼바다 대물 앞까지 곧장 내려갑니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drops straight down to the big ones offshore"
+          }
+        }
+      }
+    },
+    "먼바다 대물을 버텨 내는 힘입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The power to stand up to offshore giants"
+          }
+        }
+      }
+    },
+    "메탈지그" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "metal jig"
+          }
+        }
+      }
+    },
+    "멸치 은빛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anchovy silver"
+          }
+        }
+      }
+    },
+    "한평생 88M" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifelong 88M"
+          }
+        }
+      }
+    },
+    "모래에 엎드린 광어가 벌떡 일어납니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gets flounder up off the sand"
+          }
+        }
+      }
+    },
+    "모래톱 80M" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandbar 80M"
+          }
+        }
+      }
+    },
+    "무엇이든 가장 잘하는 한 자루" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One rod that does everything best"
+          }
+        }
+      }
+    },
+    "물살 미노우 12" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rip Current Minnow 12"
+          }
+        }
+      }
+    },
+    "물살 미노우 9" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rip Current Minnow 9"
+          }
+        }
+      }
+    },
+    "미노우" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minnow"
+          }
+        }
+      }
+    },
+    "밑밥" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chum"
+          }
+        }
+      }
+    },
+    "바닥에 앉은 주꾸미가 올라탑니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webfoot octopus on the bottom climb right on"
+          }
+        }
+      }
+    },
+    "바람결 4000" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windgrain 4000"
+          }
+        }
+      }
+    },
+    "바위에 쓸려도 좀처럼 안 끊어집니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardly ever parts, even dragged over rock"
+          }
+        }
+      }
+    },
+    "발밑 3.5m에서 건져 올립니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 3.5 m out"
+          }
+        }
+      }
+    },
+    "발밑 5m에서 건져 올립니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 5 m out"
+          }
+        }
+      }
+    },
+    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer catches lost right at your feet"
+          }
+        }
+      }
+    },
+    "밤 볼락과 전갱이가 줄지어 따라옵니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night rockfish and horse mackerel line up behind it"
+          }
+        }
+      }
+    },
+    "밤물살 미노우 12" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night Rip Minnow 12"
+          }
+        }
+      }
+    },
+    "밤바다에 나만의 불빛을 켭니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own light on the night sea"
+          }
+        }
+      }
+    },
+    "밤에 먹이가 가까이 모이고, 어떤 색이든 보입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draws them close at night, and shows up any color"
+          }
+        }
+      }
+    },
+    "밤칼 지그 80g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night Blade Jig 80g"
+          }
+        }
+      }
+    },
+    "밤톨 웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chestnut Worm"
+          }
+        }
+      }
+    },
+    "배 위에서 무거운 지그를 힘껏 챕니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works heavy jigs hard from a boat"
+          }
+        }
+      }
+    },
+    "뱃머리 63B" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bowsprit 63B"
+          }
+        }
+      }
+    },
+    "볼락과 전갱이의 톡 하는 입질까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feels even the light tap of small fish"
+          }
+        }
+      }
+    },
+    "볼락의 숨소리까지 전해집니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can all but feel a rockfish breathe"
+          }
+        }
+      }
+    },
+    "부드럽게 휘어 참돔을 놓치지 않습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bends softly and keeps red seabream on"
+          }
+        }
+      }
+    },
+    "붉은 갯지렁이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red ragworm"
+          }
+        }
+      }
+    },
+    "붉은치마 60g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red Skirt 60g"
+          }
+        }
+      }
+    },
+    "빨강 / 주황 치마" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red / orange skirt"
+          }
+        }
+      }
+    },
+    "뿌리면 먹이가 가까이 모이고 경계가 풀립니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings them close and makes them less wary"
+          }
+        }
+      }
+    },
+    "삼치가 물살을 가르며 쫓아옵니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish mackerel tear through the water after it"
+          }
+        }
+      }
+    },
+    "새벽 지그 25g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daybreak Jig 25g"
+          }
+        }
+      }
+    },
+    "수박 줄무늬" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watermelon stripes"
+          }
+        }
+      }
+    },
+    "싱싱해서 5% 더 받습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kept fresh, your catch sells for 5% more"
+          }
+        }
+      }
+    },
+    "아이스박스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ice Box"
+          }
+        }
+      }
+    },
+    "알전구 1.8" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Little Bulb 1.8"
+          }
+        }
+      }
+    },
+    "야광 줄무늬" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glow stripes"
+          }
+        }
+      }
+    },
+    "어두운 갯바위에서 농어를 부릅니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calls sea bass in off dark rocks"
+          }
+        }
+      }
+    },
+    "얼음을 채워 싱싱하게 가져갑니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packed with ice to bring it home fresh"
+          }
+        }
+      }
+    },
+    "얼음이 넉넉해 12% 더 받습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plenty of ice, so your catch sells for 12% more"
+          }
+        }
+      }
+    },
+    "여울 4000XG" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapids 4000XG"
+          }
+        }
+      }
+    },
+    "웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "worm"
+          }
+        }
+      }
+    },
+    "은빛 / 파란 등" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silver / blue back"
+          }
+        }
+      }
+    },
+    "은쪽 지그 20g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silver Sliver Jig 20g"
+          }
+        }
+      }
+    },
+    "이른 저녁 고등어와 전갱이 떼에게" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For evening schools of mackerel"
+          }
+        }
+      }
+    },
+    "이슬 1000S" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dewdrop 1000S"
+          }
+        }
+      }
+    },
+    "작고 가벼워 잔 손맛이 살아납니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small and light, so little fish feel lively"
+          }
+        }
+      }
+    },
+    "작은 뜰채" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small Net"
+          }
+        }
+      }
+    },
+    "잔새우 웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiny Shrimp Worm"
+          }
+        }
+      }
+    },
+    "정어리 등" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sardine back"
+          }
+        }
+      }
+    },
+    "종이배 67M" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper Boat 67M"
+          }
+        }
+      }
+    },
+    "진한 갈색" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark brown"
+          }
+        }
+      }
+    },
+    "집어등" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fishing Lamp"
+          }
+        }
+      }
+    },
+    "쫓기는 정어리처럼 헤엄칩니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swims like a sardine being chased"
+          }
+        }
+      }
+    },
+    "큰 아이스박스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large Ice Box"
+          }
+        }
+      }
+    },
+    "큰꼬리 웜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Big Tail Worm"
+          }
+        }
+      }
+    },
+    "타이라바" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tairaba"
+          }
+        }
+      }
+    },
+    "파도 너머 농어에게 미노우를 보냅니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends a minnow past the surf to the sea bass"
+          }
+        }
+      }
+    },
+    "파도 속 농어가 놓치지 않습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea bass never miss it, even in the surf"
+          }
+        }
+      }
+    },
+    "파란 등 / 거울 배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue back / mirror belly"
+          }
+        }
+      }
+    },
+    "파란등 지그 40g" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blueback Jig 40g"
+          }
+        }
+      }
+    },
+    "풀잎 74UL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grass Blade 74UL"
+          }
+        }
+      }
+    },
+    "핑크 / 은빛 배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pink / silver belly"
+          }
+        }
+      }
+    },
+    "하루 종일 잡아도 넉넉합니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room for a whole day's catch"
+          }
+        }
+      }
+    },
+    "한 바퀴에 1m, 빠른 물고기를 따라잡습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A meter a turn, to keep up with fast fish"
+          }
+        }
+      }
+    },
+    "한 자리에서 오래 승부할 때" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For when you mean to stay in one spot"
+          }
+        }
+      }
+    },
+    "한여름 3.0" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midsummer 3.0"
+          }
+        }
+      }
+    },
+    "해질녘 잔잔한 바다에 천천히" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A slow fall for calm seas at dusk"
+          }
+        }
+      }
+    },
+    "힘과 매끄러움을 모두 가졌습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strong and smooth, both at once"
+          }
+        }
+      }
+    },
+    "다들 질려 함" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are tired of it"
+          }
+        }
+      }
+    },
+    "루어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lures"
+          }
+        }
+      }
+    },
+    "무게 튜닝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight Tuning"
+          }
+        }
+      }
+    },
+    "%d개 남음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d left"
+          }
+        }
+      }
+    },
+    "낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While fishing, tap the screen to let line run and your lure sinks straight down"
+          }
+        }
+      }
+    },
+    "물고기 루어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish Lures"
+          }
+        }
+      }
+    },
+    "소품" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extras"
+          }
+        }
+      }
+    },
+    "상태 %d%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condition %d%%"
+          }
+        }
+      }
+    },
+    "손보기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mend · %@"
+          }
+        }
+      }
+    },
+    "가장 깊고 가장 큽니다. 참돔과 삼치, 밤에는 네 지 갈치가 뭅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deepest water and the biggest fish. Red seabream and Spanish mackerel, and wide hairtail at night."
+          }
+        }
+      }
+    },
+    "갯바위" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rocks"
+          }
+        }
+      }
+    },
+    "깊습니다. 광어와 우럭, 큰 무늬가 있고 밤에는 한치와 갈치가 떠오릅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep water. Flounder, rockfish and big bigfin squid, with swordtip squid and hairtail rising at night."
+          }
+        }
+      }
+    },
+    "먼바다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offshore"
+          }
+        }
+      }
+    },
+    "멀리 던질수록 깊어집니다. 무늬오징어가 주인이고, 저녁이면 볼락과 전갱이가 붙습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The farther you cast, the deeper it gets. Bigfin squid rule here, and rockfish and horse mackerel move in at evening."
+          }
+        }
+      }
+    },
+    "얕고 잔잔합니다. 주꾸미와 갑오징어, 문어가 바닥에 붙어 삽니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shallow and calm. Webfoot octopus, cuttlefish and octopus live along the bottom."
+          }
+        }
+      }
+    },
+    "파도가 부서지는 곳입니다. 농어와 감성돔, 굵은 무늬오징어가 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the waves break. Sea bass, black seabream and heavy bigfin squid."
+          }
+        }
+      }
+    },
+    "%@ 출조" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip: %@"
+          }
+        }
+      }
+    },
+    "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are %@ short.\nSell your catch at the fish market to save up."
+          }
+        }
+      }
+    },
+    "가벼운 루어는 떠밀려요. 무거운 딥과 가는 줄이 좋아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light lures get swept away. A heavy deep type and thin line work best"
+          }
+        }
+      }
+    },
+    "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 루어가 유리해요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casts fall short, but food drifts in close too. Heavy lures do better"
+          }
+        }
+      }
+    },
+    "떠나기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go · %@"
+          }
+        }
+      }
+    },
+    "무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
+    "물결이 없어 줄과 사람을 잘 알아채요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With no ripples, they easily notice you and your line"
+          }
+        }
+      }
+    },
+    "밑밥 뿌리기 · %d개 남음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Throw chum · %d left"
+          }
+        }
+      }
+    },
+    "밑밥이 퍼져 먹이가 모였어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chum has drawn them in"
+          }
+        }
+      }
+    },
+    "오늘 하루 낚을 수 있어요.\n가진 돈은 %@이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can fish there for the rest of today.\nYou have %@."
+          }
+        }
+      }
+    },
+    "취소" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "햇빛이 밝아 다들 조심스러워요. 튀지 않는 색으로 천천히" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bright sun makes them wary. Go slow, with quiet colors"
+          }
+        }
+      }
+    },
+    "밑걸림으로 채비를 잃었습니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snagged on the bottom and lost your lure"
+          }
+        }
+      }
+    },
+    "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
+          }
+        }
+      }
+    },
+    "바늘이 빠졌어요\n입이 약해요. 천천히 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hook pulled out\nIts mouth is soft. Wind slowly"
+          }
+        }
+      }
+    },
+    "줄이 느슨해져 빠졌어요\n손이 텅 비면 바로 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line went slack and it slipped off\nWhen your hand feels empty, wind at once"
+          }
+        }
+      }
+    },
+    "차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You pulled while it ran, and the line broke\nWhen it shakes hard in your hand, stop and wait"
+          }
+        }
+      }
+    },
+    "갈치" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hairtail"
+          }
+        }
+      }
+    },
+    "감성돔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Black Seabream"
+          }
+        }
+      }
+    },
+    "개우럭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giant"
+          }
+        }
+      }
+    },
+    "고도리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvenile"
+          }
+        }
+      }
+    },
+    "고등어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mackerel"
+          }
+        }
+      }
+    },
+    "고시" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Young"
+          }
+        }
+      }
+    },
+    "광어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olive Flounder"
+          }
+        }
+      }
+    },
+    "깊은 바다 바닥에서 삽니다. 타이라바를 바닥까지 내린 뒤 같은 속도로 감아올리세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lives near the bottom in deep water. Drop a tairaba all the way down, then wind it up at one steady speed."
+          }
+        }
+      }
+    },
+    "깔다구" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schoolie"
+          }
+        }
+      }
+    },
+    "깻잎" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Little leaf"
+          }
+        }
+      }
+    },
+    "낮에는 깊은 곳에 있다가 밤에 떠오릅니다. 빛나는 지그를 중간에서 채고 가라앉히세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep by day, rising at night. Jerk a glowing jig in midwater and let it fall."
+          }
+        }
+      }
+    },
+    "네 지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Four fingers"
+          }
+        }
+      }
+    },
+    "농어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea Bass"
+          }
+        }
+      }
+    },
+    "눈이 좋고 의심이 많습니다. 가는 줄에 웜을 달아 바닥을 천천히 끄세요. 파도 있는 날이 좋습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharp-eyed and suspicious. Crawl a worm along the bottom on thin line. Days with some swell are best."
+          }
+        }
+      }
+    },
+    "대광어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doormat"
+          }
+        }
+      }
+    },
+    "대삼치" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giant"
+          }
+        }
+      }
+    },
+    "돌 틈 바닥에 숨어 삽니다. 웜이나 지그를 바닥에 톡톡 튀기다가, 물면 바로 띄우세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides among rocks on the bottom. Hop a worm or jig along, and lift it clear as soon as it bites."
+          }
+        }
+      }
+    },
+    "따오기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trophy"
+          }
+        }
+      }
+    },
+    "떼로 다니며 빠른 것에 덤빕니다. 작은 지그를 채면서 감으세요. 작아도 몸을 떨며 힘을 씁니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schools that rush anything fast. Jerk a small jig as you wind. Small, but it shakes with all its strength."
+          }
+        }
+      }
+    },
+    "떼로 몰려다닙니다. 작은 웜이나 지그를 띄워 감다가 톡톡 채 보세요. 입이 약하니 살살 감으세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travels in schools. Wind a small worm or jig off the bottom with light twitches. Its mouth is soft, so go gently."
+          }
+        }
+      }
+    },
+    "메가리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small fry"
+          }
+        }
+      }
+    },
+    "모래바닥에 납작 엎드려 기다립니다. 큰 웜을 바닥에 붙여 천천히 끌다가 튀겨 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lies flat on the sand and waits. Drag a big worm slowly along the bottom, then give it a hop."
+          }
+        }
+      }
+    },
+    "모래바닥에 앉아 삽니다. 2호 안팎의 작은 에기를 바닥에 두고 아주 천천히 끌어 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sits on sandy bottoms. Lay a small egi of around size 2 on the bottom and drag it very slowly."
+          }
+        }
+      }
+    },
+    "물살을 가르며 먹이를 쫓습니다. 지그나 미노우를 있는 힘껏 빨리 감으세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chases prey at full speed. Wind a jig or minnow as fast as you can."
+          }
+        }
+      }
+    },
+    "볼락" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark-banded Rockfish"
+          }
+        }
+      }
+    },
+    "살감성돔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearling"
+          }
+        }
+      }
+    },
+    "삼치" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish Mackerel"
+          }
+        }
+      }
+    },
+    "상사리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvenile"
+          }
+        }
+      }
+    },
+    "세 지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three fingers"
+          }
+        }
+      }
+    },
+    "알배기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full of roe"
+          }
+        }
+      }
+    },
+    "애럭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pup"
+          }
+        }
+      }
+    },
+    "오짜" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half-meter"
+          }
+        }
+      }
+    },
+    "왕고등어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "King"
+          }
+        }
+      }
+    },
+    "왕사미" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "King"
+          }
+        }
+      }
+    },
+    "왕전갱이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "King"
+          }
+        }
+      }
+    },
+    "우럭" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korean Rockfish"
+          }
+        }
+      }
+    },
+    "전갱이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horse Mackerel"
+          }
+        }
+      }
+    },
+    "젓볼락" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small fry"
+          }
+        }
+      }
+    },
+    "주꾸미" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webfoot Octopus"
+          }
+        }
+      }
+    },
+    "참돔" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red Seabream"
+          }
+        }
+      }
+    },
+    "파도가 부서지는 곳에서 작은 물고기를 쫓습니다. 미노우를 멀리 던져 쉬지 않고 감으세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunts small fish where the waves break. Cast a minnow far and keep winding."
+          }
+        }
+      }
+    },
+    "풀치" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ribbon"
+          }
+        }
+      }
+    },
+    "해가 지면 테트라포드와 갯바위 틈에서 나옵니다. 작은 웜을 던져 천천히 감으면 따라와 뭅니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes out from between the rocks after sunset. Wind a small worm slowly and it follows and bites."
+          }
+        }
+      }
+    },
+    "가늘수록 작은 루어가 잘 날고 잘 흔들려요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The thinner it is, the better small lures fly and move"
+          }
+        }
+      }
+    },
+    "가라앉는 중간에 채고 빠르게 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jerk it on the way down, then wind fast"
+          }
+        }
+      }
+    },
+    "감기만 해도 치마가 흔들려 달려들어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just winding makes the skirt flutter, and they rush in"
+          }
+        }
+      }
+    },
+    "감으면 작은 물고기처럼 헤엄쳐요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wind it and it swims like a small fish"
+          }
+        }
+      }
+    },
+    "루어를 힘 있게 채 올려요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jerks the lure up with power"
+          }
+        }
+      }
+    },
+    "멀리 던져 가라앉기 전에 쉬지 않고 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast far and keep winding before it sinks"
+          }
+        }
+      }
+    },
+    "바닥에 내려놓고 아주 천천히 끄세요. 묵직해지면 채세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set it on the bottom and drag very slowly. When it feels heavy, strike"
+          }
+        }
+      }
+    },
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it touches bottom, wind up slowly at one speed"
+          }
+        }
+      }
+    },
+    "바닥에 붙여 천천히 끌다가 가끔 튀기세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag it slowly along the bottom with the odd hop"
+          }
+        }
+      }
+    },
+    "바닥에서 조금 띄워 감다가 톡톡 채세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wind just off the bottom with light twitches"
+          }
+        }
+      }
+    },
+    "바닥을 아주 천천히 끄세요. 조용히 기다리세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crawl it very slowly along the bottom, and be patient"
+          }
+        }
+      }
+    },
+    "바닥을 톡톡 튀기세요. 물면 돌 틈으로 들기 전에 띄우세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hop it along the bottom. When it bites, lift before it gets into the rocks"
+          }
+        }
+      }
+    },
+    "반짝이며 떨어지는 지그에 달려들어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They rush a jig that flashes as it falls"
+          }
+        }
+      }
+    },
+    "발밑 가까이 던져 중간쯤 가라앉힌 뒤 천천히 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast close, let it sink halfway and wind slowly"
+          }
+        }
+      }
+    },
+    "보기만 하고 돌아갔어요\n너무 작아요. 더 큰 것으로 바꿔 보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It looked and turned away\nToo small. Try a bigger one"
+          }
+        }
+      }
+    },
+    "보기만 하고 돌아갔어요\n너무 커요. 더 작은 것으로 바꿔 보세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It looked and turned away\nToo big. Try a smaller one"
+          }
+        }
+      }
+    },
+    "이 채비는 먹이로 보지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It does not see this lure as food"
+          }
+        }
+      }
+    },
+    "이 채비는 안 물어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Won't take this lure"
+          }
+        }
+      }
+    },
+    "입이 약하고 입질이 작아요. 여린 대가 좋아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soft mouths and light bites call for a delicate rod"
+          }
+        }
+      }
+    },
+    "작아서 안 물어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too small for it"
+          }
+        }
+      }
+    },
+    "작은 먹이처럼 흐느적거리는 웜을 좋아해요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Likes a worm that wriggles like small prey"
+          }
+        }
+      }
+    },
+    "중간까지 내린 뒤 있는 힘껏 빨리 감으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop it to midwater, then wind as fast as you can"
+          }
+        }
+      }
+    },
+    "중간에서 크게 채고 가라앉히기를 되풀이하세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In midwater, jerk it high and let it fall, over and over"
+          }
+        }
+      }
+    },
+    "커서 안 물어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too big for it"
+          }
+        }
+      }
+    },
+    "큰 물고기가 차고 나가도 버티는 줄이에요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line that holds when a big fish runs"
+          }
+        }
+      }
+    },
+    "큰 힘을 받아 내면서도 휘어 주는 대예요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rod that bends but stands up to real power"
+          }
+        }
+      }
+    },
+    "기본 루어라 떨어지지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The basic lure never runs out"
+          }
+        }
+      }
+    },
+    "늘 챙겨 다녀요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always with you"
+          }
+        }
+      }
+    },
+    "새 줄로 감기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put on fresh line · %@"
+          }
+        }
+      }
+    },
+    "손보려면 %@ 더 모으세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@ more to mend it"
+          }
+        }
+      }
+    },
+    "하나 사기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy one · %@"
+          }
+        }
+      }
+    },
+    "차고 나감 (0.3kg)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run (0.3kg)"
+          }
+        }
+      }
+    },
+    "차고 나감 (1kg)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run (1kg)"
+          }
+        }
+      }
+    },
+    "차고 나감 (2kg)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run (2kg)"
+          }
+        }
+      }
+    },
+    "상점에서 %@ 사기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy a %@ at the shop"
+          }
+        }
+      }
+    },
+    "오늘 여기선 안 물어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No takers here today"
           }
         }
       }

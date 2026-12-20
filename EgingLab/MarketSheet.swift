@@ -4,7 +4,12 @@ import SwiftUI
 struct MarketSheet: View {
     let model: GameModel
     @State var shopping = false
-    @State private var kind = GearSlot.egi
+    #if DEBUG
+    // `-shelf 소품` opens the shop at another shelf.
+    @State private var kind = UserDefaults.standard.string(forKey: "shelf").flatMap(Shelf.init) ?? .egi
+    #else
+    @State private var kind = Shelf.egi
+    #endif
     @State private var opened: GearPicture.Item?
     @Environment(\.dismiss) private var dismiss
 
@@ -121,32 +126,40 @@ struct MarketSheet: View {
         }
     }
 
-    private func worth(_ entry: CatchLog.Entry) -> Int { Market.price(entry.species, weightKg: entry.weightKg, on: .now) }
+    private func worth(_ entry: CatchLog.Entry) -> Int { Market.price(entry.species, weightKg: entry.weightKg, on: .now, freshness: sim.freshness) }
     private func sell(_ entries: [CatchLog.Entry]) {
-        withAnimation { purse.sell(Set(entries.map(\.id)), of: model.log, on: .now) }
+        withAnimation { purse.sell(Set(entries.map(\.id)), of: model.log, on: .now, freshness: sim.freshness) }
     }
 
     // MARK: The shop
 
+    private enum Shelf: String, CaseIterable, Identifiable {
+        case egi = "에기", lure = "루어", rod = "로드", reel = "릴", line = "라인", kit = "소품"
+        var id: String { rawValue }
+    }
+
     private var shelf: [GearPicture.Item] {
         switch kind {
-        case .egi: GearCatalog.egis.map(GearPicture.Item.egi)
+        case .egi: GearCatalog.egis.filter { $0.kind == .egi && $0.id != GearCatalog.endless }.map(GearPicture.Item.egi)
+        case .lure: GearCatalog.egis.filter { $0.kind != .egi }.map(GearPicture.Item.egi)
         case .rod: GearCatalog.rods.map(GearPicture.Item.rod)
         case .reel: GearCatalog.reels.map(GearPicture.Item.reel)
         case .line: GearCatalog.lines.map(GearPicture.Item.line)
+        case .kit: GearCatalog.kits.map(GearPicture.Item.kit)
         }
     }
 
     private var shop: some View {
         Section {
             Picker("종류", selection: $kind) {
-                ForEach(GearSlot.allCases) { Text($0.label.localized).tag($0) }
+                ForEach(Shelf.allCases) { Text($0.rawValue.localized).tag($0) }
             }
             .pickerStyle(.segmented)
             .listRowInsets(EdgeInsets())
             // A plain grid in one row: pressed anywhere, a card opens.
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: 12)], spacing: 12) {
-                ForEach(shelf.filter { $0.ware.price > 0 }) { card($0) }
+                // What came with the game is here once it needs looking after.
+                ForEach(shelf.filter { $0.ware.price > 0 || $0.ware is Egi || sim.mending($0.ware) != nil }) { card($0) }
             }
             .listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 0, trailing: 0))
         }
@@ -155,7 +168,9 @@ struct MarketSheet: View {
     }
 
     private func card(_ item: GearPicture.Item) -> some View {
-        let owned = sim.owns(item.ware), worn = item.isWorn(sim), short = !owned && purse.money < item.ware.price
+        let owned = sim.owns(item.ware), worn = item.isWorn(sim), mending = owned ? sim.mending(item.ware) : nil
+        let runsOut = item.ware is Egi || (item.ware as? Extra)?.isUsedUp == true
+        let price = runsOut || !owned ? item.ware.cost : mending, short = price.map { purse.money < $0 } ?? false
         return Button { opened = item } label: {
             VStack(alignment: .leading, spacing: 8) {
                 GearPicture(item: item)
@@ -168,20 +183,20 @@ struct MarketSheet: View {
                     }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.title).font(.subheadline.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
-                    Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2, reservesSpace: kind == .reel)
+                    Text(item.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2, reservesSpace: kind == .reel || kind == .kit)
                     if case .egi = item, let takers = item.takers(sim) {
-                        // Who would take it today; the others stand as shadows.
+                        // Who would take it today.
                         HStack(spacing: 4) {
-                            ForEach(takers, id: \.species) { taker in
-                                SquidPicture(species: taker.species, size: taker.species.sizes[taker.species.sizes.count - 1], found: taker.why == nil)
-                                    .frame(width: 26, height: 15)
-                            }
+                            let biting = takers.filter { $0.why == nil }.map(\.species)
+                            if biting.isEmpty { Text("오늘 여기선 안 물어요").font(.caption2).foregroundStyle(.secondary) }
+                            ForEach(biting.prefix(4)) { SquidPicture(species: $0, size: $0.sizes[$0.sizes.count - 1], found: true).frame(width: 26, height: 15) }
                         }
-                        .padding(.vertical, 2)
+                        .frame(height: 19)
                     }
-                    Text(worn ? "쓰는 중".localized : owned ? "가지고 있음".localized : item.ware.price.won)
+                    if runsOut, let state = item.state(sim) { Text(state).font(.caption.monospacedDigit()).foregroundStyle(.teal) }
+                    Text(mending.map { String(format: "손보기 · %@".localized, $0.won) } ?? price?.won ?? (worn ? "쓰는 중" : "가지고 있음").localized)
                         .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(short || worn ? AnyShapeStyle(.secondary) : AnyShapeStyle(.teal))
+                        .foregroundStyle(short || price == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.teal))
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)

@@ -9,6 +9,7 @@ extension GearPicture.Item: Identifiable {
         case .rod(let rod): rod
         case .reel(let reel): reel
         case .line(let line): line
+        case .kit(let kit): kit
         }
     }
     var title: String {
@@ -17,6 +18,7 @@ extension GearPicture.Item: Identifiable {
         case .rod(let rod): rod.name.localized
         case .reel(let reel): reel.name.localized
         case .line(let line): String(format: "%@ %.1f호".localized, line.name.localized, line.pe)
+        case .kit(let kit): kit.name.localized
         }
     }
     /// What sets it apart under its name: an egi's color, and for the rest their numbers.
@@ -30,6 +32,7 @@ extension GearPicture.Item: Identifiable {
         case .rod(let rod): rod.specText
         case .reel(let reel): reel.specText
         case .line(let line): line.specText
+        case .kit(let kit): kit.effect.localized
         }
     }
 
@@ -39,6 +42,7 @@ extension GearPicture.Item: Identifiable {
         case .rod(let rod): sim.rod.id == rod.id
         case .reel(let reel): sim.reel.id == reel.id
         case .line(let line): sim.line.id == line.id
+        case .kit(let kit): !kit.isUsedUp && sim.owns(kit)
         }
     }
 
@@ -50,6 +54,7 @@ extension GearPicture.Item: Identifiable {
             sim.reel = reel
             sim.drag = min(sim.drag, reel.maxDrag)
         case .line(let line): sim.line = line
+        case .kit: break
         }
     }
 
@@ -58,7 +63,16 @@ extension GearPicture.Item: Identifiable {
         switch self {
         case .egi(let egi): sim.sea.kinds.map { ($0, sim.refusal(of: $0, egi: egi, line: GearCatalog.lines[0])) }      // the thinnest line, to judge the egi alone
         case .line(let line): sim.sea.kinds.map { ($0, sim.refusal(of: $0, line: line) == .lineSeen ? .lineSeen : nil) }
-        case .rod, .reel: nil
+        case .rod, .reel, .kit: nil
+        }
+    }
+
+    /// How many are left of what runs out, and how good the rest still is.
+    @MainActor func state(_ sim: EgingSimulation) -> String? {
+        switch self {
+        case .egi(let egi): egi.id == GearCatalog.endless ? "기본 루어라 떨어지지 않아요".localized : sim.owns(egi) ? String(format: "%d개 남음".localized, sim.left(egi)) : nil
+        case .kit(let kit): kit.isUsedUp && sim.owns(kit) ? String(format: "%d개 남음".localized, sim.stock[kit.id, default: 0]) : nil
+        case .rod, .reel, .line: sim.owns(ware) ? String(format: "상태 %d%%".localized, Int((sim.health(of: ware) * 100).rounded())) : nil
         }
     }
 
@@ -67,16 +81,17 @@ extension GearPicture.Item: Identifiable {
         func share(_ value: Double, _ low: Double, _ high: Double) -> Double { min(1, max(0.04, (value - low) / (high - low))) }
         switch self {
         case .egi(let egi):
-            return [("비거리", share(egi.castFactor, 0.6, 1.15)), ("가라앉는 속도", share(1 / egi.secondsPerMeter, 0.08, 0.63)),
+            return [("비거리", share(egi.castFactor, 0.6, 1.18)), ("가라앉는 속도", share(1 / egi.secondsPerMeter, 0.08, 1.15)),
                     ("튀는 움직임", share(egi.dart, 0.3, 1)), ("반짝임", egi.flash), ("진한 윤곽", egi.silhouette), ("야광", egi.glow)]
         case .rod(let rod):
-            return [("비거리", share(rod.castFactor, 0.8, 1.2)), ("감도", share(rod.sensitivity, 0.4, 1)), ("채는 힘", share(rod.jerkPower, 0.6, 1.4))]
+            return [("비거리", share(rod.castFactor, 0.8, 1.22)), ("감도", share(rod.sensitivity, 0.4, 1)), ("채는 힘", share(rod.jerkPower, 0.55, 1.5))]
         case .reel(let reel):
-            return [("감는 속도", share(reel.retrievePerTurn, 0.5, 0.95)), ("드랙 부드러움", share(reel.dragSmoothness, 0.4, 1)),
-                    ("버티는 힘", share(reel.maxDrag, 1.5, 8))]
+            return [("감는 속도", share(reel.retrievePerTurn, 0.5, 1.01)), ("드랙 부드러움", share(reel.dragSmoothness, 0.4, 1)),
+                    ("버티는 힘", share(reel.maxDrag, 1.5, 11))]
         case .line(let line):
-            return [("강도", share(line.strength, 2, 8.6)), ("감도", share(line.sensitivity, 0.6, 1)), ("비거리", share(line.castFactor, 0.85, 1.11)),
-                    ("밑걸림 탈출", share(line.snagRecovery, 0, 0.8))]
+            return [("강도", share(line.strength, 2, 13)), ("감도", share(line.sensitivity, 0.6, 1.05)), ("비거리", share(line.castFactor, 0.8, 1.14)),
+                    ("밑걸림 탈출", share(line.snagRecovery, 0, 0.9))]
+        case .kit: return []
         }
     }
 
@@ -87,6 +102,7 @@ extension GearPicture.Item: Identifiable {
         case .rod: .rod(sim.rod)
         case .reel: .reel(sim.reel)
         case .line: .line(sim.line)
+        case .kit: self
         }
     }
 }
@@ -110,9 +126,10 @@ struct WareView: View {
                     if case .egi = item { Text(item.subtitle).font(.subheadline.weight(.semibold)).foregroundStyle(.teal) }
                     if let pitch = GearCatalog.pitch[item.ware.id] { Text(pitch.localized).font(.body) }
                     Text(item.spec).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                    if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
                 }
                 if let takers = item.takers(sim) { who(takers) }
-                traits
+                if !item.traits.isEmpty { traits }
             }
             .padding(16)
         }
@@ -125,7 +142,9 @@ struct WareView: View {
     private func who(_ takers: [(species: Species, why: Refusal?)]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("지금 바다에서").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-            ForEach(takers, id: \.species) { taker in
+            let mine = takers.filter { $0.why != .wrongLure }       // the rest do not eat such a thing at all
+            if mine.isEmpty { Text("오늘 여기선 안 물어요").font(.subheadline).foregroundStyle(.secondary) }
+            ForEach(mine, id: \.species) { taker in
                 HStack(spacing: 12) {
                     SquidPicture(species: taker.species, size: taker.species.sizes[taker.species.sizes.count - 1], found: taker.why == nil)
                         .frame(width: 54, height: 26)
@@ -169,11 +188,43 @@ struct WareView: View {
 
     @ViewBuilder
     private var action: some View {
-        if item.isWorn(sim) {
+        VStack(spacing: 8) {
+            wearing
+            if let purse {
+                if runsOut {
+                    let cost = item.ware.cost, short = cost - purse.money
+                    big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "하나 사기 · %@".localized, cost.won)) { purse.buy(item.ware, for: sim) }
+                        .disabled(short > 0)
+                } else if sim.owns(item.ware), let cost = sim.mending(item.ware) {
+                    let short = cost - purse.money
+                    big(short > 0 ? String(format: "손보려면 %@ 더 모으세요".localized, short.won) : String(format: isLine ? "새 줄로 감기 · %@".localized : "손보기 · %@".localized, cost.won)) { purse.mend(item.ware, for: sim) }
+                        .disabled(short > 0)
+                }
+            }
+        }
+    }
+
+    private var isLine: Bool { if case .line = item { true } else { false } }
+    /// Lost in the sea or thrown in it, so one more can always be bought.
+    private var runsOut: Bool {
+        switch item {
+        case .egi(let egi): egi.id != GearCatalog.endless
+        case .kit(let kit): kit.isUsedUp
+        default: false
+        }
+    }
+
+    @ViewBuilder
+    private var wearing: some View {
+        if case .kit = item, item.isWorn(sim) {
+            Label("늘 챙겨 다녀요", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
+        } else if case .kit = item, runsOut {
+            EmptyView()
+        } else if item.isWorn(sim) {
             Label("쓰는 중", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
         } else if sim.owns(item.ware) {
             big("쓰기".localized) { item.wear(sim) }
-        } else if let purse {
+        } else if let purse, !runsOut {
             let short = item.ware.price - purse.money
             big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "%@에 사기".localized, item.ware.price.won)) {
                 purse.buy(item.ware, for: sim)

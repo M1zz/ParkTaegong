@@ -337,6 +337,8 @@ extension Species {
         case .octopus: .init(armRatio: [0.95, 1, 1, 0.92], armRadius: 0.3)
         case .swordtip: .init(armRadius: 0.15)
         case .flying: .init(armRadius: 0.18)
+        case .webfoot: .init(armRatio: [0.95, 1, 1, 0.92], armRadius: 0.28)
+        default: .init()        // fish are made by FishMesh
         }
     }
 }

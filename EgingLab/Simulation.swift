@@ -45,7 +45,7 @@ enum SimEvent {
 
 /// Why a squid that has come up to the egi will not take it, however it is worked.
 enum Refusal: Equatable {
-    case tooBig, tooSmall, unseen, lineSeen
+    case wrongLure, tooBig, tooSmall, unseen, lineSeen
 }
 
 struct Squid: Identifiable {
@@ -74,6 +74,14 @@ final class EgingSimulation {
 
     /// What was bought in the shop, by id.
     var bought: Set<String> = []
+    /// Lures left in the box, by id, once any was bought or lost; and bags of chum.
+    var stock: [String: Int] = [:]
+    /// How worn rod, reel and line are, by id: 1 is new. They go on working when worn out, only not as well.
+    private(set) var health: [String: Double] = [:]
+    /// The lure that went with the line on this cast, if one did.
+    private(set) var lostLure: Egi?
+    /// Chum has been thrown here: they are bolder for it.
+    private(set) var isBaited = false
     var egi: Egi = GearCatalog.egis[1]
     var rod: Rod = GearCatalog.rods[1]
     var reel: Reel = GearCatalog.reels[0]
@@ -187,9 +195,11 @@ final class EgingSimulation {
     // MARK: Derived values
 
     /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
-    var sensitivity: Double { rod.sensitivity * line.sensitivity * sea.quiet(line) * (bailOpen ? 0.5 : 1) }
+    var sensitivity: Double { rod.sensitivity * (0.8 + 0.2 * health(of: rod)) * line.sensitivity * sea.quiet(line) * (bailOpen ? 0.5 : 1) }
     /// The egi's own pace, as a running tide holds it up by the line: the thicker the line, the more.
     private func sinkPace(_ egi: Egi, _ line: Line) -> Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
+    private var lineStrength: Double { line.strength * (0.65 + 0.35 * health(of: line)) }
+    private var smoothness: Double { reel.dragSmoothness * (0.6 + 0.4 * health(of: reel)) }
     var terminalSink: Double { sinkPace(egi, line) * sea.place.rig * (bailOpen ? Self.freeFall : 1) }
     /// How well squid like the way it falls. Slow is best, unless the tide is strong enough to carry a slow one off.
     private func fallQuality(_ pace: Double) -> Double {
@@ -200,9 +210,10 @@ final class EgingSimulation {
     /// What is wrong with this rig for one kind, here and now. Nothing, and it may bite.
     func refusal(of species: Species, egi: Egi? = nil, line: Line? = nil) -> Refusal? {
         let egi = egi ?? self.egi, line = line ?? self.line, habits = species.habits
+        if !habits.takes.contains(egi.kind) { return .wrongLure }
         if egi.size - habits.egiSize > 0.9 { return .tooBig }
         if habits.egiSize - egi.size > 0.9 { return .tooSmall }
-        if egi.appeal(light: light, water: water) < 0.3 { return .unseen }
+        if egi.appeal(light: light, water: water) < 0.3, !hasLamp { return .unseen }
         // Those on the bottom see the egi and not the line; the others look along it, in clear water by day.
         if line.pe > 0.7, !line.faint, light == .day, water == .clear, !habits.bottomDweller { return .lineSeen }
         return nil
@@ -274,7 +285,53 @@ final class EgingSimulation {
         guard phase == .ready else { return }
         if sea.place != self.sea.place { weariness = [:] }
         self.sea = sea
+        isBaited = false
+        // A lamp over the water draws the bait in under it.
+        if hasLamp, let school = sea.school { self.sea.school = max(sea.place.reach.lowerBound, school - 4) }
         respawnSquids()
+    }
+
+    private var hasLamp: Bool { light == .night && bought.contains("lamp") }
+    /// How far out it can be taken from the water: at arm's length, or with a net.
+    private var netReach: Double { bought.contains("net-long") ? 5 : bought.contains("net-short") ? 3.5 : 2.5 }
+
+    /// Throws a bag of chum: what is here comes in close, and forgets to be careful.
+    func scatter() {
+        guard phase == .ready, !isBaited, let left = stock["chum"], left > 0 else { return }
+        stock["chum"] = left - 1
+        isBaited = true
+        sea.school = max(sea.place.reach.lowerBound, min(sea.school ?? 13, 13))
+        respawnSquids()
+    }
+
+    // MARK: Wear
+
+    /// How many of this lure are left. One kind never runs out, and those that come with the game start at three.
+    func left(_ egi: Egi) -> Int {
+        egi.id == GearCatalog.endless ? 99 : stock[egi.id] ?? (bought.contains(egi.id) ? 1 : egi.price == 0 ? 3 : 0)
+    }
+    func health(of ware: some Identifiable<String>) -> Double { health[ware.id] ?? 1 }
+    func setHealth(_ kept: [String: Double]) { health = kept }
+    func mend(_ ware: some Identifiable<String>) { health[ware.id] = 1 }
+
+    private func wear(_ ware: some Identifiable<String>, by share: Double) {
+        health[ware.id] = max(0, health(of: ware) - share)
+    }
+
+    /// The lure is gone. The last of its kind leaves the one that never runs out on the line.
+    private func loseLure() {
+        lostLure = egi
+        guard egi.id != GearCatalog.endless else { return }
+        let rest = left(egi) - 1
+        stock[egi.id] = rest
+        if rest <= 0, let spare = GearCatalog.egis.first(where: { $0.id == GearCatalog.endless }) { egi = spare }
+    }
+
+    /// What one fight takes out of the tackle.
+    private func wearFromFight(_ weight: Double) {
+        wear(line, by: 0.014 + 0.012 * min(2, weight))
+        wear(reel, by: 0.007 + 0.005 * min(2, weight))
+        wear(rod, by: 0.005 + 0.004 * min(2, weight))
     }
 
     func respawnSquids() {
@@ -296,6 +353,7 @@ final class EgingSimulation {
         if light == .dusk { wariness *= 0.85 }
         if light == .day && water == .clear && sea.sky == .fair { wariness *= 1.1 }
         wariness *= 1 - 0.12 * min(1.5, sea.wave)       // a broken surface hides the angler and the line
+        if isBaited { wariness *= 0.75 }
         return Squid(species: species,
                      x: x,
                      depth: max(0.5, floor - random(in: habits.height)),
@@ -397,6 +455,7 @@ final class EgingSimulation {
         egiX = 0
         egiDepth = 0
         lineOut = 0
+        lostLure = nil
         tension = 0
         tipTarget = 0
         castPower = 0
@@ -502,7 +561,9 @@ final class EgingSimulation {
                     message = "밑걸림을 뜯어냈습니다. 바닥에 오래 두지 마세요"
                     emit(.snagFreed)
                 } else {
-                    lose("밑걸림으로 에기를 잃었습니다")
+                    wear(line, by: 0.05)
+                    loseLure()
+                    lose("밑걸림으로 채비를 잃었습니다")
                     return
                 }
             }
@@ -538,10 +599,12 @@ final class EgingSimulation {
                 .min { (squids[$0].mode == .following ? 0 : 1, distance($0)) < (squids[$1].mode == .following ? 0 : 1, distance($1)) }
         }
         for index in suitors where !struck.contains(squids[index].id) {
+            let refusal = refusal(of: squids[index].species)
+            if refusal == .wrongLure { continue }       // not food to it: it does not so much as look
             // Wary squid ignore an egi whose color does not suit the conditions.
             let keen = max(0, appeal * squids[index].species.habits.liking(egi) - 0.45 * squids[index].wariness)
             // One that will not bite still comes to see what it is.
-            let pull = refusal(of: squids[index].species) == nil ? keen : max(0.3, keen)
+            let pull = refusal == nil ? keen : max(0.3, keen)
             var gain = 0.34 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
@@ -556,14 +619,18 @@ final class EgingSimulation {
     }
 
     private func stepSquids(_ dt: Double) {
-        let falling = isFalling
+        let falling = isFalling, swimming = reeling && !dragging && !onBottom && handleSpeed > 0.4
         let appeal = dragging ? egiAppeal : 0
         for index in squids.indices {
             var squid = squids[index]
             let habits = squid.species.habits, refusal = self.refusal(of: squid.species)
             // A falling egi holds attention; one lying on the bottom loses it quickly.
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
-            if dragging, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
+            if swimming, habits.swimAppeal > 0, squid.mode != .spooked, refusal != .wrongLure, hypot(squid.x - egiX, squid.depth - egiDepth) < 7 {
+                // A lure that swims steadily past is prey getting away.
+                squid.interest = min(1, squid.interest + habits.swimAppeal * max(refusal == nil ? 0 : 0.3, egiAppeal * habits.liking(egi) - 0.4 * squid.wariness) * dt)
+            }
+            if dragging, refusal != .wrongLure, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
                 // The trail of sand it raises is what draws one that lives down there.
                 squid.interest = min(1, squid.interest + habits.dragAppeal * max(refusal == nil ? 0 : 0.3, appeal * habits.liking(egi) - 0.45 * squid.wariness) * dt)
             }
@@ -628,9 +695,9 @@ final class EgingSimulation {
                         }
                         // Squid take the egi on the fall, or just after it settles.
                         // On the bottom a cuttlefish takes it for as long as it lies or crawls there.
-                        let window = falling || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
+                        let window = falling || (swimming && habits.swimAppeal > 0) || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
-                            let pace = terminalSink / sea.place.rig, quality = falling ? fallQuality(pace) : 0.6
+                            let pace = terminalSink / sea.place.rig, quality = falling ? fallQuality(pace) : swimming ? 0.8 : 0.6
                             let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness * (falling ? caution(pace) : 1))) * quality * 0.11
                                 * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {
@@ -703,6 +770,12 @@ final class EgingSimulation {
         biteIndex = nil
         engage(squid)
     }
+
+    #if DEBUG
+    /// For a film: the only squid about, and its bite on cue.
+    func invite(_ squid: Squid) { squids = [squid] }
+    func bite() { if phase == .inWater, !squids.isEmpty { startBite(0) } }
+    #endif
 
     private func engage(_ squid: Squid) {
         shutBail()
@@ -813,7 +886,7 @@ final class EgingSimulation {
                 payoutAccumulator = 0
                 emit(.dragTick)
             }
-            effective = drag + over * (1 - reel.dragSmoothness) * 0.8
+            effective = drag + over * (1 - smoothness) * 0.8
         } else {
             haul(drawn)
             if !clinging {
@@ -832,13 +905,14 @@ final class EgingSimulation {
         egiDepth = min(seabedDepth(at: egiX), max(0.5, egiDepth - (clinging ? 0 : habits.rise * dt)))
 
         // Egi hooks are barbless: slack line lets the squid drop off.
-        if effective < Self.slackPull {
+        // One hooked by the mouth is on a barbed hook, and holds on much less.
+        if effective < Self.slackPull * (squid.species.isFish ? 0.35 : min(1, squid.weight / 0.1)) {
             slackTime += dt
         } else {
             slackTime = max(0, slackTime - 2 * dt)
         }
         if slackTime > Self.slackLimit {
-            lose("줄이 느슨해져 오징어가 빠졌어요\n손이 텅 비면 바로 감으세요")
+            lose("줄이 느슨해져 빠졌어요\n손이 텅 비면 바로 감으세요")
             return
         }
 
@@ -851,7 +925,9 @@ final class EgingSimulation {
             tearTime = max(0, tearTime - 0.1 * dt)   // torn tentacles barely recover between surges
         }
         if tearTime > Self.tearLimit {
-            lose(squid.species == .cuttlefish ? "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요"
+            lose(squid.species.isFish ? (habits.armStrength < 1 ? "바늘이 빠졌어요\n입이 약해요. 천천히 감으세요"
+                                         : "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
+                 : squid.species == .cuttlefish ? "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요"
                  : squid.species == .swordtip ? "다리가 끊어졌어요\n한치는 다리가 약해요. 천천히 감으세요"
                  : "다리가 끊어졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요")
             return
@@ -864,8 +940,8 @@ final class EgingSimulation {
         let spring = min(1, bend / Self.springBend)
         let forcing = max(reeling ? min(1, 0.25 + handleTurnsPerSecond / 3) * (1 - spring) : 0, min(1, 3 * lift)) * (1 - give) * taut
         let heaving = lift > 0.12
-        let shock = 10.6 * pow(squid.weight, 0.6) * pulse * cushion * stamina * forcing * (1 - 0.3 * reel.dragSmoothness)
-        let lineLoad = (effective + shock) / line.strength
+        let shock = 10.6 * pow(squid.weight, 0.6) * pulse * cushion * stamina * forcing * (1 - 0.3 * smoothness)
+        let lineLoad = (effective + shock) / lineStrength
         strain = max(strain, lineLoad)
         if lineLoad > 1 {
             snapTime += dt * (heaving ? 1.4 : 1)     // a raised rod has no reel behind it to give: the line takes it all
@@ -875,7 +951,9 @@ final class EgingSimulation {
         slackDanger = min(1, slackTime / Self.slackLimit)
         breakDanger = min(1, max(tearTime / Self.tearLimit, snapTime / Self.snapLimit))
         if snapTime > Self.snapLimit {
-            lose("오징어가 차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요")
+            wear(line, by: 0.08)
+            loseLure()
+            lose("차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요")
             return
         }
 
@@ -884,7 +962,8 @@ final class EgingSimulation {
             return
         }
 
-        if egiX <= 2.5, egiDepth <= 2.5 {
+        if egiX <= netReach, egiDepth <= 2.5 {
+            wearFromFight(squid.weight)
             let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name.localized) \(egi.colorLabel.localized)", fightSeconds: fightClock)
             catches.insert(record, at: 0)
             hooked = nil
@@ -913,6 +992,7 @@ final class EgingSimulation {
 
     private func lose(_ reason: String) {
         if let squid = hooked {
+            wearFromFight(squid.weight)
             // A lost squid goes back into the water, spooked.
             var returned = squid
             returned.mode = .spooked

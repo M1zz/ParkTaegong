@@ -80,6 +80,7 @@ final class GameModel {
     @ObservationIgnored let handle = ReelHandle()          // for the scene to draw
     /// Whether the player has ever let line run off the reel by hand. Until then the screen says how.
     @ObservationIgnored private var toldRefusal = ""
+    @ObservationIgnored private var toldWorn: Set<String> = []
     private(set) var hasLoosed = UserDefaults.standard.bool(forKey: "hasLoosed")
     /// Advice is for those still finding their way: after a handful of catches the sea speaks for itself.
     var isBeginner: Bool { log.entries.count < 5 }
@@ -189,12 +190,25 @@ final class GameModel {
     @ObservationIgnored private var strandsGone = 0
     @ObservationIgnored private var hookSlips = 0
     @ObservationIgnored private var holdAt: Double?
+    #if DEBUG
+    @ObservationIgnored private var demo: DemoAngler?
+    /// Black until the film begins, so that picture and sound can be laid together where it lifts.
+    private(set) var isCurtained = false
+    #endif
     @ObservationIgnored private var fightTune = 0
     @ObservationIgnored private var calmTune = SoundEngine.calmTunes.randomElement() ?? 0
 
     private func tick(_ dt: Double) {
         clock += dt
         if let holdAt, clock > holdAt { return }    // a staged scene, held still for its photograph
+        #if DEBUG
+        if var demo {
+            crank(turns: demo.fish(sim, dt: dt))
+            self.demo = demo
+            // Under the water while the squid comes to the egi, and back above it for the fight.
+            blindMode = !(sim.phase == .inWater && demo.isLooking || sim.phase == .bite)
+        }
+        #endif
         sim.step(dt)
         if sim.phase != .ready, sim.phase != .charging { readySince = clock }
         if !blindMode, [.inWater, .bite, .fight].contains(sim.phase) { hasLooked = true }
@@ -375,7 +389,14 @@ final class GameModel {
                 if toldWeary == sim.egi.id { toldWeary = nil }
             } else if toldWeary != sim.egi.id, isBeginner {
                 toldWeary = sim.egi.id
-                say("오징어들이 이 에기에 질렸어요\n다른 에기로 바꿔 보세요")
+                say("이 루어에 다들 질렸어요\n다른 것으로 바꿔 보세요")
+            }
+            // Told once for each thing as it wears thin.
+            for (ware, advice) in [(sim.line.id, "줄이 많이 낡았어요\n상점에서 새로 감으세요"), (sim.reel.id, "릴이 뻑뻑해졌어요\n상점에서 손보세요"), (sim.rod.id, "낚싯대가 많이 낡았어요\n상점에서 손보세요")]
+            where !toldWorn.contains(ware) && (sim.health[ware] ?? 1) < 0.35 {
+                toldWorn.insert(ware)
+                say(advice, for: 4.5)
+                break
             }
             sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
             sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)
@@ -397,6 +418,7 @@ final class GameModel {
             // A rough drag clicks lower and harsher than a smooth one.
             sound.dragClick(smoothness: sim.reel.dragSmoothness)
         case .landed:
+            if log.saves { purse.keep(sim) }
             // The squid breaks the surface: a deep crash of water with spray on top.
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled
@@ -410,6 +432,7 @@ final class GameModel {
             sound.burst(gain: 0.45, seconds: 0.5, brightness: 0.5)
             sound.burst(gain: 0.25, seconds: 1.4, brightness: 0.9)
         case .lost:
+            if log.saves { purse.keep(sim) }
             sound.tone(pitch: 196, gain: 0.3, seconds: 0.6)
         case .missed, .whiff:
             if isBeginner { say(sim.message) }
@@ -532,6 +555,8 @@ extension GameModel {
             tally.stage(["tg35n-sardine": .init(casts: 14, bitten: 8), "tg35n-orange": .init(casts: 23, bitten: 16),
                          "nr35n-glow": .init(casts: 9, bitten: 6), "df30n-brown": .init(casts: 5, bitten: 2)])
         }
+        // `-lure jg40-blue` ties on something else.
+        if let lure = GearCatalog.egis.first(where: { $0.id == UserDefaults.standard.string(forKey: "lure") }) { sim.egi = lure }
         let korean = Locale.current.language.languageCode?.identifier == "ko"
         switch scene {
         case "fight":
@@ -539,7 +564,7 @@ extension GameModel {
             handle.turns = UserDefaults.standard.double(forKey: "turns")
             // `-distance 4` puts the squid nearer or farther.
             let distance = UserDefaults.standard.double(forKey: "distance")
-            sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
+            sim.startFight(with: Squid(species: species, x: 16, depth: 3, weight: species.isFish ? species.habits.weights.upperBound / 2 : 1.2, wariness: 0.5), at: distance > 0 ? distance : 16)
             let raise = UserDefaults.standard.double(forKey: "raise")
             sim.rodRaise = raise > 0 ? raise : 0.6
             // `-live YES` lets it run on, to wind it with a watch.
@@ -570,7 +595,18 @@ extension GameModel {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [sim] in
                 // `-weight 0.3` lands a squid of another size.
                 let weight = UserDefaults.standard.double(forKey: "weight")
-                sim.startFight(with: Squid(species: species, x: 2.4, depth: 1, weight: weight > 0 ? weight : species == .bigfin ? 1.2 : 0.45, wariness: 0.5), at: 2.4)
+                sim.startFight(with: Squid(species: species, x: 2.4, depth: 1, weight: weight > 0 ? weight : species == .bigfin ? 1.2 : species.isFish ? species.habits.weights.upperBound / 2 : 0.45, wariness: 0.5), at: 2.4)
+            }
+        case "demo":
+            // Fishes by itself for a film, `-weight 1.5`. The game's sound goes to Documents/film.caf.
+            log.saves = false
+            log.entries = []
+            isCurtained = true
+            let weight = UserDefaults.standard.double(forKey: "weight")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [self] in
+                sound.film(to: .documentsDirectory.appending(path: "film.caf"))
+                isCurtained = false
+                demo = DemoAngler(weight: weight > 0 ? weight : 1.5)
             }
         case "underwater":
             blindMode = false
@@ -586,7 +622,7 @@ extension GameModel {
                 CatchLog.Entry(date: first - day, weightKg: 0.85, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true,
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
                 CatchLog.Entry(date: first - 3 * day, weightKg: 0.62, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false,
-                               memo: korean ? "낮에는 예민하다. 작은 에기로 천천히" : "Wary by day. Small lure, slow fall."),
+                               memo: korean ? "낮에는 예민하다. 작은 것으로 천천히" : "Wary by day. Small lure, slow fall."),
                 CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.44, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]

@@ -222,6 +222,18 @@ final class SoundEngine {
 
     private let engine = AVAudioEngine()
     private var source: AVAudioSourceNode?
+    #if DEBUG
+    /// Writes what is played to a file, for a film. Silent meanwhile.
+    func film(to url: URL) {
+        queue.async { [self] in
+            guard let source else { return }
+            let format = source.outputFormat(forBus: 0)
+            let file = try? AVAudioFile(forWriting: url, settings: format.settings)
+            engine.mainMixerNode.outputVolume = 0
+            source.installTap(onBus: 0, bufferSize: 2048, format: format) { buffer, _ in try? file?.write(from: buffer) }
+        }
+    }
+    #endif
     private let lock = OSAllocatedUnfairLock(initialState: [Voice]())
     private let levels = OSAllocatedUnfairLock(initialState: Levels())
     private let sampleRate: Float = 44_100

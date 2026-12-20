@@ -139,7 +139,7 @@ final class FishingRenderer {
 
     /// One squid on screen: where it is drawn and how it is posed, eased toward what the simulation says.
     private final class SquidState {
-        let actor: SquidActor
+        let actor: any SeaActor
         let seed: Double
         var position = SIMD3<Float>.zero
         var forward = SIMD3<Float>(-1, 0, 0)
@@ -148,7 +148,7 @@ final class FishingRenderer {
         var breathPhase = 0.0
         var manner = Manner.idle
 
-        init(actor: SquidActor, seed: Double) {
+        init(actor: any SeaActor, seed: Double) {
             self.actor = actor
             self.seed = seed
         }
@@ -308,7 +308,8 @@ final class FishingRenderer {
         switch place {
         case .breakwater: buildBreakwater()
         case .harbor: buildDeck(Self.concrete())
-        case .boat: buildBoat()
+        case .rocks: buildRocks()
+        case .boat, .offshore: buildBoat()
         }
         buildSeabed()
         let waterfront = Waterfront(place, concrete: Self.concrete())
@@ -343,6 +344,36 @@ final class FishingRenderer {
             entity.orientation = simd_quatf(angle: random() * 6.28, axis: simd_normalize(axis))
             entity.scale = SIMD3(repeating: 0.85 + random() * 0.3)
             ground.addChild(entity)
+        }
+    }
+
+    /// A shelf of dark rock at the waterline, broken and wet, with boulders running down into the sea.
+    private func buildRocks() {
+        let stone: any RealityKit.Material = SurfaceTexture.make(light: [0.34, 0.32, 0.29], dark: [0.13, 0.13, 0.13], cells: 12, relief: 1, seed: 11)?
+            .material(roughness: 0.75) ?? GameAssets.material(tint: .darkGray, roughness: 0.75)
+        buildDeck(stone)
+        let shapes = (0..<5).compactMap { try? MeshResource.generate(from: MeshResource.Contents(Scenery.rock(seed: 40 + $0, rings: 16))) }
+        guard !shapes.isEmpty else { return }
+        for i in 0..<70 {
+            let out: Float = random()
+            let size: Float = 0.35 + 1.3 * random() * (1 - 0.4 * out)
+            let boulder = ModelEntity(mesh: shapes[i % shapes.count], materials: [stone])
+            let height: Float = 0.62 - out * 1.55 - size * 0.3, along: Float = (random() - 0.5) * 34
+            boulder.position = [-0.9 + out * 5.5, height, along]
+            // None stands where the line runs out.
+            if abs(boulder.position.z) < 1.1, out > 0.1 { boulder.position.y = min(boulder.position.y, -0.55 - size) }
+            let wide: Float = 0.9 + 0.7 * random(), tall: Float = 0.5 + 0.4 * random(), deep: Float = 0.9 + 0.6 * random()
+            boulder.scale = SIMD3(wide, tall, deep) * size
+            boulder.orientation = simd_quatf(angle: random() * 6.28, axis: [0, 1, 0])
+            ground.addChild(boulder)
+        }
+        // A few stacks stand off the point.
+        let stacks: [(SIMD3<Float>, SIMD3<Float>)] = [([24, -0.5, -22], [4, 4.5, 3.4]), ([31, -0.6, -27], [2.6, 2.6, 2.4]), ([19, -0.6, 25], [3, 2.2, 3.6])]
+        for (at, size) in stacks {
+            let stack = ModelEntity(mesh: shapes[Int(size.x) % shapes.count], materials: [stone])
+            stack.position = at
+            stack.scale = size
+            ground.addChild(stack)
         }
     }
 
@@ -555,7 +586,7 @@ final class FishingRenderer {
             // The squid just fought comes out of the water as itself; build one if it was never drawn.
             if let lastHooked, let fought = squids.removeValue(forKey: lastHooked) {
                 trophy = fought
-            } else if let actor = SquidActor(record.species, weightKg: record.weightKg) {
+            } else if let actor = makeActor(record.species, weightKg: record.weightKg) {
                 trophy = SquidState(actor: actor, seed: 0.3)
                 anchor.addChild(actor.root)
             }
@@ -599,7 +630,7 @@ final class FishingRenderer {
         }
 
         // Up out of the water, then swinging under the rod tip like the weight it is. A heavy one swings slower.
-        let shape = trophy.actor.mesh.shape, scale = trophy.actor.root.scale.x
+        let scale = trophy.actor.root.scale.x
         let swing = Float(0.75 * exp(-1.1 * t) * cos(3 * t / Double(scale).squareRoot()))
         let hanging = rodTip + 1.45 * SIMD3(sin(swing), -cos(swing), 0)
         let rise = Float(min(1, t / 0.55))
@@ -616,8 +647,8 @@ final class FishingRenderer {
         let taken = eased(from: Feel.Landing.grab, over: 0.6)          // drawn in, hanging from the lure hand
         let free = eased(from: Feel.Landing.unhook, over: 0.35)        // the lure out of its arms
         let turned = eased(from: Feel.Landing.unhook, over: 0.75)      // lifted by the tail, over and up
-        let toArms = Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
-        let body = Float(shape.mantle.len) * scale, half = (toArms + body) / 2
+        let toArms = Float(trophy.actor.grip) * scale
+        let body = Float(trophy.actor.tail) * scale, half = (toArms + body) / 2
         // Held out in front of the eyes; a big one a little farther off, so all of it is seen.
         held = Self.anglerEye + SIMD3(1.0 + 0.5 * max(0, scale - 1), -0.2, 0.02)
         let up = SIMD3<Float>(0, 1, 0)
@@ -1112,7 +1143,7 @@ final class FishingRenderer {
         // But a squid on the line is looked at, wherever the head was.
         camera.look(at: simd_mix(gaze + SIMD3(0, trophy == nil ? 6 * tilt : 0, 0), underGaze, blend), from: eye, relativeTo: nil)
         camera.camera.fieldOfViewInDegrees = fieldOfView
-        if sim.sea.place == .boat, eye.y > 0 {
+        if sim.sea.place.isAfloat, eye.y > 0 {
             // A boat is never still.
             let roll = 0.013 * sin(Float(time) * 0.8) + 0.006 * sin(Float(time) * 1.37)
             camera.orientation *= simd_quatf(angle: roll, axis: [0, 0, 1])
@@ -1255,8 +1286,8 @@ final class FishingRenderer {
             stars.isEnabled = sim.light == .night && cloud == nil
             let lit = sim.light != .day
             waterfront?.light(sim.light)
-            lampLight.isEnabled = lit && sim.sea.place != .breakwater
-            lampLight.position = sim.sea.place == .boat ? [1.2, 3.6, -0.6] : [-1.5, 5.5, 3]
+            lampLight.isEnabled = lit && ![.breakwater, .rocks].contains(sim.sea.place)
+            lampLight.position = sim.sea.place.isAfloat ? [1.2, 3.6, -0.6] : [-1.5, 5.5, 3]
             lampLight.light.color = UIColor(red: 1, green: 0.96, blue: 0.84, alpha: 1)
             lampLight.light.intensity = sim.light == .night ? 60_000 : 30_000
             lampLight.light.attenuationRadius = 22
@@ -1363,7 +1394,7 @@ final class FishingRenderer {
     }
 
     private func makeSquid(_ squid: Squid) -> SquidState? {
-        guard let actor = SquidActor(squid.species, weightKg: squid.weight) else { return nil }
+        guard let actor = makeActor(squid.species, weightKg: squid.weight) else { return nil }
         let state = SquidState(actor: actor, seed: Double(abs(squid.id.hashValue % 1000)) / 1000)
         squids[squid.id] = state
         anchor.addChild(actor.root)
@@ -1372,7 +1403,6 @@ final class FishingRenderer {
 
     private func pose(_ state: SquidState, as squid: Squid, egiPosition: SIMD3<Float>, lineOut: Bool, dt: TimeInterval) {
         let scale = state.actor.root.scale.x
-        let shape = state.actor.mesh.shape
         let isHooked = sim.hooked?.id == squid.id
         let isHolding = sim.phase == .bite && squid.x == sim.egiX && squid.depth == sim.egiDepth
 
@@ -1387,7 +1417,7 @@ final class FishingRenderer {
             if isHooked { manner.flush = sin(time * 2.3 + state.seed * 6) }
             let struggle = Float(sin(time * (isHooked ? 6 : 3) + state.seed * 6)) * (isHooked ? 0.25 : 0.1)
             forward = simd_normalize(SIMD3(-1, 0.12 + struggle, 0))
-            let grip = Float(shape.head.len * 0.8 + shape.arms.len * 0.35) * scale
+            let grip = Float(state.actor.grip) * scale
             position = egiPosition - forward * grip
             quickness = 14
         } else {
@@ -1420,7 +1450,7 @@ final class FishingRenderer {
                 forward = heading
             }
             center.y = max(center.y, bed(center.x, center.z) + 0.12)
-            position = center - forward * Float(state.actor.mesh.centerZ) * scale
+            position = center - forward * Float(state.actor.centerZ) * scale
         }
 
         if state.placed {

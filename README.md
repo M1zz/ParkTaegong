@@ -93,14 +93,16 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
 
 ## Files
 
-- `Gear.swift`: gear models and the catalog. Names are made up in Korean and translated; before adding one, check it is not a tackle brand
+- `Gear.swift`: gear models and the catalog. Names are made up in Korean and translated; never use a real product, brand or boat name; search before adding one
 - `WareView.swift`: one piece of gear up close, from the shop, the tackle box or the trip screen: its model, its strengths next to what is in use, who would bite
 - `Species.swift`: the kinds that live here and their habits (where they swim, what draws them, how they fight). The simulation
   only reads these numbers, so a new kind is a new set of habits plus its photos baked by `tools/bake_squid.py <id>`
   and `tools/make_catch_picture.py <id>`. The octopus, swordtip and flying squid are stretched and recolored from the kit's two
   by `tools/make_kin.py` (`art-source/kin/`). Adding to the kit's CC0 photos, they need no credit either.
 - `Simulation.swift`: pure game logic (sinking, squid behavior, bite, fight)
-- `Sea.swift`: the three places (breakwater, harbor, boat) with their depth, reach and animals, and the sea of a given day:
+- `FishActor.swift`: fish as solids, from the outline and picture `tools/make_fish.py <id>` draws in code. `SeaActor` is what squid and fish share.
+- `LureModel.swift`: worms, metal jigs, minnows and tairabas, all made in code. `Habits.takes` says which lures are food to a kind; others are not even looked at
+- `Sea.swift`: the five places (breakwater and harbor free; rocks, boat and offshore for a `fare` paid on each trip, good for the day) with their depth, reach and animals, and the sea of a given day:
   water color, tide, current and how far out the squid have gathered (`school`). High water and dusk bring them in, low
   water sends them to the deep. Most squid are within a few meters of the school, so a short cast pays only when they are in;
   after each one landed the school moves on. The scene shows it as a line of foam with small fish leaping.
@@ -110,9 +112,12 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   recurring leaderboard `com.leeo.EgingLab.month` in App Store Connect: 30 days from 1 January 2027 (KST), three decimals so grams read as kg, high to low, best score
 - `tools/icon/`: draws the app icon from the game's own lure (`main.swift` renders it with Mac Catalyst, `compose.py` puts it on the sea)
 - `Refusal` (`Simulation.swift`, `Tackle.swift`): an egi too big, too small or unseen, or a thick line in clear daylight, is looked at and
-  never taken. What everyone starts with must always hold a rig that is taken (`RefusalTests`)
+  never taken. What everyone starts with must always hold a rig that is taken,
+  but for the few fish whose kind of lure is only in the shop (`RefusalTests`)
 - `Market.swift`, `MarketSheet.swift`: the day's price for each kind, selling from the catch log, and the shop. A sold squid stays in
   the log. Tackle with a `price` is the shop's; the rest everyone has from the start, and none of it may move into the shop.
+  A snag or a broken line takes the lure (`stock`); rod, reel and line wear with each fight (`health`) and are mended for money. Worn out they
+  still fish, and `GearCatalog.endless` never runs out, so nobody is ever stuck.
   The money is only the game's own: it has nothing to do with the tip jar.
 - `Dangle.swift`: the lure swinging under the rod tip as the phone is moved sideways, before a cast.
 - `Tackle.swift`: picks the rig for a kind by `EgingSimulation.worth`, the same numbers it bites by.

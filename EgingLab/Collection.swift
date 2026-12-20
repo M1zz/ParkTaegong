@@ -232,7 +232,7 @@ struct SquidPicture: View {
     let size: SizeClass
     let found: Bool
     private static let photos = Dictionary(uniqueKeysWithValues: Species.allCases.compactMap { species in
-        GameAssets.url("squid_\(species.rawValue)_cutout.png").flatMap { UIImage(contentsOfFile: $0.path) }.map { (species, $0) }
+        GameAssets.url("\(species.isFish ? "fish" : "squid")_\(species.rawValue)_cutout.png").flatMap { UIImage(contentsOfFile: $0.path) }.map { (species, $0) }
     })
 
     var body: some View {

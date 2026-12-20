@@ -21,9 +21,9 @@ final class Waterfront {
         switch place {
         case .harbor: buildVillage(concrete)
         case .boat: buildFleet()
-        case .breakwater: break
+        case .breakwater, .rocks, .offshore: break
         }
-        buildReflections(over: place == .boat ? 0.16 : 0.07)       // clear of the swell
+        buildReflections(over: place.isAfloat ? 0.16 : 0.07)       // clear of the swell
     }
 
     // MARK: Boats
@@ -72,10 +72,10 @@ final class Waterfront {
     }
 
     private func buildFleet() {
-        addBoat(.squidder, 24, at: [92, 0, -12], turned: 2.2, name: "제7 은하호", UIColor(red: 0.1, green: 0.27, blue: 0.45, alpha: 1))
-        addBoat(.squidder, 24, at: [210, 0, 26], turned: 0.5, name: "대양호", UIColor(red: 0.5, green: 0.14, blue: 0.12, alpha: 1), lampSize: 1.2)
-        addBoat(.squidder, 22, at: [300, 0, 60], turned: -0.6, name: "만선호", UIColor(white: 0.85, alpha: 1), lampSize: 1.5)
-        addBoat(.squidder, 24, at: [460, 0, 12], turned: 1.9, name: "동해호", UIColor(white: 0.85, alpha: 1), lampSize: 1.9)
+        addBoat(.squidder, 24, at: [92, 0, -12], turned: 2.2, name: "물비늘호", UIColor(red: 0.1, green: 0.27, blue: 0.45, alpha: 1))
+        addBoat(.squidder, 24, at: [210, 0, 26], turned: 0.5, name: "밤여울호", UIColor(red: 0.5, green: 0.14, blue: 0.12, alpha: 1), lampSize: 1.2)
+        addBoat(.squidder, 22, at: [300, 0, 60], turned: -0.6, name: "달그락호", UIColor(white: 0.85, alpha: 1), lampSize: 1.5)
+        addBoat(.squidder, 24, at: [460, 0, 12], turned: 1.9, name: "곧은결호", UIColor(white: 0.85, alpha: 1), lampSize: 1.9)
         buildLampString()
     }
 
@@ -204,10 +204,10 @@ final class Waterfront {
         }
         buildHill()
 
-        addBoat(.netter, 15, at: [52, 0, 8.5], turned: -2.35, name: "해송호", UIColor(red: 0.08, green: 0.33, blue: 0.5, alpha: 1))
-        addBoat(.squidder, 18, at: [56, 0, 21], turned: -2.7, name: "제3 만복호", UIColor(red: 0.07, green: 0.36, blue: 0.3, alpha: 1), lampSize: 0.6)
-        addBoat(.netter, 13, at: [55, 0, 36], turned: -2.2, name: "영진호", UIColor(red: 0.55, green: 0.16, blue: 0.12, alpha: 1))
-        addBoat(.netter, 14, at: [88, 0, -13], turned: 0.6, name: "갈매기호", UIColor(white: 0.88, alpha: 1))
+        addBoat(.netter, 15, at: [52, 0, 8.5], turned: -2.35, name: "첫바다호", UIColor(red: 0.08, green: 0.33, blue: 0.5, alpha: 1))
+        addBoat(.squidder, 18, at: [56, 0, 21], turned: -2.7, name: "조약돌호", UIColor(red: 0.07, green: 0.36, blue: 0.3, alpha: 1), lampSize: 0.6)
+        addBoat(.netter, 13, at: [55, 0, 36], turned: -2.2, name: "먼바람호", UIColor(red: 0.55, green: 0.16, blue: 0.12, alpha: 1))
+        addBoat(.netter, 14, at: [88, 0, -13], turned: 0.6, name: "귓속말호", UIColor(white: 0.88, alpha: 1))
         addBoat(.skiff, 5.2, at: [15.5, 0, -4.6], turned: 1.15, name: "", UIColor(red: 0.1, green: 0.42, blue: 0.52, alpha: 1))
     }
 

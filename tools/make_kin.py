@@ -61,6 +61,12 @@ KINDS = {
         mantle=dict(len=.135, w=curve((0, .027), (.2, .036), (.55, .052), (.8, .047), (.94, .028), (1, 0)), tall=1.12),
         fin=None, head=dict(len=.05, width=.78), arms=.33, fan=True, eye=dict(y=.021, r=.0085),
         color=dict(dorsal=((.55, .31, .21), .7, .85, 1.35), ventral=((.78, .66, .6), .5, 1, 1), side=((.58, .35, .25), .7, .9, 1.3))),
+    # Webfoot octopus: a hand's length of octopus, an egg of a body on arms twice as long, sandy gray.
+    "iidako": dict(
+        base="kouika", k=5200, x0=1130,
+        mantle=dict(len=.078, w=curve((0, .0155), (.2, .021), (.55, .028), (.8, .025), (.94, .015), (1, 0)), tall=1.12),
+        fin=None, head=dict(len=.027, width=.42), arms=.15, fan=True, eye=dict(y=.0115, r=.0048),
+        color=dict(dorsal=((.56, .46, .34), .7, .95, 1.3), ventral=((.8, .74, .66), .5, 1, 1), side=((.58, .48, .37), .7, 1, 1.25))),
 }
 
 

@@ -7,7 +7,7 @@ import UIKit
 enum GearSlot: String, CaseIterable, Identifiable {
     case egi, rod, reel, line
     var id: String { rawValue }
-    var label: String { self == .egi ? "에기" : self == .rod ? "로드" : self == .reel ? "릴" : "라인" }
+    var label: String { self == .egi ? "루어" : self == .rod ? "로드" : self == .reel ? "릴" : "라인" }
 
     func picture(_ sim: EgingSimulation) -> GearPicture.Item {
         switch self {
@@ -39,7 +39,7 @@ enum GearSlot: String, CaseIterable, Identifiable {
     /// What the one tuning slider does, and what each end of it is.
     var tuning: (title: String, low: String, high: String) {
         let (title, low, high) = switch self {
-        case .egi: ("싱커 튜닝", "가볍게 · 느린 폴", "무겁게 · 빠른 폴")
+        case .egi: ("무게 튜닝", "가볍게 · 느린 폴", "무겁게 · 빠른 폴")
         case .rod: ("초릿대 튜닝", "힘 있게", "예민하게")
         case .reel: ("드랙 와셔 튜닝", "강하게", "부드럽게")
         case .line: ("리더 튜닝", "가늘게 · 예민", "굵게 · 튼튼")
@@ -112,7 +112,7 @@ struct GearDetailView: View {
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .padding(.top, 4)
                     if sim.isWeary(of: sim.egi) {
-                        Text("오징어가 질려 함")
+                        Text("다들 질려 함")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
@@ -260,7 +260,74 @@ enum GearModel {
         case .rod(let rod): return self.rod(rod)
         case .reel(let reel): return self.reel(reel).root
         case .line(let line): return self.line(line)
+        case .kit(let kit): return self.kit(kit)
         }
+    }
+
+    private static func box(_ size: SIMD3<Float>, at: SIMD3<Float>, round: Float, _ material: any RealityKit.Material) -> ModelEntity {
+        let box = ModelEntity(mesh: .generateBox(size: size, cornerRadius: round), materials: [material])
+        box.position = at
+        return box
+    }
+
+    private static func kit(_ kit: Extra) -> Entity {
+        let root = Entity(), tint = GameAssets.material(tint: kit.tint.ui, roughness: 0.4)
+        let pale = GameAssets.material(tint: UIColor(white: 0.93, alpha: 1), roughness: 0.4)
+        switch kit.id {
+        case "net-short", "net-long":
+            // A hoop with a bag of netting under it, on a pole that slides out.
+            let long = kit.id == "net-long" ? 1.1 : 0.55, r = 0.2
+            func hoop(_ u: Double, _ deep: Double) -> SIMD3<Double> {
+                let wide = r * (1 - 0.55 * deep * deep)
+                return SIMD3(wide * cos(u), -0.26 * deep, wide * 1.15 * sin(u))
+            }
+            let rim: [SIMD3<Double>] = (0...32).map { hoop(Double($0) / 32 * 2 * .pi, 0) }
+            root.addChild(wire(rim, 0.006, tint))
+            var cords: [MeshGeometry] = []
+            for way in [-1.0, 1.0] {
+                for i in 0..<18 {
+                    let start = Double(i) / 18 * 2 * .pi
+                    let cord: [SIMD3<Double>] = (0...10).map { hoop(start + way * Double($0) * 0.09, Double($0) / 10) }
+                    cords.append(.tube(cord, sides: 4) { _ in 0.0014 })
+                }
+            }
+            root.addChild(ModelEntity(.merged(cords), material: pale))
+            root.addChild(bar([0, 0, 0.22], [0, 0, 0.26], 0.014, metal))
+            root.addChild(bar([0, 0, 0.25], [0, 0, 0.25 + long], 0.009, 0.013, dark))
+            root.addChild(bar([0, 0, 0.17 + long], [0, 0, 0.26 + long], 0.016, tint))
+            root.orientation = simd_quatf(angle: .pi / 2, axis: [0, 1, 0])
+        case "lamp":
+            var light = GameAssets.material(tint: kit.tint.ui, roughness: 0.2)
+            light.emissiveColor = .init(color: kit.tint.ui)
+            light.emissiveIntensity = 2.5
+            root.addChild(box([0.2, 0.13, 0.04], at: [0, 0.2, 0], round: 0.01, dark))
+            root.addChild(box([0.18, 0.11, 0.01], at: [0, 0.2, 0.019], round: 0.005, light))
+            root.addChild(bar([0, 0.02, 0], [0, 0.15, 0], 0.007, metal))
+            for angle in [0.4, 2.5, 4.6] { root.addChild(bar([0, 0.06, 0], [0.1 * cos(angle), -0.09, 0.1 * sin(angle)], 0.006, 0.005, metal)) }
+        case "box-small", "box-large":
+            let size: Float = kit.id == "box-large" ? 1.25 : 1
+            root.addChild(box([0.3 * size, 0.17, 0.19], at: .zero, round: 0.02, kit.id == "box-large" ? tint : pale))
+            root.addChild(box([0.31 * size, 0.045, 0.2], at: [0, 0.1, 0], round: 0.015, kit.id == "box-large" ? GameAssets.material(tint: UIColor(red: 0.2, green: 0.45, blue: 0.75, alpha: 1), roughness: 0.4) : tint))
+            root.addChild(box([0.05, 0.05, 0.012], at: [0, 0.075, 0.102], round: 0.004, dark))
+            let w = Double(0.155 * size)
+            root.addChild(wire([SIMD3(-w, 0.06, 0), SIMD3(-w, 0.2, 0), SIMD3(w, 0.2, 0), SIMD3(w, 0.06, 0)], 0.008, dark))
+        default:
+            // A bucket of chum.
+            root.addChild(bar([0, -0.08, 0], [0, 0.08, 0], 0.075, 0.1, pale))
+            root.addChild(bar([0, 0.078, 0], [0, 0.09, 0], 0.103, dark))
+            for i in 0..<26 {
+                let angle = Double(i) * 2.4, r = 0.085 * (Double(i) / 26).squareRoot()
+                let ball = ModelEntity(mesh: .generateSphere(radius: 0.017), materials: [tint])
+                ball.position = [Float(r * cos(angle)), 0.092 + 0.016 * Float(1 - r / 0.085), Float(r * sin(angle))]
+                root.addChild(ball)
+            }
+            let handle: [SIMD3<Double>] = (0...12).map { i in
+                let angle = Double(i) / 12 * .pi
+                return SIMD3(0.1 * cos(angle), 0.085 + 0.1 * sin(angle), 0)
+            }
+            root.addChild(wire(handle, 0.003, metal))
+        }
+        return root
     }
 
     /// Whatever its real size, the model is centered and made to fill the view.
@@ -452,6 +519,7 @@ extension GearPicture.Item {
         case .rod(let rod): "rod." + rod.id
         case .reel(let reel): "reel." + reel.id
         case .line(let line): "line." + line.id
+        case .kit(let kit): "kit." + kit.id
         }
     }
 
@@ -460,7 +528,7 @@ extension GearPicture.Item {
         switch self {
         case .egi: 0.31
         case .rod: 0.36
-        case .reel, .line: 0.24
+        case .reel, .line, .kit: 0.24
         }
     }
 
@@ -472,6 +540,7 @@ extension GearPicture.Item {
         case .rod: (1.2, 0.3, 0.42)
         case .reel: (0.75, 0.15, 0.23)
         case .line: (0.6, 0.3, 0.27)
+        case .kit: (0.6, 0.3, 0.28)
         }
     }
 }
@@ -498,6 +567,7 @@ struct GearDarkroom: UIViewRepresentable {
         private var waiting: [GearPicture.Item] = []
         private var current: GearPicture.Item?
         private let stage = Entity()
+        private var done: [Entity] = []       // hidden, until the renderer is surely through with them
         private var frames = 0
         private var updates: (any Cancellable)?
         private weak var view: ARView?
@@ -505,7 +575,7 @@ struct GearDarkroom: UIViewRepresentable {
         func start(in view: ARView) {
             self.view = view
             let catalog = GearCatalog.egis.map(GearPicture.Item.egi) + GearCatalog.rods.map(GearPicture.Item.rod)
-                + GearCatalog.reels.map(GearPicture.Item.reel) + GearCatalog.lines.map(GearPicture.Item.line)
+                + GearCatalog.reels.map(GearPicture.Item.reel) + GearCatalog.lines.map(GearPicture.Item.line) + GearCatalog.kits.map(GearPicture.Item.kit)
             waiting = catalog.filter { GearThumbnails.shared.images[$0.key] == nil }
             view.scene.addAnchor(GearModel.studio(around: stage))
             updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in self?.frame() }
@@ -518,7 +588,10 @@ struct GearDarkroom: UIViewRepresentable {
         }
 
         private func next() {
-            stage.children.removeAll()
+            // Taken away while a frame is still being drawn, a model brings the renderer down.
+            done += stage.children.filter(\.isEnabled)
+            done.forEach { $0.isEnabled = false }
+            if done.count > 3 { done.removeFirst().removeFromParent() }
             current = waiting.isEmpty ? nil : waiting.removeFirst()
             frames = 0
             guard let current else { return stop() }

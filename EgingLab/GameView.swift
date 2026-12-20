@@ -86,6 +86,9 @@ struct GameView: View {
             .padding(.vertical, 8)
             .animation(.easeOut(duration: 0.25), value: model.notice)
         }
+        #if DEBUG
+        .overlay { if model.isCurtained { Color.black.ignoresSafeArea() } }
+        #endif
         .preferredColorScheme(.dark)
         // The controls sit at the bottom edge, where the system would otherwise hold a touch back to see if it is a swipe home.
         .defersSystemGestures(on: .bottom)
@@ -112,14 +115,14 @@ struct GameView: View {
             if scene == "detail" {
                 NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: .egi) }.preferredColorScheme(.dark)
             } else {
-                GearSheet(sim: sim, tally: model.tally, hasWatch: model.watch.hasWatch)
+                GearSheet(sim: sim, tally: model.tally, purse: model.purse, hasWatch: model.watch.hasWatch)
             }
             #else
-            GearSheet(sim: sim, tally: model.tally, hasWatch: model.watch.hasWatch)
+            GearSheet(sim: sim, tally: model.tally, purse: model.purse, hasWatch: model.watch.hasWatch)
             #endif
         }
         .sheet(isPresented: $showSea) {
-            SeaSheet(sim: sim, place: $place, light: $light, skies: { sea(at: $0).sky }) {
+            SeaSheet(sim: sim, purse: model.purse, place: $place, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
@@ -138,6 +141,7 @@ struct GameView: View {
             HapticLabView(model: model)
         }
         .onAppear {
+            comeHome()
             sim.go(to: today)
             model.start()
             model.contest.start(model.log)
@@ -159,6 +163,7 @@ struct GameView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 model.start()
+                comeHome()
                 if today.tide != sim.sea.tide { sim.go(to: today) }     // a new day
             } else {
                 model.stop()
@@ -167,6 +172,14 @@ struct GameView: View {
     }
 
     private var today: Sea { sea(at: light) }
+
+    /// A trip lasts the day it was paid for. After that they are back on the wall.
+    private func comeHome() {
+        #if DEBUG
+        if scene != nil { return }
+        #endif
+        if place.fare > 0, !model.purse.isAway() { place = .breakwater }
+    }
 
     private func sea(at light: Light) -> Sea {
         #if DEBUG
@@ -316,13 +329,21 @@ struct GameView: View {
         switch sim.phase {
         case .landed(let record):
             ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection,
-                       blind: model.log.entries.first?.blind, egi: egiLine,
+                       blind: model.log.entries.first?.blind, egi: egiLine, freshness: sim.freshness,
                        share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
-            ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine) { sim.nextCast() }
+            ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine, lost: lostLine) { sim.nextCast() }
         default:
             EmptyView()
         }
+    }
+
+    /// What the line took with it, and how many are left.
+    private var lostLine: String? {
+        guard let lure = sim.lostLure, lure.id != GearCatalog.endless else { return nil }
+        let left = sim.left(lure)
+        return left > 0 ? String(format: "%@ 하나를 잃었어요 · %d개 남음".localized, lure.name.localized, left)
+            : String(format: "마지막 %@마저 잃었어요. 기본 에기로 바꿨어요".localized, lure.name.localized)
     }
 }
 
@@ -389,6 +410,8 @@ struct ResultCard: View {
     var isNew = false       // the first of its size at this hour
     var blind: Bool?        // landed by feel, or while looking under the water
     let egi: String
+    var freshness = 1.0
+    var lost: String?       // what went with the line
     var share: (() -> Void)?
     let action: () -> Void
 
@@ -413,7 +436,7 @@ struct ResultCard: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.3), lineWidth: 1))
                 }
                 if let record {
-                    Label(String(format: "오늘 시세로 %@".localized, Market.price(record.species, weightKg: record.weightKg, on: .now).won),
+                    Label(String(format: "오늘 시세로 %@".localized, Market.price(record.species, weightKg: record.weightKg, on: .now, freshness: freshness).won),
                           systemImage: "storefront")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.white.opacity(0.85))
@@ -435,6 +458,12 @@ struct ResultCard: View {
                         .font(.subheadline.weight(.medium))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.white.opacity(0.9))
+                }
+                if let lost {
+                    Label(lost, systemImage: "minus.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.orange)
                 }
                 Text(egi)
                     .font(.caption.monospacedDigit())

@@ -3,12 +3,14 @@ import SwiftUI
 /// Today's trip: where to go and at what hour, what is thought to be where, what to tie on for it, and the weather.
 struct SeaSheet: View {
     let sim: EgingSimulation
+    let purse: Purse
     @Binding var place: Place
     @Binding var light: Light
     let skies: (Light) -> Sea.Sky       // the forecast for each hour of today
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var looking: GearPicture.Item?
+    @State private var asked: Place?        // a place that costs money, until they say yes
     @AppStorage("target") private var wanted = Species.bigfin
 
     /// What they are after, or if it does not live here, what most does.
@@ -19,14 +21,16 @@ struct SeaSheet: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                         ForEach(Place.allCases) { choice in
-                            card(choice.name, chosen: place == choice) { place = choice } content: {
+                            card("\(choice.name.localized), \(fare(choice))", chosen: place == choice) { go(choice) } content: {
                                 Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
-                                Text(choice.name.localized)
-                                    .font(.subheadline.weight(.semibold))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.6)
+                                VStack(spacing: 2) {
+                                    Text(choice.name.localized).font(.subheadline.weight(.semibold))
+                                    Text(fare(choice)).font(.caption.monospacedDigit()).opacity(0.75)
+                                }
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
                             }
                         }
                     }
@@ -58,6 +62,14 @@ struct SeaSheet: View {
                         .frame(height: 190)
                         .listRowInsets(EdgeInsets())
                     ForEach(sea.kinds) { kind($0) }
+                    if let left = sim.stock["chum"], left > 0 || sim.isBaited {
+                        Button { withAnimation { sim.scatter() }; purse.keep(sim) } label: {
+                            Label(sim.isBaited ? "밑밥이 퍼져 먹이가 모였어요".localized : String(format: "밑밥 뿌리기 · %d개 남음".localized, left), systemImage: "aqi.medium")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(sim.isBaited ? Color.secondary : .teal)
+                        }
+                        .disabled(sim.isBaited || sim.phase != .ready)
+                    }
                 } header: {
                     Text("어군 짐작").textCase(nil)
                 } footer: {
@@ -84,6 +96,16 @@ struct SeaSheet: View {
             }
             .tint(.white)
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
+            .alert(String(format: "%@ 출조".localized, asked?.name.localized ?? ""), isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { there in
+                if purse.money >= there.fare {
+                    Button(String(format: "떠나기 · %@".localized, there.fare.won)) { if purse.pay(for: there) { place = there } }
+                }
+                Button("취소", role: .cancel) {}
+            } message: { there in
+                Text(purse.money >= there.fare
+                     ? String(format: "오늘 하루 낚을 수 있어요.\n가진 돈은 %@이에요.".localized, purse.money.won)
+                     : String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, (there.fare - purse.money).won))
+            }
             .navigationTitle("출조")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -91,6 +113,20 @@ struct SeaSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// The lure to buy for it, if it would take nothing in the box today.
+    private func wanted(by species: Species) -> String? {
+        let taken = GearCatalog.egis.filter { sim.refusal(of: species, egi: $0, line: GearCatalog.lines[0]) == nil }
+        guard !taken.contains(where: sim.owns), let lure = taken.min(by: { $0.cost < $1.cost }) else { return nil }
+        return String(format: "상점에서 %@ 사기".localized, lure.name.localized)
+    }
+
+    private func fare(_ place: Place) -> String { place.fare == 0 ? "무료".localized : place.fare.won }
+
+    private func go(_ there: Place) {
+        guard there != place else { return }
+        if there.fare == 0 { place = there } else { asked = there }
     }
 
     /// One kind that lives here: roughly how far out, how deep and how many. Touch it to go after it.
@@ -104,7 +140,7 @@ struct SeaSheet: View {
                     Text(species.name.localized).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     Text(sim.sea.whereabouts(of: species)).font(.caption).foregroundStyle(.secondary)
                     if let why = sim.refusal(of: species) {     // with what is on the rod now
-                        Text(why.short.localized).font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                        Text(wanted(by: species) ?? why.short.localized).font(.caption.weight(.semibold)).foregroundStyle(.orange)
                     }
                 }
                 Spacer()
@@ -224,7 +260,7 @@ extension Sea {
     var currentAdvice: String {
         current < 0.3 ? (place == .harbor ? "얕고 잔잔해요. 천천히 가라앉는 섈로우가 좋아요" : "물이 거의 멈췄어요. 노멀이나 섈로우로 천천히 보여 주세요")
             : current < 0.65 ? "노멀이면 어디든 무난해요"
-            : "가벼운 에기는 떠밀려요. 무거운 딥과 가는 줄이 좋아요"
+            : "가벼운 루어는 떠밀려요. 무거운 딥과 가는 줄이 좋아요"
     }
 
     var skySymbol: String {
@@ -247,7 +283,7 @@ extension Sea {
     }
     var skyAdvice: String {
         switch sky {
-        case .fair: light == .day ? "햇빛이 밝아 오징어가 조심스러워요. 튀지 않는 색으로 천천히" : "하늘이 맑아요"
+        case .fair: light == .day ? "햇빛이 밝아 다들 조심스러워요. 튀지 않는 색으로 천천히" : "하늘이 맑아요"
         case .overcast: light == .day ? "해가 가려 낮에도 경계가 덜해요" : "구름이 덮였어요. 물색을 보고 색을 고르세요"
         case .fog: "안개가 끼면 바람이 잔잔해 입질이 잘 느껴져요"
         case .storm: "물이 흐려지기 쉽고 바람도 세요. 진짜 바다라면 낚싯대를 접고 피해야 해요"
@@ -258,13 +294,13 @@ extension Sea {
     var windLabel: String { wind < 2 ? "잔잔함" : headwind > 0.35 ? "앞바람" : headwind < -0.35 ? "뒷바람" : "옆바람" }
     var windAdvice: String {
         wind < 2 ? "줄이 날리지 않아 입질이 잘 느껴져요"
-            : headwind > 0.35 && wind > 3.5 ? "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 에기가 유리해요"
+            : headwind > 0.35 && wind > 3.5 ? "덜 날아가지만 먹이도 앞으로 밀려와요. 무거운 루어가 유리해요"
             : headwind < -0.35 && wind > 3.5 ? "바람을 타고 더 멀리 날아가요"
             : wind > 5 ? "줄이 날려 입질이 무뎌져요. 가는 줄이 좋아요" : "낚시하기 좋은 바람이에요"
     }
 
     var waveAdvice: String {
-        wave < 0.35 ? "물결이 없어 오징어가 줄과 사람을 잘 알아채요"
+        wave < 0.35 ? "물결이 없어 줄과 사람을 잘 알아채요"
             : wave < 1 ? "적당한 물결이 줄을 가려 줘요. 낚시하기 좋아요"
             : "물결이 높아 경계는 풀리지만 물이 흐려지기 쉬워요"
     }
