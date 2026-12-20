@@ -131,7 +131,7 @@ struct GameView: View {
             MarketSheet(model: model, shopping: stagedShop)
         }
         .sheet(isPresented: $showCollection) {
-            CollectionSheet(log: model.log, opened: stagedPage)
+            CollectionSheet(log: model.log, contest: model.contest, opened: stagedPage)
         }
         .bragging($brag)
         .sheet(isPresented: $showHapticLab) {
@@ -140,6 +140,7 @@ struct GameView: View {
         .onAppear {
             sim.go(to: today)
             model.start()
+            model.contest.start(model.log)
             #if DEBUG
             model.stage(scene)
             showSea = scene == "sea"

@@ -34,6 +34,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leeo.EgingLab
+        CODE_SIGN_ENTITLEMENTS: Config/EgingLab.entitlements     # Game Center
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: 박태공

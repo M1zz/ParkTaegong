@@ -106,6 +106,9 @@ Not ported yet: the two long tentacles, the funnel, ink, and the kit's chromatop
   after each one landed the school moves on. The scene shows it as a line of foam with small fish leaping.
 - `SeaSheet.swift`: the trip: place and hour, roughly which kinds are where (`GroundsMap.swift`), the rig for the one wanted, and the
   day's weather, wind, waves, color, current and depth. Every line of advice there has to stay true of the simulation.
+- `Contest.swift`: the monthly contest on Game Center (five heaviest squid, in grams), shown at the head of the collection. It needs a
+  recurring leaderboard `com.leeo.EgingLab.month` in App Store Connect: 30 days from 1 January 2027 (KST), three decimals so grams read as kg, high to low, best score
+- `tools/icon/`: draws the app icon from the game's own lure (`main.swift` renders it with Mac Catalyst, `compose.py` puts it on the sea)
 - `Refusal` (`Simulation.swift`, `Tackle.swift`): an egi too big, too small or unseen, or a thick line in clear daylight, is looked at and
   never taken. What everyone starts with must always hold a rig that is taken (`RefusalTests`)
 - `Market.swift`, `MarketSheet.swift`: the day's price for each kind, selling from the catch log, and the shop. A sold squid stays in

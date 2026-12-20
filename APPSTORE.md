@@ -63,6 +63,9 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 물속을 보지 않고 손끝으로만 잡으면 도감에 금테가 둘러집니다.
 그날의 메모를 남기고, 사진으로 친구에게 자랑할 수 있습니다.
 
+이달의 박태공
+그달에 낚은 가장 무거운 다섯 마리의 무게를 더해 게임센터에서 겨룹니다. 낚으면 저절로 올라갑니다.
+
 어시장
 시세는 날마다 오르내립니다. 값이 좋은 날 잡은 것을 파세요.
 번 돈으로 상점에서 새 에기와 로드, 릴, 라인을 살 수 있습니다. 게임 안의 돈이며 실제 결제는 없습니다.
@@ -70,7 +73,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 연습 모드
 눈 모양 버튼을 누르면 물속이 보입니다. 에기가 어떻게 움직이고 오징어가 어떻게 다가오는지 보면서 감을 익히세요.
 
-계정도, 광고도, 인터넷 연결도 필요 없습니다.
+광고가 없고, 계정이나 인터넷 없이도 즐길 수 있습니다. 순위에는 게임센터가 필요합니다.
 진동이 되는 아이폰에서 소리를 켜고 즐겨 주세요.
 
 ### 지원 URL
@@ -145,6 +148,9 @@ Every squid you land is logged with its weight, the date and the lure that caugh
 Land one by feel alone, without looking under the water, and its place is framed in gold.
 Add a note to remember the day, and send its picture to friends.
 
+Angler of the Month
+Your five heaviest squid of the month are weighed together and ranked on Game Center. Each catch is entered for you.
+
 Fish market
 Prices rise and fall every day. Sell your catch when they are good.
 Spend what you earn on new lures, rods, reels and lines. It is in-game money only, with no real payment.
@@ -152,7 +158,7 @@ Spend what you earn on new lures, rods, reels and lines. It is in-game money onl
 Practice mode
 Tap the eye button to look under the water. Watch how the lure moves and how the squid come in, and learn the feel.
 
-No account, no ads, no internet connection needed.
+No ads, and no account or internet needed to play. The ranking uses Game Center.
 Best on an iPhone with haptics, with the sound on.
 
 ### 지원 URL
@@ -173,7 +179,7 @@ https://m1zz.github.io/ParkTaegong/en/
 
 ## 심사 메모
 
-No account or sign-in is needed, and the app makes no network connections.
+No account or sign-in is needed to play. The only network use is Game Center (optional): the monthly leaderboard at the top of the collection, opened with the book button.
 
 How to play:
 1. Tip the phone back and flick it forward to cast (or double-tap the sea).

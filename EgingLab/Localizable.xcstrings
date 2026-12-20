@@ -118,9 +118,7 @@
         }
       }
     },
-    "%@m" : {
-
-    },
+    "%@m" : {},
     "%@에 사기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -187,9 +185,7 @@
         }
       }
     },
-    "×%@" : {
-
-    },
+    "×%@" : {},
     "1kg · 어제보다" : {
       "localizations" : {
         "en" : {
@@ -4089,6 +4085,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An even balance of strength and feel"
+          }
+        }
+      }
+    },
+    "이달의 박태공" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angler of the Month"
+          }
+        }
+      }
+    },
+    "내 다섯 마리" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My best five"
+          }
+        }
+      }
+    },
+    "%d위" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%d"
+          }
+        }
+      }
+    },
+    "지난달 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last month: %@"
+          }
+        }
+      }
+    },
+    "순위 모두 보기" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all rankings"
+          }
+        }
+      }
+    },
+    "게임센터로 참가하기" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with Game Center"
+          }
+        }
+      }
+    },
+    "아이폰 설정에서 게임센터에 로그인하면 참가할 수 있어요" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to Game Center in iPhone Settings to take part"
+          }
+        }
+      }
+    },
+    "아직 아무도 없어요. 한 마리만 낚아도 일등이에요" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody yet. Land one and you lead"
+          }
+        }
+      }
+    },
+    "%@까지" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
+    "이달에 낚은 가장 무거운 다섯 마리의 무게를 더해 겨룹니다. 낚으면 저절로 올라가고, 게임센터 이름이 다른 사람에게 보입니다." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your five heaviest of the month are weighed together. Each catch is entered for you, and others see your Game Center name."
           }
         }
       }

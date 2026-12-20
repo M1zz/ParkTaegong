@@ -8,7 +8,7 @@
 방파제, 내항, 선상에서 다섯 어종을 낚습니다
 잡은 오징어를 시세대로 팔아 새 채비를 사세요
 어종에 맞는 채비를 골라야 물어요
-잡은 오징어를 친구에게 자랑해 보세요
+이달의 박태공 순위에 도전해 보세요
 
 ### App Store (English)
 
@@ -16,7 +16,7 @@ Raise the phone to pull, wind as you lower it
 Five species from shore, harbor and boat
 Sell your catch and shop for new tackle
 Pick the right rig or they will not bite
-Show your catch off to friends
+Compete to be Angler of the Month
 
 ## 2026.50.1
 

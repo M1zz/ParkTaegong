@@ -30,6 +30,7 @@ extension CatchLog.Entry {
 /// The collection, and under it the log of every catch.
 struct CollectionSheet: View {
     @Bindable var log: CatchLog
+    let contest: Contest
     @State var opened: SquidCollection.Place?
     @Environment(\.dismiss) private var dismiss
 
@@ -37,9 +38,11 @@ struct CollectionSheet: View {
         let collection = SquidCollection(log.entries)
         NavigationStack {
             List {
+                ContestSection(contest: contest)
                 ForEach(Species.allCases) { page($0, collection) }
                 catches
             }
+            .onAppear { contest.refresh(log) }
             .navigationTitle("도감")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

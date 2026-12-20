@@ -1029,6 +1029,25 @@ struct Pumper {
     }
 }
 
+// MARK: - The month's contest
+
+@Suite struct ContestTests {
+    @Test @MainActor func theFiveHeaviestOfTheMonthAreWeighedTogether() {
+        let start = Date(timeIntervalSince1970: 1_798_729_200), end = start.addingTimeInterval(30 * 86_400)
+        func caught(_ kg: Double, _ seconds: Double) -> CatchLog.Entry {
+            CatchLog.Entry(date: start.addingTimeInterval(seconds), weightKg: kg, egiName: "", fightSeconds: 1, hour: "18:30")
+        }
+        #expect(Contest.grams([], from: start, to: end) == 0)
+        #expect(Contest.grams([caught(0.5, 1), caught(1.234, 2)], from: start, to: end) == 1734)
+        // A sixth only counts by pushing out the lightest, and the months before and after are their own.
+        let month = [0.3, 1.0, 0.4, 0.5, 0.6, 2.0].enumerated().map { caught($1, Double($0)) }
+        #expect(Contest.grams(month + [caught(2, -1), caught(2, 30 * 86_400)], from: start, to: end) == 4500)
+        // Sold ones were still caught.
+        var sold = caught(1, 5); sold.soldFor = 30_000
+        #expect(Contest.grams([sold], from: start, to: end) == 1000)
+    }
+}
+
 // MARK: - The market
 
 @Suite struct MarketTests {

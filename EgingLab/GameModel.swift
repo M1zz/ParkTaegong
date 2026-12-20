@@ -35,6 +35,7 @@ final class GameLoop: NSObject {
 final class GameModel {
     let sim = EgingSimulation()
     let log = CatchLog()
+    let contest = Contest()
     let purse = Purse()
     let tally = EgiTally()
     /// Whether the water was looked into at any time since the lure went in.
@@ -400,6 +401,7 @@ final class GameModel {
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled
                 log.add(record, sea: sim.sea, blind: !hasLooked)
+                MainActor.assumeIsolated { contest.refresh(log) }
                 isNewInCollection = SquidCollection(log.entries).filled > before
             }
             sinceLanding = 0
@@ -575,6 +577,7 @@ extension GameModel {
             sim.startFight(with: Squid(species: species, x: 12, depth: 3, weight: species == .bigfin ? 0.9 : 0.45, wariness: 0.5), at: 12)
             holdAt = clock + 2.5
         case "log", "page":
+            MainActor.assumeIsolated { contest.stage() }
             let day = 86_400.0, first = Date(timeIntervalSince1970: 1_797_000_000)
             log.saves = false
             log.entries = [
