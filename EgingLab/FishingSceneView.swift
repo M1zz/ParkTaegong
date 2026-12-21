@@ -17,6 +17,7 @@ struct FishingSceneView: UIViewRepresentable {
     let handle: ReelHandle
     let dangle: Dangle
     var tilt = 0.0      // -1 looking down at the water ... 1 looking up to the horizon and sky
+    var covered = false // a sheet lies over the scene: nothing in it needs to move
     var onTrophy: (UIImage) -> Void = { _ in }      // a photograph of the squid, once it is held up
 
     func makeCoordinator() -> FishingRenderer { FishingRenderer(sim: sim, handle: handle, dangle: dangle) }
@@ -32,6 +33,7 @@ struct FishingSceneView: UIViewRepresentable {
     func updateUIView(_ uiView: ARView, context: Context) {
         context.coordinator.tilt = Float(tilt)
         context.coordinator.blind = blind
+        context.coordinator.covered = covered
     }
 
     static func dismantleUIView(_ uiView: ARView, coordinator: FishingRenderer) {
@@ -43,6 +45,9 @@ struct FishingSceneView: UIViewRepresentable {
 final class FishingRenderer {
     var blind = false
     var tilt: Float = 0
+    var covered = false
+    private var frame = 0
+    private var drawn: (rod: [SIMD3<Float>], line: [SIMD3<Float>]) = ([], [])
     var onTrophy: (UIImage) -> Void = { _ in }
     private var photographed = false
     private let sim: EgingSimulation
@@ -189,6 +194,9 @@ final class FishingRenderer {
 
     func attach(to view: ARView) {
         self.view = view
+        // Effects that only a camera feed has use for, and that would be paid for in heat all the same.
+        view.renderOptions.formUnion([.disableDepthOfField, .disableCameraGrain, .disablePersonOcclusion, .disableFaceMesh])
+        spare()
         camera.camera.far = 3000
         anchor.addChild(camera)
         anchor.addChild(sun)
@@ -213,6 +221,20 @@ final class FishingRenderer {
     func detach() {
         updates?.cancel()
         updates = nil
+    }
+
+    /// Whether the phone is hot or saving its battery, and the picture should cost less.
+    private var thrifty: Bool {
+        ProcessInfo.processInfo.isLowPowerModeEnabled || ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
+    }
+
+    /// Draws no more pixels than the eye can tell apart: two to a point, and fewer when the phone is hot or saving its battery.
+    /// Three to a point is more than twice the work for the same picture.
+    private func spare() {
+        guard let view else { return }
+        let scale = min(view.window?.screen.scale ?? UIScreen.main.scale, thrifty ? 1.5 : 2)
+        if view.contentScaleFactor != scale { view.contentScaleFactor = scale }
+        if thrifty { view.renderOptions.insert(.disableMotionBlur) } else { view.renderOptions.remove(.disableMotionBlur) }
     }
 
     // MARK: Above the water
@@ -507,6 +529,9 @@ final class FishingRenderer {
             guide.entity.orientation = simd_quatf(simd_float3x3(simd_cross(-down, forward), -down, forward))
             line.append(at + down * guide.size * 1.6)
         }
+        // Rebuilt only when it has moved: a rod held still is most of the time.
+        guard Self.moved(line, from: drawn.line) else { return }
+        drawn.line = line
         let mesh = MeshGeometry.tube(line.map { SIMD3<Double>($0) }, sides: 4) { _ in 0.0006 }
         try? rodLine.model?.mesh.replace(with: MeshResource.Contents(mesh))
     }
@@ -544,7 +569,13 @@ final class FishingRenderer {
         let shape = rodShape(load: load)
         rodTip = shape.points.last ?? rodTip
         rigRod(shape.points)
+        guard Self.moved(shape.points, from: drawn.rod) else { return }
+        drawn.rod = shape.points
         try? rod.model?.mesh.replace(with: MeshResource.Contents(shape.mesh))
+    }
+
+    private static func moved(_ points: [SIMD3<Float>], from last: [SIMD3<Float>]) -> Bool {
+        points.count != last.count || zip(points, last).contains { simd_length_squared($0 - $1) > 1e-9 }
     }
 
     /// A burst of white water where the lure lands.
@@ -1047,7 +1078,10 @@ final class FishingRenderer {
     // MARK: Per-frame update
 
     private func update(_ dt: TimeInterval) {
+        guard !covered else { return }
         time += dt
+        frame += 1
+        if frame % 60 == 0 { spare() }
         let ease = { (rate: Double) in Float(min(1, rate * dt)) }
 
         let inWater: Bool
@@ -1156,8 +1190,10 @@ final class FishingRenderer {
         // Above, the light comes from the sun or moon in the sky; below, the surface sends it all straight down.
         let from = under ? SIMD3<Float>(0.3, 1, 0.5) : Self.lightDirection(sim.light)
         sun.look(at: .zero, from: from, relativeTo: nil)
-        if sun.shadow == nil, !under { sun.shadow = .init(maximumDistance: 120, depthBias: 1.5) }
-        if sun.shadow != nil, under { sun.shadow = nil }
+        // Shadows are a second drawing of the whole scene: left out under water, and when the phone is hot or saving its battery.
+        let shaded = !under && !thrifty
+        if sun.shadow == nil, shaded { sun.shadow = .init(maximumDistance: 120, depthBias: 1.5) }
+        if sun.shadow != nil, !shaded { sun.shadow = nil }
         fill.isEnabled = !under
         // A squid held up against the sun is seen from its dark side, so the angler's side lends it more light.
         fill.light.intensity += (sky * (trophy == nil ? 0.7 : 1.4) - fill.light.intensity) * ease(3)
@@ -1177,7 +1213,8 @@ final class FishingRenderer {
         for plane in hazePlanes { plane.isEnabled = under }
         for speck in snow { speck.entity.isEnabled = under }
         if !under {
-            try? sea.model?.mesh.replace(with: MeshResource.Contents(waves()))
+            // The swell is slow; a hot phone reshapes it every other frame.
+            if !thrifty || frame % 2 == 0 { try? sea.model?.mesh.replace(with: MeshResource.Contents(waves())) }
             // Wind ripples run over the swell.
             let drift = Float(time) * SIMD2<Float>(-0.035, 0.018)
             seaMaterial.textureCoordinateTransform.offset = drift

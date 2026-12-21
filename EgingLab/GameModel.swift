@@ -14,6 +14,7 @@ final class GameLoop: NSObject {
         stop()
         lastTimestamp = 0
         let newLink = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        newLink.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)     // the hand feels nothing finer
         newLink.add(to: .main, forMode: .common)
         link = newLink
     }

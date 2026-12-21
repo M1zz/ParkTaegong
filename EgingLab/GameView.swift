@@ -35,7 +35,7 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, onTrophy: { model.trophyPhoto = $0 })
+            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, covered: showGear || showCollection || showHapticLab || showSea || showMarket, onTrophy: { model.trophyPhoto = $0 })
                 .ignoresSafeArea()
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
