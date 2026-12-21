@@ -350,6 +350,25 @@ final class SoundEngine {
         add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: Float(brightness)))
     }
 
+    /// The lure going into the water, heard from where the angler stands: the slap of it on the surface, the hollow
+    /// gulp of the hole it leaves closing over, the wash of the water it threw up, and the last drops coming down.
+    func plop(weight: Double, distance: Double) {
+        let force = min(1.6, max(0.6, (weight / 20).squareRoot())), near = 1 / (1 + distance / 45), loud = force * near
+        add(Voice(gain: Float(0.5 * loud), decay: decay(over: 0.035), step: 0, noise: 1, smooth: 0.75))
+        let pitch = 210 / force
+        add(Voice(gain: Float(0.55 * loud), decay: decay(over: 0.16), step: Float(2 * Double.pi * pitch) / sampleRate, noise: 0.08, smooth: 0.3,
+                  sweep: Float(pow(2.4, 1 / (0.11 * Double(sampleRate)))), attack: 1 / (0.012 * sampleRate)))
+        add(Voice(gain: Float(0.5 * loud), decay: decay(over: 0.45), step: 0, noise: 1, smooth: 0.11, attack: 1 / (0.03 * sampleRate)))
+        for drop in 0..<5 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + 0.07 * Double(drop) + 0.03 * Double((drop * 7) % 3)) { [weak self] in
+                guard let self else { return }
+                let note = 900.0 + 260 * Double((drop * 5) % 4)
+                self.add(Voice(gain: Float(0.11 * near), decay: self.decay(over: 0.03), step: Float(2 * Double.pi * note) / self.sampleRate,
+                               noise: 0.1, smooth: 0.6, sweep: Float(pow(1.5, 1 / (0.03 * Double(self.sampleRate))))))
+            }
+        }
+    }
+
     /// A rod cutting the air: soft noise that swells in and dies away. Nothing sharp in it, no front edge.
     func swish(gain: Double, seconds: Double) {
         add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: 0.3,

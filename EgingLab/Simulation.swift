@@ -228,6 +228,8 @@ final class EgingSimulation {
     }
     /// Meters from the angler to the egi. Not the line out: raising the rod brings the egi nearer and winds nothing.
     var reach: Double { hypot(egiX, egiDepth) }
+    /// Line that is out and not held straight by the egi: what lifts and jerks have left lying on the water.
+    var loose: Double { max(0, lineOut - reach) }
     var reelSpeed: Double { reel.retrievePerTurn * handleSpeed }
     /// Turns per second the handle really makes. An empty reel goes as fast as the hand; under a squid it
     /// lags behind, all but stops while the squid jets or the drag slips, and comes light again as it rests.
@@ -528,7 +530,9 @@ final class EgingSimulation {
             onBottom = false
             bottomTime = 0
             egiVY += (-up - egiVY) * min(1, 14 * dt)
-            egiX = max(3, egiX - (1.5 * lift + dartSpeed) * dt)
+            // The rod brings the egi in only by the line it takes up, one sweep of it at most. What a lift has left lying
+            // loose has to be wound in before another lift can move the egi again; lifting alone never walks it to the shore.
+            egiX = max(3, egiX - min((1.5 * lift + dartSpeed) * dt, max(0, Self.rodSweep - loose)))
             // The seabed slopes up toward shore, so keep the egi clear of it as it comes in.
             egiDepth = max(0.3, min(egiDepth + egiVY * dt, seabedDepth(at: egiX) - 0.05))
             tipTarget = 0.15 + 0.75 * min(1, up / 4)
@@ -537,7 +541,8 @@ final class EgingSimulation {
         } else if !onBottom {
             egiVY = min(terminalSink, egiVY + 6 * dt)
             egiDepth += egiVY * dt
-            if !bailOpen { egiX = max(3, egiX - 0.25 * egiVY * dt) }
+            // On a tight line it swings in toward the rod as it falls; on a loose one it falls where it is.
+            if !bailOpen, loose < 0.05 { egiX = max(3, egiX - 0.25 * egiVY * dt) }
             if egiDepth < 0.3 {
                 egiDepth = 0.3
                 egiVY = max(0, egiVY)

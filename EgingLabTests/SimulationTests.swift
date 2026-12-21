@@ -54,7 +54,7 @@ final class Angler {
         sim.releaseCast()
     }
 
-    /// Standard pattern: let it sink to the bottom, pause, three jerks, let it fall again.
+    /// Standard pattern: let it sink to the bottom, pause, three jerks, let it fall again, wind in the slack.
     /// Reels in and recasts when the egi gets close. Returns the seconds until the first bite.
     func secondsToFirstBite(limit: Double) -> Double? {
         var jerksLeft = 0
@@ -79,9 +79,16 @@ final class Angler {
                             wait = 0.5
                         }
                     } else if sim.onBottom {
-                        jerksLeft = 3
-                        wait = 0.5
+                        // What the last jerks left lying loose is wound in first, or the next ones would move nothing.
+                        if sim.loose > 1 {
+                            sim.reeling = true
+                        } else {
+                            jerksLeft = 3
+                            wait = 0.5
+                        }
                     }
+                } else if sim.egiX >= 10, sim.loose < 0.2 {
+                    sim.reeling = false
                 }
                 step()
             default:
@@ -161,6 +168,24 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         let top = sim.egiDepth
         for _ in 0..<120 { sim.step(Angler.dt) }
         #expect(sim.egiDepth > top)
+    }
+
+    @Test func liftingAloneNeverWalksTheEgiToShore() {
+        let angler = Angler(seed: 3, egi: egi("tg35d-purple"))
+        angler.castFull()
+        let sim = angler.sim
+        for _ in 0..<6_000 where !(sim.phase == .inWater && sim.onBottom) { sim.step(Angler.dt) }
+        let distance = sim.egiX
+        // Lifted and dropped again and again without a turn of the handle: it comes in by one sweep of the rod and no more.
+        for _ in 0..<40 {
+            sim.rodLift = 0.45
+            for _ in 0..<30 { sim.step(Angler.dt) }
+            sim.rodLift = 0
+            for _ in 0..<150 { sim.step(Angler.dt) }
+        }
+        #expect(sim.phase == .inWater)
+        #expect(distance - sim.egiX < EgingSimulation.rodSweep + 0.5)
+        #expect(distance - sim.egiX > 0.5)
     }
 
     @Test func egiNeverGoesBelowSeabed() {

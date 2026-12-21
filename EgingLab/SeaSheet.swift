@@ -10,7 +10,7 @@ struct SeaSheet: View {
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var looking: GearPicture.Item?
-    @State private var asked: Place?        // a place that costs money, until they say yes
+    @State private var viewing: Place?      // a place being looked over before going there
     @AppStorage("target") private var wanted = Species.bigfin
 
     /// What they are after, or if it does not live here, what most does.
@@ -23,7 +23,9 @@ struct SeaSheet: View {
                 Section {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                         ForEach(Place.allCases) { choice in
-                            card("\(choice.name.localized), \(fare(choice))", chosen: place == choice) { go(choice) } content: {
+                            card("\(choice.name.localized), \(fare(choice))", chosen: place == choice, viewed: viewing == choice) {
+                                withAnimation { viewing = choice == place ? nil : choice }
+                            } content: {
                                 Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
                                 VStack(spacing: 2) {
                                     Text(choice.name.localized).font(.subheadline.weight(.semibold))
@@ -37,6 +39,7 @@ struct SeaSheet: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
+                    if let there = viewing, there != place { preview(there) }
                     // The hour, and what the weather will be at it.
                     HStack(spacing: 10) {
                         ForEach(Light.allCases) { choice in
@@ -96,16 +99,6 @@ struct SeaSheet: View {
             }
             .tint(.white)
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
-            .alert(String(format: "%@ 출조".localized, asked?.name.localized ?? ""), isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { there in
-                if purse.money >= there.fare {
-                    Button(String(format: "떠나기 · %@".localized, there.fare.won)) { if purse.pay(for: there) { place = there } }
-                }
-                Button("취소", role: .cancel) {}
-            } message: { there in
-                Text(purse.money >= there.fare
-                     ? String(format: "오늘 하루 낚을 수 있어요.\n가진 돈은 %@이에요.".localized, purse.money.won)
-                     : String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, (there.fare - purse.money).won))
-            }
             .navigationTitle("출조")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -124,9 +117,42 @@ struct SeaSheet: View {
 
     private func fare(_ place: Place) -> String { place.fare == 0 ? "무료".localized : place.fare.won }
 
-    private func go(_ there: Place) {
-        guard there != place else { return }
-        if there.fare == 0 { place = there } else { asked = there }
+    /// Somewhere else, looked over before any money is spent: what it is like, who lives there at this hour and how deep
+    /// it is. Only the button goes there, and takes the fare.
+    private func preview(_ there: Place) -> some View {
+        let kinds = Species.allCases.filter(there.residents(light).contains), short = there.fare - purse.money
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(there.character.localized).font(.subheadline)
+            Text(kinds.map(\.name.localized).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text("수심").foregroundStyle(.secondary)
+                Spacer()
+                Text(String(format: "%.0f–%.0fm", there.depth(at: there.reach.lowerBound), there.depth(at: there.reach.upperBound))).fontWeight(.semibold)
+            }
+            .font(.subheadline)
+            if short > 0 {
+                Text(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
+                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+            }
+            Button {
+                if purse.pay(for: there) {
+                    place = there
+                    withAnimation { viewing = nil }
+                }
+            } label: {
+                Text(String(format: "떠나기 · %@".localized, fare(there)))
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Color.teal.opacity(short > 0 ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .disabled(short > 0)
+        }
+        .padding(14)
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+        .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
     /// One kind that lives here: roughly how far out, how deep and how many. Touch it to go after it.
@@ -198,14 +224,14 @@ struct SeaSheet: View {
         }
     }
 
-    private func card(_ label: String, chosen: Bool, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
+    private func card(_ label: String, chosen: Bool, viewed: Bool = false, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
         Button(action: choose) {
             VStack(spacing: 8, content: content)
-            .foregroundStyle(chosen ? .white : .secondary)
+            .foregroundStyle(chosen || viewed ? .white : .secondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(chosen ? Color.teal.opacity(0.35) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.teal.opacity(chosen ? 0.9 : 0), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.teal.opacity(chosen || viewed ? 0.9 : 0), lineWidth: 1.5))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label.localized)

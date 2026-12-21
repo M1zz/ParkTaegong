@@ -47,6 +47,7 @@ final class FishingRenderer {
     var tilt: Float = 0
     var covered = false
     private var frame = 0
+    private var underwater = false      // where the camera was in the last frame
     private var drawn: (rod: [SIMD3<Float>], line: [SIMD3<Float>]) = ([], [])
     var onTrophy: (UIImage) -> Void = { _ in }
     private var photographed = false
@@ -108,7 +109,8 @@ final class FishingRenderer {
     private let lureHand = Entity(), squidHand = Entity()
     private var held = SIMD3<Float>.zero    // where the squid is held up to be looked at
     private var breach = SIMD3<Float>.zero
-    private var spray: [(entity: ModelEntity, velocity: SIMD3<Float>)] = []
+    private var spray: [(entity: ModelEntity, velocity: SIMD3<Float>, size: Float)] = []
+    private var ripples: [ModelEntity] = []     // rings running out from where the lure went in
     private var wasFlying = false
     private var rodAngle: Float = 0.45
     private var rodAside: Float = 0
@@ -152,6 +154,7 @@ final class FishingRenderer {
         var finPhase = 0.0
         var breathPhase = 0.0
         var manner = Manner.idle
+        var shaped = false      // whether it has been given a shape since it came into view
 
         init(actor: any SeaActor, seed: Double) {
             self.actor = actor
@@ -313,7 +316,19 @@ final class FishingRenderer {
             let entity = ModelEntity(mesh: drop, materials: [water])
             entity.isEnabled = false
             anchor.addChild(entity)
-            spray.append((entity, .zero))
+            spray.append((entity, .zero, 1))
+        }
+        let turn = (0...40).map { Float($0) / 40 * 2 * .pi }
+        let ring = MeshGeometry.grid(rows: 2, cols: turn.count, [0.86, 1].flatMap { r in turn.map { SIMD3(r * cos($0), 0, r * sin($0)) } },
+                                     [0, 1].flatMap { v in turn.map { SIMD2($0, v) } }, closedAround: false)
+        var white = UnlitMaterial(color: .white)
+        white.blending = .transparent(opacity: 0.7)
+        white.faceCulling = .none
+        for _ in 0..<3 {
+            let ripple = ModelEntity(ring, material: white)
+            ripple.isEnabled = false
+            ripples.append(ripple)
+            anchor.addChild(ripple)
         }
     }
 
@@ -578,24 +593,60 @@ final class FishingRenderer {
         points.count != last.count || zip(points, last).contains { simd_length_squared($0 - $1) > 1e-9 }
     }
 
-    /// A burst of white water where the lure lands.
+    /// Where the lure goes in: a column of white water thrown up and falling back, a crown of drops round it,
+    /// and rings running out over the sea. A heavy lure makes more of all three.
     private func updateSplash(dt: TimeInterval) {
         let flying = sim.phase == .flying
         if wasFlying && !flying {
+            let place = SIMD3<Float>(Float(sim.egiX), 0, 0), force = Float(min(2, max(0.6, (sim.egi.weight / 20).squareRoot())))
+            // Far off it would be a speck: drawn larger with distance, as the eye makes much of the one thing moving out there.
+            let reach = max(1, place.x / 9)
             splashClock = 0
-            splashSize = 1
-            splashHeight = 0.5
-            splash.position = [Float(sim.egiX), 0, 0]
+            splashSize = 0.3 * force * reach.squareRoot()
+            splashHeight = 2.2
+            splash.position = place
+            for i in 0..<34 {
+                let around = Float(i) * 2.399, out = (0.5 + 0.9 * Float.random(in: 0...1)) * force * reach.squareRoot()
+                spray[i].velocity = [out * cos(around) - 0.5, (2 + 2.6 * Float.random(in: 0...1)) * force.squareRoot() * reach.squareRoot(), out * sin(around)]
+                spray[i].size = reach * Float.random(in: 0.6...1.3)
+                spray[i].entity.position = place + SIMD3(0.05 * cos(around), 0.02, 0.05 * sin(around)) * reach
+                spray[i].entity.isEnabled = true
+            }
         }
         wasFlying = flying
         splashClock += dt
-        let t = Float(splashClock / 0.7)
+        let t = Float(splashClock / 0.55)
         splash.isEnabled = t < 1
-        guard t < 1 else { return }
-        splash.scale = SIMD3(0.15 + 0.9 * t, 0.1 * splashHeight + splashHeight * sin(.pi * t), 0.15 + 0.9 * t) * splashSize
-        var foam = UnlitMaterial(color: .white)
-        foam.blending = .transparent(opacity: .init(floatLiteral: 0.85 * (1 - t)))
-        splash.model?.materials = [foam]
+        if t < 1 {
+            // Up fast, and thinning as it falls back.
+            let rise = sin(.pi * pow(t, 0.6))
+            splash.scale = SIMD3(0.35 + 0.5 * t, 0.08 + splashHeight * rise, 0.35 + 0.5 * t) * splashSize
+            var foam = UnlitMaterial(color: .white)
+            foam.blending = .transparent(opacity: .init(floatLiteral: 0.9 * (1 - t * t)))
+            splash.model?.materials = [foam]
+        }
+        for (n, ripple) in ripples.enumerated() {
+            // One after another, each wider and fainter than the last.
+            let age = Float(splashClock) - 0.22 * Float(n), life = age / 1.8
+            ripple.isEnabled = age > 0 && life < 1 && splashHeight > 1      // the lure's splash, not a squid breaking out
+            guard ripple.isEnabled else { continue }
+            let wide = splashSize * (1.2 + 7 * life.squareRoot())
+            ripple.position = [splash.position.x, seaHeight(splash.position.x, 0) + 0.015, 0]
+            ripple.scale = SIMD3(repeating: wide)
+            ripple.components.set(OpacityComponent(opacity: 0.8 * (1 - life) * (1 - life)))
+        }
+    }
+
+    private func fly(spray step: Double) {
+        for i in spray.indices where spray[i].entity.isEnabled {
+            spray[i].velocity.y -= 9.8 * Float(step)
+            spray[i].entity.position += spray[i].velocity * Float(step)
+            // Drops stretch into streaks along the way they fly.
+            let speed = simd_length(spray[i].velocity)
+            spray[i].entity.orientation = simd_quatf(from: [0, 1, 0], to: spray[i].velocity / max(speed, 0.001))
+            spray[i].entity.scale = SIMD3(1, 1 + 0.7 * speed / spray[i].size.squareRoot(), 1) * spray[i].size
+            if spray[i].entity.position.y < 0 { spray[i].entity.isEnabled = false }
+        }
     }
 
     /// The moment the whole game builds to. After minutes of looking at nothing but water, the surface
@@ -610,7 +661,7 @@ final class FishingRenderer {
             photographed = false
             lureHand.isEnabled = false
             squidHand.isEnabled = false
-            for drop in spray { drop.entity.isEnabled = false }
+            fly(spray: dt)
             return nil
         }
         if landingClock == 0 {
@@ -636,6 +687,7 @@ final class FishingRenderer {
                 spray[i].entity.model?.materials = i > 0 && i % 2 == 0 && record.species == .cuttlefish ? [ink] : clean
                 let around = Float.random(in: 0..<(2 * .pi)), out = Float.random(in: 0.2...1.8)
                 spray[i].velocity = [out * cos(around) - 0.6, Float.random(in: 2...7.5), out * sin(around)]
+                spray[i].size = 1
                 spray[i].entity.position = breach + SIMD3(0.2 * cos(around), 0, 0.2 * sin(around))
                 spray[i].entity.isEnabled = true
             }
@@ -651,15 +703,7 @@ final class FishingRenderer {
             view?.snapshot(saveToHDR: false) { [onTrophy] photo in if let photo { onTrophy(photo) } }
         }
 
-        for i in spray.indices where spray[i].entity.isEnabled {
-            spray[i].velocity.y -= 9.8 * Float(step)
-            spray[i].entity.position += spray[i].velocity * Float(step)
-            // Drops stretch into streaks along the way they fly.
-            let speed = simd_length(spray[i].velocity)
-            spray[i].entity.orientation = simd_quatf(from: [0, 1, 0], to: spray[i].velocity / max(speed, 0.001))
-            spray[i].entity.scale = [1, 1 + 0.7 * speed, 1]
-            if spray[i].entity.position.y < 0 { spray[i].entity.isEnabled = false }
-        }
+        fly(spray: step)
 
         // Up out of the water, then swinging under the rod tip like the weight it is. A heavy one swings slower.
         let scale = trophy.actor.root.scale.x
@@ -708,7 +752,7 @@ final class FishingRenderer {
         manner.flush = 0.5 + 0.5 * sin(4 * t)       // angry: flashing dark
         trophy.manner.ease(toward: manner, min(1, 8 * dt))
         trophy.actor.root.isEnabled = true
-        draw(trophy, up: [-1, 0, 0], dt: dt)   // its back to the angler
+        draw(trophy, up: [-1, 0, 0], dt: dt, always: true)   // its back to the angler
 
         // Each hand hangs from its own arm: one from over the left shoulder, one from the right.
         func place(_ hand: Entity, at point: SIMD3<Float>, from shoulder: SIMD3<Float>, reach: Float) {
@@ -1034,7 +1078,7 @@ final class FishingRenderer {
             let positions = [SIMD3<Float>(-top, 0, 0), SIMD3(top, 0, 0), SIMD3(-bottom, -length, 0), SIMD3(bottom, -length, 0)]
             let sheet = MeshGeometry.grid(rows: 2, cols: 2, positions, [SIMD2(0, 1), SIMD2(1, 1), SIMD2(0, 0), SIMD2(1, 0)],
                                           closedAround: false)
-            let shaft = ModelEntity(sheet, material: UnlitMaterial())
+            let shaft = ModelEntity(sheet, material: Self.shaft(0.5))
             shafts.append((shaft, Float(i) * 1.9))
             anchor.addChild(shaft)
         }
@@ -1185,6 +1229,7 @@ final class FishingRenderer {
         }
 
         let under = eye.y < 0
+        underwater = under
         skyDome.isEnabled = !under
         skyView.isEnabled = !under
         // Above, the light comes from the sun or moon in the sky; below, the surface sends it all straight down.
@@ -1199,10 +1244,12 @@ final class FishingRenderer {
         fill.light.intensity += (sky * (trophy == nil ? 0.7 : 1.4) - fill.light.intensity) * ease(3)
         for (shaft, phase) in shafts {
             shaft.isEnabled = under
+            guard under else { continue }
             let sway = sin(Float(time) * 0.35 + phase)
             shaft.position = SIMD3(focus.x + 2.6 * sin(phase * 2.4), -0.2, -2 - 2.2 * abs(sin(phase * 1.7)))
             shaft.orientation = simd_quatf(angle: 0.28 + 0.05 * sway, axis: [0, 0, 1])
-            shaft.model?.materials = [Self.shaft((sim.light == .night ? 0.12 : 0.4) + 0.1 * sway)]
+            // Its material is made once and faded here; a new one every frame cost more than the light was worth.
+            shaft.components.set(OpacityComponent(opacity: ((sim.light == .night ? 0.12 : 0.4) + 0.1 * sway) / 0.5))
         }
         if under {
             for weed in seaweed {
@@ -1501,18 +1548,29 @@ final class FishingRenderer {
             state.manner = manner
             state.placed = true
         }
-        draw(state, up: [0, 1, 0], dt: dt)
+        draw(state, up: [0, 1, 0], dt: dt, always: isHooked || isHolding)
     }
 
     /// Put the squid where its state says and rebuild its body for this frame. `up` is where its back faces.
-    private func draw(_ state: SquidState, up: SIMD3<Float>, dt: TimeInterval) {
+    private func draw(_ state: SquidState, up: SIMD3<Float>, dt: TimeInterval, always: Bool) {
         let root = state.actor.root
+        // From above, the sea is a mirror: what swims under it is neither shaped nor drawn until it comes up to the surface.
+        // Shaping a squid is the heaviest thing a frame does.
+        guard underwater || state.position.y > -0.6 else {
+            root.isEnabled = false
+            state.shaped = false
+            return
+        }
         let right = simd_normalize(simd_cross(up, state.forward))
         root.position = state.position
         root.orientation = simd_quatf(simd_float3x3(right, simd_cross(state.forward, right), state.forward))
 
         state.finPhase += state.manner.finSpeed * dt
         state.breathPhase += state.manner.breathRate * dt
+        // It is moved every frame and reshaped every other one, half of them on each: fins and arms are slow, and the
+        // eye cannot tell thirty shapes a second from sixty. The one on the line or held up is always reshaped.
+        guard always || !state.shaped || (frame + (state.seed < 0.5 ? 0 : 1)) % 2 == 0 else { return }
+        state.shaped = true
         var pose = SquidPose()
         pose.time = time + state.seed * 10
         pose.breath = state.manner.breathAmp * sin(state.breathPhase)

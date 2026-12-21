@@ -385,6 +385,7 @@ final class GameModel {
             sound.click(pitch: 1100, gain: 0.25, seconds: 0.04)   // the bail flips open
             sound.burst(gain: 0.3, seconds: 0.25, brightness: 0.9)
         case .splash:
+            sound.plop(weight: sim.egi.weight, distance: sim.egiX)
             tally.cast(sim.egi)
             hasLooked = false
             if !sim.isWeary(of: sim.egi) {
@@ -488,7 +489,8 @@ enum HapticRecipe {
             // The rod snapping forward.
             return ([Tap(time: 0, intensity: 0.9, sharpness: 0.6), Tap(time: 0.04, intensity: 0.5, sharpness: 0.3)], tuning.cast)
         case .splash:
-            return ([Tap(time: 0, intensity: 0.3, sharpness: 0.3)], tuning.cast)
+            // Felt up the line: the lure hitting, then the water closing over it.
+            return ([Tap(time: 0, intensity: 0.45, sharpness: 0.5), Tap(time: 0.07, intensity: 0.2, sharpness: 0.1)], tuning.cast)
         case .bottomTouch:
             // A hard little knock, then the line goes dead.
             return ([Tap(time: 0, intensity: 0.1 + 0.65 * feel, sharpness: 0.85),
