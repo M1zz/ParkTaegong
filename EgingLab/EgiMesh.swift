@@ -49,6 +49,16 @@ struct EgiMesh {
         }
     }
 
+    /// The holes drilled through the lead, where weight is added or taken away to tune how it falls.
+    var sinkerHoles: MeshGeometry {
+        let sinker = shape.sinker, halfWidth = min(0.0035, bodyRadius * 0.35)
+        return .merged([0.38, 0.54, 0.7].flatMap { t -> [MeshGeometry] in
+            let top = sample(sinker.top, t) + 0.002, bottom = -sample(sinker.bot, t)
+            let z = (0.5 - (sinker.u0 + (sinker.u1 - sinker.u0) * t)) * shape.len, bore = 0.13 * (top - bottom)
+            return [-1.0, 1.0].map { .blob(at: SIMD3($0 * halfWidth * 0.9, (top + bottom) / 2, z), radii: SIMD3(halfWidth * 0.3, bore, bore), rows: 6, cols: 10) }
+        })
+    }
+
     /// Two crowns of barbless needles behind the tail (the kanna). Dimensions in mm, from the kit.
     var hooks: MeshGeometry {
         let mm = 0.001 * shape.len / 0.105
@@ -92,15 +102,16 @@ struct EgiMesh {
             let root = SIMD3(out * flank * 0.9, y, (0.5 - u) * len)
             let along = simd_normalize(SIMD3(out * 0.5, -0.14, -1)), wide = simd_normalize(SIMD3(out * 0.3, 1, 0.1))
             let flat = simd_normalize(simd_cross(along, wide))
-            // The vane, and barbs that have come apart from it at the edges.
+            // The quill down its middle, the thin vane on it, and barbs that have come apart from it all along both edges.
+            meshes.append(.tube((0...8).map { root + along * (0.26 * len * Double($0) / 8) }, sides: 5) { 0.0035 * len * (1 - 0.1 * Double($0)) })
             meshes.append(.tube((0...16).map { root + along * (0.25 * len * Double($0) / 16) }, sides: 10, radius: {
-                0.05 * len * pow(max(0.004, sin(.pi * pow(Double($0) / 16, 0.62))), 0.9)
-            }, flatten: 0.05, toward: flat))
-            for k in 0..<14 {
-                let s = 0.2 + 0.05 * Double(k), edge = k % 2 == 0 ? 1.0 : -1.0
-                let start = root + along * (0.25 * len * s) + wide * (edge * 0.02 * len)
-                let tip = start + (along * 0.75 + wide * edge * (0.75 - 0.5 * s) + flat * out * 0.12) * (0.085 * len)
-                meshes.append(.tube([start, (start + tip) / 2 + along * 0.004 * len, tip], sides: 4) { 0.0035 * len * (1 - 0.45 * Double($0)) })
+                0.042 * len * pow(max(0.004, sin(.pi * pow(Double($0) / 16, 0.62))), 0.9)
+            }, flatten: 0.025, toward: flat))
+            for k in 0..<30 {
+                let s = 0.12 + 0.028 * Double(k), edge = k % 2 == 0 ? 1.0 : -1.0, stray = Double((k * 7) % 5) / 5
+                let start = root + along * (0.25 * len * s) + wide * (edge * 0.012 * len)
+                let tip = start + (along * (0.7 + 0.3 * stray) + wide * edge * (0.85 - 0.5 * s) + flat * out * (0.25 * stray - 0.05)) * (0.075 * len)
+                meshes.append(.tube([start, (start + tip) / 2 + along * 0.004 * len, tip], sides: 3) { 0.0022 * len * (1 - 0.45 * Double($0)) })
             }
             meshes.append(.blob(at: root, radii: SIMD3(repeating: 0.012 * len), rows: 6, cols: 8))
         }

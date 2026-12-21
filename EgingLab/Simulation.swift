@@ -203,7 +203,7 @@ final class EgingSimulation {
     private func sinkPace(_ egi: Egi, _ line: Line) -> Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
     private var lineStrength: Double { line.strength * (0.65 + 0.35 * health(of: line)) }
     private var smoothness: Double { reel.dragSmoothness * (0.6 + 0.4 * health(of: reel)) }
-    var terminalSink: Double { sinkPace(egi, line) * sea.place.rig * (bailOpen ? Self.freeFall : 1) }
+    var terminalSink: Double { sinkPace(egi, line) * sea.rig * (bailOpen ? Self.freeFall : 1) }
     /// How well squid like the way it falls. Slow is best, unless the tide is strong enough to carry a slow one off.
     private func fallQuality(_ pace: Double) -> Double {
         min(1.7 + (1 - sea.current), max(0.45, 0.33 / pace)) * (1 - 0.6 * sea.current * max(0, min(1, (0.34 - pace) / 0.2)))
@@ -260,7 +260,7 @@ final class EgingSimulation {
     /// Meters a full cast goes with this tackle in this wind.
     var longestCast: Double { 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi) }
 
-    func seabedDepth(at x: Double) -> Double { sea.place.depth(at: x) }
+    func seabedDepth(at x: Double) -> Double { sea.depth(at: x) }
 
     /// Draws the egi along its line toward the rod, or lets it out again if less than 0.
     private func haul(_ length: Double) {
@@ -705,7 +705,7 @@ final class EgingSimulation {
                         // On the bottom a cuttlefish takes it for as long as it lies or crawls there.
                         let window = falling || (swimming && habits.swimAppeal > 0) || (onBottom && (habits.bottomDweller || (bottomTime < 2.5 && !dragging)))
                         if window, squid.punchTime <= 0 {     // never both at once: a jab and a hold are told apart
-                            let pace = terminalSink / sea.place.rig, quality = falling ? fallQuality(pace) : swimming ? 0.8 : 0.6
+                            let pace = terminalSink / sea.rig, quality = falling ? fallQuality(pace) : swimming ? 0.8 : 0.6
                             let rate = max(0, squid.interest - (0.05 + 0.6 * squid.wariness * (falling ? caution(pace) : 1))) * quality * 0.11
                                 * (squid.temptedTime > 0 ? 1.6 : 1)
                             if chance(rate: rate, dt: dt) {

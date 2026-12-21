@@ -38,6 +38,29 @@ enum EgiPaint {
         }.cgImage
     }
 
+    /// The weave as it stands up from the cloth, for the light to catch thread by thread: a normal map laid out as `cloth` is.
+    /// The same for every egi.
+    static let relief: CGImage? = {
+        let w = Int(size.width), h = Int(size.height), pitch = 9.0, depth = 5.0
+        var pixels = [UInt8](repeating: 255, count: w * h * 4)
+        let across = (0..<w).map { x -> (Double, Double) in let a = .pi * Double(x) / pitch; return (sin(a) * sin(a), sin(2 * a)) }
+        let down = (0..<h).map { y -> (Double, Double) in let a = .pi * Double(y) / pitch; return (sin(a) * sin(a), sin(2 * a)) }
+        for y in 0..<h {
+            for x in 0..<w {
+                // Each crossing of two threads is a small mound.
+                let dx = -depth * .pi / pitch * across[x].1 * down[y].0, dy = -depth * .pi / pitch * across[x].0 * down[y].1
+                let long = (dx * dx + dy * dy + 1).squareRoot(), i = (y * w + x) * 4
+                pixels[i] = UInt8(127.5 + 127.5 * dx / long)
+                pixels[i + 1] = UInt8(127.5 + 127.5 * dy / long)
+                pixels[i + 2] = UInt8(127.5 + 127.5 / long)
+            }
+        }
+        return pixels.withUnsafeMutableBytes { bytes in
+            CGContext(data: bytes.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?.makeImage()
+        }
+    }()
+
     /// The foil tape under the cloth, glinting through where the flank and the belly are thin.
     private static func tape(_ cg: CGContext, _ egi: Egi) {
         for i in 0..<1500 {

@@ -38,14 +38,14 @@ struct GroundsMap: View {
 
     private func x(_ meters: Double, _ size: CGSize) -> Double { 26 + meters / across * (size.width - 26) }
     private func y(_ depth: Double, _ size: CGSize) -> Double {
-        size.height * (top + (0.9 - top) * depth / sea.place.depth(at: across))
+        size.height * (top + (0.9 - top) * depth / sea.depth(at: across))
     }
 
     private func spot(_ species: Species, in size: CGSize) -> CGPoint {
         let out = sea.ground(of: species) ?? across / 2, habits = species.habits
         let height = (habits.height.lowerBound + habits.height.upperBound) / 2
-        let floor = y(sea.place.depth(at: out), size)
-        let up = habits.bottomDweller ? 4 : max(30, floor - y(max(1, sea.place.depth(at: out) - height), size))
+        let floor = y(sea.depth(at: out), size)
+        let up = habits.bottomDweller ? 4 : max(30, floor - y(max(1, sea.depth(at: out) - height), size))
         return CGPoint(x: min(size.width - 36, max(40, x(out, size))), y: max(size.height * top + 18, floor - up))
     }
 
@@ -78,7 +78,7 @@ struct GroundsMap: View {
         var ground = Path()
         ground.move(to: CGPoint(x: 0, y: size.height))
         for step in stride(from: 0.0, through: size.width, by: 4) {
-            ground.addLine(to: CGPoint(x: step, y: y(sea.place.depth(at: max(0, (step - 26) / (size.width - 26) * across)), size) + 8 + 1.5 * sin(step * 0.13)))
+            ground.addLine(to: CGPoint(x: step, y: y(sea.depth(at: max(0, (step - 26) / (size.width - 26) * across)), size) + 8 + 1.5 * sin(step * 0.13)))
         }
         ground.addLine(to: CGPoint(x: size.width, y: size.height))
         context.fill(ground, with: .color(Color(red: 0.42, green: 0.36, blue: 0.27)))

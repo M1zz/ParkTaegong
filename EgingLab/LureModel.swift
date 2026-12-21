@@ -8,6 +8,7 @@ enum LureModel {
 
     private static let outline = GameAssets.url("egi.json").flatMap { try? EgiShape.load(from: $0) }
     private static var painted: [String: TextureResource] = [:]
+    private static let weave = EgiPaint.relief.flatMap { try? TextureResource(image: $0, options: .init(semantic: .normal)) }
 
     static func make(_ egi: Egi, glow: Double) -> Made {
         let mesh = LureMesh(egi, outline: outline), root = Entity()
@@ -30,6 +31,7 @@ enum LureModel {
                 painted[egi.id] = try? TextureResource(image: image, options: .init(semantic: .color))
             }
             if let texture = painted[egi.id] { material.baseColor = .init(texture: .init(texture)) }
+            if cloth, let weave { material.normal = .init(texture: .init(weave)) }
             material.emissiveColor = .init(color: egi.body.ui)
             material.emissiveIntensity = Float(glow)
             return material

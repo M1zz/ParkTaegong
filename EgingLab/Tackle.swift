@@ -30,7 +30,7 @@ struct Tackle: Equatable {
         func worth(_ egi: Egi) -> Double {
             let reach = 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi)
             // And the slower it sinks the fewer times a day it is shown to them.
-            let sinking = sim.seabedDepth(at: far) * egi.secondsPerMeter / sea.place.rig
+            let sinking = sim.seabedDepth(at: far) * egi.secondsPerMeter / sea.rig
             return sim.worth(egi, on: line, to: species) * min(1, pow(reach / (far + 1), 8)) / (1 + sinking / (habits.bottomDweller ? 60 : 25))
         }
         let egi = GearCatalog.egis.filter(sim.owns).max { worth($0) < worth($1) } ?? sim.egi

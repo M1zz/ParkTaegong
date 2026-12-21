@@ -28,8 +28,8 @@ struct SeaSheet: View {
                             card("\(choice.name.localized), \(fare(choice))", chosen: place == choice, viewed: viewing == choice) {
                                 withAnimation {
                                     // The place they are at has nothing more to tell, unless there are other boats to change to.
-                                    viewing = viewing == choice || (choice == place && choice.trips.isEmpty) ? nil : choice
-                                    boarding = choice == place ? sim.sea.trip : nil
+                                    viewing = viewing == choice ? nil : choice
+                                    boarding = choice == place ? sim.sea.spot : nil
                                 }
                             } content: {
                                 Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
@@ -50,7 +50,7 @@ struct SeaSheet: View {
                     HStack(spacing: 10) {
                         ForEach(Light.allCases) { choice in
                             let then = Sea(light: choice, sky: skies(choice))
-                            let out = sea.trip?.hours.contains(choice) ?? true     // a boat is out only at its own hours
+                            let out = sea.spot?.hours.contains(choice) ?? true     // a boat is out only at its own hours
                             card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice) { if out { light = choice } } content: {
                                 HStack(spacing: 8) {
                                     Image(systemName: choice.symbol)
@@ -67,7 +67,7 @@ struct SeaSheet: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 } footer: {
-                    Text((sea.trip?.character ?? sea.place.character).localized)
+                    Text((sea.spot?.character ?? sea.place.character).localized)
                 }
                 Section {
                     GroundsMap(sim: sim, target: target) { wanted = $0 }
@@ -126,8 +126,8 @@ struct SeaSheet: View {
 
     private func fare(_ place: Place) -> String {
         // Where boats go, the cheapest of them.
-        let least = place.trips.map(\.fare).min() ?? place.fare
-        return least == 0 ? "무료".localized : place.trips.isEmpty ? least.won : least.won + "~"
+        let fares = place.trips.map(\.fare), least = fares.min() ?? place.fare
+        return least == 0 ? "무료".localized : fares.max() == least ? least.won : least.won + "~"
     }
 
     /// A place looked over before any money is spent: what it is like, who lives there at this hour and how deep it is.
@@ -136,7 +136,9 @@ struct SeaSheet: View {
         let boat = there.trips.contains { $0 == boarding } ? boarding : there.trips.first
         let hour = boat.map { $0.hours.contains(light) ? light : $0.hours[0] } ?? light
         let crowd = boat?.residents(hour) ?? there.residents(hour), kinds = Species.allCases.filter(crowd.contains)
-        let cost = boat?.fare ?? there.fare, short = cost - purse.money, isHere = there == place && boat == sim.sea.trip
+        // Along the shore they are at, another spot is only a walk.
+        let cost = there == place && !there.isAfloat ? 0 : boat?.fare ?? there.fare
+        let short = cost - purse.money, isHere = there == place && boat == sim.sea.spot, water = Sea(place: there, trip: boat)
         return VStack(alignment: .leading, spacing: 10) {
             ForEach(there.trips) { choice in
                 Button { withAnimation { boarding = choice } } label: {
@@ -160,7 +162,7 @@ struct SeaSheet: View {
             HStack {
                 Text("수심").foregroundStyle(.secondary)
                 Spacer()
-                Text(String(format: "%.0f–%.0fm", there.depth(at: there.reach.lowerBound), there.depth(at: there.reach.upperBound))).fontWeight(.semibold)
+                Text(String(format: "%.0f–%.0fm", water.depth(at: there.reach.lowerBound), water.depth(at: there.reach.upperBound))).fontWeight(.semibold)
             }
             .font(.subheadline)
             if short > 0, !isHere {
@@ -169,7 +171,7 @@ struct SeaSheet: View {
             }
             if !isHere {
                 Button {
-                    if purse.pay(for: there, trip: boat) {
+                    if cost == 0 || purse.pay(for: there, trip: boat) {
                         // A night boat leaves at dusk, whatever hour it was ashore.
                         light = hour
                         trip = boat

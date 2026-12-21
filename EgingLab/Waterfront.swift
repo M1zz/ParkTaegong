@@ -17,11 +17,13 @@ final class Waterfront {
     private var mirroredLamps: [(at: SIMD3<Float>, size: Float)] = []
     private var mirroredShapes: [(x: Float, z: ClosedRange<Float>, height: Float)] = []
 
-    init(_ place: Place, concrete: any RealityKit.Material) {
+    /// `lit`: out with a lamp boat, the others of the fleet are strung along the dark around it.
+    init(_ place: Place, lit: Bool = false, concrete: any RealityKit.Material) {
         switch place {
         case .harbor: buildVillage(concrete)
         case .boat: buildFleet()
-        case .breakwater, .rocks, .offshore: break
+        case .offshore: if lit { buildFleet() }
+        case .breakwater, .rocks: break
         }
         buildReflections(over: place.isAfloat ? 0.16 : 0.07)       // clear of the swell
     }

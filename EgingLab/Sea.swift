@@ -119,20 +119,33 @@ enum Place: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// What a boat goes out for. Each is another boat with another fare, and other water under it.
+/// Where at a place to fish: which stretch of the shore to stand on, or what a boat goes out for. Each has other water
+/// under it and others living in it; each boat is another fare.
 enum Trip: String, Codable, CaseIterable, Identifiable {
+    case wallFoot, wallEnd                                  // along the breakwater
+    case slipway, lampPost                                  // round the harbor
+    case cove, point                                        // on the rocks
     case downshot, tipRun, webfootBoat, swordtipBoat        // near boats
     case tairaba, jigging, hairtailBoat, squidLights        // far ones
     var id: String { rawValue }
 
     var place: Place {
         switch self {
+        case .wallFoot, .wallEnd: .breakwater
+        case .slipway, .lampPost: .harbor
+        case .cove, .point: .rocks
         case .downshot, .tipRun, .webfootBoat, .swordtipBoat: .boat
         case .tairaba, .jigging, .hairtailBoat, .squidLights: .offshore
         }
     }
     var name: String {
         switch self {
+        case .wallFoot: "방파제 초입"
+        case .wallEnd: "등대 끝"
+        case .slipway: "선착장"
+        case .lampPost: "가로등 밑"
+        case .cove: "홈통"
+        case .point: "곶부리"
         case .downshot: "광어 · 우럭 다운샷"
         case .tipRun: "무늬오징어 팁런"
         case .webfootBoat: "주꾸미 · 갑오징어 배"
@@ -143,8 +156,10 @@ enum Trip: String, Codable, CaseIterable, Identifiable {
         case .squidLights: "한치 · 살오징어 집어등 배"
         }
     }
+    /// Won to get there. A walk along the shore costs what the shore did.
     var fare: Int {
         switch self {
+        case .wallFoot, .wallEnd, .slipway, .lampPost, .cove, .point: place.fare
         case .webfootBoat: 40_000
         case .downshot: 50_000
         case .tipRun: 60_000
@@ -155,16 +170,24 @@ enum Trip: String, Codable, CaseIterable, Identifiable {
         case .hairtailBoat: 150_000
         }
     }
-    /// When the boat is out. The night boats leave as the sun goes down.
+    /// When it is worth being there. The night boats leave as the sun goes down.
     var hours: [Light] {
         switch self {
-        case .downshot, .tairaba: Light.allCases
         case .tipRun, .webfootBoat, .jigging: [.day, .dusk]
-        case .swordtipBoat, .hairtailBoat, .squidLights: [.dusk, .night]
+        case .lampPost, .swordtipBoat, .hairtailBoat, .squidLights: [.dusk, .night]
+        default: Light.allCases
         }
     }
+    /// Whether lamps are hung out over the water to bring up what lives in the dark.
+    var isLit: Bool { self == .swordtipBoat || self == .hairtailBoat || self == .squidLights }
     var character: String {
         switch self {
+        case .wallFoot: "얕고 돌이 많습니다. 갑오징어와 문어, 볼락이 발밑에 붙어 있습니다."
+        case .wallEnd: "조류가 닿는 깊은 끝입니다. 굵은 무늬오징어와 농어, 고등어가 지나갑니다."
+        case .slipway: "뻘과 모래가 섞인 바닥입니다. 주꾸미와 갑오징어, 광어가 깔려 있습니다."
+        case .lampPost: "불빛에 먹이가 모입니다. 해가 지면 볼락과 전갱이, 한치가 들어옵니다."
+        case .cove: "파도가 죽는 안쪽입니다. 감성돔과 무늬오징어가 숨어 있습니다."
+        case .point: "물살이 부딪히는 끝입니다. 깊고 거칠며 농어와 우럭이 큽니다."
         case .downshot: "바닥을 톡톡 두드리는 낚시입니다. 광어와 우럭이 바닥에 붙어 있습니다."
         case .tipRun: "배를 흘리며 깊은 곳의 굵은 무늬오징어만 노립니다."
         case .webfootBoat: "마릿수 낚시입니다. 주꾸미와 갑오징어가 바닥에 깔려 있습니다."
@@ -175,8 +198,33 @@ enum Trip: String, Codable, CaseIterable, Identifiable {
         case .squidLights: "먼바다 집어등 아래 한치와 살오징어가 모입니다. 해가 져야 떠납니다."
         }
     }
+    /// How deep it is there, `x` meters out. The shore keeps its own slope, shallower or deeper; under each boat is its own ground.
+    func depth(at x: Double) -> Double {
+        switch self {
+        case .wallFoot: 0.7 * place.depth(at: x)
+        case .wallEnd: 1.3 * place.depth(at: x) + 1
+        case .slipway: 0.85 * place.depth(at: x)
+        case .lampPost: place.depth(at: x) + 1
+        case .cove: 0.75 * place.depth(at: x)
+        case .point: 1.35 * place.depth(at: x) + 1
+        case .webfootBoat: 9 + 0.05 * max(0, x)
+        case .downshot: 22 + 0.1 * max(0, x)
+        case .tipRun: 26 + 0.1 * max(0, x)
+        case .swordtipBoat: 28 + 0.1 * max(0, x)
+        case .jigging: 38 + 0.1 * max(0, x)
+        case .hairtailBoat: 40 + 0.1 * max(0, x)
+        case .squidLights: 42 + 0.1 * max(0, x)
+        case .tairaba: 46 + 0.1 * max(0, x)
+        }
+    }
     private var crowd: [Species] {
         switch self {
+        case .wallFoot: [.cuttlefish, .cuttlefish, .cuttlefish, .octopus, .octopus, .rockfish, .rockfish, .blackRockfish, .bigfin]
+        case .wallEnd: [.bigfin, .bigfin, .bigfin, .bigfin, .mackerel, .mackerel, .scad, .seaBass, .seaBass, .swordtip]
+        case .slipway: [.webfoot, .webfoot, .webfoot, .cuttlefish, .cuttlefish, .cuttlefish, .octopus, .flounder, .flounder]
+        case .lampPost: [.rockfish, .rockfish, .rockfish, .scad, .scad, .scad, .bigfin, .bigfin, .swordtip]
+        case .cove: [.bigfin, .bigfin, .bigfin, .bigfin, .blackBream, .blackBream, .blackBream, .octopus, .rockfish]
+        case .point: [.seaBass, .seaBass, .seaBass, .bigfin, .bigfin, .blackRockfish, .blackRockfish, .blackBream, .mackerel]
         case .downshot: [.flounder, .flounder, .flounder, .flounder, .blackRockfish, .blackRockfish, .blackRockfish, .blackRockfish, .redBream]
         case .tipRun: [.bigfin, .bigfin, .bigfin, .bigfin, .bigfin, .bigfin, .cuttlefish, .cuttlefish]
         case .webfootBoat: [.webfoot, .webfoot, .webfoot, .webfoot, .webfoot, .cuttlefish, .cuttlefish, .cuttlefish, .octopus]
@@ -187,12 +235,12 @@ enum Trip: String, Codable, CaseIterable, Identifiable {
         case .squidLights: [.swordtip, .swordtip, .swordtip, .swordtip, .flying, .flying, .flying, .flying, .hairtail]
         }
     }
-    /// Who is under the boat at this hour.
+    /// Who is there at this hour.
     func residents(_ light: Light) -> [Species] { crowd.filter { $0.lights.contains(light) } }
 }
 
 extension Place {
-    /// The boats that go there. From the shore there is nothing to choose.
+    /// The spots along it, or the boats that go there.
     var trips: [Trip] { Trip.allCases.filter { $0.place == self } }
 }
 
@@ -212,11 +260,16 @@ struct Sea: Equatable {
     var headwind = 0.0      // -1 from behind the angler ... 1 in the face
     var wave = 0.0          // meters
 
-    /// Who can be met here now: what the boat went out for, or whoever lives at the place.
+    /// The spot or the boat, if it is one of this place.
+    var spot: Trip? { trip?.place == place ? trip : nil }
+    /// Who can be met here now: those of the spot or of what the boat went out for, or whoever lives at the place.
     var residents: [Species] {
-        let aboard = trip?.place == place ? trip?.residents(light) ?? [] : []
-        return aboard.isEmpty ? place.residents(light) : aboard
+        let there = spot?.residents(light) ?? []
+        return there.isEmpty ? place.residents(light) : there
     }
+    func depth(at x: Double) -> Double { spot?.depth(at: x) ?? place.depth(at: x) }
+    /// How much faster the rig falls. Over deeper ground a boat ties on more lead, so the bottom is as long away as ever.
+    var rig: Double { place.rig * (place.isAfloat ? depth(at: 0) / place.depth(at: 0) : 1) }
 
     enum Sky: String { case fair, overcast, fog, rain, storm }
     var raining: Bool { sky == .rain || sky == .storm }

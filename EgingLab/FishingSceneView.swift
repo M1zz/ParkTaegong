@@ -73,7 +73,7 @@ final class FishingRenderer {
     private var fogSheets: [ModelEntity] = []
     private var rings: [(entity: ModelEntity, seed: Float)] = []      // where drops hit the water
     private var ground = Entity()           // all that belongs to the place: where the angler stands and the sea floor
-    private var built: Place?
+    private var built: String?      // the place and the spot the ground was last made for
     private var waterfront: Waterfront?     // the village or the boats across the water
     private let lampLight = PointLight()
     // Foam where the tide gathers bait, and the squid after it: each line flat as it was made, and as it lies on the waves.
@@ -334,8 +334,9 @@ final class FishingRenderer {
 
     /// Where the angler stands, and the sea floor in front: all of it made again when they go somewhere else.
     private func settle(at place: Place) {
-        guard built != place else { return }
-        built = place
+        let here = place.rawValue + (sim.sea.spot?.rawValue ?? "")
+        guard built != here else { return }
+        built = here
         ground.removeFromParent()
         ground = Entity()
         anchor.addChild(ground)
@@ -349,7 +350,7 @@ final class FishingRenderer {
         case .boat, .offshore: buildBoat()
         }
         buildSeabed()
-        let waterfront = Waterfront(place, concrete: Self.concrete())
+        let waterfront = Waterfront(place, lit: sim.sea.spot?.isLit ?? false, concrete: Self.concrete())
         ground.addChild(waterfront.root)
         self.waterfront = waterfront
     }
@@ -1325,7 +1326,7 @@ final class FishingRenderer {
         func color(_ rgb: SIMD3<Double>) -> UIColor {
             UIColor(red: rgb.x * dim, green: rgb.y * dim, blue: rgb.z * dim, alpha: 1)
         }
-        let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / sim.sea.place.maxDepth))))
+        let water = color(simd_mix(top, bottom, SIMD3(repeating: min(1, depth / sim.sea.depth(at: 45)))))
         view?.environment.background = .color(water)
 
         // Each sheet hides a little more than the one before it, and the last hides everything, edges and all.

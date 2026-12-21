@@ -124,6 +124,8 @@ final class GameModel {
 
     /// The sound of money at the market: spent, or come in.
     func ring(spent: Bool) { sound.till(spent: spent) }
+    /// One call of the auctioneer, higher as the bids climb (0...1).
+    func call(_ height: Double) { sound.click(pitch: 700 + 900 * height, gain: 0.2, seconds: 0.05) }
 
     /// Flick the phone to jerk the rod, or to set the hook on a bite. There is no button for it.
     private func startMotion() {

@@ -11,6 +11,8 @@ struct MarketSheet: View {
     @State private var kind = Shelf.egi
     #endif
     @State private var opened: GearPicture.Item?
+    /// What is under the hammer: the bids climbing to what it will fetch, then the stamp.
+    @State private var auction: (lots: [CatchLog.Entry], bid: Int, sold: Bool)?
     @Environment(\.dismiss) private var dismiss
 
     private var sim: EgingSimulation { model.sim }
@@ -25,20 +27,21 @@ struct MarketSheet: View {
                             .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
                             .contentTransition(.numericText())
                             .accessibilityLabel(String(format: "가진 돈 %@".localized, purse.money.won))
-                        Picker("어시장", selection: $shopping) {
-                            Text("팔기").tag(false)
-                            Text("상점").tag(true)
+                        // Two fronts on the same quay: step under one awning or the other.
+                        HStack(spacing: 12) {
+                            front("어시장", "잡은 것 팔기", "fish.fill", Color(red: 0.25, green: 0.6, blue: 0.9), open: !shopping) { shopping = false }
+                            front("낚시점", "채비 장만", "bag.fill", Color(red: 0.92, green: 0.3, blue: 0.25), open: shopping) { shopping = true }
                         }
-                        .pickerStyle(.segmented)
                     }
                     .frame(maxWidth: .infinity)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
-                if shopping { shop } else { prices; catches }
+                if shopping { shop } else { board; catches; prices }
             }
             // The photographs of what is for sale are taken here if the tackle box was never opened.
             .background { GearDarkroom().frame(width: 180, height: 124) }
+            .overlay { if let auction { hammer(auction) } }
             .navigationDestination(item: $opened) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationTitle("어시장")
             .navigationBarTitleDisplayMode(.inline)
@@ -49,6 +52,50 @@ struct MarketSheet: View {
         .sensoryFeedback(.success, trigger: purse.money)
         .onChange(of: purse.money) { before, now in model.ring(spent: now < before) }
         .preferredColorScheme(.dark)
+    }
+
+    /// A shopfront: a striped awning that stirs in the wind, and a signboard lit when they are inside.
+    private func front(_ name: String, _ line: String, _ symbol: String, _ color: Color, open: Bool, enter: @escaping () -> Void) -> some View {
+        Button { withAnimation(.spring(duration: 0.35, bounce: 0.3)) { enter() } } label: {
+            VStack(spacing: 0) {
+                TimelineView(.animation(minimumInterval: 1 / 20)) { timeline in
+                    Canvas { context, size in
+                        let time = timeline.date.timeIntervalSinceReferenceDate, stripes = 8, w = size.width / Double(stripes)
+                        for i in 0..<stripes {
+                            // Each stripe ends in a scallop that lifts as the wind goes along it.
+                            let x = Double(i) * w, lift = 2.5 * sin(time * 2.4 + Double(i) * 0.9)
+                            var stripe = Path()
+                            stripe.move(to: CGPoint(x: x, y: 0))
+                            stripe.addLine(to: CGPoint(x: x + w, y: 0))
+                            stripe.addLine(to: CGPoint(x: x + w, y: size.height - 10))
+                            stripe.addQuadCurve(to: CGPoint(x: x, y: size.height - 10), control: CGPoint(x: x + w / 2, y: size.height + 6 + lift))
+                            stripe.closeSubpath()
+                            context.fill(stripe, with: .color(i % 2 == 0 ? color : Color(white: 0.95)))
+                        }
+                        context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height)), with: .linearGradient(
+                            Gradient(colors: [.black.opacity(0.35), .clear]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+                    }
+                }
+                .frame(height: 30)
+                .opacity(open ? 1 : 0.55)
+                VStack(spacing: 3) {
+                    Image(systemName: symbol).font(.system(size: 20, weight: .bold))
+                    Text(name.localized).font(.title3.weight(.black))
+                    Text(line.localized).font(.caption2.weight(.semibold)).opacity(0.75)
+                }
+                .foregroundStyle(open ? Color(red: 1, green: 0.9, blue: 0.6) : .white.opacity(0.5))
+                .shadow(color: open ? Color(red: 1, green: 0.7, blue: 0.2).opacity(0.9) : .clear, radius: 8)
+                .padding(.top, 2).padding(.bottom, 10)
+                .frame(maxWidth: .infinity)
+                .background(Color(red: 0.12, green: 0.09, blue: 0.07))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(open ? Color(red: 1, green: 0.82, blue: 0.3) : Color.white.opacity(0.12), lineWidth: open ? 2 : 1))
+            .scaleEffect(open ? 1 : 0.94)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(open ? [.isButton, .isSelected] : .isButton)
     }
 
     // MARK: Selling
@@ -87,6 +134,63 @@ struct MarketSheet: View {
         }
     }
 
+    /// The board over the auction floor: every price of the day running by in lamps, and the string of bulbs it hangs under.
+    private var board: some View {
+        let quotes = Species.allCases.map { species -> (String, Int, Int) in
+            let today = Market.perKilo(species, on: .now)
+            return (species.name.localized, today, today - Market.perKilo(species, on: .now.addingTimeInterval(-86_400)))
+        }
+        return Section {
+            VStack(spacing: 0) {
+                TimelineView(.animation) { timeline in
+                    Canvas { context, size in
+                        let time = timeline.date.timeIntervalSinceReferenceDate
+                        // A wire sagging from end to end, and bulbs along it that sway and flicker.
+                        var wire = Path()
+                        wire.move(to: CGPoint(x: 0, y: 4))
+                        wire.addQuadCurve(to: CGPoint(x: size.width, y: 4), control: CGPoint(x: size.width / 2, y: 26))
+                        context.stroke(wire, with: .color(.white.opacity(0.25)), lineWidth: 1)
+                        for i in 0..<9 {
+                            let u = (Double(i) + 0.5) / 9, sway = 1.5 * sin(time * 1.3 + Double(i))
+                            let at = CGPoint(x: u * size.width + sway, y: 4 + 22 * 2 * u * (1 - u) * 2 + 7)
+                            let bright = 0.75 + 0.25 * sin(time * 7 + Double(i) * 2.1) * sin(time * 1.7 + Double(i))
+                            context.fill(Path(ellipseIn: CGRect(x: at.x - 13, y: at.y - 13, width: 26, height: 26)),
+                                         with: .radialGradient(Gradient(colors: [Color(red: 1, green: 0.8, blue: 0.4).opacity(0.5 * bright), .clear]), center: at, startRadius: 0, endRadius: 13))
+                            context.fill(Path(ellipseIn: CGRect(x: at.x - 4, y: at.y - 4, width: 8, height: 8)), with: .color(Color(red: 1, green: 0.93, blue: 0.7).opacity(bright)))
+                        }
+                    }
+                }
+                .frame(height: 44)
+                TimelineView(.animation) { timeline in
+                    Canvas { context, size in
+                        // Each quote in lamps: amber, with what rose in red and what fell in blue.
+                        var x = 0.0, drawn: [(GraphicsContext.ResolvedText, Double)] = []
+                        for (name, price, change) in quotes {
+                            let mark = change > 0 ? "▲" : change < 0 ? "▼" : "–"
+                            let color: Color = change > 0 ? Color(red: 1, green: 0.35, blue: 0.3) : change < 0 ? Color(red: 0.4, green: 0.7, blue: 1) : Color(red: 1, green: 0.75, blue: 0.25)
+                            let text = context.resolve(Text("\(name) ").foregroundStyle(Color(red: 1, green: 0.75, blue: 0.25))
+                                + Text("\(price.formatted()) \(mark)\(abs(change).formatted())").foregroundStyle(color))
+                            drawn.append((text, x))
+                            x += text.measure(in: CGSize(width: 2000, height: size.height)).width + 34
+                        }
+                        let run = max(1, x), shift = (timeline.date.timeIntervalSinceReferenceDate * 42).truncatingRemainder(dividingBy: run)
+                        for lap in [0.0, run, 2 * run] where lap - shift < size.width {
+                            for (text, at) in drawn { context.draw(text, at: CGPoint(x: at + lap - shift, y: size.height / 2), anchor: .leading) }
+                        }
+                    }
+                }
+                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .frame(height: 34)
+                .background(Color.black, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(red: 1, green: 0.75, blue: 0.25).opacity(0.35), lineWidth: 1))
+                .accessibilityHidden(true)      // the same prices are in the list below
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
     @ViewBuilder
     private var catches: some View {
         let fresh = model.log.entries.filter { $0.soldFor == nil }
@@ -95,30 +199,46 @@ struct MarketSheet: View {
             if fresh.isEmpty {
                 Text("팔 것이 없어요. 한 마리 낚아 오세요").font(.subheadline).foregroundStyle(.secondary)
             } else {
-                Button { sell(fresh) } label: {
+                Button { bid(for: fresh) } label: {
                     HStack {
-                        Text(String(format: "%d마리 모두 팔기".localized, fresh.count))
+                        Image(systemName: "bell.fill")
+                        Text(String(format: "%d마리 모두 경매에".localized, fresh.count))
                         Spacer()
                         Text(sum.won).monospacedDigit()
                     }
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.black)
                 }
-                .listRowBackground(Color.teal.opacity(0.75))
-                ForEach(fresh) { entry in
-                    HStack(spacing: 12) {
-                        SquidPicture(species: entry.species, size: entry.species.size(of: entry.weightKg), found: true)
-                            .frame(width: 56, height: 28)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("\(entry.species.name.localized) · \(entry.species.size(of: entry.weightKg).name.localized)")
-                                .font(.subheadline.weight(.semibold))
-                            Text(entry.weightKg.kilos + " · " + entry.individual.summary).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            TraitLine(traits: entry.individual.marks)
+                .listRowBackground(Color(red: 1, green: 0.82, blue: 0.3))
+                // Each one laid out on ice in its box, with its price chalked on a card.
+                ForEach(Array(fresh.enumerated()), id: \.element.id) { n, entry in
+                    Button { bid(for: [entry]) } label: {
+                        HStack(spacing: 12) {
+                            SquidPicture(species: entry.species, size: entry.species.size(of: entry.weightKg), found: true)
+                                .frame(width: 76, height: 38)
+                                // The freshest still twitch.
+                                .phaseAnimator([false, true]) { fish, up in
+                                    fish.rotationEffect(.degrees(n % 3 == 0 ? (up ? 4 : -3) : 0), anchor: .leading)
+                                } animation: { _ in .easeInOut(duration: 0.28 + 0.07 * Double(n % 4)).delay(up(n)) }
+                                .shadow(color: .black.opacity(0.35), radius: 3, y: 3)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(entry.species.name.localized) · \(entry.species.size(of: entry.weightKg).name.localized)")
+                                    .font(.subheadline.weight(.heavy))
+                                Text(entry.weightKg.kilos + " · " + entry.individual.summary).font(.caption.monospacedDigit()).opacity(0.7)
+                                TraitLine(traits: entry.individual.marks)
+                            }
+                            Spacer()
+                            Text(worth(entry).won)
+                                .font(.subheadline.weight(.heavy).monospacedDigit())
+                                .foregroundStyle(.black.opacity(0.85))
+                                .padding(.horizontal, 8).padding(.vertical, 5)
+                                .background(Color(red: 0.93, green: 0.85, blue: 0.68), in: RoundedRectangle(cornerRadius: 3))
+                                .rotationEffect(.degrees(n % 2 == 0 ? -4 : 3))
+                                .accessibilityLabel(String(format: "%@에 팔기".localized, worth(entry).won))
                         }
-                        Spacer()
-                        tag(worth(entry).won) { sell([entry]) }
-                            .accessibilityLabel(String(format: "%@에 팔기".localized, worth(entry).won))
+                        .foregroundStyle(Color(red: 0.05, green: 0.15, blue: 0.22))
                     }
+                    .listRowBackground(Ice(seed: n))
                 }
             }
         } header: {
@@ -128,9 +248,60 @@ struct MarketSheet: View {
         }
     }
 
+    /// How long each waits before it twitches again, so they do not all go together.
+    private func up(_ n: Int) -> Double { 0.6 + 0.9 * Double((n * 7) % 5) }
+
     private func worth(_ entry: CatchLog.Entry) -> Int { Market.price(entry.species, weightKg: entry.weightKg, on: .now, freshness: sim.freshness, individual: entry.individual) }
     private func sell(_ entries: [CatchLog.Entry]) {
         withAnimation { purse.sell(Set(entries.map(\.id)), of: model.log, on: .now, freshness: sim.freshness) }
+    }
+
+    /// Puts them under the hammer: the bids are called up to today's price, the bell goes, and the money is theirs.
+    /// The price is the market's and no other; the calling is only how a market gets there.
+    private func bid(for lots: [CatchLog.Entry]) {
+        guard auction == nil, !lots.isEmpty else { return }
+        let sum = lots.reduce(0) { $0 + worth($1) }
+        auction = (lots, 0, false)
+        Task { @MainActor in
+            let calls = 16
+            for call in 1...calls {
+                // Fast at first, then the last bids come one at a time.
+                try? await Task.sleep(for: .milliseconds(40 + 9 * call))
+                let share = 1 - pow(1 - Double(call) / Double(calls), 2)
+                withAnimation(.snappy(duration: 0.1)) { auction?.bid = call == calls ? sum : Int(Double(sum) * share / 100) * 100 }
+                model.call(Double(call) / Double(calls))
+            }
+            withAnimation(.spring(duration: 0.3, bounce: 0.5)) { auction?.sold = true }
+            sell(lots)
+            try? await Task.sleep(for: .milliseconds(1100))
+            withAnimation { auction = nil }
+        }
+    }
+
+    private func hammer(_ auction: (lots: [CatchLog.Entry], bid: Int, sold: Bool)) -> some View {
+        ZStack {
+            Color.black.opacity(0.72).ignoresSafeArea()
+            VStack(spacing: 14) {
+                Text((auction.sold ? "낙찰!" : "경매 중").localized)
+                    .font(.system(size: auction.sold ? 44 : 20, weight: .black))
+                    .foregroundStyle(auction.sold ? Color(red: 1, green: 0.3, blue: 0.25) : Color(red: 1, green: 0.82, blue: 0.3))
+                    .rotationEffect(.degrees(auction.sold ? -8 : 0))
+                    .padding(.horizontal, 18).padding(.vertical, 4)
+                    .overlay { if auction.sold { RoundedRectangle(cornerRadius: 8).strokeBorder(Color(red: 1, green: 0.3, blue: 0.25), lineWidth: 4).rotationEffect(.degrees(-8)) } }
+                HStack(spacing: -14) {
+                    ForEach(auction.lots.prefix(5)) { lot in
+                        SquidPicture(species: lot.species, size: lot.species.size(of: lot.weightKg), found: true).frame(width: 90, height: 46)
+                    }
+                }
+                Text(auction.bid.won)
+                    .font(.system(size: 46, weight: .black, design: .rounded).monospacedDigit())
+                    .contentTransition(.numericText(value: Double(auction.bid)))
+                    .foregroundStyle(.white)
+            }
+            .padding(28)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     // MARK: The shop
@@ -330,15 +501,6 @@ struct MarketSheet: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
-
-    private func tag(_ text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(text).font(.caption.weight(.bold).monospacedDigit()).lineLimit(1).fixedSize().padding(.horizontal, 2)
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .tint(.teal)
-    }
 }
 
 /// The last days' prices as a small line.
@@ -369,5 +531,29 @@ private struct Pegboard: View {
             context.fill(holes, with: .color(.black.opacity(0.45)))
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Crushed ice in a box, for a catch to lie on.
+private struct Ice: View {
+    let seed: Int
+
+    var body: some View {
+        Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
+                Gradient(colors: [Color(red: 0.86, green: 0.94, blue: 0.98), Color(red: 0.66, green: 0.82, blue: 0.92)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
+            // Chips of it, each catching the light on one side.
+            for i in 0..<70 {
+                let k = Double(i * 37 + seed * 101), x = (k * 0.618034).truncatingRemainder(dividingBy: 1) * size.width
+                let y = (k * 0.754878).truncatingRemainder(dividingBy: 1) * size.height, r = 3 + (k * 0.31).truncatingRemainder(dividingBy: 1) * 7
+                var chip = Path()
+                chip.move(to: CGPoint(x: x, y: y - r * 0.6))
+                chip.addLine(to: CGPoint(x: x + r, y: y))
+                chip.addLine(to: CGPoint(x: x + r * 0.2, y: y + r * 0.7))
+                chip.addLine(to: CGPoint(x: x - r * 0.8, y: y + r * 0.2))
+                chip.closeSubpath()
+                context.fill(chip, with: .color(.white.opacity(i % 2 == 0 ? 0.55 : 0.25)))
+            }
+        }
     }
 }

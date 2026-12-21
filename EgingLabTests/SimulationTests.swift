@@ -171,9 +171,10 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     }
 
     @Test func everyBoatHasItsOwnCrowdAtItsOwnHours() {
-        for place in Place.allCases { #expect(place.trips.isEmpty == !place.isAfloat) }
+        for place in Place.allCases { #expect(place.trips.count >= 2) }
         for trip in Trip.allCases {
-            #expect(trip.fare > 0 && !trip.hours.isEmpty)
+            #expect(!trip.hours.isEmpty && (trip.fare > 0) == (trip.place.fare > 0))      // only a walk is free
+            #expect(Sea(place: trip.place, trip: trip).depth(at: 20) > 1)
             for light in Light.allCases {
                 let sea = Sea.on(.now, at: trip.place, light, trip: trip)
                 #expect(!sea.residents.isEmpty)

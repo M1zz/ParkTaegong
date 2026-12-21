@@ -256,7 +256,7 @@ struct GameView: View {
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
         }
-        .accessibilityLabel([sim.sea.trip?.name ?? place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
+        .accessibilityLabel([sim.sea.spot?.name ?? place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
         .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
     }
 

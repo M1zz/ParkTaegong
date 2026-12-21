@@ -24,6 +24,7 @@ MainActor.assumeIsolated {
             let m: SCNMaterial
             switch part.finish {
             case .skin: m = material(UIImage(cgImage: egi.kind == .egi ? EgiPaint.cloth(egi)! : EgiPaint.lacquer(egi)!), egi.kind == .egi ? 0.7 : 0.25, egi.kind == .jig ? 0.65 : 0)
+                if egi.kind == .egi, let relief = EgiPaint.relief { m.normal.contents = UIImage(cgImage: relief); m.normal.wrapS = .repeat; m.normal.wrapT = .repeat }
             case .iris: m = material(egi.glow > 0.8 ? UIColor(red: 0.7, green: 1, blue: 0.55, alpha: 1) : UIColor(red: 1, green: 0.78, blue: 0.22, alpha: 1), 0.25, 0.5)
             case .pupil: m = material(UIColor(white: 0.02, alpha: 1), 0.1, 0)
             case .steel: m = material(UIColor(white: 0.82, alpha: 1), 0.2, 0.95)

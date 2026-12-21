@@ -49,7 +49,7 @@ struct LureMesh {
         add(.feather, mesh.fins.scaled(scale))
         let eyes = mesh.eyes
         add(.iris, eyes.iris.scaled(scale))
-        add(.pupil, eyes.pupil.scaled(scale))
+        add(.pupil, eyes.pupil.scaled(scale), mesh.sinkerHoles.scaled(scale))      // the holes are as black as the pupils
         if egi.legs { add(.rubber, mesh.legs.scaled(scale)) }
         lineEye = mesh.lineEye * scale
     }
