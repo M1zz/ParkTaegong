@@ -353,7 +353,12 @@ final class EgingSimulation {
         let habits = species.habits, most = habits.weights.upperBound
         let x = haunt(species)
         let floor = seabedDepth(at: x)
-        let weight = habits.weights.lowerBound + pow(random(in: 0...1), habits.rarity * sea.place.rarity) * (most - habits.weights.lowerBound)
+        // Big ones are as rare as the species and the place make them; the rest are not all the smallest there is,
+        // but spread over the lower third of what the species grows to.
+        // One draw gives both: its size as a whole says how rare, and its finer digits, which have nothing to do with that, where among the common.
+        let draw = random(in: 0...1), rare = pow(draw, habits.rarity * sea.place.rarity)
+        let common = (draw * 7_919).truncatingRemainder(dividingBy: 1) * (draw * 104_729).truncatingRemainder(dividingBy: 1)
+        let weight = habits.weights.lowerBound + (rare + (1 - rare) * 0.35 * common) * (most - habits.weights.lowerBound)
         var wariness = habits.wariness + 0.3 * (weight / most) + random(in: 0...0.25)
         if light == .dusk { wariness *= 0.85 }
         if light == .day && water == .clear && sea.sky == .fair { wariness *= 1.1 }

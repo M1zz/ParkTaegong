@@ -34,6 +34,9 @@
         }
       }
     },
+    "%@ " : {
+
+    },
     "%@ · %@" : {
       "localizations" : {
         "ko" : {
@@ -103,6 +106,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ PE %.1f"
+          }
+        }
+      }
+    },
+    "%@ %@%@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@%3$@"
           }
         }
       }
@@ -250,6 +263,17 @@
         }
       }
     },
+    "%d마리 모두 경매에" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All %d to auction"
+          }
+        }
+      }
+    },
     "%d마리 모두 팔기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -272,7 +296,9 @@
         }
       }
     },
-    "×%@" : {},
+    "×%@" : {
+
+    },
     "1kg · 어제보다" : {
       "localizations" : {
         "en" : {
@@ -422,6 +448,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jerk it on the way down, then wind fast"
+          }
+        }
+      }
+    },
+    "가로등 밑" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under the lamp post"
           }
         }
       }
@@ -831,6 +868,17 @@
         }
       }
     },
+    "경매 중" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bidding"
+          }
+        }
+      }
+    },
     "고구마" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -914,6 +962,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Straightgrain 90MH"
+          }
+        }
+      }
+    },
+    "곶부리" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point"
           }
         }
       }
@@ -1269,6 +1328,17 @@
         }
       }
     },
+    "낙찰!" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOLD!"
+          }
+        }
+      }
+    },
     "낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요" : {
       "localizations" : {
         "en" : {
@@ -1286,6 +1356,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I'm a solo developer building Park Taegong for my wife, who loves fishing. Your support will help me bring in wider seas and more species."
+          }
+        }
+      }
+    },
+    "낚시점" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tackle shop"
           }
         }
       }
@@ -1953,6 +2034,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rising tide"
+          }
+        }
+      }
+    },
+    "등대 끝" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighthouse end"
           }
         }
       }
@@ -2748,6 +2840,17 @@
         }
       }
     },
+    "물살이 부딪히는 끝입니다. 깊고 거칠며 농어와 우럭이 큽니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip where the current breaks. Deep and rough, with big sea bass and rockfish."
+          }
+        }
+      }
+    },
     "물색" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2913,68 +3016,13 @@
         }
       }
     },
-    "바닥" : {
+    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the bottom"
-          }
-        }
-      }
-    },
-    "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Once it touches bottom, wind up slowly at one speed"
-          }
-        }
-      }
-    },
-    "바닥에서 떼어 낼 힘이 있는 대예요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Has the power to pry it off the bottom"
-          }
-        }
-      }
-    },
-    "바닥을 톡톡 튀기세요. 물면 돌 틈으로 들기 전에 띄우세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hop it along the bottom. When it bites, lift before it gets into the rocks"
-          }
-        }
-      }
-    },
-    "발밑 3.5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 3.5 m out"
-          }
-        }
-      }
-    },
-    "발밑 5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 5 m out"
+            "value" : "Fewer catches lost right at your feet"
           }
         }
       }
@@ -3019,6 +3067,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sea"
+          }
+        }
+      }
+    },
+    "바닥" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the bottom"
           }
         }
       }
@@ -3089,6 +3148,17 @@
         }
       }
     },
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it touches bottom, wind up slowly at one speed"
+          }
+        }
+      }
+    },
     "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3144,6 +3214,17 @@
         }
       }
     },
+    "바닥에서 떼어 낼 힘이 있는 대예요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has the power to pry it off the bottom"
+          }
+        }
+      }
+    },
     "바닥에서 조금 띄워 감다가 톡톡 채세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3184,6 +3265,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap the rig along the bottom. Flounder and rockfish lie right on it."
+          }
+        }
+      }
+    },
+    "바닥을 톡톡 튀기세요. 물면 돌 틈으로 들기 전에 띄우세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hop it along the bottom. When it bites, lift before it gets into the rocks"
           }
         }
       }
@@ -3298,17 +3390,6 @@
         }
       }
     },
-    "반짝임" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flash"
-          }
-        }
-      }
-    },
     "반짝이는 내추럴 · 투명한 색이 잘 보여요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3316,6 +3397,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flashy natural and clear colors show up well"
+          }
+        }
+      }
+    },
+    "반짝임" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash"
           }
         }
       }
@@ -3331,6 +3423,28 @@
         }
       }
     },
+    "발밑 3.5m에서 건져 올립니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 3.5 m out"
+          }
+        }
+      }
+    },
+    "발밑 5m에서 건져 올립니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 5 m out"
+          }
+        }
+      }
+    },
     "발밑 가까이 던져 중간쯤 가라앉힌 뒤 천천히 감으세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3338,17 +3452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cast close, let it sink halfway and wind slowly"
-          }
-        }
-      }
-    },
-    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fewer catches lost right at your feet"
           }
         }
       }
@@ -3529,6 +3632,17 @@
         }
       }
     },
+    "방파제 초입" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foot of the breakwater"
+          }
+        }
+      }
+    },
     "배 위에서 무거운 지그를 힘껏 챕니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3690,6 +3804,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bends softly and keeps red seabream on"
+          }
+        }
+      }
+    },
+    "불빛에 먹이가 모입니다. 해가 지면 볼락과 전갱이, 한치가 들어옵니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The light gathers bait. After sundown rockfish, scad and swordtip squid move in."
           }
         }
       }
@@ -3859,6 +3984,17 @@
         }
       }
     },
+    "뻘과 모래가 섞인 바닥입니다. 주꾸미와 갑오징어, 광어가 깔려 있습니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mud and sand on the bottom. Webfoot octopus, cuttlefish and flounder lie all over it."
+          }
+        }
+      }
+    },
     "뿌리면 먹이가 가까이 모이고 경계가 풀립니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3948,6 +4084,7 @@
       }
     },
     "상점" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4074,6 +4211,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boat"
+          }
+        }
+      }
+    },
+    "선착장" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slipway"
           }
         }
       }
@@ -4468,6 +4616,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weak"
+          }
+        }
+      }
+    },
+    "얕고 돌이 많습니다. 갑오징어와 문어, 볼락이 발밑에 붙어 있습니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shallow and stony. Cuttlefish, octopus and rockfish keep right at your feet."
           }
         }
       }
@@ -5312,6 +5471,17 @@
         }
       }
     },
+    "잡은 것 팔기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sell your catch"
+          }
+        }
+      }
+    },
     "잡은 날" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5482,6 +5652,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Current"
+          }
+        }
+      }
+    },
+    "조류가 닿는 깊은 끝입니다. 굵은 무늬오징어와 농어, 고등어가 지나갑니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deep end where the tide runs. Big bigfin squid, sea bass and mackerel pass by."
           }
         }
       }
@@ -5860,6 +6041,17 @@
         }
       }
     },
+    "채비 장만" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gear up"
+          }
+        }
+      }
+    },
     "처음 만난 생김새 · %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6231,6 +6423,17 @@
         }
       }
     },
+    "파도가 죽는 안쪽입니다. 감성돔과 무늬오징어가 숨어 있습니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sheltered inside, where the waves die. Black bream and bigfin squid hide here."
+          }
+        }
+      }
+    },
     "파란 등 / 거울 배" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6275,6 +6478,7 @@
       }
     },
     "팔기" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6580,6 +6784,17 @@
         }
       }
     },
+    "홈통" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cove"
+          }
+        }
+      }
+    },
     "훅셋" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6686,186 +6901,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strong and smooth, both at once"
-          }
-        }
-      }
-    },
-    "방파제 초입" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foot of the breakwater"
-          }
-        }
-      }
-    },
-    "등대 끝" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lighthouse end"
-          }
-        }
-      }
-    },
-    "선착장" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slipway"
-          }
-        }
-      }
-    },
-    "가로등 밑" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Under the lamp post"
-          }
-        }
-      }
-    },
-    "홈통" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cove"
-          }
-        }
-      }
-    },
-    "곶부리" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Point"
-          }
-        }
-      }
-    },
-    "얕고 돌이 많습니다. 갑오징어와 문어, 볼락이 발밑에 붙어 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shallow and stony. Cuttlefish, octopus and rockfish keep right at your feet."
-          }
-        }
-      }
-    },
-    "조류가 닿는 깊은 끝입니다. 굵은 무늬오징어와 농어, 고등어가 지나갑니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The deep end where the tide runs. Big bigfin squid, sea bass and mackerel pass by."
-          }
-        }
-      }
-    },
-    "뻘과 모래가 섞인 바닥입니다. 주꾸미와 갑오징어, 광어가 깔려 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mud and sand on the bottom. Webfoot octopus, cuttlefish and flounder lie all over it."
-          }
-        }
-      }
-    },
-    "불빛에 먹이가 모입니다. 해가 지면 볼락과 전갱이, 한치가 들어옵니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The light gathers bait. After sundown rockfish, scad and swordtip squid move in."
-          }
-        }
-      }
-    },
-    "파도가 죽는 안쪽입니다. 감성돔과 무늬오징어가 숨어 있습니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The sheltered inside, where the waves die. Black bream and bigfin squid hide here."
-          }
-        }
-      }
-    },
-    "물살이 부딪히는 끝입니다. 깊고 거칠며 농어와 우럭이 큽니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tip where the current breaks. Deep and rough, with big sea bass and rockfish."
-          }
-        }
-      }
-    },
-    "%d마리 모두 경매에" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All %d to auction"
-          }
-        }
-      }
-    },
-    "낙찰!" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SOLD!"
-          }
-        }
-      }
-    },
-    "경매 중" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bidding"
-          }
-        }
-      }
-    },
-    "낚시점" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tackle shop"
-          }
-        }
-      }
-    },
-    "잡은 것 팔기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sell your catch"
-          }
-        }
-      }
-    },
-    "채비 장만" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gear up"
           }
         }
       }

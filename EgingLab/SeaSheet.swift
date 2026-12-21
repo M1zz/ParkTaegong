@@ -25,7 +25,7 @@ struct SeaSheet: View {
                 Section {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                         ForEach(Place.allCases) { choice in
-                            card("\(choice.name.localized), \(fare(choice))", chosen: place == choice, viewed: viewing == choice) {
+                            card("\(choice.name.localized), \(fare(choice))", chosen: place == choice, viewed: viewing == choice, photo: "place-" + choice.rawValue) {
                                 withAnimation {
                                     // The place they are at has nothing more to tell, unless there are other boats to change to.
                                     viewing = viewing == choice ? nil : choice
@@ -140,6 +140,15 @@ struct SeaSheet: View {
         let cost = there == place && !there.isAfloat ? 0 : boat?.fare ?? there.fare
         let short = cost - purse.money, isHere = there == place && boat == sim.sea.spot, water = Sea(place: there, trip: boat)
         return VStack(alignment: .leading, spacing: 10) {
+            // What it looks like there.
+            Color.clear.frame(height: 150)
+                .overlay { Image("place-" + there.rawValue).resizable().scaledToFill() }
+                .overlay(alignment: .bottomLeading) {
+                    Text(there.name.localized).font(.title2.weight(.black)).foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.8), radius: 4).padding(12)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .accessibilityHidden(true)
             ForEach(there.trips) { choice in
                 Button { withAnimation { boarding = choice } } label: {
                     HStack {
@@ -264,12 +273,21 @@ struct SeaSheet: View {
         }
     }
 
-    private func card(_ label: String, chosen: Bool, viewed: Bool = false, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
+    /// `photo`: a picture of the place behind what is written, darkened so that it can still be read.
+    private func card(_ label: String, chosen: Bool, viewed: Bool = false, photo: String? = nil, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
         Button(action: choose) {
             VStack(spacing: 8, content: content)
-            .foregroundStyle(chosen || viewed ? .white : .secondary)
+            .foregroundStyle(chosen || viewed || photo != nil ? .white : .secondary)
+            .shadow(color: .black.opacity(photo == nil ? 0 : 0.8), radius: 3)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
+            .background {
+                if let photo {
+                    Color.clear.overlay { Image(photo).resizable().scaledToFill() }
+                        .overlay(Color.black.opacity(chosen || viewed ? 0.3 : 0.55))
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                }
+            }
             .background(chosen ? Color.teal.opacity(0.35) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.teal.opacity(chosen || viewed ? 0.9 : 0), lineWidth: 1.5))
         }

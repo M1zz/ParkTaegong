@@ -116,5 +116,6 @@ extension CatchLog.Entry {
 
 extension Double {
     /// To the gram, as no two weigh the same.
-    var kilos: String { String(format: "%.3f kg", self) }
+    /// Under a kilo it is read in grams, as it is off the scale at the quay.
+    var kilos: String { self < 1 ? String(format: "%.0f g", self * 1000) : String(format: "%.3f kg", self) }
 }
