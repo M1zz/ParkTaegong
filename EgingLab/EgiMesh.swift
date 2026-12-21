@@ -75,6 +75,58 @@ struct EgiMesh {
         return .merged(meshes)
     }
 
+    /// Glass eyes standing out from the cheeks.
+    var eyes: (iris: MeshGeometry, pupil: MeshGeometry) {
+        let len = shape.len, u = 0.139, y = 0.009 * len
+        let cheek = sample(shape.body.w, u) * (1 - pow(y / sample(shape.body.top, u), 2)).squareRoot()
+        let pair = [-1.0, 1.0].map { MeshGeometry.eye(at: SIMD3($0 * cheek * 0.74, y, (0.5 - u) * len), radius: 0.037 * len, bulge: $0 * 0.042 * len) }
+        return (.merged(pair.map(\.iris)), .merged(pair.map(\.pupil)))
+    }
+
+    /// A feather tied on behind each eye, standing out and back like a fin.
+    var fins: MeshGeometry {
+        let len = shape.len, u = 0.231, y = -0.04 * len
+        let flank = sample(shape.body.w, u) * (1 - pow(y / sample(shape.body.bot, u), 2)).squareRoot()
+        var meshes: [MeshGeometry] = []
+        for out in [-1.0, 1.0] {
+            let root = SIMD3(out * flank * 0.9, y, (0.5 - u) * len)
+            let along = simd_normalize(SIMD3(out * 0.5, -0.14, -1)), wide = simd_normalize(SIMD3(out * 0.3, 1, 0.1))
+            let flat = simd_normalize(simd_cross(along, wide))
+            // The vane, and barbs that have come apart from it at the edges.
+            meshes.append(.tube((0...16).map { root + along * (0.25 * len * Double($0) / 16) }, sides: 10, radius: {
+                0.05 * len * pow(max(0.004, sin(.pi * pow(Double($0) / 16, 0.62))), 0.9)
+            }, flatten: 0.05, toward: flat))
+            for k in 0..<14 {
+                let s = 0.2 + 0.05 * Double(k), edge = k % 2 == 0 ? 1.0 : -1.0
+                let start = root + along * (0.25 * len * s) + wide * (edge * 0.02 * len)
+                let tip = start + (along * 0.75 + wide * edge * (0.75 - 0.5 * s) + flat * out * 0.12) * (0.085 * len)
+                meshes.append(.tube([start, (start + tip) / 2 + along * 0.004 * len, tip], sides: 4) { 0.0035 * len * (1 - 0.45 * Double($0)) })
+            }
+            meshes.append(.blob(at: root, radii: SIMD3(repeating: 0.012 * len), rows: 6, cols: 8))
+        }
+        return .merged(meshes)
+    }
+
+    /// Soft legs under the belly, for the lures that wear them.
+    var legs: MeshGeometry {
+        let len = shape.len
+        var meshes: [MeshGeometry] = []
+        for (n, u) in [0.34, 0.41, 0.48, 0.55, 0.62].enumerated() {
+            for out in [-1.0, 1.0] {
+                let base = SIMD3(out * 0.35 * sample(shape.body.w, u), -0.9 * sample(shape.body.bot, u), (0.5 - u) * len)
+                let reach = len * (0.17 - 0.012 * Double(n))
+                meshes.append(.tube((0...10).map { k in
+                    let t = Double(k) / 10
+                    return base + SIMD3(out * 0.45 * t, -sin(t * 1.9) * 0.62, -0.75 * t * t) * reach
+                }, sides: 6) { len * 0.0085 * (1 - 0.075 * Double($0)) })
+            }
+        }
+        return .merged(meshes)
+    }
+
+    /// The wire loop at the nose that the line ties to.
+    var towEye: MeshGeometry { .ring(0.02 * shape.len, at: lineEye - SIMD3(0, 0, 0.012 * shape.len)) }
+
     /// Where the line ties on, at the nose.
     var lineEye: SIMD3<Double> {
         SIMD3(0, -sample(shape.sinker.bot, 0.05) * 0.6, (0.5 - shape.sinker.u0) * shape.len + 0.0015)

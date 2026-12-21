@@ -1465,6 +1465,26 @@ struct Pumper {
         #expect(hooks.min()! < body.min()! - 0.015)
         #expect(mesh.lineEye.z > 0.04)
     }
+
+    @Test func everyLureBuildsWithEyesThatStandOut() throws {
+        let url = try #require(Bundle.main.url(forResource: "egi.json", withExtension: nil, subdirectory: "Assets"))
+        let outline = try EgiShape.load(from: url)
+        for egi in GearCatalog.egis {
+            let mesh = LureMesh(egi, outline: outline)
+            for part in mesh.parts {
+                #expect(part.geometry.positions.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite }, "\(egi.id)")
+                #expect(part.geometry.indices.allSatisfy { Int($0) < part.geometry.positions.count })
+            }
+            // The eyes are solids that reach out past the skin beside them, not paint.
+            func reach(_ finish: LurePart.Finish) -> Float {
+                mesh.parts.filter { $0.finish == finish }.flatMap(\.geometry.positions).map { abs($0.x) }.max() ?? 0
+            }
+            #expect(reach(.pupil) > 0 && reach(.pupil) >= reach(.iris), "\(egi.id)")
+            #expect(mesh.parts.contains { $0.finish == .feather } == (egi.kind == .egi))
+            #expect(mesh.parts.contains { $0.finish == .rubber } == (egi.legs || egi.kind == .tairaba))
+            #expect(mesh.lineEye.z > 0)
+        }
+    }
 }
 
 @Suite struct FeelTests {

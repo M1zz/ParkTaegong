@@ -78,6 +78,7 @@ struct Egi: Identifiable, Equatable {
     var colorLabel: String
     var belly = RGB(r: 0.96, g: 0.94, b: 0.88)
     var pattern = Pattern.bars
+    var legs = false            // soft legs under the belly, as shrimp and crab lures wear
     var tune = 0.0              // -1 lighter sinker ... 1 heavier
     var price = 0               // won in the shop; nothing for what everyone has
 
@@ -275,7 +276,7 @@ enum GearCatalog {
             secondsPerMeter: 6.0, dart: 0.75, rattle: false, castFactor: 0.7,
             flash: 0.75, silhouette: 0.55, glow: 0.35,
             body: RGB(r: 0.95, g: 0.65, b: 0.55), colorLabel: "새우살색",
-            belly: RGB(r: 1, g: 0.94, b: 0.89), pattern: .bands, price: 9_000),
+            belly: RGB(r: 1, g: 0.94, b: 0.89), pattern: .bands, legs: true, price: 9_000),
         Egi(id: "ml25n-silver", name: "은멸치 2.5", size: 2.5, typeLabel: "노멀", weight: 11.5,
             secondsPerMeter: 3.8, dart: 0.8, rattle: false, castFactor: 0.84,
             flash: 1.0, silhouette: 0.5, glow: 0.15,
@@ -300,7 +301,7 @@ enum GearCatalog {
             secondsPerMeter: 2.5, dart: 0.5, rattle: false, castFactor: 0.97,
             flash: 0.8, silhouette: 0.85, glow: 0.2,
             body: RGB(r: 0.72, g: 0.58, b: 0.35), colorLabel: "모래무늬",
-            belly: RGB(r: 0.95, g: 0.89, b: 0.75), pattern: .scales, price: 16_000),
+            belly: RGB(r: 0.95, g: 0.89, b: 0.75), pattern: .scales, legs: true, price: 16_000),
         Egi(id: "nr30d-glow", name: "밤여울 3.0 딥", size: 3.0, typeLabel: "딥", weight: 19,
             secondsPerMeter: 2.4, dart: 0.55, rattle: true, castFactor: 0.97,
             flash: 0.45, silhouette: 0.85, glow: 0.95,
@@ -320,7 +321,7 @@ enum GearCatalog {
             secondsPerMeter: 1.9, dart: 0.45, rattle: true, castFactor: 1.02,
             flash: 0.75, silhouette: 0.95, glow: 0.4,
             body: RGB(r: 0.78, g: 0.31, b: 0.16), colorLabel: "꽃게무늬",
-            belly: RGB(r: 0.96, g: 0.85, b: 0.66), pattern: .dots, price: 20_000),
+            belly: RGB(r: 0.96, g: 0.85, b: 0.66), pattern: .dots, legs: true, price: 20_000),
         Egi(id: "jk35n-scad", name: "전갱이결 3.5", size: 3.5, typeLabel: "노멀", weight: 20.5,
             secondsPerMeter: 3.1, dart: 0.75, rattle: false, castFactor: 1.03,
             flash: 1, silhouette: 0.6, glow: 0.15,

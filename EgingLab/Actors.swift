@@ -166,47 +166,14 @@ final class EgiActor {
     let root = Entity()
     /// Where the line ties on, in the lure's own space.
     private(set) var lineEye = SIMD3<Float>(0, 0, 0.05)
-    private let egi = Entity()          // the egi itself, hidden while something else is tied on
-    private var other: (id: String, root: Entity)?
-    private var egiEye = SIMD3<Float>(0, 0, 0.05)
-    private var cloth: ModelEntity?
-    private var painted: (id: String, texture: TextureResource)?
+    private var made: Entity?
 
-    init() {
-        root.addChild(egi)
-        guard let url = GameAssets.url("egi.json"), let shape = try? EgiShape.load(from: url) else { return }
-        let mesh = EgiMesh(shape: shape)
-        egiEye = SIMD3<Float>(mesh.lineEye)
-        lineEye = egiEye
-        let cloth = ModelEntity(mesh.body, material: GameAssets.material(roughness: 0.75))
-        self.cloth = cloth
-        egi.addChild(cloth)
-        egi.addChild(ModelEntity(mesh.sinker, material: GameAssets.material(tint: UIColor(white: 0.5, alpha: 1), roughness: 0.5, metallic: 0.6)))
-        egi.addChild(ModelEntity(mesh.hooks, material: GameAssets.material(tint: UIColor(white: 0.82, alpha: 1), roughness: 0.2, metallic: 0.95)))
-    }
-
-    /// Colors and sizes the lure. `glow` (0...1) makes the cloth shine by itself, for luminous lures at night.
+    /// Builds the lure. `glow` (0...1) makes it shine by itself, for luminous lures at night.
     func dress(as egi: Egi, glow: Double) {
-        other?.root.removeFromParent()
-        other = nil
-        self.egi.isEnabled = egi.kind == .egi
-        guard egi.kind == .egi else {
-            let made = LureModel.make(egi, glow: glow)
-            root.scale = .one
-            root.addChild(made.root)
-            other = (egi.id, made.root)
-            lineEye = made.eye
-            return
-        }
-        lineEye = egiEye
-        root.scale = SIMD3(repeating: Float(egi.size / 3.5))
-        if painted?.id != egi.id, let cloth = EgiPaint.cloth(egi), let texture = try? TextureResource(image: cloth, options: .init(semantic: .color)) {
-            painted = (egi.id, texture)
-        }
-        var material = GameAssets.material(roughness: egi.pattern == .shine ? 0.35 : 0.7)
-        if let painted { material.baseColor = .init(texture: .init(painted.texture)) }
-        material.emissiveColor = .init(color: egi.body.ui)
-        material.emissiveIntensity = Float(glow)
-        cloth?.model?.materials = [material]
+        made?.removeFromParent()
+        let lure = LureModel.make(egi, glow: glow)
+        root.addChild(lure.root)
+        made = lure.root
+        lineEye = lure.eye
     }
 }

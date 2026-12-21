@@ -1,7 +1,7 @@
 import UIKit
 
-/// Paints the cloth of an egi from nothing but its colors and pattern: back to belly, the tape shining through, the weave,
-/// the eye and the feather. Laid out as the body is seen from the side, in the pixels of `EgiShape.side`.
+/// Paints the cloth of an egi from nothing but its colors and pattern: back to belly, the tape shining through and the weave.
+/// The eyes and the feathers stand on it as solids. Laid out as the body is seen from the side, in the pixels of `EgiShape.side`.
 @MainActor
 enum EgiPaint {
     private static let size = CGSize(width: 1669, height: 362)
@@ -20,8 +20,9 @@ enum EgiPaint {
             // The seam along the back, and the thread that closes nose and tail.
             UIColor.black.withAlphaComponent(0.35).setFill()
             for x in [nose - 10, tail - 34] { cg.fill(CGRect(x: x, y: 0, width: 40, height: size.height)) }
-            feather(cg, belly)
-            eye(cg, egi)
+            // The thread that ties the feathers on.
+            UIColor(white: 0.15, alpha: 0.85).setFill()
+            cg.fillEllipse(in: CGRect(x: 366, y: 204, width: 36, height: 36))
         }.cgImage
     }
 
@@ -108,34 +109,83 @@ enum EgiPaint {
         }
     }
 
-    private static func feather(_ cg: CGContext, _ color: UIColor) {
-        let root = CGPoint(x: 384, y: 222)
-        for side in [-1.0, 1.0] {
-            for i in 0..<26 {
-                let t = CGFloat(i) / 25, path = UIBezierPath()
-                path.move(to: root)
-                path.addQuadCurve(to: CGPoint(x: root.x + 130 + 150 * t, y: root.y + side * (16 + 52 * t * (1.25 - t) * 1.6)),
-                                  controlPoint: CGPoint(x: root.x + 90, y: root.y + side * (4 + 40 * t)))
-                path.lineWidth = 2.6
-                color.mixed(with: .white, 0.5).withAlphaComponent(0.5).setStroke()
+    /// The lacquer of a hard lure, the rubber of a worm or the paint of a lead head, laid out along the body and round it:
+    /// a side at the top, then the belly, the other side, the back, and the first side again.
+    static func lacquer(_ egi: Egi) -> CGImage? {
+        let w = 1024.0, h = 512.0, body = egi.body.ui, belly = egi.belly.ui, dark = body.mixed(with: .black, 0.5)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { context in
+            let cg = context.cgContext
+            blend(cg, [(0, body), (0.14, belly), (0.36, belly), (0.5, body), (0.62, dark), (0.88, dark), (1, body)], from: .zero, to: CGPoint(x: 0, y: h))
+            /// Draws the same thing on both sides, given the middle of each and which way is up the body.
+            func sides(_ draw: (_ y: Double, _ up: Double) -> Void) {
+                draw(0, -1); draw(h, -1); draw(h / 2, 1)
+            }
+            func line(_ color: UIColor, _ width: CGFloat, _ points: [CGPoint]) {
+                let path = UIBezierPath()
+                path.move(to: points[0])
+                points.dropFirst().forEach { path.addLine(to: $0) }
+                path.lineWidth = width
+                path.lineCapStyle = .round
+                color.setStroke()
                 path.stroke()
             }
-        }
-        UIColor(white: 0.2, alpha: 0.8).setFill()
-        cg.fillEllipse(in: CGRect(x: root.x - 13, y: root.y - 13, width: 26, height: 26))
-    }
-
-    private static func eye(_ cg: CGContext, _ egi: Egi) {
-        let center = CGPoint(x: 264, y: 158)
-        func disc(_ r: CGFloat, _ color: UIColor, _ dx: CGFloat = 0, _ dy: CGFloat = 0) {
-            color.setFill()
-            cg.fillEllipse(in: CGRect(x: center.x + dx - r, y: center.y + dy - r, width: 2 * r, height: 2 * r))
-        }
-        disc(54, UIColor(white: 0.1, alpha: 0.9))
-        disc(48, UIColor(white: 0.92, alpha: 1))
-        disc(43, egi.glow > 0.8 ? UIColor(red: 0.75, green: 1, blue: 0.6, alpha: 1) : UIColor(red: 1, green: 0.79, blue: 0.25, alpha: 1))
-        disc(29, UIColor(white: 0.03, alpha: 1))
-        disc(9, .white, -10, -11)
+            let hard = egi.kind == .minnow || egi.kind == .jig
+            if egi.kind == .worm {
+                // Flakes set in the rubber, each one sharp.
+                for i in 0..<420 {
+                    let x = Double((i * 613) % 1024), y = Double((i * 331) % 512), size = 2.0 + Double(i % 3)
+                    (i % 2 == 0 ? UIColor.white.withAlphaComponent(0.75) : dark.withAlphaComponent(0.7)).setFill()
+                    cg.fill(CGRect(x: x, y: y, width: size, height: size))
+                }
+            } else {
+                // Scales on the flanks, a row at a time, each catching the light at its edge.
+                sides { y, up in
+                    for row in 0..<7 {
+                        for column in 0..<52 {
+                            let c = CGPoint(x: (hard ? 150 : 40) + 17 * Double(column) + (row % 2 == 0 ? 0 : 8.5), y: y + up * (14.0 * Double(row) - 50))
+                            let arc = UIBezierPath(arcCenter: c, radius: 9, startAngle: -1.25, endAngle: 1.25, clockwise: true)
+                            arc.lineWidth = 2
+                            (row % 2 == 0 ? UIColor.white.withAlphaComponent(0.5) : dark.withAlphaComponent(0.35)).setStroke()
+                            arc.stroke()
+                        }
+                    }
+                }
+            }
+            switch egi.pattern {
+            case .bands, .bars:
+                for i in 0..<9 { line(dark.withAlphaComponent(0.75), 22, [CGPoint(x: 150 + Double(i) * 96, y: 0), CGPoint(x: 150 + Double(i) * 96, y: h)]) }
+            case .waves:
+                // The scribble on a mackerel's back.
+                for i in 0..<30 {
+                    let x = 130 + 29 * Double(i)
+                    line(UIColor.black.withAlphaComponent(0.6), 7, [CGPoint(x: x, y: h * 0.6), CGPoint(x: x + 16, y: h * 0.68), CGPoint(x: x - 10, y: h * 0.8), CGPoint(x: x + 10, y: h * 0.9)])
+                }
+            case .shine:
+                // Foil under the lacquer, cut in small squares that each turn a different color.
+                for column in 0..<64 {
+                    for row in 0..<32 where row < 14 || row > 29 {
+                        UIColor(hue: CGFloat((column * 5 + row * 11) % 32) / 32, saturation: 0.5, brightness: 1, alpha: (column + row) % 2 == 0 ? 0.5 : 0.18).setFill()
+                        cg.fill(CGRect(x: Double(column) * 16, y: Double(row) * 16, width: 15, height: 15))
+                    }
+                }
+            case .head:
+                UIColor(red: 0.85, green: 0.12, blue: 0.12, alpha: 1).setFill()
+                cg.fill(CGRect(x: 0, y: 0, width: 215, height: h))
+            case .scales, .dots, .plain: break
+            }
+            guard hard else { return }
+            sides { y, up in
+                // The gill cover, and the line along the flank.
+                let gill = UIBezierPath(arcCenter: CGPoint(x: 120, y: y), radius: 64, startAngle: -1.1, endAngle: 1.1, clockwise: true)
+                gill.lineWidth = 5
+                dark.withAlphaComponent(0.8).setStroke()
+                gill.stroke()
+                line(dark.withAlphaComponent(0.5), 3, [CGPoint(x: 190, y: y + up * 6), CGPoint(x: 980, y: y + up * 2)])
+            }
+        }.cgImage
     }
 }
 
