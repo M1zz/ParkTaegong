@@ -42,6 +42,7 @@ struct SeaSheet: View {
                             }
                         }
                     }
+                    .padding(2)     // room for the ring round the chosen card, which the row would cut at its edge
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

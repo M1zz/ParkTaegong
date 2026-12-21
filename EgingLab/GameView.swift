@@ -240,22 +240,9 @@ struct GameView: View {
         .animation(.easeOut(duration: 0.25), value: sim.phase)
     }
 
-    /// Where, when, and the weather if it is not fair.
+    /// Going somewhere: a boat, whatever the place and the hour are. Those are read out, and shown on the sheet it opens.
     private var trip: some View {
-        Button { showSea = true } label: {
-            HStack(spacing: 8) {
-                Image(systemName: place.symbol)
-                Image(systemName: light.symbol)
-                if sim.sea.sky != .fair { Image(systemName: sim.sea.skySymbol) }
-            }
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(.white)
-            .fixedSize()
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
-        }
+        Button { showSea = true } label: { chip(systemImage: "sailboat.fill", active: true) }
         .accessibilityLabel([sim.sea.spot?.name ?? place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
         .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
     }
