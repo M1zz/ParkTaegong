@@ -1,29 +1,52 @@
 import UIKit
 
 /// Paints the cloth of an egi from nothing but its colors and pattern: back to belly, the tape shining through and the weave.
-/// The eyes and the feathers stand on it as solids. Laid out as the body is seen from the side, in the pixels of `EgiShape.side`.
+/// The eyes and the feathers stand on it as solids. Laid out as the cloth is wrapped: nose to tail, and from the keel up one
+/// side, over the back and down the other.
 @MainActor
 enum EgiPaint {
-    private static let size = CGSize(width: 1669, height: 362)
+    private static let size = CGSize(width: 2048, height: 1024)
+    // The patterns are drawn as one flank is seen in `EgiShape.side`, between these pixels of it, and laid on both flanks.
     private static let back = 24.0, keel = 326.0, nose = 82.0, tail = 1388.0
 
     static func cloth(_ egi: Egi) -> CGImage? {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 0.75
+        format.scale = 1
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             let body = egi.body.ui, belly = egi.belly.ui, dark = body.mixed(with: .black, 0.5)
-            blend(cg, [(0, dark), (0.24, body), (0.58, body), (0.82, belly), (1, belly)], from: CGPoint(x: 0, y: back), to: CGPoint(x: 0, y: keel))
-            pattern(cg, egi, dark, belly)
+            for flank in [1.0, -1.0] {
+                cg.saveGState()
+                cg.translateBy(x: 0, y: size.height / 2)
+                cg.scaleBy(x: size.width / (tail - nose), y: flank * size.height / 2 / (keel - back))
+                cg.translateBy(x: -nose, y: -back)
+                cg.clip(to: CGRect(x: nose, y: back, width: tail - nose, height: keel - back))
+                blend(cg, [(0, dark), (0.2, body), (0.52, body), (0.74, belly), (1, belly)], from: CGPoint(x: 0, y: back), to: CGPoint(x: 0, y: keel))
+                tape(cg, egi)
+                pattern(cg, egi, dark, belly)
+                // Thread closes the cloth at the nose and the tail, and ties the feather on.
+                dark.mixed(with: .black, 0.3).setFill()
+                cg.fill(CGRect(x: nose, y: 0, width: 26, height: size.height))
+                belly.mixed(with: .white, 0.4).setFill()
+                cg.fill(CGRect(x: tail - 44, y: 0, width: 44, height: size.height))
+                UIColor(white: 0.15, alpha: 0.85).setFill()
+                cg.fillEllipse(in: CGRect(x: 366, y: 204, width: 36, height: 36))
+                cg.restoreGState()
+            }
             weave(cg)
-            // The seam along the back, and the thread that closes nose and tail.
-            UIColor.black.withAlphaComponent(0.35).setFill()
-            for x in [nose - 10, tail - 34] { cg.fill(CGRect(x: x, y: 0, width: 40, height: size.height)) }
-            // The thread that ties the feathers on.
-            UIColor(white: 0.15, alpha: 0.85).setFill()
-            cg.fillEllipse(in: CGRect(x: 366, y: 204, width: 36, height: 36))
         }.cgImage
+    }
+
+    /// The foil tape under the cloth, glinting through where the flank and the belly are thin.
+    private static func tape(_ cg: CGContext, _ egi: Egi) {
+        for i in 0..<1500 {
+            let x = nose + Double((i * 733) % 1306), y = 110 + Double((i * 389) % 216), long = 3.0 + Double(i % 5)
+            let glint = egi.pattern == .shine ? UIColor(hue: CGFloat(i % 24) / 24, saturation: 0.35, brightness: 1, alpha: 0.6)
+                : UIColor(white: 1, alpha: 0.2 + 0.3 * egi.flash * Double(i % 3) / 2)
+            glint.setFill()
+            cg.fill(CGRect(x: x, y: y, width: long, height: 2.2))
+        }
     }
 
     private static func blend(_ cg: CGContext, _ stops: [(CGFloat, UIColor)], from: CGPoint, to: CGPoint) {
@@ -102,10 +125,10 @@ enum EgiPaint {
 
     private static func weave(_ cg: CGContext) {
         // Over and under: each thread is lit where it rises and shaded where it dips.
-        for (color, shift) in [(UIColor.black.withAlphaComponent(0.2), CGFloat(0)), (UIColor.white.withAlphaComponent(0.16), 4)] {
+        for (color, shift) in [(UIColor.black.withAlphaComponent(0.22), CGFloat(0)), (UIColor.white.withAlphaComponent(0.2), 4.5)] {
             color.setFill()
-            for x in stride(from: shift, to: size.width, by: 8) { cg.fill(CGRect(x: x, y: 0, width: 2.6, height: size.height)) }
-            for y in stride(from: shift, to: size.height, by: 8) { cg.fill(CGRect(x: 0, y: y, width: size.width, height: 2.6)) }
+            for x in stride(from: shift, to: size.width, by: 9) { cg.fill(CGRect(x: x, y: 0, width: 3, height: size.height)) }
+            for y in stride(from: shift, to: size.height, by: 9) { cg.fill(CGRect(x: 0, y: y, width: size.width, height: 3)) }
         }
     }
 

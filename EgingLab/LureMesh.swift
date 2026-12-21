@@ -235,7 +235,9 @@ extension MeshGeometry {
     /// An eye that stands out from a cheek: a domed iris and, just proud of it, the pupil. `bulge` is signed, toward the side it looks.
     static func eye(at center: SIMD3<Double>, radius: Double, bulge: Double) -> (iris: MeshGeometry, pupil: MeshGeometry) {
         (blob(at: center, radii: SIMD3(abs(bulge), radius, radius)),
-         blob(at: center + SIMD3(0.8 * bulge, 0, 0), radii: SIMD3(0.23 * abs(bulge), 0.56 * radius, 0.56 * radius)))
+         // With a dark rim round the iris, as the socket it is set in.
+         merged([blob(at: center + SIMD3(0.8 * bulge, 0, 0), radii: SIMD3(0.23 * abs(bulge), 0.56 * radius, 0.56 * radius)),
+                 blob(at: center, radii: SIMD3(0.5 * abs(bulge), 1.14 * radius, 1.14 * radius))]))
     }
 
     /// A wire ring standing up along the lure.

@@ -29,7 +29,7 @@ struct EgiShape: Decodable {
 struct EgiMesh {
     let shape: EgiShape
 
-    /// Cloth-covered body. Its UVs project the side photo, which also carries the eye and feather.
+    /// Cloth-covered body.
     var body: MeshGeometry {
         loft(rows: 48, cols: 24, from: 0.5, to: -0.5) { u in
             (top: sample(shape.body.top, u), bottom: sample(shape.body.bot, u), halfWidth: sample(shape.body.w, u), y: 0)
@@ -145,7 +145,6 @@ struct EgiMesh {
     /// Stacked elliptical rings along z, from `from * len` to `to * len`.
     private func loft(rows: Int, cols: Int, from: Double, to: Double,
                       section: (Double) -> (top: Double, bottom: Double, halfWidth: Double, y: Double)) -> MeshGeometry {
-        let frame = shape.side
         var positions: [SIMD3<Float>] = []
         var uvs: [SIMD2<Float>] = []
         for i in 0...rows {
@@ -156,8 +155,8 @@ struct EgiMesh {
                 let angle = -Double.pi / 2 + Double(j) / Double(cols) * 2 * Double.pi
                 let y = ring.y + (sin(angle) >= 0 ? ring.top : ring.bottom) * sin(angle)
                 positions.append(SIMD3(Float(ring.halfWidth * cos(angle)), Float(y), Float(z)))
-                uvs.append(SIMD2(Float((frame.x0 + (shape.len / 2 - z) * frame.k) / frame.w),
-                                 Float(1 - (frame.yc - y * frame.k) / frame.h)))
+                // Wrapped round like the cloth itself: nose to tail, and from the keel up one side, over the back and down the other.
+                uvs.append(SIMD2(Float(u), Float(1 - Double(j) / Double(cols))))
             }
         }
         return .grid(rows: rows + 1, cols: cols + 1, positions, uvs, closedAround: true)
