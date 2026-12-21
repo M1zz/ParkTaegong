@@ -170,6 +170,24 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(sim.egiDepth > top)
     }
 
+    @Test func everyBoatHasItsOwnCrowdAtItsOwnHours() {
+        for place in Place.allCases { #expect(place.trips.isEmpty == !place.isAfloat) }
+        for trip in Trip.allCases {
+            #expect(trip.fare > 0 && !trip.hours.isEmpty)
+            for light in Light.allCases {
+                let sea = Sea.on(.now, at: trip.place, light, trip: trip)
+                #expect(!sea.residents.isEmpty)
+                // While the boat is out, it is over what it went for; at other hours, whoever lives at the place.
+                if trip.hours.contains(light) {
+                    #expect(sea.residents == trip.residents(light) && !trip.residents(light).isEmpty, "\(trip) \(light)")
+                }
+            }
+        }
+        // A boat is only a boat where it goes; ashore the place is as it always was.
+        #expect(Sea(place: .breakwater, trip: .tairaba, light: .day).residents == Place.breakwater.residents(.day))
+        #expect(Sea.on(.now, at: .boat, .day).residents == Place.boat.residents(.day))
+    }
+
     @Test func liftingAloneNeverWalksTheEgiToShore() {
         let angler = Angler(seed: 3, egi: egi("tg35d-purple"))
         angler.castFull()

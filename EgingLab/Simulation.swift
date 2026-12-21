@@ -285,7 +285,7 @@ final class EgingSimulation {
     /// Off to another place or hour. The squid there have not seen these egis.
     func go(to sea: Sea) {
         guard phase == .ready else { return }
-        if sea.place != self.sea.place { weariness = [:] }
+        if sea.place != self.sea.place || sea.trip != self.sea.trip { weariness = [:] }
         self.sea = sea
         isBaited = false
         // A lamp over the water draws the bait in under it.
@@ -337,7 +337,7 @@ final class EgingSimulation {
     }
 
     func respawnSquids() {
-        squids = (residents ?? sea.place.residents(light)).map(makeSquid)
+        squids = (residents ?? sea.residents).map(makeSquid)
     }
 
     /// Most are with the bait, and a few are anywhere.

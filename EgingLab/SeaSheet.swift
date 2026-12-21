@@ -5,12 +5,14 @@ struct SeaSheet: View {
     let sim: EgingSimulation
     let purse: Purse
     @Binding var place: Place
+    @Binding var trip: Trip?
     @Binding var light: Light
     let skies: (Light) -> Sea.Sky       // the forecast for each hour of today
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var looking: GearPicture.Item?
     @State private var viewing: Place?      // a place being looked over before going there
+    @State private var boarding: Trip?      // and the boat looked at for it
     @AppStorage("target") private var wanted = Species.bigfin
 
     /// What they are after, or if it does not live here, what most does.
@@ -24,7 +26,11 @@ struct SeaSheet: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 10)], spacing: 10) {
                         ForEach(Place.allCases) { choice in
                             card("\(choice.name.localized), \(fare(choice))", chosen: place == choice, viewed: viewing == choice) {
-                                withAnimation { viewing = choice == place ? nil : choice }
+                                withAnimation {
+                                    // The place they are at has nothing more to tell, unless there are other boats to change to.
+                                    viewing = viewing == choice || (choice == place && choice.trips.isEmpty) ? nil : choice
+                                    boarding = choice == place ? sim.sea.trip : nil
+                                }
                             } content: {
                                 Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
                                 VStack(spacing: 2) {
@@ -39,12 +45,13 @@ struct SeaSheet: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                    if let there = viewing, there != place { preview(there) }
+                    if let there = viewing { preview(there) }
                     // The hour, and what the weather will be at it.
                     HStack(spacing: 10) {
                         ForEach(Light.allCases) { choice in
                             let then = Sea(light: choice, sky: skies(choice))
-                            card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice) { light = choice } content: {
+                            let out = sea.trip?.hours.contains(choice) ?? true     // a boat is out only at its own hours
+                            card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice) { if out { light = choice } } content: {
                                 HStack(spacing: 8) {
                                     Image(systemName: choice.symbol)
                                     if then.sky != .fair { Image(systemName: then.skySymbol) }
@@ -52,13 +59,15 @@ struct SeaSheet: View {
                                 .font(.system(size: 20, weight: .medium))
                                 .frame(height: 24)
                             }
+                            .opacity(out ? 1 : 0.3)
+                            .disabled(!out)
                         }
                     }
                     .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                 } footer: {
-                    Text(sea.place.character.localized)
+                    Text((sea.trip?.character ?? sea.place.character).localized)
                 }
                 Section {
                     GroundsMap(sim: sim, target: target) { wanted = $0 }
@@ -115,14 +124,38 @@ struct SeaSheet: View {
         return String(format: "상점에서 %@ 사기".localized, lure.name.localized)
     }
 
-    private func fare(_ place: Place) -> String { place.fare == 0 ? "무료".localized : place.fare.won }
+    private func fare(_ place: Place) -> String {
+        // Where boats go, the cheapest of them.
+        let least = place.trips.map(\.fare).min() ?? place.fare
+        return least == 0 ? "무료".localized : place.trips.isEmpty ? least.won : least.won + "~"
+    }
 
-    /// Somewhere else, looked over before any money is spent: what it is like, who lives there at this hour and how deep
-    /// it is. Only the button goes there, and takes the fare.
+    /// A place looked over before any money is spent: what it is like, who lives there at this hour and how deep it is.
+    /// Where boats go there is one to choose. Only the button goes there, and takes the fare.
     private func preview(_ there: Place) -> some View {
-        let kinds = Species.allCases.filter(there.residents(light).contains), short = there.fare - purse.money
+        let boat = there.trips.contains { $0 == boarding } ? boarding : there.trips.first
+        let hour = boat.map { $0.hours.contains(light) ? light : $0.hours[0] } ?? light
+        let crowd = boat?.residents(hour) ?? there.residents(hour), kinds = Species.allCases.filter(crowd.contains)
+        let cost = boat?.fare ?? there.fare, short = cost - purse.money, isHere = there == place && boat == sim.sea.trip
         return VStack(alignment: .leading, spacing: 10) {
-            Text(there.character.localized).font(.subheadline)
+            ForEach(there.trips) { choice in
+                Button { withAnimation { boarding = choice } } label: {
+                    HStack {
+                        Image(systemName: choice == boat ? "largecircle.fill.circle" : "circle").foregroundStyle(choice == boat ? .teal : .secondary)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(choice.name.localized).font(.subheadline.weight(.semibold))
+                            Text(choice.hours.map(\.label.localized).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(choice.fare.won).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(choice == boat ? .isSelected : [])
+            }
+            if !there.trips.isEmpty { Divider() }
+            Text((boat?.character ?? there.character).localized).font(.subheadline)
             Text(kinds.map(\.name.localized).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
             HStack {
                 Text("수심").foregroundStyle(.secondary)
@@ -130,23 +163,28 @@ struct SeaSheet: View {
                 Text(String(format: "%.0f–%.0fm", there.depth(at: there.reach.lowerBound), there.depth(at: there.reach.upperBound))).fontWeight(.semibold)
             }
             .font(.subheadline)
-            if short > 0 {
+            if short > 0, !isHere {
                 Text(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
                     .font(.caption.weight(.semibold)).foregroundStyle(.orange)
             }
-            Button {
-                if purse.pay(for: there) {
-                    place = there
-                    withAnimation { viewing = nil }
+            if !isHere {
+                Button {
+                    if purse.pay(for: there, trip: boat) {
+                        // A night boat leaves at dusk, whatever hour it was ashore.
+                        light = hour
+                        trip = boat
+                        place = there
+                        withAnimation { viewing = nil }
+                    }
+                } label: {
+                    Text(String(format: "떠나기 · %@".localized, cost == 0 ? "무료".localized : cost.won))
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(Color.teal.opacity(short > 0 ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
                 }
-            } label: {
-                Text(String(format: "떠나기 · %@".localized, fare(there)))
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, minHeight: 40)
-                    .background(Color.teal.opacity(short > 0 ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
+                .buttonStyle(.plain)
+                .disabled(short > 0)
             }
-            .buttonStyle(.plain)
-            .disabled(short > 0)
         }
         .padding(14)
         .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
@@ -257,7 +295,7 @@ struct SeaSheet: View {
 
 // What the numbers of the sea mean to someone choosing tackle. Every line here is true of the simulation.
 extension Sea {
-    var kinds: [Species] { Species.allCases.filter(place.residents(light).contains) }
+    var kinds: [Species] { Species.allCases.filter(residents.contains) }
 
     var tideLabel: String { tide > 0.45 ? "만조" : tide < -0.45 ? "간조" : rising ? "들물" : "날물" }
 
@@ -333,7 +371,7 @@ extension Sea {
 
     /// About how far, how deep and how many, no closer than an angler could guess.
     func whereabouts(of species: Species) -> String {
-        let out = Int(((ground(of: species) ?? 20) / 5).rounded()) * 5, here = place.residents(light)
+        let out = Int(((ground(of: species) ?? 20) / 5).rounded()) * 5, here = residents
         let share = Double(here.count { $0 == species }) / Double(max(1, here.count)), low = species.habits.height.lowerBound
         let layer = species.habits.bottomDweller ? "바닥" : low >= 2 ? "중층" : "바닥 근처"
         return [String(format: "%dm쯤".localized, out), layer.localized, (share > 0.38 ? "많음" : share > 0.2 ? "보통" : "드묾").localized].joined(separator: " · ")

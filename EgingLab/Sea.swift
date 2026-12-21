@@ -119,9 +119,87 @@ enum Place: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// What a boat goes out for. Each is another boat with another fare, and other water under it.
+enum Trip: String, Codable, CaseIterable, Identifiable {
+    case downshot, tipRun, webfootBoat, swordtipBoat        // near boats
+    case tairaba, jigging, hairtailBoat, squidLights        // far ones
+    var id: String { rawValue }
+
+    var place: Place {
+        switch self {
+        case .downshot, .tipRun, .webfootBoat, .swordtipBoat: .boat
+        case .tairaba, .jigging, .hairtailBoat, .squidLights: .offshore
+        }
+    }
+    var name: String {
+        switch self {
+        case .downshot: "광어 · 우럭 다운샷"
+        case .tipRun: "무늬오징어 팁런"
+        case .webfootBoat: "주꾸미 · 갑오징어 배"
+        case .swordtipBoat: "한치 밤배"
+        case .tairaba: "참돔 타이라바"
+        case .jigging: "삼치 지깅"
+        case .hairtailBoat: "갈치 밤배"
+        case .squidLights: "한치 · 살오징어 집어등 배"
+        }
+    }
+    var fare: Int {
+        switch self {
+        case .webfootBoat: 40_000
+        case .downshot: 50_000
+        case .tipRun: 60_000
+        case .swordtipBoat: 70_000
+        case .tairaba: 120_000
+        case .jigging: 130_000
+        case .squidLights: 140_000
+        case .hairtailBoat: 150_000
+        }
+    }
+    /// When the boat is out. The night boats leave as the sun goes down.
+    var hours: [Light] {
+        switch self {
+        case .downshot, .tairaba: Light.allCases
+        case .tipRun, .webfootBoat, .jigging: [.day, .dusk]
+        case .swordtipBoat, .hairtailBoat, .squidLights: [.dusk, .night]
+        }
+    }
+    var character: String {
+        switch self {
+        case .downshot: "바닥을 톡톡 두드리는 낚시입니다. 광어와 우럭이 바닥에 붙어 있습니다."
+        case .tipRun: "배를 흘리며 깊은 곳의 굵은 무늬오징어만 노립니다."
+        case .webfootBoat: "마릿수 낚시입니다. 주꾸미와 갑오징어가 바닥에 깔려 있습니다."
+        case .swordtipBoat: "집어등을 켜면 한치가 떠오릅니다. 해가 져야 떠납니다."
+        case .tairaba: "깊은 바닥에서 천천히 감아 올립니다. 큰 참돔이 주인입니다."
+        case .jigging: "빠르게 감는 메탈지그에 삼치와 고등어가 달려듭니다."
+        case .hairtailBoat: "밤바다에 은빛 갈치가 떼로 떠오릅니다. 해가 져야 떠납니다."
+        case .squidLights: "먼바다 집어등 아래 한치와 살오징어가 모입니다. 해가 져야 떠납니다."
+        }
+    }
+    private var crowd: [Species] {
+        switch self {
+        case .downshot: [.flounder, .flounder, .flounder, .flounder, .blackRockfish, .blackRockfish, .blackRockfish, .blackRockfish, .redBream]
+        case .tipRun: [.bigfin, .bigfin, .bigfin, .bigfin, .bigfin, .bigfin, .cuttlefish, .cuttlefish]
+        case .webfootBoat: [.webfoot, .webfoot, .webfoot, .webfoot, .webfoot, .cuttlefish, .cuttlefish, .cuttlefish, .octopus]
+        case .swordtipBoat: [.swordtip, .swordtip, .swordtip, .swordtip, .swordtip, .swordtip, .flying, .flying, .hairtail]
+        case .tairaba: [.redBream, .redBream, .redBream, .redBream, .redBream, .redBream, .flounder, .flounder, .blackRockfish]
+        case .jigging: [.kingMackerel, .kingMackerel, .kingMackerel, .kingMackerel, .kingMackerel, .mackerel, .mackerel, .mackerel, .redBream]
+        case .hairtailBoat: [.hairtail, .hairtail, .hairtail, .hairtail, .hairtail, .hairtail, .hairtail, .swordtip, .flying]
+        case .squidLights: [.swordtip, .swordtip, .swordtip, .swordtip, .flying, .flying, .flying, .flying, .hairtail]
+        }
+    }
+    /// Who is under the boat at this hour.
+    func residents(_ light: Light) -> [Species] { crowd.filter { $0.lights.contains(light) } }
+}
+
+extension Place {
+    /// The boats that go there. From the shore there is nothing to choose.
+    var trips: [Trip] { Trip.allCases.filter { $0.place == self } }
+}
+
 /// The sea at one place and hour. Its water, tide and where the squid are follow the date, so each day is a day of its own.
 struct Sea: Equatable {
     var place = Place.breakwater
+    var trip: Trip?         // the boat they are on, if they chose one
     var light = Light.dusk
     var water = Water.clear
     var tide = 0.0          // -1 low water ... 1 high
@@ -133,6 +211,12 @@ struct Sea: Equatable {
     var wind = 0.0          // m/s
     var headwind = 0.0      // -1 from behind the angler ... 1 in the face
     var wave = 0.0          // meters
+
+    /// Who can be met here now: what the boat went out for, or whoever lives at the place.
+    var residents: [Species] {
+        let aboard = trip?.place == place ? trip?.residents(light) ?? [] : []
+        return aboard.isEmpty ? place.residents(light) : aboard
+    }
 
     enum Sky: String { case fair, overcast, fog, rain, storm }
     var raining: Bool { sky == .rain || sky == .storm }
@@ -166,7 +250,7 @@ struct Sea: Equatable {
 
     /// The sea of a given day. High water brings the squid in to feed in the shallows, low water sends them out to
     /// the deep, and at dusk they come closer. The tide turns about twice a day, and runs hardest between its turns.
-    static func on(_ date: Date, at place: Place, _ light: Light, calendar: Calendar = .current) -> Sea {
+    static func on(_ date: Date, at place: Place, _ light: Light, trip: Trip? = nil, calendar: Calendar = .current) -> Sea {
         let day = day(of: date, calendar: calendar)
         let turn = (Double(day) * 24 + light.hour) / 12.42 * 2 * .pi
         let range = 0.7 + 0.3 * cos(Double(day) / 14.77 * 2 * .pi)      // spring tides and neaps
@@ -187,7 +271,7 @@ struct Sea: Equatable {
         let inshore = 0.75 * max(0, wind * headwind)      // a wind off the sea pushes the bait in with it
         let wave = (0.15 + 0.11 * wind * (0.8 + 0.4 * headwind)) * (place == .harbor ? 0.2 : place == .boat ? 1.3 : place == .offshore ? 1.5 : 1)
         let stained = murk < (place == .harbor ? 0.4 : 0.2) + (wet ? 0.4 : 0) + 0.12 * wave
-        return Sea(place: place, light: light, water: stained ? .stained : .clear, tide: tide, rising: sin(turn) < 0,
+        return Sea(place: place, trip: trip, light: light, water: stained ? .stained : .clear, tide: tide, rising: sin(turn) < 0,
                    current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school - inshore)),
                    sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind, wave: wave)
     }

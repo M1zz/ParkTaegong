@@ -125,10 +125,11 @@ final class Purse {
     }
 
     /// Pays for the way to a place. Whoever stays there past the day comes home.
-    func pay(for place: Place) -> Bool {
-        guard money >= place.fare else { return false }
-        if place.fare > 0 {
-            earn(-place.fare)
+    func pay(for place: Place, trip: Trip? = nil) -> Bool {
+        let fare = trip?.fare ?? place.fare
+        guard money >= fare else { return false }
+        if fare > 0 {
+            earn(-fare)
             store.set(Sea.day(of: .now, calendar: .current), forKey: "tripDay")
         }
         return true

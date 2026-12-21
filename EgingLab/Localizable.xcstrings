@@ -6174,6 +6174,166 @@
           }
         }
       }
+    },
+    "갈치 밤배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hairtail night boat"
+          }
+        }
+      }
+    },
+    "광어 · 우럭 다운샷" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flounder & rockfish downshot"
+          }
+        }
+      }
+    },
+    "깊은 바닥에서 천천히 감아 올립니다. 큰 참돔이 주인입니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wind slowly up from a deep bottom. Big red sea bream rule here."
+          }
+        }
+      }
+    },
+    "마릿수 낚시입니다. 주꾸미와 갑오징어가 바닥에 깔려 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A numbers game. Webfoot octopus and cuttlefish carpet the bottom."
+          }
+        }
+      }
+    },
+    "먼바다 집어등 아래 한치와 살오징어가 모입니다. 해가 져야 떠납니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Far out, swordtip and flying squid gather under the lamps. It leaves at sundown."
+          }
+        }
+      }
+    },
+    "무늬오징어 팁런" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bigfin squid tip-run"
+          }
+        }
+      }
+    },
+    "바닥을 톡톡 두드리는 낚시입니다. 광어와 우럭이 바닥에 붙어 있습니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the rig along the bottom. Flounder and rockfish lie right on it."
+          }
+        }
+      }
+    },
+    "밤바다에 은빛 갈치가 떼로 떠오릅니다. 해가 져야 떠납니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silver hairtail rise in schools through the night sea. It leaves at sundown."
+          }
+        }
+      }
+    },
+    "배를 흘리며 깊은 곳의 굵은 무늬오징어만 노립니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The boat drifts over deep water, after nothing but big bigfin squid."
+          }
+        }
+      }
+    },
+    "빠르게 감는 메탈지그에 삼치와 고등어가 달려듭니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish mackerel and mackerel charge a metal jig wound fast."
+          }
+        }
+      }
+    },
+    "삼치 지깅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spanish mackerel jigging"
+          }
+        }
+      }
+    },
+    "주꾸미 · 갑오징어 배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webfoot octopus & cuttlefish boat"
+          }
+        }
+      }
+    },
+    "집어등을 켜면 한치가 떠오릅니다. 해가 져야 떠납니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lamps bring swordtip squid up from the deep. It leaves at sundown."
+          }
+        }
+      }
+    },
+    "참돔 타이라바" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red sea bream tai rubber"
+          }
+        }
+      }
+    },
+    "한치 · 살오징어 집어등 배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squid light boat"
+          }
+        }
+      }
+    },
+    "한치 밤배" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swordtip squid night boat"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

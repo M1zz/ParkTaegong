@@ -17,6 +17,7 @@ struct GameView: View {
     @State private var tiltAtTouch: Double?
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
+    @AppStorage("trip") private var boat: Trip?     // which boat, when the place is one a boat goes to
     @State private var showSea = false
     @State private var showMarket = false
     /// A tap on the sea opens the bail. Off unless asked for: winding is easily mistaken for it.
@@ -122,7 +123,7 @@ struct GameView: View {
             #endif
         }
         .sheet(isPresented: $showSea) {
-            SeaSheet(sim: sim, purse: model.purse, place: $place, light: $light, skies: { sea(at: $0).sky }) {
+            SeaSheet(sim: sim, purse: model.purse, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
@@ -159,6 +160,7 @@ struct GameView: View {
         }
         .onChange(of: light) { sim.go(to: today) }
         .onChange(of: place) { sim.go(to: today) }
+        .onChange(of: boat) { sim.go(to: today) }
         .onDisappear { model.stop() }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
@@ -178,18 +180,21 @@ struct GameView: View {
         #if DEBUG
         if scene != nil { return }
         #endif
-        if place.fare > 0, !model.purse.isAway() { place = .breakwater }
+        if place.fare > 0, !model.purse.isAway() {
+            place = .breakwater
+            boat = nil
+        }
     }
 
     private func sea(at light: Light) -> Sea {
         #if DEBUG
         // `-days 3` is the sea three days on, to see other weather.
-        var sea = Sea.on(Date.now.addingTimeInterval(86_400 * UserDefaults.standard.double(forKey: "days")), at: place, light)
+        var sea = Sea.on(Date.now.addingTimeInterval(86_400 * UserDefaults.standard.double(forKey: "days")), at: place, light, trip: boat)
         // `-sky fog` puts that weather over it.
         if let sky = UserDefaults.standard.string(forKey: "sky").flatMap(Sea.Sky.init) { sea.sky = sky }
         return sea
         #else
-        return Sea.on(.now, at: place, light)
+        return Sea.on(.now, at: place, light, trip: boat)
         #endif
     }
 
@@ -251,7 +256,7 @@ struct GameView: View {
             .background(.ultraThinMaterial, in: Capsule())
             .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1.2))
         }
-        .accessibilityLabel([place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
+        .accessibilityLabel([sim.sea.trip?.name ?? place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
         .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
     }
 
