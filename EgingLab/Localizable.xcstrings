@@ -6334,6 +6334,116 @@
           }
         }
       }
+    },
+    "오늘 이 바다의 한 수" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY'S PICK FOR THIS SEA"
+          }
+        }
+      }
+    },
+    "언젠가는 이걸" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ONE DAY, THIS ONE"
+          }
+        }
+      }
+    },
+    "NEW" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEW"
+          }
+        }
+      }
+    },
+    "래틀" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattle"
+          }
+        }
+      }
+    },
+    "다리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legs"
+          }
+        }
+      }
+    },
+    "옵션" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        }
+      }
+    },
+    "고무 다리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubber legs"
+          }
+        }
+      }
+    },
+    "천천히 가라앉고 윤곽이 진해져요. 한 번 사면 이 에기에 계속 달아 써요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinks slower and shows a bolder outline. Buy them once and this lure always wears them."
+          }
+        }
+      }
+    },
+    "달려 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitted"
+          }
+        }
+      }
+    },
+    "다리만 달기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add legs only · %@"
+          }
+        }
+      }
+    },
+    "다리 달고 사기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy with legs · %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

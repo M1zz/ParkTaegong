@@ -84,6 +84,21 @@ struct Egi: Identifiable, Equatable {
 
     enum Pattern { case plain, bars, waves, dots, scales, head, bands, shine }
 
+    /// What a set of rubber legs costs, to tie under an egi that came without.
+    static let legsPrice = 3_000
+    /// Whether legs can be bought for it: an egi that has none.
+    var takesLegs: Bool { kind == .egi && !(GearCatalog.egis.first { $0.id == id }?.legs ?? legs) }
+    /// With legs tied on: they drag in the water, so it falls slower and shows more of itself, and flies a little less far.
+    func legged() -> Egi {
+        guard !legs else { return self }
+        var egi = self
+        egi.legs = true
+        egi.secondsPerMeter = secondsPerMeter * 1.08
+        egi.silhouette = min(1, silhouette + 0.1)
+        egi.castFactor = castFactor * 0.98
+        return egi
+    }
+
     /// Sinker tuning: lead added falls faster and casts farther but darts less; lead shaved off does the reverse.
     func tuned(_ tune: Double) -> Egi {
         var egi = self

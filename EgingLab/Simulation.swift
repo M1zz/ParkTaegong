@@ -73,7 +73,7 @@ final class EgingSimulation {
     // MARK: Loadout and conditions
 
     /// What was bought in the shop, by id.
-    var bought: Set<String> = []
+    var bought: Set<String> = [] { didSet { fitEgi() } }
     /// Lures left in the box, by id, once any was bought or lost; and bags of chum.
     var stock: [String: Int] = [:]
     /// How worn rod, reel and line are, by id: 1 is new. They go on working when worn out, only not as well.
@@ -82,7 +82,10 @@ final class EgingSimulation {
     private(set) var lostLure: Egi?
     /// Chum has been thrown here: they are bolder for it.
     private(set) var isBaited = false
-    var egi: Egi = GearCatalog.egis[1]
+    var egi: Egi = GearCatalog.egis[1] { didSet { fitEgi() } }
+    /// Whether legs were bought for this egi. Bought once, every one of its kind in the box wears them.
+    func hasLegs(_ egi: Egi) -> Bool { bought.contains("legs." + egi.id) }
+    private func fitEgi() { if !egi.legs, hasLegs(egi) { egi = egi.legged() } }
     var rod: Rod = GearCatalog.rods[1]
     var reel: Reel = GearCatalog.reels[0]
     var line: Line = GearCatalog.lines[1]

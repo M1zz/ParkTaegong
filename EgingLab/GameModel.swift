@@ -122,6 +122,9 @@ final class GameModel {
         motion.stopDeviceMotionUpdates()
     }
 
+    /// The sound of money at the market: spent, or come in.
+    func ring(spent: Bool) { sound.till(spent: spent) }
+
     /// Flick the phone to jerk the rod, or to set the hook on a bite. There is no button for it.
     private func startMotion() {
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }

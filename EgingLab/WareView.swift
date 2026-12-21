@@ -113,11 +113,20 @@ struct WareView: View {
     let item: GearPicture.Item
     let sim: EgingSimulation
     var purse: Purse?           // only in the shop
+    @State private var withLegs = false     // the option ticked, to be bought along with it
+
+    /// The egi if it is one that legs can be bought for.
+    private var bare: Egi? { if case .egi(let egi) = item, egi.takesLegs { egi } else { nil } }
+    /// What stands on the turntable: with its legs once they are bought, or while they are being thought about.
+    private var shown: GearPicture.Item {
+        if let bare, withLegs || sim.hasLegs(bare) { .egi(bare.legged()) } else { item }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                GearModelView(item: item)
+                GearModelView(item: shown)
+                    .id(shown.key)
                     .frame(height: 280)
                     .clipShape(RoundedRectangle(cornerRadius: 22))
                     .accessibilityHidden(true)
@@ -128,6 +137,7 @@ struct WareView: View {
                     Text(item.spec).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                     if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
                 }
+                if let bare { options(bare) }
                 if let takers = item.takers(sim) { who(takers) }
                 if !item.traits.isEmpty { traits }
             }
@@ -137,6 +147,41 @@ struct WareView: View {
         .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 16).padding(.vertical, 10).background(.bar) }
         .sensoryFeedback(.success, trigger: purse?.money)
         .preferredColorScheme(.dark)
+    }
+
+    /// What can be added to it: bought with it, or afterwards by itself.
+    private func options(_ egi: Egi) -> some View {
+        let fitted = sim.hasLegs(egi), short = Egi.legsPrice - (purse?.money ?? 0)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("옵션").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+            Button { withAnimation { withLegs.toggle() } } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: fitted ? "checkmark.seal.fill" : withLegs ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 22)).foregroundStyle(fitted || withLegs ? .teal : .secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("고무 다리").font(.subheadline.weight(.semibold))
+                        Text("천천히 가라앉고 윤곽이 진해져요. 한 번 사면 이 에기에 계속 달아 써요.").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Text(fitted ? "달려 있어요".localized : "+" + Egi.legsPrice.won).font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(fitted ? AnyShapeStyle(.secondary) : AnyShapeStyle(.teal))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(fitted || purse == nil)
+            // Already in the box without them: the legs can be bought alone.
+            if let purse, !fitted, sim.owns(egi) {
+                Button { withAnimation { purse.fit(egi, for: sim); withLegs = false } } label: {
+                    Text(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "다리만 달기 · %@".localized, Egi.legsPrice.won))
+                        .font(.subheadline.weight(.semibold).monospacedDigit()).frame(maxWidth: .infinity, minHeight: 30)
+                }
+                .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.teal)
+                .disabled(short > 0)
+            }
+        }
+        .padding(16)
+        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func who(_ takers: [(species: Species, why: Refusal?)]) -> some View {
@@ -192,9 +237,16 @@ struct WareView: View {
             wearing
             if let purse {
                 if runsOut {
-                    let cost = item.ware.cost, short = cost - purse.money
-                    big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "하나 사기 · %@".localized, cost.won)) { purse.buy(item.ware, for: sim) }
-                        .disabled(short > 0)
+                    // With the option ticked, the legs are paid for along with it.
+                    let adding = bare.map { withLegs && !sim.hasLegs($0) } ?? false
+                    let cost = item.ware.cost + (adding ? Egi.legsPrice : 0), short = cost - purse.money
+                    big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won)
+                        : String(format: (adding ? "다리 달고 사기 · %@" : "하나 사기 · %@").localized, cost.won)) {
+                        purse.buy(item.ware, for: sim)
+                        if adding, let bare { purse.fit(bare, for: sim) }
+                        withLegs = false
+                    }
+                    .disabled(short > 0)
                 } else if sim.owns(item.ware), let cost = sim.mending(item.ware) {
                     let short = cost - purse.money
                     big(short > 0 ? String(format: "손보려면 %@ 더 모으세요".localized, short.won) : String(format: isLine ? "새 줄로 감기 · %@".localized : "손보기 · %@".localized, cost.won)) { purse.mend(item.ware, for: sim) }

@@ -188,6 +188,34 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(Sea.on(.now, at: .boat, .day).residents == Place.boat.residents(.day))
     }
 
+    @Test func legsAreBoughtOnceAndWornByThatEgiFromThenOn() {
+        let store = UserDefaults(suiteName: "legs-test")!
+        store.removePersistentDomain(forName: "legs-test")
+        let purse = Purse(store: store), sim = EgingSimulation(rng: SeededRNG(seed: 1))
+        purse.earn(10_000)
+        let bare = egi("tg35n-sardine"), born = egi("sp20s-shrimp")
+        #expect(bare.takesLegs && !born.takesLegs)      // the shrimp comes with its own
+        sim.egi = bare
+        #expect(!sim.egi.legs)
+        purse.fit(bare, for: sim)
+        // Tied on at once, paid for once, and they change how it falls and shows.
+        #expect(sim.egi.legs && purse.money == 10_000 - Egi.legsPrice)
+        #expect(sim.egi.secondsPerMeter > bare.secondsPerMeter && sim.egi.silhouette > bare.silhouette)
+        purse.fit(bare, for: sim)
+        #expect(purse.money == 10_000 - Egi.legsPrice)
+        // Put away and taken out again, or tuned, it still has them; another egi does not.
+        sim.egi = egi("tg35n-orange")
+        #expect(!sim.egi.legs)
+        sim.egi = bare.tuned(1)
+        #expect(sim.egi.legs && sim.egi.tune == 1)
+        // And after the game is closed and opened.
+        let later = EgingSimulation(rng: SeededRNG(seed: 1))
+        Purse(store: store).dress(later)
+        later.egi = bare
+        #expect(later.egi.legs)
+        store.removePersistentDomain(forName: "legs-test")
+    }
+
     @Test func liftingAloneNeverWalksTheEgiToShore() {
         let angler = Angler(seed: 3, egi: egi("tg35d-purple"))
         angler.castFull()

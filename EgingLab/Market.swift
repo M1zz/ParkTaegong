@@ -117,6 +117,14 @@ final class Purse {
         earn(-ware.cost)
     }
 
+    /// Buys legs for an egi that came without.
+    func fit(_ egi: Egi, for sim: EgingSimulation) {
+        guard egi.takesLegs, !sim.hasLegs(egi), money >= Egi.legsPrice else { return }
+        sim.bought.insert("legs." + egi.id)
+        keep(sim)
+        earn(-Egi.legsPrice)
+    }
+
     func mend(_ ware: some Ware, for sim: EgingSimulation) {
         guard let cost = sim.mending(ware), money >= cost else { return }
         sim.mend(ware)

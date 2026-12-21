@@ -515,7 +515,7 @@ extension GearPicture.Item {
     /// One name per model: tuning does not change how a thing looks.
     var key: String {
         switch self {
-        case .egi(let egi): "egi." + egi.id
+        case .egi(let egi): "egi." + egi.id + (egi.legs ? "+legs" : "")
         case .rod(let rod): "rod." + rod.id
         case .reel(let reel): "reel." + reel.id
         case .line(let line): "line." + line.id

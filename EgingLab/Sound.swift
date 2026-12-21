@@ -350,6 +350,19 @@ final class SoundEngine {
         add(Voice(gain: Float(gain), decay: decay(over: seconds), step: 0, noise: 1, smooth: Float(brightness)))
     }
 
+    /// Money changing hands at the market: the till's bell for what is bought, coins counted out for what is sold.
+    func till(spent: Bool) {
+        if spent {
+            burst(gain: 0.25, seconds: 0.03, brightness: 0.9)
+            tone(pitch: 2637, gain: 0.16, seconds: 0.5)
+            tone(pitch: 3951, gain: 0.1, seconds: 0.7)
+        } else {
+            for (n, pitch) in [1568.0, 2093, 2637, 3136].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.07 * Double(n)) { [weak self] in self?.tone(pitch: pitch, gain: 0.12, seconds: 0.18) }
+            }
+        }
+    }
+
     /// The lure going into the water, heard from where the angler stands: the slap of it on the surface, the hollow
     /// gulp of the hole it leaves closing over, the wash of the water it threw up, and the last drops coming down.
     func plop(weight: Double, distance: Double) {
