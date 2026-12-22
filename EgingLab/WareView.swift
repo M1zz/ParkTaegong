@@ -137,6 +137,15 @@ struct WareView: View {
                     Text(item.spec).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                     if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
                 }
+                if item.ware.id == GearCatalog.endless {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("얻는 방법").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                        Text("낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요.").font(.subheadline)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
+                }
                 if let bare { options(bare) }
                 if let takers = item.takers(sim) { who(takers) }
                 if !item.traits.isEmpty { traits }
@@ -239,7 +248,7 @@ struct WareView: View {
                 if runsOut {
                     // With the option ticked, the legs are paid for along with it.
                     let adding = bare.map { withLegs && !sim.hasLegs($0) } ?? false
-                    let cost = item.ware.cost + (adding ? Egi.legsPrice : 0), short = cost - purse.money
+                    let cost = sim.cost(of: item.ware) + (adding ? Egi.legsPrice : 0), short = cost - purse.money
                     big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won)
                         : String(format: (adding ? "새우 다리 달고 사기 · %@" : "하나 사기 · %@").localized, cost.won)) {
                         purse.buy(item.ware, for: sim)
@@ -277,8 +286,8 @@ struct WareView: View {
         } else if sim.owns(item.ware) {
             big("쓰기".localized) { item.wear(sim) }
         } else if let purse, !runsOut {
-            let short = item.ware.price - purse.money
-            big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "%@에 사기".localized, item.ware.price.won)) {
+            let cost = sim.cost(of: item.ware), short = cost - purse.money
+            big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "%@에 사기".localized, cost.won)) {
                 purse.buy(item.ware, for: sim)
             }
             .disabled(short > 0)

@@ -313,7 +313,7 @@ struct MarketSheet: View {
 
     private var shelf: [GearPicture.Item] {
         switch kind {
-        case .egi: GearCatalog.egis.filter { $0.kind == .egi && $0.id != GearCatalog.endless }.map(GearPicture.Item.egi)
+        case .egi: GearCatalog.egis.filter { $0.kind == .egi }.map(GearPicture.Item.egi)
         case .lure: GearCatalog.egis.filter { $0.kind != .egi }.map(GearPicture.Item.egi)
         case .rod: GearCatalog.rods.map(GearPicture.Item.rod)
         case .reel: GearCatalog.reels.map(GearPicture.Item.reel)
@@ -355,12 +355,22 @@ struct MarketSheet: View {
         .listRowSeparator(.hidden)
     }
 
-    /// The one thing in the window: what would be taken in today's sea and is not in the box yet, or failing that
-    /// the finest thing on the shelf that is still to be had.
+    /// The one thing in the window: what is marked down on this shelf today.
     private func showpiece(of wares: [GearPicture.Item]) -> GearPicture.Item? {
-        let wanted = wares.filter { !sim.owns($0.ware) }
-        func bites(_ item: GearPicture.Item) -> Int { item.takers(sim)?.count { $0.why == nil } ?? 0 }
-        return wanted.max { (bites($0), $0.ware.cost) < (bites($1), $1.ware.cost) }
+        guard let first = wares.first, let id = sim.bargain(beside: first.ware) else { return nil }
+        return wares.first { $0.ware.id == id }
+    }
+
+    /// Today's price on a tag, with the usual one struck through beside it when it is marked down.
+    private func tags(_ ware: any Ware) -> some View {
+        let cost = sim.cost(of: ware), short = purse.money < cost
+        return HStack(spacing: 8) {
+            if cost < ware.cost {
+                Text(ware.cost.won).font(.caption.monospacedDigit()).strikethrough().foregroundStyle(.secondary)
+            }
+            priceTag(cost.won, short: short)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// The color a thing is lit and backed with: a lure's own, and brass for the rest.
@@ -374,7 +384,7 @@ struct MarketSheet: View {
         let biting = item.takers(sim)?.filter { $0.why == nil }.map(\.species) ?? [], light = glow(item)
         return Button { opened = item } label: {
             VStack(spacing: 6) {
-                Text((biting.isEmpty ? "언젠가는 이걸" : "오늘 이 바다의 한 수").localized)
+                Text("오늘의 할인 · 20%")
                     .font(.caption.weight(.heavy)).tracking(2)
                     .foregroundStyle(Color(red: 1, green: 0.82, blue: 0.3))
                 GearPicture(item: item)
@@ -391,7 +401,7 @@ struct MarketSheet: View {
                         ForEach(biting.prefix(5)) { SquidPicture(species: $0, size: $0.sizes[$0.sizes.count - 1], found: true).frame(width: 34, height: 18) }
                     }
                 }
-                priceTag(item.ware.cost.won, short: purse.money < item.ware.cost).padding(.top, 4)
+                tags(item.ware).padding(.top, 4)
             }
             .padding(.vertical, 18).padding(.horizontal, 14)
             .frame(maxWidth: .infinity)
@@ -434,8 +444,9 @@ struct MarketSheet: View {
     /// One pack on the wall: a card in the lure's own color with a slot to hang it by, the thing itself, and its tag.
     private func card(_ item: GearPicture.Item) -> some View {
         let owned = sim.owns(item.ware), worn = item.isWorn(sim), mending = owned ? sim.mending(item.ware) : nil
-        let runsOut = item.ware is Egi || (item.ware as? Extra)?.isUsedUp == true
-        let price = runsOut || !owned ? item.ware.cost : mending, short = price.map { purse.money < $0 } ?? false
+        let given = item.ware.id == GearCatalog.endless      // came with the game, and is not sold
+        let runsOut = !given && (item.ware is Egi || (item.ware as? Extra)?.isUsedUp == true)
+        let price = runsOut || !owned ? sim.cost(of: item.ware) : mending, short = price.map { purse.money < $0 } ?? false
         let light = glow(item)
         return Button { opened = item } label: {
             VStack(alignment: .leading, spacing: 8) {
@@ -454,6 +465,7 @@ struct MarketSheet: View {
                     if case .egi(let egi) = item {
                         VStack(alignment: .leading, spacing: 3) {
                             if !owned { sticker("NEW", Color(red: 1, green: 0.35, blue: 0.3)) }
+                            if given { sticker("기본 지급", .white) }
                             if egi.glow > 0.8 { sticker("야광", Color(red: 0.6, green: 1, blue: 0.55)) }
                             if egi.rattle { sticker("래틀", Color(red: 1, green: 0.82, blue: 0.3)) }
                             if egi.legs || sim.hasLegs(egi) { sticker("새우 다리", Color(red: 1, green: 0.6, blue: 0.75)) }
@@ -479,8 +491,10 @@ struct MarketSheet: View {
                         .frame(height: 19)
                     }
                     if runsOut, let state = item.state(sim) { Text(state).font(.caption.monospacedDigit()).foregroundStyle(.teal) }
-                    if let price, mending == nil {
-                        priceTag(price.won, short: short).padding(.top, 2)
+                    if given {
+                        Text((worn ? "쓰는 중" : "팔지 않아요").localized).font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
+                    } else if price != nil, mending == nil {
+                        tags(item.ware).padding(.top, 2)
                     } else {
                         Text(mending.map { String(format: "손보기 · %@".localized, $0.won) } ?? (worn ? "쓰는 중" : "가지고 있음").localized)
                             .font(.subheadline.weight(.bold).monospacedDigit())

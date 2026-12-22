@@ -37,6 +37,9 @@ enum Market {
         return Int((usual(species) * (0.6 + 0.8 * mood) * rain / 100).rounded()) * 100
     }
 
+    /// What is left of the price of the day's marked-down thing.
+    static let markdown = 0.8
+
     /// For one squid: by weight, and a large one is worth more for every gram of it.
     static func price(_ species: Species, weightKg: Double, on date: Date, freshness: Double = 1, individual: Individual? = nil, calendar: Calendar = .current) -> Int {
         let size = species.size(of: weightKg), grade = 0.85 + 0.4 * Double(size.id) / Double(species.sizes.count - 1)
@@ -59,8 +62,21 @@ extension Reel: Ware { static let common = 60_000 }
 extension Line: Ware { static let common = 16_000 }
 extension Extra: Ware { static let common = 0 }
 
+extension GearCatalog {
+    /// What is sold on the same shelf as this: what has a price, and every lure but the one everybody has.
+    static func shelf(of ware: any Ware) -> [any Ware] {
+        switch ware {
+        case let egi as Egi: egis.filter { ($0.kind == .egi) == (egi.kind == .egi) && $0.id != endless }
+        case is Rod: rods.filter { $0.price > 0 }
+        case is Reel: reels.filter { $0.price > 0 }
+        case is Line: lines.filter { $0.price > 0 }
+        default: kits.filter { $0.price > 0 }
+        }
+    }
+}
+
 extension EgingSimulation {
-    func owns(_ ware: some Ware) -> Bool {
+    func owns(_ ware: any Ware) -> Bool {
         if let egi = ware as? Egi { return left(egi) > 0 }
         if let kit = ware as? Extra, kit.isUsedUp { return stock[kit.id, default: 0] > 0 }
         return ware.price == 0 || bought.contains(ware.id)
@@ -69,6 +85,21 @@ extension EgingSimulation {
     func mending(_ ware: some Ware) -> Int? {
         let worn = 1 - health(of: ware)
         return worn < 0.05 ? nil : max(1_000, Int((0.45 * worn * Double(ware.cost) / 500).rounded()) * 500)
+    }
+    /// What it costs in the shop today: less for the one thing marked down.
+    func cost(of ware: some Ware, on date: Date = .now, calendar: Calendar = .current) -> Int {
+        guard bargain(beside: ware, on: date, calendar: calendar) == ware.id else { return ware.cost }
+        return Int((Double(ware.cost) * Market.markdown / 100).rounded()) * 100
+    }
+    /// The one thing marked down on a shelf today. It is drawn by the day alone, so it stays the whole day whatever
+    /// the sea does, out of what can still be bought: what is kept for good and already owned is passed over.
+    func bargain(beside ware: some Ware, on date: Date = .now, calendar: Calendar = .current) -> String? {
+        let shelf = GearCatalog.shelf(of: ware)
+        var chance = Sea.DayChance(state: UInt64(bitPattern: Int64(Sea.day(of: date, calendar: calendar) * 211 + shelf.count * 17 + 3)))
+        let drawn = shelf.map { ($0, chance.next()) }.sorted { $0.1 < $1.1 }.map(\.0)
+        return drawn.first { ware in
+            ware is Egi || (ware as? Extra)?.isUsedUp == true || !owns(ware)
+        }?.id
     }
     /// How much more the market gives for what comes in on ice.
     var freshness: Double { bought.contains("box-large") ? 1.12 : bought.contains("box-small") ? 1.05 : 1 }
@@ -104,9 +135,9 @@ final class Purse {
         earn(sum)
     }
 
-    func buy(_ ware: some Ware, for sim: EgingSimulation) {
-        let runsOut = ware is Egi || (ware as? Extra)?.isUsedUp == true
-        guard runsOut || !sim.owns(ware), money >= ware.cost else { return }
+    func buy(_ ware: some Ware, for sim: EgingSimulation, on date: Date = .now) {
+        let runsOut = ware is Egi || (ware as? Extra)?.isUsedUp == true, cost = sim.cost(of: ware, on: date)
+        guard runsOut || !sim.owns(ware), money >= cost else { return }
         if let egi = ware as? Egi {
             sim.stock[egi.id] = sim.left(egi) + 1
         } else if runsOut {
@@ -114,7 +145,7 @@ final class Purse {
         }
         if ware.price > 0 { sim.bought.insert(ware.id) }
         keep(sim)
-        earn(-ware.cost)
+        earn(-cost)
     }
 
     /// Buys legs for an egi that came without.

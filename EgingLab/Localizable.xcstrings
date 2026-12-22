@@ -4671,17 +4671,6 @@
         }
       }
     },
-    "언젠가는 이걸" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ONE DAY, THIS ONE"
-          }
-        }
-      }
-    },
     "얼음을 채워 싱싱하게 가져갑니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4853,17 +4842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No takers here today"
-          }
-        }
-      }
-    },
-    "오늘 이 바다의 한 수" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TODAY'S PICK FOR THIS SEA"
           }
         }
       }
@@ -6894,6 +6872,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buy with shrimp legs · %@"
+          }
+        }
+      }
+    },
+    "오늘의 할인 · 20%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY'S DEAL · 20% OFF"
+          }
+        }
+      }
+    },
+    "기본 지급" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "STARTER"
+          }
+        }
+      }
+    },
+    "팔지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not for sale"
+          }
+        }
+      }
+    },
+    "얻는 방법" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to get it"
+          }
+        }
+      }
+    },
+    "낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is in your bag from the very first cast. The shop does not sell it, and a lost one is always replaced."
           }
         }
       }

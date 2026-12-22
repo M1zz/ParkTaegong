@@ -1216,12 +1216,35 @@ struct Pumper {
         #expect(SquidCollection(log.entries).filled == 2)
     }
 
+    @Test func oneThingOnEachShelfIsMarkedDownForTheWholeDay() throws {
+        let purse = Purse(store: store()), sim = EgingSimulation()
+        let morning = Date(timeIntervalSince1970: 1_800_000_000), night = morning.addingTimeInterval(3_600 * 5)
+        let egi = try #require(GearCatalog.egis.first { $0.kind == .egi && $0.id != GearCatalog.endless })
+        let id = try #require(sim.bargain(beside: egi, on: morning))
+        let deal = try #require(GearCatalog.egis.first { $0.id == id })
+        // The same one all day, wherever the angler goes, and still after one is bought.
+        sim.go(to: Sea.on(night, at: .rocks, .day))
+        #expect(sim.bargain(beside: egi, on: night) == id && id != GearCatalog.endless)
+        #expect(sim.cost(of: deal, on: morning) == deal.cost * 4 / 5)
+        #expect(GearCatalog.shelf(of: egi).filter { sim.cost(of: $0, on: morning) < $0.cost }.count == 1)
+        purse.earn(deal.cost)
+        purse.buy(deal, for: sim, on: morning)
+        #expect(purse.money == deal.cost / 5 && sim.bargain(beside: egi, on: night) == id)
+        // Another day, another thing, sooner or later.
+        #expect((1...30).contains { sim.bargain(beside: egi, on: morning.addingTimeInterval(86_400 * Double($0))) != id })
+        // A rod is kept for good: once it is owned, the tag moves to one that is still to be had.
+        let rod = try #require(GearCatalog.rods.first { $0.id == sim.bargain(beside: GearCatalog.rods[0], on: morning) })
+        purse.earn(rod.cost)
+        purse.buy(rod, for: sim, on: morning)
+        #expect(sim.owns(rod) && sim.bargain(beside: rod, on: morning) != rod.id)
+    }
+
     @Test func buyingTakesTheMoneyOnceAndIsKept() throws {
         let kept = store(), purse = Purse(store: kept), sim = EgingSimulation()
         let rod = try #require(GearCatalog.rods.last)
         purse.buy(rod, for: sim)
         #expect(!sim.owns(rod) && purse.money == 0)         // not without the money
-        purse.earn(rod.price + 1_000)
+        purse.earn(sim.cost(of: rod) + 1_000)
         purse.buy(rod, for: sim)
         purse.buy(rod, for: sim)
         #expect(sim.owns(rod) && purse.money == 1_000)
@@ -1482,7 +1505,7 @@ struct Pumper {
         let again = EgingSimulation(residents: [])
         Purse(store: kept).dress(again)
         #expect(again.left(sardine) == 4 && again.stock["chum"] == 0)
-        #expect(Purse(store: kept).money == 100_000 - sardine.cost - 5_000)
+        #expect(Purse(store: kept).money == 100_000 - sim.cost(of: sardine) - sim.cost(of: GearCatalog.kits.last!))
     }
 
     @Test func theNetAndTheIceBoxHelp() {
