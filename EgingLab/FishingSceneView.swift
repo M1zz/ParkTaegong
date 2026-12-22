@@ -533,8 +533,9 @@ final class FishingRenderer {
             let bend = SIMD3<Float>(0.5, -0.85, 0) * (along * along * load * 0.5) + trail * (along * along)
             return SIMD3<Double>(hand + (direction * along + bend) * Self.rodLength)
         }
+        let girth = [1.25, 1, 0.82][sim.rod.grade]      // high-modulus carbon is thin for its strength
         let mesh = MeshGeometry.tube(points, sides: 6) { i in
-            0.011 - 0.0085 * Double(i) / Double(count - 1)
+            (0.011 - 0.0085 * Double(i) / Double(count - 1)) * girth
         }
         return (mesh, points.map { SIMD3<Float>($0) })
     }
@@ -581,7 +582,9 @@ final class FishingRenderer {
         // The rod has weight: it gathers speed toward where the hand takes it and settles there without a jolt.
         // The forward whip of the cast is quicker than anything else it does.
         let stiffness: Float = sim.phase == .flying || sim.phase == .charging ? 420 : 160, step = Float(min(dt, 1.0 / 30))
-        rodSwing += (stiffness * (angle - rodAngle) - 2 * stiffness.squareRoot() * rodSwing) * step
+        // A good blank comes to rest at once. A cheap one, soft and heavy, goes on nodding.
+        let damping: Float = [0.3, 0.6, 1][sim.rod.grade]
+        rodSwing += (stiffness * (angle - rodAngle) - 2 * damping * stiffness.squareRoot() * rodSwing) * step
         rodAngle += rodSwing * step
         rodAside += ((trophy == nil ? 0 : 1) - rodAside) * Float(min(1, 5 * dt))
         let loaded = sim.phase == .bite || sim.phase == .fight

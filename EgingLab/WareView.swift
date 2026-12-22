@@ -26,6 +26,15 @@ extension GearPicture.Item: Identifiable {
         if case .egi(let egi) = self { return egi.colorLabel.localized }
         return spec
     }
+    /// How a rod or a reel is made, and what that is like to fish with.
+    var made: (grade: String, build: [String], manner: String)? {
+        let names = ["입문급", "중급", "고급"]
+        switch self {
+        case .rod(let rod): return (names[rod.grade], rod.build, rod.manner)
+        case .reel(let reel): return (names[reel.grade], reel.build, reel.manner)
+        default: return nil
+        }
+    }
     var spec: String {
         switch self {
         case .egi(let egi): egi.specText
@@ -158,7 +167,18 @@ struct WareView: View {
                     if sim.nickname(of: item.ware) != nil { Text(item.title).font(.body.weight(.semibold)).foregroundStyle(.secondary) }
                     if case .egi = item { Text(item.subtitle).font(.subheadline.weight(.semibold)).foregroundStyle(.teal) }
                     if let pitch = GearCatalog.pitch[item.ware.id] { Text(pitch.localized).font(.body) }
-                    Text(item.spec).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(item.spec).font(.body.monospacedDigit()).foregroundStyle(.secondary)
+                    // What it is made of and what that does in the hand: the difference money buys, beyond the numbers.
+                    if let made = item.made {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(made.grade.localized).font(.body.weight(.black)).foregroundStyle(Board.gold)
+                            ForEach(made.build, id: \.self) { Label($0.localized, systemImage: "checkmark.seal.fill").font(.body) }
+                            Text(made.manner.localized).font(.body).foregroundStyle(.white.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(Board.row, in: RoundedRectangle(cornerRadius: 12))
+                    }
                     if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
                 }
                 if item.ware.id == GearCatalog.endless {

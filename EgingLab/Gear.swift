@@ -162,6 +162,30 @@ struct Rod: Identifiable, Equatable {
     var specText: String {
         String(format: "%.2fm · %@ · 감도 %.0f".localized, lengthMeters, action.label, sensitivity * 100)
     }
+
+    /// How well it is made, by what it costs: 0 a first rod, 1 a good one, 2 the best there is. It is not a number
+    /// to compare but a different thing in the hand: what it is built of, how its tip settles, how its guides treat the line.
+    var grade: Int { price >= 190_000 ? 2 : price >= 110_000 ? 1 : 0 }
+    /// What it is built of, as anyone would see picking it up.
+    var build: [String] {
+        switch grade {
+        case 0: ["유리 섞인 굵은 블랭크", "스테인리스 가이드 6개", "통 EVA 손잡이"]
+        case 1: ["카본 블랭크", "SiC 가이드 8개", "분리형 코르크 손잡이"]
+        default: ["고탄성 카본에 X 랩 보강", "티타늄 가이드 10개", "코르크와 카본 릴 시트"]
+        }
+    }
+    /// What that does on the water.
+    var manner: String {
+        switch grade {
+        case 0: "채고 나면 초릿대가 한참 출렁여 그동안 입질이 묻혀요. 바람 불면 줄이 가이드에 감겨 덜 날아가요"
+        case 1: "초릿대가 금방 멎어요. 줄이 가이드에 감기는 일이 드물어요"
+        default: "채는 즉시 초릿대가 멎어 바로 다음 입질이 읽혀요. 줄이 가이드에 감기지 않아요"
+        }
+    }
+    /// Seconds its tip goes on shaking after a jerk, with what is felt through it drowned meanwhile.
+    var ringing: Double { [0.8, 0.4, 0.12][grade] }
+    /// The chance in a hundred that a throw into a wind wraps the line round a guide.
+    var snarl: Int { [14, 4, 0][grade] }
 }
 
 struct Reel: Identifiable, Hashable {
@@ -188,6 +212,27 @@ struct Reel: Identifiable, Hashable {
     var specText: String {
         String(format: "기어비 %.1f · %.0fcm/회전 · 최대 드랙 %.1fkg".localized, gearRatio, retrievePerTurn * 100, maxDrag)
     }
+
+    /// How well it is made, by what it costs: 0 a first reel, 1 a good one, 2 the best there is.
+    var grade: Int { price >= 200_000 ? 2 : price >= 100_000 ? 1 : 0 }
+    var build: [String] {
+        switch grade {
+        case 0: ["수지 몸체", "주물 기어 · 베어링 3개", "철판 핸들과 고무 손잡이"]
+        case 1: ["알루미늄 몸체", "절삭 기어 · 베어링 6개", "알루미늄 핸들"]
+        default: ["마그네슘 한 덩이 몸체", "정밀 절삭 기어 · 베어링 10개", "구멍 뚫은 가벼운 스풀과 카본 핸들"]
+        }
+    }
+    var manner: String {
+        switch grade {
+        case 0: "감으면 기어가 드르륵 손에 걸려요. 큰 놈이 걸리면 몸체가 휘어 감는 힘이 새요"
+        case 1: "매끄럽게 감겨요. 힘을 받아도 덜 휘어요"
+        default: "감는 것이 느껴지지 않을 만큼 조용해서 줄 끝의 작은 떨림만 손에 남아요. 큰 놈에도 힘이 새지 않아요"
+        }
+    }
+    /// How much the gears are felt in the handle, drowning what comes up the line.
+    var grit: Double { [1, 0.35, 0][grade] }
+    /// How much of the hand's winding reaches the spool with a fish on: a body that flexes wastes it.
+    var stiffness: Double { [0.82, 0.93, 1][grade] }
 }
 
 struct Line: Identifiable, Equatable {

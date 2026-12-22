@@ -7748,6 +7748,286 @@
           }
         }
       }
+    },
+    "입문급" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry"
+          }
+        }
+      }
+    },
+    "중급" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mid-range"
+          }
+        }
+      }
+    },
+    "고급" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-end"
+          }
+        }
+      }
+    },
+    "유리 섞인 굵은 블랭크" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thick glass-mix blank"
+          }
+        }
+      }
+    },
+    "스테인리스 가이드 6개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 stainless guides"
+          }
+        }
+      }
+    },
+    "통 EVA 손잡이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-piece EVA grip"
+          }
+        }
+      }
+    },
+    "카본 블랭크" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbon blank"
+          }
+        }
+      }
+    },
+    "SiC 가이드 8개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 SiC guides"
+          }
+        }
+      }
+    },
+    "분리형 코르크 손잡이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split cork grip"
+          }
+        }
+      }
+    },
+    "고탄성 카본에 X 랩 보강" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-modulus carbon with X-wrap"
+          }
+        }
+      }
+    },
+    "티타늄 가이드 10개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 titanium guides"
+          }
+        }
+      }
+    },
+    "코르크와 카본 릴 시트" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cork with a carbon reel seat"
+          }
+        }
+      }
+    },
+    "채고 나면 초릿대가 한참 출렁여 그동안 입질이 묻혀요. 바람 불면 줄이 가이드에 감겨 덜 날아가요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip keeps nodding after a jerk and bites are lost in it. In wind the line wraps a guide and casts fall short"
+          }
+        }
+      }
+    },
+    "초릿대가 금방 멎어요. 줄이 가이드에 감기는 일이 드물어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip settles quickly. The line seldom wraps a guide"
+          }
+        }
+      }
+    },
+    "채는 즉시 초릿대가 멎어 바로 다음 입질이 읽혀요. 줄이 가이드에 감기지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip stops dead after a jerk, so the next bite reads at once. The line never wraps a guide"
+          }
+        }
+      }
+    },
+    "수지 몸체" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resin body"
+          }
+        }
+      }
+    },
+    "주물 기어 · 베어링 3개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast gears · 3 bearings"
+          }
+        }
+      }
+    },
+    "철판 핸들과 고무 손잡이" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stamped handle with a rubber knob"
+          }
+        }
+      }
+    },
+    "알루미늄 몸체" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aluminium body"
+          }
+        }
+      }
+    },
+    "절삭 기어 · 베어링 6개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut gears · 6 bearings"
+          }
+        }
+      }
+    },
+    "알루미늄 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aluminium handle"
+          }
+        }
+      }
+    },
+    "마그네슘 한 덩이 몸체" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-piece magnesium body"
+          }
+        }
+      }
+    },
+    "정밀 절삭 기어 · 베어링 10개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precision-cut gears · 10 bearings"
+          }
+        }
+      }
+    },
+    "구멍 뚫은 가벼운 스풀과 카본 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ported light spool and carbon handle"
+          }
+        }
+      }
+    },
+    "감으면 기어가 드르륵 손에 걸려요. 큰 놈이 걸리면 몸체가 휘어 감는 힘이 새요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You feel the gears grind as you wind. Under a big fish the body flexes and winding power leaks away"
+          }
+        }
+      }
+    },
+    "매끄럽게 감겨요. 힘을 받아도 덜 휘어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winds smoothly. Flexes less under load"
+          }
+        }
+      }
+    },
+    "감는 것이 느껴지지 않을 만큼 조용해서 줄 끝의 작은 떨림만 손에 남아요. 큰 놈에도 힘이 새지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So quiet you don't feel it wind, leaving only the tremor at the end of the line. No power lost even on a big fish"
+          }
+        }
+      }
+    },
+    "줄이 가이드에 감겨 덜 날아갔어요\n좋은 가이드는 바람에도 줄이 감기지 않아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line wrapped a guide and the cast fell short\nGood guides don't catch the line, even in wind"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

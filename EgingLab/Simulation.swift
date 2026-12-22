@@ -219,7 +219,14 @@ final class EgingSimulation {
     // MARK: Derived values
 
     /// Combined feel of rod and line: how much of the underwater signal reaches the hand.
-    var sensitivity: Double { rod.sensitivity * (0.8 + 0.2 * health(of: rod)) * line.sensitivity * sea.quiet(line) * (bailOpen ? 0.5 : 1) }
+    var sensitivity: Double {
+        rod.sensitivity * (0.8 + 0.2 * health(of: rod)) * line.sensitivity * sea.quiet(line) * (bailOpen ? 0.5 : 1) * (1 - 0.6 * min(1, tipRinging / 0.8))
+    }
+    /// Seconds the rod's tip will go on shaking after the last jerk: long on a soft cheap blank, hardly at all on a good one.
+    private(set) var tipRinging = 0.0
+    @ObservationIgnored private var casts = 0
+    /// Whether the last throw wrapped its line round a guide and fell short.
+    private(set) var snarled = false
     /// The egi's own pace, as a running tide holds it up by the line: the thicker the line, the more.
     private func sinkPace(_ egi: Egi, _ line: Line) -> Double { (1.0 / egi.secondsPerMeter) * line.sinkFactor * (1 - 0.35 * sea.current * line.pe) }
     private var lineStrength: Double { line.strength * (0.65 + 0.35 * health(of: line)) }
@@ -261,7 +268,7 @@ final class EgingSimulation {
         guard reeling else { return 0 }
         guard phase == .fight, let squid = hooked else { return handleTurnsPerSecond }
         let held = 0.4 * Feel.press(tension), run = 0.9 * surge * min(1, squid.weight)
-        let loaded = slipping ? 0.1 : (1 - held) * (1 - run) * Self.winch(squid.weight)
+        let loaded = slipping ? 0.1 : (1 - held) * (1 - run) * Self.winch(squid.weight) * reel.stiffness
         return handleTurnsPerSecond * (1 - tautness + tautness * loaded)      // loose line comes in freely
     }
     /// How well the reel alone brings in a squid of this weight. A reel takes up line; it is not a winch. A small one
@@ -482,6 +489,14 @@ final class EgingSimulation {
         if let snap { castPower = snap }
         let power = 0.35 + 0.65 * castPower
         castDistance = min(Self.maxDistance - 2, longestCast * power)
+        // Into a wind, loose coils catch on big cheap guides and the lure is pulled up short. Told by the count of
+        // throws and not by chance, so that a day's fishing is the same day fished again.
+        casts += 1
+        snarled = sea.wind > 3 && (casts &* 37 &+ 11) % 100 < rod.snarl
+        if snarled {
+            castDistance *= 0.6
+            message = "줄이 가이드에 감겨 덜 날아갔어요\n좋은 가이드는 바람에도 줄이 감기지 않아요"
+        }
         flightProgress = 0
         egiX = 0
         egiDepth = 0
@@ -533,6 +548,7 @@ final class EgingSimulation {
             bottomTime = 0
             count = 0
             // The rod loads, then the egi follows: it is drawn up and in over a moment, not thrown.
+            tipRinging = rod.ringing
             hopSpeed = 4.0 * rod.jerkPower
             dartSpeed = 3.0 + 1.2 * egi.dart
             emit(.jerk(rattle: egi.rattle))
@@ -606,6 +622,7 @@ final class EgingSimulation {
     // MARK: Egi in the water
 
     private func stepWater(_ dt: Double) {
+        tipRinging = max(0, tipRinging - dt)
         count += dt
         // With the bail open the rod moves the line and not the egi, until there is a bottom to lift it from.
         let lifted = rodLift > 0.12 && (!bailOpen || onBottom)

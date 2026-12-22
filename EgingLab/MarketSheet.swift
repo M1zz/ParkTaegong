@@ -11,6 +11,10 @@ struct MarketSheet: View {
     @State private var kind = Shelf.egi
     #endif
     @State private var opened: GearPicture.Item?
+    /// `-ware phantom-90mx` opens on that rod or reel, for its photograph.
+    private static let staged: GearPicture.Item? = UserDefaults.standard.string(forKey: "ware").flatMap { id in
+        GearCatalog.rods.first { $0.id == id }.map(GearPicture.Item.rod) ?? GearCatalog.reels.first { $0.id == id }.map(GearPicture.Item.reel)
+    }
     /// What is under the hammer: the bids climbing to what it will fetch, then the stamp.
     @State private var auction: (lots: [CatchLog.Entry], bid: Int, sold: Bool)?
     @Environment(\.dismiss) private var dismiss
@@ -45,6 +49,11 @@ struct MarketSheet: View {
             .background { GearDarkroom().frame(width: 180, height: 124) }
             .overlay { if let auction { hammer(auction) } }
             .navigationDestination(item: $opened) { WareView(item: $0, sim: sim, purse: purse) }
+            .task {
+                guard let staged = Self.staged else { return }
+                try? await Task.sleep(for: .seconds(1.5))
+                opened = staged
+            }
             .board("어시장") { dismiss() }
         }
         .sensoryFeedback(.success, trigger: purse.money)

@@ -1704,6 +1704,43 @@ struct Pumper {
         #expect(again == before)
     }
 
+    @Test func whatMoneyBuysInARodAndAReelIsMoreThanNumbers() throws {
+        let rods = GearCatalog.rods, reels = GearCatalog.reels
+        // There is something of every grade in the shop, and what is given free is a first rod and a first reel.
+        #expect(Set(rods.map(\.grade)) == [0, 1, 2] && Set(reels.map(\.grade)) == [0, 1, 2])
+        #expect(rods.filter { $0.price == 0 }.allSatisfy { $0.grade == 0 } && reels.filter { $0.price == 0 }.allSatisfy { $0.grade == 0 })
+        let first = try #require(rods.first { $0.grade == 0 }), best = try #require(rods.first { $0.grade == 2 })
+        // A first rod's tip rings on after a jerk and drowns what comes up the line; the best is still at once.
+        func feltAfterJerk(_ rod: Rod) -> Double {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+            sim.rod = rod
+            sim.beginCharge(); sim.releaseCast(snap: 0.5)
+            while sim.phase == .flying { sim.step(1.0 / 60) }
+            sim.jerk()
+            for _ in 0..<120 { sim.step(1.0 / 60) }     // until it has come to rest
+            let still = sim.sensitivity
+            sim.jerk()
+            for _ in 0..<6 { sim.step(1.0 / 60) }
+            return sim.sensitivity / still
+        }
+        #expect(feltAfterJerk(first) < 0.6 && feltAfterJerk(best) > 0.95)
+        // Into a wind a first rod's guides catch the line now and then; the best never do.
+        func shortThrows(_ rod: Rod) -> Int {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+            sim.rod = rod
+            sim.go(to: Sea(wind: 6))
+            return (0..<100).count { _ in
+                sim.beginCharge(); sim.releaseCast(snap: 0.5)
+                defer { sim.nextCast() }
+                return sim.snarled
+            }
+        }
+        #expect((8...20).contains(shortThrows(first)) && shortThrows(best) == 0)
+        // Cheap gears are felt in the handle, and a body that flexes wastes the winding.
+        let plain = try #require(reels.first { $0.grade == 0 }), fine = try #require(reels.first { $0.grade == 2 })
+        #expect(plain.grit > fine.grit && fine.grit == 0 && plain.stiffness < fine.stiffness)
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine
