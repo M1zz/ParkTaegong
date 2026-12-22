@@ -1239,6 +1239,25 @@ struct Pumper {
         #expect(sim.owns(rod) && sim.bargain(beside: rod, on: morning) != rod.id)
     }
 
+    @Test func turningToThrowAnotherWayFindsOtherWater() {
+        let sim = EgingSimulation(residents: [.bigfin, .bigfin])
+        sim.respawnSquids()
+        let ahead = sim.squids.map(\.id)
+        sim.face(0.1)
+        #expect(sim.lane == 0 && sim.squids.map(\.id) == ahead)       // a little to one side is the same strip
+        sim.face(2)
+        #expect(sim.aim == EgingSimulation.fan && sim.lane == 2)       // no further than the fan
+        let aside = sim.squids.map(\.id)
+        #expect(aside.count == 2 && Set(aside).isDisjoint(with: ahead))
+        sim.face(0)
+        #expect(sim.squids.map(\.id) == ahead)                         // and those ahead are still there
+        sim.face(-2)
+        sim.beginCharge()
+        sim.releaseCast(snap: 0.5)
+        sim.face(0)
+        #expect(sim.lane == -2)                                        // once the lure is out, it stays where it went
+    }
+
     @Test func buyingTakesTheMoneyOnceAndIsKept() throws {
         let kept = store(), purse = Purse(store: kept), sim = EgingSimulation()
         let rod = try #require(GearCatalog.rods.last)

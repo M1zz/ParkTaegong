@@ -140,6 +140,11 @@ final class GameModel {
             let tipping = data?.rotationRate.x ?? 0
             let lift = max(-1, min(1, tipping / 2.5))
             self.feelCast(forward: -tipping)
+            // Turning where they stand, the angler faces another way: so much to the right as the phone turns about the plumb line.
+            if let turn = data?.rotationRate, let down = data?.gravity {
+                let right = turn.x * down.x + turn.y * down.y + turn.z * down.z
+                if abs(right) > 0.06 { self.sim.face(self.sim.aim + right * self.motion.deviceMotionUpdateInterval) }
+            }
             // Moved sideways, or turned either way, the rod tip goes along and the lure under it swings.
             self.dangle.move(push: 9.8 * acceleration.x, turn: (data?.rotationRate.y ?? 0) + (data?.rotationRate.z ?? 0),
                              dt: self.motion.deviceMotionUpdateInterval)
@@ -561,6 +566,8 @@ extension GameModel {
     func stage(_ scene: String?) {
         // `-species kouika` stages a cuttlefish.
         let species = UserDefaults.standard.string(forKey: "species").flatMap(Species.init) ?? .bigfin
+        // `-aim 0.5` faces that far to the right, in radians.
+        sim.face(UserDefaults.standard.double(forKey: "aim"))
         if scene != nil {
             tally.stage(["tg35n-sardine": .init(casts: 14, bitten: 8), "tg35n-orange": .init(casts: 23, bitten: 16),
                          "nr35n-glow": .init(casts: 9, bitten: 6), "df30n-brown": .init(casts: 5, bitten: 2)])

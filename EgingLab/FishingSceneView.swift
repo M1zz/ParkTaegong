@@ -72,7 +72,10 @@ final class FishingRenderer {
     private var islands: [ModelEntity] = []
     private var fogSheets: [ModelEntity] = []
     private var rings: [(entity: ModelEntity, seed: Float)] = []      // where drops hit the water
-    private var ground = Entity()           // all that belongs to the place: where the angler stands and the sea floor
+    private var ground = Entity()           // where the angler stands: it swings about them as they turn to throw another way
+    private var floor = Entity()            // the sea floor under the line, which lies the same whichever way the line goes
+    private let horizon = Entity()          // the far islands, which swing with the shore, as the sky does
+    private var facing: Float = 0           // the way the angler faces, following the simulation's aim
     private var built: String?      // the place and the spot the ground was last made for
     private var waterfront: Waterfront?     // the village or the boats across the water
     private let lampLight = PointLight()
@@ -279,8 +282,9 @@ final class FishingRenderer {
             let island = ModelEntity(Scenery.island(seed: index + 1, width: size, height: size * 0.11), material: UnlitMaterial())
             island.position = place
             islands.append(island)
-            anchor.addChild(island)
+            horizon.addChild(island)
         }
+        anchor.addChild(horizon)
         let star = MeshResource.generateSphere(radius: 1)
         let starlight = UnlitMaterial(color: .white)
         for _ in 0..<160 {
@@ -340,6 +344,9 @@ final class FishingRenderer {
         ground.removeFromParent()
         ground = Entity()
         anchor.addChild(ground)
+        floor.removeFromParent()
+        floor = Entity()
+        anchor.addChild(floor)
         seaweed = []
         sceneryState = 20261212
         look = nil
@@ -980,7 +987,7 @@ final class FishingRenderer {
         let sand = MeshGeometry.grid(rows: xs.count, cols: zs.count, positions, uvs, closedAround: false, flip: true)
         let sandLook = SurfaceTexture.make(light: [0.78, 0.71, 0.56], dark: [0.52, 0.46, 0.35], cells: 32, ripples: 9,
                                            relief: 2.2, seed: 1)
-        ground.addChild(ModelEntity(sand, material: sandLook?.material(roughness: 1) ?? SimpleMaterial()))
+        floor.addChild(ModelEntity(sand, material: sandLook?.material(roughness: 1) ?? SimpleMaterial()))
 
         // Scattered rocks give the eye something to judge the lure's movement against.
         let rockLook = SurfaceTexture.make(light: [0.5, 0.48, 0.44], dark: [0.16, 0.16, 0.17], cells: 8, relief: 3, seed: 2)
@@ -995,7 +1002,7 @@ final class FishingRenderer {
             entity.scale = SIMD3(size * (1 + random() * 0.6), size * (0.6 + random() * 0.4), size * (1 + random() * 0.4))
             entity.position = SIMD3(x, bed(x, z) + entity.scale.y * 0.15, z)
             entity.orientation = simd_quatf(angle: random() * 6.28, axis: [0, 1, 0])
-            ground.addChild(entity)
+            floor.addChild(entity)
         }
 
         // Seaweed tufts that sway with the swell.
@@ -1009,7 +1016,7 @@ final class FishingRenderer {
             entity.position = SIMD3(x, bed(x, z) - 0.02, z)
             entity.scale = SIMD3(repeating: 0.7 + random() * 0.8)
             seaweed.append((entity, random() * 6.28))
-            ground.addChild(entity)
+            floor.addChild(entity)
         }
     }
 
@@ -1193,6 +1200,14 @@ final class FishingRenderer {
         // The controls cover the lower part of the screen, so the lure sits above the middle.
         let underGaze = focus + SIMD3(cameraLean, -0.15 * heightPerDistance * cameraDistance, 0)
 
+        // The line always runs straight out from the eye. Turned to throw another way, it is the shore, the islands
+        // and the sky that swing round the angler, the other way.
+        facing += (Float(sim.aim) - facing) * ease(8)
+        let swing = simd_quatf(angle: facing, axis: [0, 1, 0]), stand = Self.anglerEye * SIMD3(1, 0, 1)
+        ground.transform = Transform(rotation: swing, translation: stand - swing.act(stand))
+        horizon.transform = ground.transform
+        for sky in [skyDome, skyView, stars] as [Entity] { sky.orientation = swing }
+
         // Camera above water: watch the lure fly, then the water where the line goes in.
         let gazeTarget: SIMD3<Float>
         switch sim.phase {
@@ -1234,7 +1249,7 @@ final class FishingRenderer {
         skyDome.isEnabled = !under
         skyView.isEnabled = !under
         // Above, the light comes from the sun or moon in the sky; below, the surface sends it all straight down.
-        let from = under ? SIMD3<Float>(0.3, 1, 0.5) : Self.lightDirection(sim.light)
+        let from = under ? SIMD3<Float>(0.3, 1, 0.5) : swing.act(Self.lightDirection(sim.light))     // and the sun goes round with its sky
         sun.look(at: .zero, from: from, relativeTo: nil)
         // Shadows are a second drawing of the whole scene: left out under water, and when the phone is hot or saving its battery.
         let shaded = !under && !thrifty

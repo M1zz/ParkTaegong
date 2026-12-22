@@ -146,6 +146,13 @@ final class EgingSimulation {
     /// little more of it, and they forget while something else is thrown.
     private(set) var weariness: [String: Double] = [:]
     static let wearyFrom = 0.3
+    /// Which way the angler faces, in radians: 0 straight out, right of it above 0. A throw goes that way,
+    /// anywhere in the fan that can be reached from where they stand.
+    private(set) var aim = 0.0
+    static let fan = 0.5     // the painted sky reaches no further round
+    /// The fan is five strips of water, each with its own squid, who have seen only what was thrown at them.
+    var lane: Int { Int((aim / Self.fan * 2).rounded()) }
+    @ObservationIgnored private var waters: [Int: (squids: [Squid], weariness: [String: Double])] = [:]
     private(set) var hooked: Squid?
     private(set) var catches: [CatchRecord] = []
     private(set) var message = "캐스팅 버튼을 길게 눌렀다 놓으세요"
@@ -340,6 +347,7 @@ final class EgingSimulation {
     }
 
     func respawnSquids() {
+        waters = [:]
         squids = (residents ?? sea.residents).map(makeSquid)
     }
 
@@ -372,6 +380,16 @@ final class EgingSimulation {
     }
 
     // MARK: Player actions
+
+    /// Turns to face another way before a throw. Past the edge of a strip, the water there is other water.
+    func face(_ radians: Double) {
+        guard phase == .ready else { return }
+        let from = lane
+        aim = max(-Self.fan, min(Self.fan, radians))
+        guard lane != from else { return }
+        waters[from] = (squids, weariness)
+        (squids, weariness) = waters[lane] ?? ((residents ?? sea.residents).map(makeSquid), [:])
+    }
 
     func beginCharge() {
         guard phase == .ready else { return }

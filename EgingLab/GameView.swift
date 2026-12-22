@@ -15,6 +15,7 @@ struct GameView: View {
     @State private var showCollection = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
+    @State private var aimAtTouch: Double?
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
     @AppStorage("trip") private var boat: Trip?     // which boat, when the place is one a boat goes to
@@ -45,8 +46,12 @@ struct GameView: View {
                         let from = tiltAtTouch ?? viewTilt
                         tiltAtTouch = from
                         viewTilt = max(-1, min(1, from + drag.translation.height / 300))
+                        // And drag it sideways to turn and throw another way: the sea goes with the finger.
+                        let facing = aimAtTouch ?? sim.aim
+                        aimAtTouch = facing
+                        sim.face(facing - drag.translation.width / 280)
                     }
-                    .onEnded { _ in tiltAtTouch = nil })
+                    .onEnded { _ in (tiltAtTouch, aimAtTouch) = (nil, nil) })
                 // For whoever cannot swing the phone, two taps on the sea throw too.
                 .onTapGesture(count: 2) { model.cast(power: 0.7) }
                 .accessibilityElement()
