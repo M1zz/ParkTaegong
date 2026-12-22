@@ -39,6 +39,8 @@ enum Market {
 
     /// What is left of the price of the day's marked-down thing.
     static let markdown = 0.8
+    /// How much dearer each mending is than the one before it, as a share of the first.
+    static let dearer = 0.4
 
     /// For one squid: by weight, and a large one is worth more for every gram of it.
     static func price(_ species: Species, weightKg: Double, on date: Date, freshness: Double = 1, individual: Individual? = nil, calendar: Calendar = .current) -> Int {
@@ -81,10 +83,17 @@ extension EgingSimulation {
         if let kit = ware as? Extra, kit.isUsedUp { return stock[kit.id, default: 0] > 0 }
         return ware.price == 0 || bought.contains(ware.id)
     }
-    /// Won to make it as good as new: the worse it is, the more. Nothing while it hardly shows.
+    /// Won to make it as good as new: the worse it is, the more, and more again for every time it was mended before.
+    /// Mended often enough, it costs more than a new one. Nothing while it hardly shows. A lure is not mended.
     func mending(_ ware: some Ware) -> Int? {
-        let worn = 1 - health(of: ware)
-        return worn < 0.05 ? nil : max(1_000, Int((0.45 * worn * Double(ware.cost) / 500).rounded()) * 500)
+        let worn = 1 - health(of: ware), again = 1 + Market.dearer * Double(mends[ware.id, default: 0])
+        return worn < 0.05 || ware is Egi ? nil : max(1_000, Int((0.45 * worn * again * Double(ware.cost) / 500).rounded()) * 500)
+    }
+    /// What the angler calls it, if they gave it a name.
+    func nickname(of ware: some Identifiable<String>) -> String? { nicknames[ware.id] }
+    func call(_ ware: some Identifiable<String>, _ name: String) {
+        let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(16))
+        nicknames[ware.id] = name.isEmpty ? nil : name
     }
     /// What it costs in the shop today: less for the one thing marked down.
     func cost(of ware: some Ware, on date: Date = .now, calendar: Calendar = .current) -> Int {
@@ -166,7 +175,17 @@ final class Purse {
 
     func mend(_ ware: some Ware, for sim: EgingSimulation) {
         guard let cost = sim.mending(ware), money >= cost else { return }
-        sim.mend(ware)
+        // A line is not mended but wound on new, so there is nothing of the old one to count against it.
+        if ware is Line { sim.renew(ware) } else { sim.mend(ware) }
+        keep(sim)
+        earn(-cost)
+    }
+
+    /// Buys a new one in place of one that is worn or broken: it has never been mended, so mending it is cheap again.
+    func renew(_ ware: some Ware, for sim: EgingSimulation, on date: Date = .now) {
+        let cost = sim.cost(of: ware, on: date)
+        guard sim.owns(ware), sim.mending(ware) != nil, money >= cost else { return }
+        sim.renew(ware)
         keep(sim)
         earn(-cost)
     }
@@ -204,6 +223,8 @@ final class Purse {
         store.set(sim.bought.sorted(), forKey: "bought")
         store.set(sim.stock, forKey: "stock")
         store.set(sim.health, forKey: "health")
+        store.set(sim.mends, forKey: "mends")
+        store.set(sim.nicknames, forKey: "nicknames")
     }
 
     /// What was on the rod when the game was last played goes back on it.
@@ -211,9 +232,11 @@ final class Purse {
         sim.bought = Set(store.stringArray(forKey: "bought") ?? [])
         sim.stock = store.dictionary(forKey: "stock") as? [String: Int] ?? [:]
         sim.setHealth(store.dictionary(forKey: "health") as? [String: Double] ?? [:])
+        sim.mends = store.dictionary(forKey: "mends") as? [String: Int] ?? [:]
+        sim.nicknames = store.dictionary(forKey: "nicknames") as? [String: String] ?? [:]
         guard let worn = store.dictionary(forKey: "worn") as? [String: String] else { return }
         let tune = store.dictionary(forKey: "tunes") as? [String: Double] ?? [:]
-        func last<W: Ware>(_ slot: String, _ all: [W]) -> W? { all.first { $0.id == worn[slot] && sim.owns($0) } }
+        func last<W: Ware>(_ slot: String, _ all: [W]) -> W? { all.first { $0.id == worn[slot] && sim.owns($0) && !sim.isBroken($0) } }
         if let egi = last("egi", GearCatalog.egis) { sim.egi = egi.tuned(tune["egi"] ?? 0) }
         if let rod = last("rod", GearCatalog.rods) { sim.rod = rod.tuned(tune["rod"] ?? 0) }
         if let reel = last("reel", GearCatalog.reels) { sim.reel = reel.tuned(tune["reel"] ?? 0) }

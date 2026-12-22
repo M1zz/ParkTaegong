@@ -34,6 +34,7 @@ struct MarketSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 3).padding(.bottom, 8)     // room for the ring and the glow of the open front, which the row would cut at its edge
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }

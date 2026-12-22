@@ -421,12 +421,20 @@ final class GameModel {
                 toldWeary = sim.egi.id
                 say("이 루어에 다들 질렸어요\n다른 것으로 바꿔 보세요")
             }
+            // What broke in that fight is said at once: it is out of their hands until it is mended.
+            if let broke = sim.takeWrecked().first {
+                let isRod = GearCatalog.rods.contains { $0.id == broke }
+                say((isRod ? "낚싯대가 부러졌어요\n기본 낚싯대로 바꿨어요. 상점에서 고칠 수 있어요" : "릴이 고장 났어요\n기본 릴로 바꿨어요. 상점에서 고칠 수 있어요").localized, for: 6)
+                purse.remember(sim)
+                purse.keep(sim)
+            } else {
             // Told once for each thing as it wears thin.
             for (ware, advice) in [(sim.line.id, "줄이 많이 낡았어요\n상점에서 새로 감으세요"), (sim.reel.id, "릴이 뻑뻑해졌어요\n상점에서 손보세요"), (sim.rod.id, "낚싯대가 많이 낡았어요\n상점에서 손보세요")]
             where !toldWorn.contains(ware) && (sim.health[ware] ?? 1) < 0.35 {
                 toldWorn.insert(ware)
                 say(advice, for: 4.5)
                 break
+            }
             }
             sound.burst(gain: 0.5, seconds: 0.5, brightness: 0.08)
             sound.burst(gain: 0.2, seconds: 0.2, brightness: 0.6)

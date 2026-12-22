@@ -1490,6 +1490,54 @@ struct Pumper {
         #expect(sim.health(of: sim.line) == 1 && purse.money == 0 && cost < sim.line.cost)
     }
 
+    @Test func aRodWornThroughBreaksAndMendingItOverAndOverCostsMoreThanANewOne() throws {
+        let kept = UserDefaults(suiteName: "break-\(UUID())")!, purse = Purse(store: kept), sim = EgingSimulation(rng: SeededRNG(seed: 2), residents: [])
+        let rod = try #require(GearCatalog.rods.first { $0.price > 0 }), basic = try #require(GearCatalog.rods.first { $0.price == 0 })
+        sim.bought = [rod.id]
+        sim.rod = rod
+        fought(sim, times: 220)
+        // Worn right through, it is put down for the one everybody has, which wears thin but never breaks.
+        #expect(sim.isBroken(rod) && sim.rod.id == basic.id && sim.takeWrecked() == [rod.id] && sim.takeWrecked().isEmpty)
+        fought(sim, times: 220)
+        #expect(!sim.isBroken(basic) && sim.health(of: basic) > 0 && !sim.isBroken(sim.reel) && !sim.isBroken(sim.line))
+        // Each mending is dearer than the last, until a new one is cheaper.
+        var costs: [Int] = []
+        for _ in 0..<5 {
+            sim.setHealth([rod.id: 0])
+            let cost = try #require(sim.mending(rod))
+            costs.append(cost)
+            purse.earn(cost)
+            purse.mend(rod, for: sim)
+            #expect(!sim.isBroken(rod) && purse.money == 0)
+        }
+        #expect(costs == costs.sorted() && Set(costs).count == 5 && costs[0] < rod.cost && costs[4] > rod.cost && costs[0] + costs[1] > rod.cost)
+        // A new one has never been mended.
+        sim.setHealth([rod.id: 0])
+        purse.earn(rod.cost)
+        purse.renew(rod, for: sim, on: Date(timeIntervalSince1970: 0))
+        #expect(sim.health(of: rod) == 1 && sim.mends[rod.id] == nil)
+        sim.setHealth([rod.id: 0])
+        #expect(sim.mending(rod) == costs[0])
+        // What they call it is kept with the rest.
+        sim.call(rod, "  십년지기  ")
+        purse.keep(sim)
+        let again = EgingSimulation(residents: [])
+        Purse(store: kept).dress(again)
+        #expect(again.nickname(of: rod) == "십년지기" && again.isBroken(rod))
+        again.call(rod, " ")
+        #expect(again.nickname(of: rod) == nil)
+    }
+
+    @Test func aLureIsChewedToRagsAfterEnoughFights() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+        sim.egi = sardine
+        sim.stock[sardine.id] = 2
+        fought(sim, times: 3)
+        #expect(sim.left(sardine) == 2 && sim.health(of: sardine) < 1 && sim.mending(sardine) == nil)      // a lure is not mended
+        fought(sim, times: 12)
+        #expect(sim.left(sardine) < 2)
+    }
+
     @Test func aBrokenLineTakesTheLureWithIt() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 4), residents: [])
         sim.egi = sardine

@@ -166,6 +166,7 @@ struct GearDetailView: View {
     }
 
     private var title: String {
+        if let called = sim.nickname(of: slot.picture(sim).ware) { return called }
         if case .egi = slot { return "\(sim.egi.name.localized) · \(sim.egi.colorLabel.localized)" }
         if case .line = slot { return "\(sim.line.name.localized) \(slot.name(sim))" }
         return slot.name(sim)

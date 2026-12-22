@@ -80,6 +80,13 @@ final class EgingSimulation {
     private(set) var health: [String: Double] = [:]
     /// The lure that went with the line on this cast, if one did.
     private(set) var lostLure: Egi?
+    /// Whether that lure was not lost to the sea but torn to rags.
+    private(set) var isRagged = false
+    /// How many times each thing has been mended, by id.
+    var mends: [String: Int] = [:]
+    /// What the angler calls their things, by id.
+    var nicknames: [String: String] = [:]
+    @ObservationIgnored private var wrecked: [String] = []
     /// Chum has been thrown here: they are bolder for it.
     private(set) var isBaited = false
     var egi: Egi = GearCatalog.egis[1] { didSet { fitEgi() } }
@@ -324,10 +331,50 @@ final class EgingSimulation {
     }
     func health(of ware: some Identifiable<String>) -> Double { health[ware.id] ?? 1 }
     func setHealth(_ kept: [String: Double]) { health = kept }
-    func mend(_ ware: some Identifiable<String>) { health[ware.id] = 1 }
+    /// Made as good as new by a hand that has now been at it once more: every mending is dearer than the last.
+    func mend(_ ware: some Identifiable<String>) {
+        health[ware.id] = 1
+        mends[ware.id, default: 0] += 1
+    }
+    /// Thrown out for a new one of the same, which nobody has mended yet.
+    func renew(_ ware: some Identifiable<String>) {
+        health[ware.id] = 1
+        mends[ware.id] = nil
+    }
+    /// A rod or a reel worn right through is broken, and fishes no more until it is mended.
+    func isBroken(_ ware: some Ware) -> Bool { (ware is Rod || ware is Reel) && health(of: ware) <= 0 }
 
-    private func wear(_ ware: some Identifiable<String>, by share: Double) {
-        health[ware.id] = max(0, health(of: ware) - share)
+    /// The rod and reel that came with the game wear thin and no further, so that there is always something to fish with.
+    private func wear(_ ware: some Ware, by share: Double) {
+        health[ware.id] = max(ware.price == 0 && (ware is Rod || ware is Reel) ? 0.15 : 0, health(of: ware) - share)
+    }
+
+    /// Whatever has just broken is put down, and what everyone has is taken up in its place.
+    private func putDownTheBroken() {
+        if isBroken(rod), let spare = GearCatalog.rods.first(where: { $0.price == 0 }) {
+            wrecked.append(rod.id)
+            rod = spare
+        }
+        if isBroken(reel), let spare = GearCatalog.reels.first(where: { $0.price == 0 }) {
+            wrecked.append(reel.id)
+            reel = spare
+            drag = min(drag, spare.maxDrag)
+        }
+    }
+    /// What broke since this was last asked, by id.
+    func takeWrecked() -> [String] {
+        defer { wrecked = [] }
+        return wrecked
+    }
+
+    /// Beaks and hooks tear at a lure. One that is torn to rags is thrown away like one that was lost.
+    private func chew(by share: Double) {
+        guard egi.id != GearCatalog.endless else { return }
+        health[egi.id] = health(of: egi) - share
+        guard health(of: egi) <= 0 else { return }
+        health[egi.id] = nil
+        isRagged = true
+        loseLure()
     }
 
     /// The lure is gone. The last of its kind leaves the one that never runs out on the line.
@@ -344,6 +391,7 @@ final class EgingSimulation {
         wear(line, by: 0.014 + 0.012 * min(2, weight))
         wear(reel, by: 0.007 + 0.005 * min(2, weight))
         wear(rod, by: 0.005 + 0.004 * min(2, weight))
+        putDownTheBroken()
     }
 
     func respawnSquids() {
@@ -484,6 +532,7 @@ final class EgingSimulation {
         egiDepth = 0
         lineOut = 0
         lostLure = nil
+        isRagged = false
         tension = 0
         tipTarget = 0
         castPower = 0
@@ -983,19 +1032,25 @@ final class EgingSimulation {
         breakDanger = min(1, max(tearTime / Self.tearLimit, snapTime / Self.snapLimit))
         if snapTime > Self.snapLimit {
             wear(line, by: 0.08)
+            // Something gave, and not only the line: a rod held high takes the worst of it.
+            wear(rod, by: heaving ? 0.14 : 0.04)
+            wear(reel, by: 0.03)
             loseLure()
             lose("차고 나갈 때 당겨 줄이 끊어졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요")
             return
         }
 
         if reach >= Self.maxDistance + 25 {
+            wear(reel, by: 0.12)        // the spool run bare, and the knot jerked hard against it
             lose("라인이 전부 풀려나갔습니다")
             return
         }
 
         if egiX <= netReach, egiDepth <= 2.5 {
             wearFromFight(squid.weight)
-            let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(egi.name.localized) \(egi.colorLabel.localized)", fightSeconds: fightClock)
+            let lure = egi
+            chew(by: 0.09 + 0.05 * min(2, squid.weight))
+            let record = CatchRecord(species: squid.species, weightKg: squid.weight, egiName: "\(lure.name.localized) \(lure.colorLabel.localized)", fightSeconds: fightClock)
             catches.insert(record, at: 0)
             hooked = nil
             reeling = false

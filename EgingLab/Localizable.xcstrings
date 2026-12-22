@@ -7174,6 +7174,146 @@
           }
         }
       }
+    },
+    "%@ 하나가 너덜너덜해져 버렸어요 · %d개 남음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One %1$@ was chewed to rags · %2$d left"
+          }
+        }
+      }
+    },
+    "마지막 %@도 너덜너덜해졌어요. 기본 에기로 바꿨어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last %@ was chewed to rags. Switched to the basic egi"
+          }
+        }
+      }
+    },
+    "낚싯대가 부러졌어요\n기본 낚싯대로 바꿨어요. 상점에서 고칠 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rod broke\nSwitched to the basic rod. The shop can mend it"
+          }
+        }
+      }
+    },
+    "릴이 고장 났어요\n기본 릴로 바꿨어요. 상점에서 고칠 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reel broke down\nSwitched to the basic reel. The shop can mend it"
+          }
+        }
+      }
+    },
+    "부러졌어요. 고치기 전에는 쓸 수 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken. It can't be used until it is mended"
+          }
+        }
+      }
+    },
+    "고장 났어요. 고치기 전에는 쓸 수 없어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken down. It can't be used until it is mended"
+          }
+        }
+      }
+    },
+    "이름 붙이기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name it"
+          }
+        }
+      }
+    },
+    "붙이기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "내 장비를 부를 이름이나 별명을 적으세요. 비워 두면 원래 이름으로 돌아가요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your gear a name or a nickname. Leave it empty to go back to the original."
+          }
+        }
+      }
+    },
+    "%d번 고쳤어요. 이제 고치는 값이 새것보다 비싸요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mended %d times. Mending now costs more than a new one."
+          }
+        }
+      }
+    },
+    "%d번 고쳤어요. 고칠수록 수리비가 올라요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mended %d times. Each mending costs more than the last."
+          }
+        }
+      }
+    },
+    "새것으로 바꾸기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with a new one · %@"
+          }
+        }
+      }
+    },
+    "고쳐야 쓸 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mend it to use it"
+          }
+        }
+      }
+    },
+    "망가졌어요 · 상점에서 고치세요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken · mend it at the shop"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

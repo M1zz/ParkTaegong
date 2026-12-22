@@ -38,15 +38,16 @@ struct GearSheet: View {
                 .listRowBackground(Board.row)
                 Section("로드") {
                     ForEach(GearCatalog.rods.filter(sim.owns)) { rod in
-                        row(title: rod.name.localized, detail: rod.specText, note: wear(rod), picture: .rod(rod), selected: sim.rod.id == rod.id) {
-                            sim.rod = rod
+                        row(title: called(rod, rod.name.localized), detail: rod.specText, note: wear(rod), picture: .rod(rod), selected: sim.rod.id == rod.id) {
+                            if !sim.isBroken(rod) { sim.rod = rod }
                         }
                     }
                 }
                 .listRowBackground(Board.row)
                 Section {
                     ForEach(GearCatalog.reels.filter(sim.owns)) { reel in
-                        row(title: reel.name.localized, detail: reel.specText, note: wear(reel), picture: .reel(reel), selected: sim.reel.id == reel.id) {
+                        row(title: called(reel, reel.name.localized), detail: reel.specText, note: wear(reel), picture: .reel(reel), selected: sim.reel.id == reel.id) {
+                            guard !sim.isBroken(reel) else { return }
                             sim.reel = reel
                             sim.drag = min(sim.drag, reel.maxDrag)
                         }
@@ -59,7 +60,7 @@ struct GearSheet: View {
                 .listRowBackground(Board.row)
                 Section("라인") {
                     ForEach(GearCatalog.lines.filter(sim.owns)) { line in
-                        row(title: String(format: "%@ %.1f호".localized, line.name.localized, line.pe),
+                        row(title: called(line, String(format: "%@ %.1f호".localized, line.name.localized, line.pe)),
                             detail: line.specText,
                             note: wear(line),
                             picture: .line(line),
@@ -104,9 +105,9 @@ struct GearSheet: View {
 
     private func lures(_ which: (Egi) -> Bool) -> some View {
         ForEach(GearCatalog.egis.filter { which($0) && sim.owns($0) }) { egi in
-            row(title: "\(egi.name.localized) · \(egi.colorLabel.localized)",
+            row(title: called(egi, "\(egi.name.localized) · \(egi.colorLabel.localized)"),
                 detail: egi.specText,
-                note: egi.id == GearCatalog.endless ? nil : String(format: "%d개 남음".localized, sim.left(egi)),
+                note: GearPicture.Item.egi(egi).state(sim).flatMap { egi.id == GearCatalog.endless ? nil : $0 },
                 picture: .egi(egi),
                 selected: sim.egi.id == egi.id,
                 rate: tally.counts[egi.id]?.rate,
@@ -116,9 +117,15 @@ struct GearSheet: View {
         }
     }
 
+    /// By the name they gave it, with what it is after.
+    private func called(_ ware: some Ware, _ title: String) -> String {
+        sim.nickname(of: ware).map { "\($0) · \(title)" } ?? title
+    }
+
     /// Said once it shows, and not before.
     private func wear(_ ware: some Ware) -> String? {
         let health = sim.health(of: ware)
+        if sim.isBroken(ware) { return "망가졌어요 · 상점에서 고치세요".localized }
         return health > 0.8 ? nil : String(format: "상태 %d%%".localized, Int((health * 100).rounded()))
     }
 

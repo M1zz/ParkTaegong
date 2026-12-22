@@ -428,6 +428,10 @@ struct GameView: View {
     private var lostLine: String? {
         guard let lure = sim.lostLure, lure.id != GearCatalog.endless else { return nil }
         let left = sim.left(lure)
+        if sim.isRagged {
+            return left > 0 ? String(format: "%@ 하나가 너덜너덜해져 버렸어요 · %d개 남음".localized, lure.name.localized, left)
+                : String(format: "마지막 %@도 너덜너덜해졌어요. 기본 에기로 바꿨어요".localized, lure.name.localized)
+        }
         return left > 0 ? String(format: "%@ 하나를 잃었어요 · %d개 남음".localized, lure.name.localized, left)
             : String(format: "마지막 %@마저 잃었어요. 기본 에기로 바꿨어요".localized, lure.name.localized)
     }

@@ -70,9 +70,15 @@ extension GearPicture.Item: Identifiable {
     /// How many are left of what runs out, and how good the rest still is.
     @MainActor func state(_ sim: EgingSimulation) -> String? {
         switch self {
-        case .egi(let egi): egi.id == GearCatalog.endless ? "기본 루어라 떨어지지 않아요".localized : sim.owns(egi) ? String(format: "%d개 남음".localized, sim.left(egi)) : nil
-        case .kit(let kit): kit.isUsedUp && sim.owns(kit) ? String(format: "%d개 남음".localized, sim.stock[kit.id, default: 0]) : nil
-        case .rod, .reel, .line: sim.owns(ware) ? String(format: "상태 %d%%".localized, Int((sim.health(of: ware) * 100).rounded())) : nil
+        case .egi(let egi):
+            let health = Int((sim.health(of: egi) * 100).rounded())
+            return egi.id == GearCatalog.endless ? "기본 루어라 떨어지지 않아요".localized
+                : !sim.owns(egi) ? nil
+                : String(format: "%d개 남음".localized, sim.left(egi)) + (health < 95 ? " · " + String(format: "상태 %d%%".localized, health) : "")
+        case .kit(let kit): return kit.isUsedUp && sim.owns(kit) ? String(format: "%d개 남음".localized, sim.stock[kit.id, default: 0]) : nil
+        case .rod where sim.isBroken(ware): return "부러졌어요. 고치기 전에는 쓸 수 없어요".localized
+        case .reel where sim.isBroken(ware): return "고장 났어요. 고치기 전에는 쓸 수 없어요".localized
+        case .rod, .reel, .line: return sim.owns(ware) ? String(format: "상태 %d%%".localized, Int((sim.health(of: ware) * 100).rounded())) : nil
         }
     }
 
@@ -114,6 +120,11 @@ struct WareView: View {
     let sim: EgingSimulation
     var purse: Purse?           // only in the shop
     @State private var withLegs = false     // the option ticked, to be bought along with it
+    @State private var naming = false       // giving it a name of their own
+    @State private var name = ""
+
+    /// Whether it is theirs to name: what they own and keep, and not what is thrown in the sea.
+    private var canBeNamed: Bool { if case .kit = item { false } else { sim.owns(item.ware) } }
 
     /// The egi if it is one that legs can be bought for.
     private var bare: Egi? { if case .egi(let egi) = item, egi.takesLegs { egi } else { nil } }
@@ -131,7 +142,20 @@ struct WareView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 22))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(item.title).font(.title2.weight(.bold))
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(sim.nickname(of: item.ware) ?? item.title).font(.title2.weight(.bold))
+                        if canBeNamed {
+                            Button {
+                                name = sim.nickname(of: item.ware) ?? ""
+                                naming = true
+                            } label: {
+                                Image(systemName: "pencil").font(.body.weight(.heavy)).foregroundStyle(.white).frame(width: 36, height: 36)
+                            }
+                            .buttonStyle(Chunky(color: Board.brass, isRound: true))
+                            .accessibilityLabel("이름 붙이기")
+                        }
+                    }
+                    if sim.nickname(of: item.ware) != nil { Text(item.title).font(.body.weight(.semibold)).foregroundStyle(.secondary) }
                     if case .egi = item { Text(item.subtitle).font(.subheadline.weight(.semibold)).foregroundStyle(.teal) }
                     if let pitch = GearCatalog.pitch[item.ware.id] { Text(pitch.localized).font(.body) }
                     Text(item.spec).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
@@ -157,6 +181,16 @@ struct WareView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .fontDesign(.rounded)
         .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 16).padding(.vertical, 10).background(Board.deep.opacity(0.9)) }
+        .alert("이름 붙이기", isPresented: $naming) {
+            TextField(item.title, text: $name)
+            Button("붙이기") {
+                sim.call(item.ware, name)
+                purse?.keep(sim)
+            }
+            Button("취소", role: .cancel) {}
+        } message: {
+            Text("내 장비를 부를 이름이나 별명을 적으세요. 비워 두면 원래 이름으로 돌아가요.")
+        }
         .sensoryFeedback(.success, trigger: purse?.money)
         .preferredColorScheme(.dark)
     }
@@ -260,9 +294,19 @@ struct WareView: View {
                     }
                     .disabled(short > 0)
                 } else if sim.owns(item.ware), let cost = sim.mending(item.ware) {
-                    let short = cost - purse.money
+                    let short = cost - purse.money, times = sim.mends[item.ware.id, default: 0], new = sim.cost(of: item.ware)
+                    if !isLine, times > 0 {
+                        // Why it costs what it does now.
+                        Text(cost >= new ? String(format: "%d번 고쳤어요. 이제 고치는 값이 새것보다 비싸요.".localized, times)
+                             : String(format: "%d번 고쳤어요. 고칠수록 수리비가 올라요.".localized, times))
+                            .font(.body).foregroundStyle(.orange).frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     big(short > 0 ? String(format: "손보려면 %@ 더 모으세요".localized, short.won) : String(format: isLine ? "새 줄로 감기 · %@".localized : "손보기 · %@".localized, cost.won)) { purse.mend(item.ware, for: sim) }
                         .disabled(short > 0)
+                    if !isLine {
+                        big(String(format: "새것으로 바꾸기 · %@".localized, new.won)) { purse.renew(item.ware, for: sim) }
+                            .disabled(new > purse.money)
+                    }
                 }
             }
         }
@@ -284,6 +328,8 @@ struct WareView: View {
             Label("늘 챙겨 다녀요", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
         } else if case .kit = item, runsOut {
             EmptyView()
+        } else if sim.isBroken(item.ware) {
+            Label("고쳐야 쓸 수 있어요", systemImage: "wrench.adjustable").font(.headline).foregroundStyle(.orange).frame(maxWidth: .infinity, minHeight: 50)
         } else if item.isWorn(sim) {
             Label("쓰는 중", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
         } else if sim.owns(item.ware) {
