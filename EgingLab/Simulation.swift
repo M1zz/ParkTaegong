@@ -274,7 +274,7 @@ final class EgingSimulation {
     var isFalling: Bool { phase == .inWater && !onBottom && !reeling && egiVY > 0.05 }
 
     /// Meters a full cast goes with this tackle in this wind.
-    var longestCast: Double { 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi) }
+    var longestCast: Double { 34 * rod.castFactor * line.castFactor * egi.castFactor * sea.carry(egi, facing: aim) }
 
     func seabedDepth(at x: Double) -> Double { sea.depth(at: x) }
 
@@ -398,7 +398,13 @@ final class EgingSimulation {
 
     func respawnSquids() {
         waters = [:]
-        squids = (residents ?? sea.residents).map(makeSquid)
+        squids = dwellers.map(makeSquid)
+    }
+
+    /// Who is in the water faced now: one more of the commonest where the bait runs, one fewer well away from it.
+    private var dwellers: [Species] {
+        let all = residents ?? sea.residents, plenty = sea.plenty(in: lane)
+        return plenty > 0 ? all + all.prefix(1) : plenty < 0 && all.count > 1 ? Array(all.dropLast()) : all
     }
 
     /// Most are with the bait, and a few are anywhere.
@@ -438,7 +444,7 @@ final class EgingSimulation {
         aim = max(-Self.fan, min(Self.fan, radians))
         guard lane != from else { return }
         waters[from] = (squids, weariness)
-        (squids, weariness) = waters[lane] ?? ((residents ?? sea.residents).map(makeSquid), [:])
+        (squids, weariness) = waters[lane] ?? (dwellers.map(makeSquid), [:])
     }
 
     func beginCharge() {

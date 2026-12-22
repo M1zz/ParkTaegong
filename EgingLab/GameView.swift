@@ -261,8 +261,29 @@ struct GameView: View {
         return VStack(alignment: .leading, spacing: 8) {
             bar(idle: idle)
             timeAfloat
+            if idle { facing }
         }
         .transition(.opacity)
+    }
+
+    /// What lies the way they are turned: the wind on the throw, how far it will go, and what sign of fish there is.
+    private var facing: some View {
+        let sea = sim.sea, wind = sea.headwind(facing: sim.aim), plenty = sea.plenty(in: sim.lane)
+        let blowing = sea.wind < 2 ? "잔잔함" : wind > 0.35 ? "앞바람" : wind < -0.35 ? "뒷바람" : "옆바람"
+        return HStack(spacing: 10) {
+            Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(min(EgingSimulation.maxDistance - 2, sim.longestCast))), systemImage: "wind")
+            if sea.run != nil {
+                Label((plenty > 0 ? "어군 많음" : plenty < 0 ? "어군 적음" : "어군 보통").localized, systemImage: plenty > 0 ? "bird.fill" : "fish.fill")
+                    .foregroundStyle(plenty > 0 ? Board.gold : plenty < 0 ? Color.white.opacity(0.55) : .white)
+            }
+        }
+        .font(.body.weight(.heavy).monospacedDigit()).fontDesign(.rounded).foregroundStyle(.white)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(Board.deep.opacity(0.75), in: Capsule())
+        .overlay(Capsule().strokeBorder(Board.gold.opacity(plenty > 0 ? 0.9 : 0.35), lineWidth: 1.5))
+        .animation(.snappy, value: sim.lane)
+        .accessibilityElement(children: .combine)
     }
 
     private func bar(idle: Bool) -> some View {

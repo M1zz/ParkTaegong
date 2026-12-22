@@ -7516,6 +7516,46 @@
           }
         }
       }
+    },
+    "%@ · 최대 %dm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · up to %2$dm"
+          }
+        }
+      }
+    },
+    "어군 많음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plenty of fish"
+          }
+        }
+      }
+    },
+    "어군 적음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few fish"
+          }
+        }
+      }
+    },
+    "어군 보통" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some fish"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

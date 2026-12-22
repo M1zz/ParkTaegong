@@ -1573,6 +1573,30 @@ struct Pumper {
         #expect(again.rigs == sim.rigs)
     }
 
+    @Test func whichWayTheThrowGoesMatters() {
+        // A wind from the right: turned into it the lure falls short, turned from it it carries.
+        let sim = EgingSimulation(residents: [.bigfin, .cuttlefish])
+        sim.go(to: Sea(wind: 8, headwind: 0, windSide: 1, run: 2))
+        sim.respawnSquids()
+        let ahead = sim.longestCast
+        sim.face(EgingSimulation.fan)
+        let into = sim.longestCast
+        #expect(sim.sea.headwind(facing: sim.aim) > 0.4 && into < ahead - 1)
+        // And that way the bait is running: there are more there than straight out, and fewest on the far side.
+        #expect(sim.squids.count == 3)
+        sim.face(0)
+        #expect(sim.squids.count == 1)
+        sim.face(-EgingSimulation.fan)
+        #expect(sim.longestCast > ahead + 1 && sim.squids.count == 1 && sim.sea.plenty(in: sim.lane) < 0)
+        sim.face(EgingSimulation.fan / 2)
+        #expect(sim.squids.count == 2)
+        // Every day's sea has its run somewhere in the fan.
+        for day in 0..<30 {
+            let sea = Sea.on(Date(timeIntervalSince1970: 1.7e9 + 86400 * Double(day)), at: .breakwater, .day)
+            #expect((-2...2).contains(sea.run ?? 9) && abs(sea.windSide) == 1)
+        }
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine

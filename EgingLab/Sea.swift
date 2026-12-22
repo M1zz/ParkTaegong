@@ -299,7 +299,9 @@ struct Sea: Equatable {
     var school: Double?
     var sky = Sky.fair
     var wind = 0.0          // m/s
-    var headwind = 0.0      // -1 from behind the angler ... 1 in the face
+    var headwind = 0.0      // -1 from behind the angler ... 1 in the face, looking straight out
+    var windSide = 1.0      // 1 when what there is of it across comes from the right, -1 from the left
+    var run: Int?           // the strip of the fan the bait is running in today, -2 the far left ... 2 the far right
     var wave = 0.0          // meters
 
     /// The spot or the boat, if it is one of this place.
@@ -339,7 +341,16 @@ struct Sea: Equatable {
     }
 
     /// How far a cast of this egi gets in this wind, against one in still air. The lighter the egi, the more it matters.
-    func carry(_ egi: Egi) -> Double { 1 - 0.028 * wind * headwind * min(1.6, 20 / egi.weight) }
+    func carry(_ egi: Egi, facing aim: Double = 0) -> Double { 1 - 0.028 * wind * headwind(facing: aim) * min(1.6, 20 / egi.weight) }
+    /// How much of the wind is in the face of one turned `aim` radians to the right. Turning from a side wind puts
+    /// it behind the throw, and turning into it shortens the throw.
+    func headwind(facing aim: Double) -> Double { cos(windSide * acos(max(-1, min(1, headwind))) - aim) }
+    /// How many are to be found one way, against how many straight water holds: most where the bait runs, and
+    /// fewer the further from it.
+    func plenty(in lane: Int) -> Int {
+        guard let run else { return 0 }
+        return abs(lane - run) == 0 ? 1 : abs(lane - run) == 1 ? 0 : -1
+    }
     /// How much of what happens down there the wind leaves in the line, bellying it out. A thin line catches less of it.
     func quiet(_ line: Line) -> Double { 1 - min(0.4, 0.045 * max(0, wind - 2) * line.pe / 0.6) }
 
@@ -368,7 +379,8 @@ struct Sea: Equatable {
         let stained = murk < (place == .harbor ? 0.4 : 0.2) + (wet ? 0.4 : 0) + 0.12 * wave
         return Sea(place: place, trip: trip, light: light, water: stained ? .stained : .clear, tide: tide, rising: sin(turn) < 0,
                    current: abs(sin(turn)) * range * place.exposure, school: min(reach.upperBound, max(reach.lowerBound, school - inshore)),
-                   sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind, wave: wave)
+                   sky: sky, wind: wind * (place == .harbor ? 0.6 : 1), headwind: headwind,
+                   windSide: Int(blow * 64) % 2 == 0 ? 1 : -1, run: (Int(blow * 1000) + Int(place.seed % 5)) % 5 - 2, wave: wave)
     }
 
     /// Days counted from a fixed one, for what changes once a day.
