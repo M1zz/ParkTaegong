@@ -23,16 +23,20 @@ enum Place: String, Codable, CaseIterable, Identifiable {
         case .offshore: "ferry"
         }
     }
-    /// Won for a trip there. The wall and the harbor are within a walk, so there is always somewhere to fish.
+    /// Won for a trip there. The wall and the harbor are within a walk, so there is always somewhere to fish,
+    /// and the rocks cost only the climb: whoever comes down from them rests before going out again.
     var fare: Int {
         switch self {
-        case .breakwater, .harbor: 0
-        case .rocks: 20_000
+        case .breakwater, .harbor, .rocks: 0
         case .boat: 50_000
         case .offshore: 120_000
         }
     }
     var isAfloat: Bool { self == .boat || self == .offshore }
+    /// Seconds of rest after the rocks before they can be gone out to again.
+    static let rocksRest: TimeInterval = 3 * 3600
+    /// Seconds a boat is out before it brings everyone back. The far ones stay longer.
+    var stay: TimeInterval { self == .offshore ? 60 * 60 : 40 * 60 }
     /// What it is like to fish there, in a line.
     var character: String {
         switch self {
@@ -237,6 +241,44 @@ enum Trip: String, Codable, CaseIterable, Identifiable {
     }
     /// Who is there at this hour.
     func residents(_ light: Light) -> [Species] { crowd.filter { $0.lights.contains(light) } }
+}
+
+extension Trip {
+    /// The hours of the clock a boat leaves at. It waits for nobody.
+    var sailings: [Int] { (hours.contains(.day) ? [6, 10, 14] : []) + (hours.contains(.night) ? [19, 22] : [17]) }
+    /// The days of the week a far boat goes out on, 1 being Sunday. The near ones go every day.
+    var weekdays: [Int]? {
+        switch self {
+        case .tairaba: [7]
+        case .jigging: [1]
+        case .hairtailBoat: [4, 7]
+        case .squidLights: [6, 1]
+        default: nil
+        }
+    }
+    /// What light it is out in, leaving at this hour of the clock.
+    func light(leavingAt hour: Int) -> Light {
+        let wanted: Light = hour < 16 ? .day : hour < 19 ? .dusk : .night
+        return hours.contains(wanted) ? wanted : hours[0]
+    }
+    /// The next times it leaves, soonest first.
+    func departures(after date: Date, count: Int = 3, calendar: Calendar = .current) -> [Date] {
+        var found: [Date] = []
+        for day in 0..<8 where found.count < count {
+            guard let morning = calendar.date(byAdding: .day, value: day, to: calendar.startOfDay(for: date)) else { continue }
+            if let weekdays, !weekdays.contains(calendar.component(.weekday, from: morning)) { continue }
+            found += sailings.compactMap { calendar.date(bySettingHour: $0, minute: 0, second: 0, of: morning) }.filter { $0 > date }
+        }
+        return Array(found.prefix(count))
+    }
+}
+
+/// A seat on a boat, paid for ahead. The boat leaves at its hour, with them or without, and is out only so long.
+struct Booking: Equatable {
+    var trip: Trip
+    var leaves: Date
+    var returns: Date { leaves.addingTimeInterval(trip.place.stay) }
+    func isOut(at date: Date) -> Bool { leaves <= date && date < returns }
 }
 
 extension Place {

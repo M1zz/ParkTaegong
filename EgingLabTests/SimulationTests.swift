@@ -175,7 +175,7 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     @Test func everyBoatHasItsOwnCrowdAtItsOwnHours() {
         for place in Place.allCases { #expect(place.trips.count >= 2) }
         for trip in Trip.allCases {
-            #expect(!trip.hours.isEmpty && (trip.fare > 0) == (trip.place.fare > 0))      // only a walk is free
+            #expect(!trip.hours.isEmpty && (trip.fare > 0) == trip.place.isAfloat)      // only a walk is free
             #expect(Sea(place: trip.place, trip: trip).depth(at: 20) > 1)
             for light in Light.allCases {
                 let sea = Sea.on(.now, at: trip.place, light, trip: trip)
@@ -1541,13 +1541,46 @@ struct Pumper {
         #expect(Market.price(.bigfin, weightKg: 1, on: now, freshness: sim.freshness) > Market.price(.bigfin, weightKg: 1, on: now))
     }
 
-    @Test func aFarPlaceIsPaidForAndLastsTheDay() {
+    @Test func aBoatIsBookedForItsHourAndIsOutOnlySoLong() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Seoul"))
         let purse = Purse(store: UserDefaults(suiteName: "trip-\(UUID())")!)
-        #expect(Place.allCases.map(\.fare) == Place.allCases.map(\.fare).sorted() && Place.breakwater.fare == 0 && Place.harbor.fare == 0)
-        #expect(!purse.pay(for: .offshore) && !purse.isAway() && purse.pay(for: .harbor))
-        purse.earn(Place.offshore.fare + 1)
-        #expect(purse.pay(for: .offshore) && purse.money == 1)
-        #expect(purse.isAway() && !purse.isAway(on: .now.addingTimeInterval(86_400)))
+        let monday = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 11)))
+        #expect(Place.breakwater.fare == 0 && Place.harbor.fare == 0 && Place.rocks.fare == 0)
+        // A near boat goes every day at its hours, and waits for nobody.
+        let near = Trip.tipRun.departures(after: monday, calendar: calendar)
+        #expect(near.map { calendar.component(.hour, from: $0) } == [14, 17, 6] && near.allSatisfy { $0 > monday })
+        // A far one goes only on its days.
+        for trip in Place.offshore.trips {
+            let days = try #require(trip.weekdays)
+            #expect(trip.departures(after: monday, count: 6, calendar: calendar).allSatisfy { days.contains(calendar.component(.weekday, from: $0)) })
+        }
+        #expect(Place.boat.trips.allSatisfy { $0.weekdays == nil })
+        #expect(Trip.swordtipBoat.sailings.allSatisfy { Trip.swordtipBoat.light(leavingAt: $0) != .day })
+        // Not without the fare, not for a boat that has left, and one seat at a time.
+        #expect(!purse.book(.tipRun, leaving: near[0], on: monday) && purse.booking == nil)
+        purse.earn(Trip.tipRun.fare * 2)
+        #expect(!purse.book(.tipRun, leaving: monday.addingTimeInterval(-60), on: monday))
+        #expect(purse.book(.tipRun, leaving: near[0], on: monday) && purse.money == Trip.tipRun.fare)
+        #expect(!purse.book(.downshot, leaving: near[1], on: monday))
+        let seat = try #require(purse.booking)
+        #expect(!seat.isOut(at: monday) && seat.isOut(at: near[0]) && seat.isOut(at: near[0].addingTimeInterval(Place.boat.stay - 1)))
+        #expect(!seat.isOut(at: seat.returns) && Place.offshore.stay > Place.boat.stay)
+        // Given back before it leaves, the fare comes back; after, it does not.
+        purse.cancel(on: monday)
+        #expect(purse.booking == nil && purse.money == Trip.tipRun.fare * 2)
+        #expect(purse.book(.tipRun, leaving: near[0], on: monday))
+        purse.settle(on: near[0])
+        #expect(purse.booking != nil)
+        purse.settle(on: seat.returns)
+        #expect(purse.booking == nil && purse.money == Trip.tipRun.fare)
+    }
+
+    @Test func theRocksAreFreeButAskForARestBetweenVisits() {
+        let kept = UserDefaults(suiteName: "rocks-\(UUID())")!, purse = Purse(store: kept), now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(purse.rocksOpen <= now)
+        purse.leaveRocks(on: now)
+        #expect(purse.rocksOpen == now.addingTimeInterval(Place.rocksRest) && Purse(store: kept).rocksOpen == purse.rocksOpen)
     }
 }
 

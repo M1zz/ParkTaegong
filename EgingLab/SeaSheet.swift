@@ -11,7 +11,8 @@ struct SeaSheet: View {
     let openGear: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var looking: GearPicture.Item?
-    @State private var viewing: Place?      // a place being looked over before going there
+    // `-viewing offshore` opens the sheet looking that place over.
+    @State private var viewing = UserDefaults.standard.string(forKey: "viewing").flatMap(Place.init)      // a place being looked over before going there
     @State private var boarding: Trip?      // and the boat looked at for it
     @AppStorage("target") private var wanted = Species.bigfin
 
@@ -137,9 +138,7 @@ struct SeaSheet: View {
         let boat = there.trips.contains { $0 == boarding } ? boarding : there.trips.first
         let hour = boat.map { $0.hours.contains(light) ? light : $0.hours[0] } ?? light
         let crowd = boat?.residents(hour) ?? there.residents(hour), kinds = Species.allCases.filter(crowd.contains)
-        // Along the shore they are at, another spot is only a walk.
-        let cost = there == place && !there.isAfloat ? 0 : boat?.fare ?? there.fare
-        let short = cost - purse.money, isHere = there == place && boat == sim.sea.spot, water = Sea(place: there, trip: boat)
+        let isHere = there == place && boat == sim.sea.spot, water = Sea(place: there, trip: boat)
         return VStack(alignment: .leading, spacing: 10) {
             // What it looks like there.
             Color.clear.frame(height: 150)
@@ -156,10 +155,11 @@ struct SeaSheet: View {
                         Image(systemName: choice == boat ? "largecircle.fill.circle" : "circle").foregroundStyle(choice == boat ? .teal : .secondary)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(choice.name.localized).font(.subheadline.weight(.semibold))
-                            Text(choice.hours.map(\.label.localized).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                            Text((choice.hours.map(\.label.localized) + (choice.weekdays.map { [days($0)] } ?? [])).joined(separator: " · "))
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(choice.fare.won).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(choice.fare == 0 ? "무료".localized : choice.fare.won).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     }
                     .contentShape(Rectangle())
                 }
@@ -175,27 +175,23 @@ struct SeaSheet: View {
                 Text(String(format: "%.0f–%.0fm", water.depth(at: there.reach.lowerBound), water.depth(at: there.reach.upperBound))).fontWeight(.semibold)
             }
             .font(.subheadline)
-            if short > 0, !isHere {
-                Text(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
-                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
-            }
-            if !isHere {
-                Button {
-                    if cost == 0 || purse.pay(for: there, trip: boat) {
-                        // A night boat leaves at dusk, whatever hour it was ashore.
-                        light = hour
-                        trip = boat
-                        place = there
-                        withAnimation { viewing = nil }
+            // What stands between them and the place: the boat's hour, or the rest the rocks ask for.
+            TimelineView(.periodic(from: .now, by: 20)) { clock in
+                VStack(alignment: .leading, spacing: 10) {
+                    if there.isAfloat, let boat {
+                        seat(on: boat, isHere: isHere, now: clock.date)
+                    } else if !isHere {
+                        let rest = there == .rocks && place != .rocks ? purse.rocksOpen.timeIntervalSince(clock.date) : 0
+                        if rest > 0 {
+                            note(String(format: "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요.".localized, span(rest)))
+                        } else if there == .rocks, place != .rocks {
+                            Text(String(format: "뱃삯은 없지만, 내려오면 %@ 쉬어야 다시 갈 수 있어요.".localized, span(Place.rocksRest)))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        go("떠나기 · 무료".localized, dim: rest > 0) { leave(for: there, by: boat, at: hour) }
+                            .disabled(rest > 0)
                     }
-                } label: {
-                    Text(String(format: "떠나기 · %@".localized, cost == 0 ? "무료".localized : cost.won))
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Color.teal.opacity(short > 0 ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
                 }
-                .buttonStyle(.plain)
-                .disabled(short > 0)
             }
         }
         .padding(14)
@@ -203,6 +199,72 @@ struct SeaSheet: View {
         .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
+    }
+
+    /// A boat is booked for an hour it leaves at, boarded once it has left, and left when it comes back.
+    @ViewBuilder
+    private func seat(on boat: Trip, isHere: Bool, now: Date) -> some View {
+        let stay = span(boat.place.stay)
+        if let held = purse.booking, held.returns > now {
+            let leaving = held.leaves.formatted(.dateTime.weekday().hour().minute())
+            if held.trip != boat {
+                note(String(format: "이미 예약한 배가 있어요.\n%@ · %@ 출항".localized, held.trip.name.localized, leaving))
+            } else if !held.isOut(at: now) {
+                note(String(format: "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요.".localized, leaving, span(held.leaves.timeIntervalSince(now)), stay))
+                go(String(format: "예약 취소 · %@ 환불".localized, boat.fare.won), dim: true) { withAnimation { purse.cancel() } }
+            } else if isHere {
+                note(String(format: "배는 %@ 뒤에 돌아와요.".localized, span(held.returns.timeIntervalSince(now))))
+            } else {
+                go(String(format: "승선하기 · %@ 남음".localized, span(held.returns.timeIntervalSince(now))), dim: false) {
+                    leave(for: boat.place, by: boat, at: boat.light(leavingAt: Calendar.current.component(.hour, from: held.leaves)))
+                }
+            }
+        } else {
+            let short = boat.fare - purse.money
+            Text(String(format: "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요.".localized, stay))
+                .font(.caption).foregroundStyle(.secondary)
+            if short > 0 {
+                note(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
+            }
+            ForEach(boat.departures(after: now), id: \.self) { leaves in
+                go(String(format: "%@ 예약 · %@".localized, leaves.formatted(.dateTime.weekday().hour().minute()), boat.fare.won), dim: short > 0) {
+                    withAnimation { _ = purse.book(boat, leaving: leaves) }
+                }
+                .disabled(short > 0)
+            }
+        }
+    }
+
+    /// Goes there. Whoever comes down from the rocks has to rest before going out to them again.
+    private func leave(for there: Place, by boat: Trip?, at hour: Light) {
+        if place == .rocks, there != .rocks { purse.leaveRocks() }
+        light = hour
+        trip = boat
+        place = there
+        withAnimation { viewing = nil }
+    }
+
+    private func go(_ title: String, dim: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(Color.teal.opacity(dim ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.caption.weight(.semibold)).foregroundStyle(.orange)
+    }
+
+    /// So long, in hours and minutes, as it is said.
+    private func span(_ seconds: TimeInterval) -> String {
+        Duration.seconds(max(60, (seconds / 60).rounded(.up) * 60)).formatted(.units(allowed: [.hours, .minutes], width: .wide))
+    }
+
+    /// The days of the week, by name.
+    private func days(_ weekdays: [Int]) -> String {
+        String(format: "%@ 출항".localized, weekdays.map { Calendar.current.shortWeekdaySymbols[$0 - 1] }.joined(separator: " · "))
     }
 
     /// One kind that lives here: roughly how far out, how deep and how many. Touch it to go after it.

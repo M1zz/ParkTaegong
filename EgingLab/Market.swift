@@ -109,10 +109,18 @@ extension EgingSimulation {
 @Observable
 final class Purse {
     private(set) var money: Int
+    /// The seat booked on a boat, until that boat is back.
+    private(set) var booking: Booking?
+    /// When the rocks can be gone out to again.
+    private(set) var rocksOpen: Date
     @ObservationIgnored private let store: UserDefaults
 
     init(store: UserDefaults = .standard) {
         self.store = store
+        rocksOpen = Date(timeIntervalSince1970: store.double(forKey: "rocksOpen"))
+        if let trip = store.string(forKey: "bookedTrip").flatMap(Trip.init) {
+            booking = Booking(trip: trip, leaves: Date(timeIntervalSince1970: store.double(forKey: "bookedFor")))
+        }
         money = store.integer(forKey: "money")
     }
 
@@ -163,18 +171,33 @@ final class Purse {
         earn(-cost)
     }
 
-    /// Pays for the way to a place. Whoever stays there past the day comes home.
-    func pay(for place: Place, trip: Trip? = nil) -> Bool {
-        let fare = trip?.fare ?? place.fare
-        guard money >= fare else { return false }
-        if fare > 0 {
-            earn(-fare)
-            store.set(Sea.day(of: .now, calendar: .current), forKey: "tripDay")
-        }
+    /// Books a seat on a boat that has not left yet, and pays its fare. One seat at a time.
+    func book(_ trip: Trip, leaving: Date, on date: Date = .now) -> Bool {
+        guard booking == nil, trip.place.isAfloat, leaving > date, money >= trip.fare else { return false }
+        earn(-trip.fare)
+        hold(Booking(trip: trip, leaves: leaving))
         return true
     }
-    /// Whether the trip paid for is still going.
-    func isAway(on date: Date = .now) -> Bool { store.object(forKey: "tripDay") as? Int == Sea.day(of: date, calendar: .current) }
+    /// Gives the seat back. The fare is returned only while the boat is still at the quay.
+    func cancel(on date: Date = .now) {
+        guard let booking else { return }
+        if booking.leaves > date { earn(booking.trip.fare) }
+        hold(nil)
+    }
+    /// Forgets a booking whose boat has come back.
+    func settle(on date: Date = .now) {
+        if let booking, booking.returns <= date { hold(nil) }
+    }
+    private func hold(_ seat: Booking?) {
+        booking = seat
+        store.set(seat?.trip.rawValue, forKey: "bookedTrip")
+        store.set(seat?.leaves.timeIntervalSince1970 ?? 0, forKey: "bookedFor")
+    }
+    /// Coming down from the rocks: they are rested from before going out again.
+    func leaveRocks(on date: Date = .now) {
+        rocksOpen = date.addingTimeInterval(Place.rocksRest)
+        store.set(rocksOpen.timeIntervalSince1970, forKey: "rocksOpen")
+    }
 
     /// What is left in the box, and how worn it all is.
     func keep(_ sim: EgingSimulation) {

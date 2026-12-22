@@ -180,14 +180,34 @@ struct GameView: View {
 
     private var today: Sea { sea(at: light) }
 
-    /// A trip lasts the day it was paid for. After that they are back on the wall.
+    /// A boat is out only so long. When it comes in, they are back on the wall.
     private func comeHome() {
         #if DEBUG
         if scene != nil { return }
         #endif
-        if place.fare > 0, !model.purse.isAway() {
+        if place.isAfloat, model.purse.booking.map({ $0.trip == boat && $0.isOut(at: .now) }) != true {
             place = .breakwater
             boat = nil
+        }
+        model.purse.settle()
+    }
+
+    /// How long the boat is still out, for whoever is on it.
+    @ViewBuilder
+    private var timeAfloat: some View {
+        if place.isAfloat, let seat = model.purse.booking {
+            TimelineView(.periodic(from: .now, by: 1)) { clock in
+                let left = max(0, seat.returns.timeIntervalSince(clock.date))
+                Label(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)), systemImage: "sailboat.fill")
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(left < 300 ? .orange : .white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(.black.opacity(0.45), in: Capsule())
+                    .accessibilityLabel(Text("배가 돌아가기까지"))
+                    .accessibilityValue(Text(Duration.seconds(left).formatted(.units(allowed: [.minutes, .seconds], width: .wide))))
+                    // The boat does not turn for home with something on the line.
+                    .onChange(of: left == 0 && sim.phase == .ready) { _, over in if over { comeHome() } }
+            }
         }
     }
 
@@ -227,7 +247,15 @@ struct GameView: View {
     /// under the water is left, and with a squid in hand nothing.
     private var topBar: some View {
         let idle = sim.phase == .ready
-        return Group {
+        return VStack(alignment: .leading, spacing: 8) {
+            bar(idle: idle)
+            timeAfloat
+        }
+        .transition(.opacity)
+    }
+
+    private func bar(idle: Bool) -> some View {
+        Group {
             if idle {
                 // All in a row where there is room. On a narrow screen, or one set to larger text, the trip goes on a row of its own.
                 ViewThatFits(in: .horizontal) {

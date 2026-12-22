@@ -2024,17 +2024,6 @@
         }
       }
     },
-    "떠나기 · %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go · %@"
-          }
-        }
-      }
-    },
     "떼로 다니며 빠른 것에 덤빕니다. 작은 지그를 채면서 감으세요. 작아도 몸을 떨며 힘을 씁니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6922,6 +6911,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It is in your bag from the very first cast. The shop does not sell it, and a lost one is always replaced."
+          }
+        }
+      }
+    },
+    "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rocks ask for a rest after a visit.\nYou can go again in %@."
+          }
+        }
+      }
+    },
+    "뱃삯은 없지만, 내려오면 %@ 쉬어야 다시 갈 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fare, but once you leave you rest %@ before going back."
+          }
+        }
+      }
+    },
+    "떠나기 · 무료" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go · Free"
+          }
+        }
+      }
+    },
+    "이미 예약한 배가 있어요.\n%@ · %@ 출항" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already hold a seat.\n%1$@ · leaves %2$@"
+          }
+        }
+      }
+    },
+    "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Booked. Leaves %1$@, in %2$@.\nOnce it sails you fish for %3$@."
+          }
+        }
+      }
+    },
+    "예약 취소 · %@ 환불" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel · %@ back"
+          }
+        }
+      }
+    },
+    "배는 %@ 뒤에 돌아와요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The boat heads home in %@."
+          }
+        }
+      }
+    },
+    "승선하기 · %@ 남음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board · %@ left"
+          }
+        }
+      }
+    },
+    "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book a sailing. The boat leaves on the hour and is back %@ later."
+          }
+        }
+      }
+    },
+    "%@ 예약 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ 출항" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sails %@"
+          }
+        }
+      }
+    },
+    "배가 돌아가기까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until the boat heads home"
           }
         }
       }
