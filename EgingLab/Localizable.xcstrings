@@ -34,9 +34,7 @@
         }
       }
     },
-    "%@ " : {
-
-    },
+    "%@ " : {},
     "%@ · %@" : {
       "localizations" : {
         "ko" : {
@@ -296,9 +294,7 @@
         }
       }
     },
-    "×%@" : {
-
-    },
+    "×%@" : {},
     "1kg · 어제보다" : {
       "localizations" : {
         "en" : {
@@ -6901,6 +6897,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strong and smooth, both at once"
+          }
+        }
+      }
+    },
+    "내 뱃지 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See my badges"
           }
         }
       }

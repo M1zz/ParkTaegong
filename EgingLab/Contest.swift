@@ -54,6 +54,24 @@ final class Contest {
         top.present(door, animated: true)
     }
 
+    func showBadges() { GKAccessPoint.shared.trigger(state: .achievements) {} }
+
+    /// Tells Game Center how far each badge has come, and only when it has come further than was last told.
+    private func pin(_ log: CatchLog) async {
+        var told = UserDefaults.standard.dictionary(forKey: "badgesTold") as? [String: Double] ?? [:]
+        let news = Badge.allCases.compactMap { badge -> GKAchievement? in
+            let percent = (badge.progress(log.entries) * 100).rounded(.down)
+            guard percent > told[badge.id] ?? 0 else { return nil }
+            let achievement = GKAchievement(identifier: badge.id)
+            achievement.percentComplete = percent
+            achievement.showsCompletionBanner = true
+            return achievement
+        }
+        guard !news.isEmpty, (try? await GKAchievement.report(news)) != nil else { return }
+        for achievement in news { told[achievement.identifier] = achievement.percentComplete }
+        UserDefaults.standard.set(told, forKey: "badgesTold")
+    }
+
     func showBoard() { GKAccessPoint.shared.trigger(leaderboardID: Self.board, playerScope: .global, timeScope: .allTime) {} }
 
     /// Until the board says when its month runs, the calendar's.
@@ -78,6 +96,7 @@ final class Contest {
     }
 
     private func ask(_ log: CatchLog) async throws {
+        await pin(log)
         guard let board = try await GKLeaderboard.loadLeaderboards(IDs: [Self.board]).first, let start = board.startDate,
               start <= .now else { return }         // the first month has not begun
         let end = start.addingTimeInterval(board.duration)
@@ -126,6 +145,7 @@ struct ContestSection: View {
             }
             if contest.isIn {
                 Button { contest.showBoard() } label: { Label("순위 모두 보기", systemImage: "list.number").font(.subheadline) }
+                Button { contest.showBadges() } label: { Label("내 뱃지 보기", systemImage: "medal.fill").font(.subheadline) }
             } else if contest.canSignIn {
                 Button { contest.signIn() } label: { Label("게임센터로 참가하기", systemImage: "gamecontroller.fill").font(.headline) }
                     .listRowBackground(Color.teal.opacity(0.75))

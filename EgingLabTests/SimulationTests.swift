@@ -191,6 +191,29 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
         #expect(Sea.on(.now, at: .boat, .day).residents == Place.boat.residents(.day))
     }
 
+    @Test func badgesAreEarnedFromTheLogAlone() {
+        func caught(_ species: Species = .bigfin, _ kilos: Double = 0.4, blind: Bool = false, at place: Place = .breakwater, _ light: Light = .day, day: Int = 0, sold: Int? = nil) -> CatchLog.Entry {
+            CatchLog.Entry(date: Date(timeIntervalSince1970: 1_800_000_000 + 86_400 * Double(day)), species: species, weightKg: kilos, egiName: "", fightSeconds: 10,
+                           hour: light.clock, blind: blind, place: place, soldFor: sold)
+        }
+        // Nothing caught, nothing earned; and all of them together come to no more than Game Center's thousand.
+        #expect(Badge.allCases.allSatisfy { $0.progress([]) == 0 })
+        #expect(Badge.allCases.map(\.points).reduce(0, +) <= 1000 && Badge.allCases.allSatisfy { $0.points <= 100 })
+        #expect(Set(Badge.allCases.map(\.id)).count == Badge.allCases.count)
+        let one = [caught()]
+        #expect(Badge.first.progress(one) == 1 && Badge.ten.progress(one) == 0.1 && Badge.kilo.progress(one) == 0.4)
+        // A big cuttlefish is no kilo bigfin.
+        #expect(Badge.kilo.progress([caught(.cuttlefish, 1.2)]) == 0 && Badge.monster.progress([caught(.bigfin, 1.6)]) == 1)
+        // Ten in a day fills the cooler; ten over ten days does not.
+        #expect(Badge.limit.progress((0..<10).map { _ in caught() }) == 1 && Badge.limit.progress((0..<10).map { caught(day: $0) }) == 0.1)
+        #expect(Badge.blind.progress((0..<10).map { caught(blind: $0 < 5) }) == 0.5)
+        #expect(Badge.night.progress((0..<10).map { _ in caught(.swordtip, 0.2, .night) }) == 1)
+        #expect(Badge.squids.progress(Species.allCases.filter { !$0.isFish }.map { caught($0) }) == 1)
+        #expect(Badge.everything.progress(Species.allCases.map { caught($0) }) == 1 && Badge.everything.progress(one) < 0.1)
+        #expect(Badge.everywhere.progress(Place.allCases.map { caught(at: $0) }) == 1)
+        #expect(Badge.merchant.progress([caught(sold: 400_000), caught(sold: 600_000), caught()]) == 1)
+    }
+
     @Test func legsAreBoughtOnceAndWornByThatEgiFromThenOn() {
         let store = UserDefaults(suiteName: "legs-test")!
         store.removePersistentDomain(forName: "legs-test")
