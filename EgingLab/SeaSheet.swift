@@ -71,6 +71,7 @@ struct SeaSheet: View {
                 } footer: {
                     Text((sea.spot?.character ?? sea.place.character).localized)
                 }
+                .listRowBackground(Board.row)
                 Section {
                     GroundsMap(sim: sim, target: target) { wanted = $0 }
                         .frame(height: 190)
@@ -89,6 +90,7 @@ struct SeaSheet: View {
                 } footer: {
                     Text(sea.schoolAdvice.localized)
                 }
+                .listRowBackground(Board.row)
                 rig
                 Section {
                     fact(sea.skySymbol, "날씨", sea.skyLabel.localized, sea.skyAdvice)
@@ -107,14 +109,11 @@ struct SeaSheet: View {
                     }
                     .textCase(nil)
                 }
+                .listRowBackground(Board.row)
             }
             .tint(.white)
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim) }
-            .navigationTitle("출조")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
-            }
+            .board("출조") { dismiss() }
         }
         .preferredColorScheme(.dark)
     }
@@ -186,7 +185,7 @@ struct SeaSheet: View {
                             note(String(format: "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요.".localized, span(rest)))
                         } else if there == .rocks, place != .rocks {
                             Text(String(format: "뱃삯은 없지만, 내려오면 %@ 쉬어야 다시 갈 수 있어요.".localized, span(Place.rocksRest)))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.body).foregroundStyle(.secondary)
                         }
                         go("떠나기 · 무료".localized, dim: rest > 0) { leave(for: there, by: boat, at: hour) }
                             .disabled(rest > 0)
@@ -222,7 +221,7 @@ struct SeaSheet: View {
         } else {
             let short = boat.fare - purse.money
             Text(String(format: "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요.".localized, stay))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.body).foregroundStyle(.secondary)
             if short > 0 {
                 note(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
             }
@@ -254,7 +253,7 @@ struct SeaSheet: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(.caption.weight(.semibold)).foregroundStyle(.orange)
+        Text(text).font(.body.weight(.semibold)).foregroundStyle(.orange)
     }
 
     /// So long, in hours and minutes, as it is said.
@@ -287,7 +286,7 @@ struct SeaSheet: View {
                     .foregroundStyle(chosen ? .teal : Color.white.opacity(0.2))
             }
         }
-        .listRowBackground(chosen ? Color.teal.opacity(0.22) : nil)
+        .listRowBackground(chosen ? Color.teal.opacity(0.3) : Board.row)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(chosen ? .isSelected : [])
     }
@@ -318,7 +317,7 @@ struct SeaSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 34)
             }
             .disabled(done)
-            .listRowBackground(done ? nil : Color.teal.opacity(0.75))
+            .listRowBackground(done ? Board.row : Color.teal.opacity(0.75))
             Button {
                 dismiss()
                 openGear()
@@ -334,6 +333,7 @@ struct SeaSheet: View {
         } footer: {
             Text(target.method.localized)
         }
+        .listRowBackground(Board.row)
     }
 
     /// `photo`: a picture of the place behind what is written, darkened so that it can still be read.

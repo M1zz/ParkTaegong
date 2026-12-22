@@ -164,6 +164,7 @@ struct ContestSection: View {
         } footer: {
             Text("이달에 낚은 가장 무거운 다섯 마리의 무게를 더해 겨룹니다. 낚으면 저절로 올라가고, 게임센터 이름이 다른 사람에게 보입니다.")
         }
+        .listRowBackground(Board.row)
     }
 
     private func row(_ symbol: String, _ color: Color, _ name: String, _ value: String) -> some View {

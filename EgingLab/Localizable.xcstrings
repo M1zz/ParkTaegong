@@ -7095,16 +7095,6 @@
         }
       }
     },
-    "지금 나오는 곡 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now playing · %@"
-          }
-        }
-      }
-    },
     "저녁 물때" : {
       "localizations" : {
         "en" : {
@@ -7171,6 +7161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pachelbel · Canon"
+          }
+        }
+      }
+    },
+    "지금 나오는 곡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing"
           }
         }
       }

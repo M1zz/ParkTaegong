@@ -37,17 +37,14 @@ struct MarketSheet: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
+                .listRowBackground(Board.row)
                 if shopping { shop } else { board; catches; prices }
             }
             // The photographs of what is for sale are taken here if the tackle box was never opened.
             .background { GearDarkroom().frame(width: 180, height: 124) }
             .overlay { if let auction { hammer(auction) } }
             .navigationDestination(item: $opened) { WareView(item: $0, sim: sim, purse: purse) }
-            .navigationTitle("어시장")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("완료") { dismiss() } }
-            }
+            .board("어시장") { dismiss() }
         }
         .sensoryFeedback(.success, trigger: purse.money)
         .onChange(of: purse.money) { before, now in model.ring(spent: now < before) }
@@ -132,6 +129,7 @@ struct MarketSheet: View {
         } footer: {
             Text("클수록 더 쳐 줍니다. 비가 와서 배가 못 뜨는 날은 값이 오릅니다.")
         }
+        .listRowBackground(Board.row)
     }
 
     /// The board over the auction floor: every price of the day running by in lamps, and the string of bulbs it hangs under.
@@ -189,6 +187,7 @@ struct MarketSheet: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
+        .listRowBackground(Board.row)
     }
 
     @ViewBuilder
@@ -246,6 +245,7 @@ struct MarketSheet: View {
         } footer: {
             Text("팔아도 조과 기록과 도감은 그대로 남습니다.")
         }
+        .listRowBackground(Board.row)
     }
 
     /// How long each waits before it twitches again, so they do not all go together.
@@ -351,6 +351,7 @@ struct MarketSheet: View {
             .background { Pegboard().padding(.horizontal, -20) }
             .listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 0, trailing: 0))
         }
+        .listRowBackground(Board.row)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
@@ -366,7 +367,7 @@ struct MarketSheet: View {
         let cost = sim.cost(of: ware), short = purse.money < cost
         return HStack(spacing: 8) {
             if cost < ware.cost {
-                Text(ware.cost.won).font(.caption.monospacedDigit()).strikethrough().foregroundStyle(.secondary)
+                Text(ware.cost.won).font(.body.monospacedDigit()).strikethrough().foregroundStyle(.secondary)
             }
             priceTag(cost.won, short: short)
         }
@@ -385,7 +386,7 @@ struct MarketSheet: View {
         return Button { opened = item } label: {
             VStack(spacing: 6) {
                 Text("오늘의 할인 · 20%")
-                    .font(.caption.weight(.heavy)).tracking(2)
+                    .font(.body.weight(.heavy)).tracking(2)
                     .foregroundStyle(Color(red: 1, green: 0.82, blue: 0.3))
                 GearPicture(item: item)
                     .frame(height: 150)
@@ -492,7 +493,7 @@ struct MarketSheet: View {
                     }
                     if runsOut, let state = item.state(sim) { Text(state).font(.caption.monospacedDigit()).foregroundStyle(.teal) }
                     if given {
-                        Text((worn ? "쓰는 중" : "팔지 않아요").localized).font(.subheadline.weight(.bold)).foregroundStyle(.secondary)
+                        Text((worn ? "쓰는 중" : "팔지 않아요").localized).font(.body.weight(.bold)).foregroundStyle(.secondary)
                     } else if price != nil, mending == nil {
                         tags(item.ware).padding(.top, 2)
                     } else {

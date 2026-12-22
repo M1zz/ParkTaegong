@@ -31,8 +31,11 @@ struct GearSheet: View {
                         Text(sim.sea.summary).foregroundStyle(.teal)
                     }
                 }
+                .listRowBackground(Board.row)
                 Section("에기") { lures { $0.kind == .egi } }
+                .listRowBackground(Board.row)
                 Section("물고기 루어") { lures { $0.kind != .egi } }
+                .listRowBackground(Board.row)
                 Section("로드") {
                     ForEach(GearCatalog.rods.filter(sim.owns)) { rod in
                         row(title: rod.name.localized, detail: rod.specText, note: wear(rod), picture: .rod(rod), selected: sim.rod.id == rod.id) {
@@ -40,6 +43,7 @@ struct GearSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Board.row)
                 Section {
                     ForEach(GearCatalog.reels.filter(sim.owns)) { reel in
                         row(title: reel.name.localized, detail: reel.specText, note: wear(reel), picture: .reel(reel), selected: sim.reel.id == reel.id) {
@@ -52,6 +56,7 @@ struct GearSheet: View {
                 } footer: {
                     if hasWatch { Text("감는 손에 애플워치를 차고 워치에서 박태공을 열면, 손목을 돌려 감을 수 있습니다") }
                 }
+                .listRowBackground(Board.row)
                 Section("라인") {
                     ForEach(GearCatalog.lines.filter(sim.owns)) { line in
                         row(title: String(format: "%@ %.1f호".localized, line.name.localized, line.pe),
@@ -63,6 +68,7 @@ struct GearSheet: View {
                         }
                     }
                 }
+                .listRowBackground(Board.row)
                 if GearCatalog.kits.contains(where: sim.owns) {
                     Section("소품") {
                         ForEach(GearCatalog.kits.filter(sim.owns)) { kit in
@@ -71,6 +77,7 @@ struct GearSheet: View {
                                 picture: .kit(kit), selected: false) { looking = .kit(kit) }
                         }
                     }
+                    .listRowBackground(Board.row)
                 }
                 Section("설정") {
                     Toggle(isOn: $tapFreesLine) {
@@ -81,20 +88,16 @@ struct GearSheet: View {
                     }
                     .tint(.teal)
                 }
+                .listRowBackground(Board.row)
                 Section { TipMenu() }
+                .listRowBackground(Board.row)
             }
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0) }
             .task { await TipJar.shared.start() }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }
-            .navigationTitle("장비")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") { dismiss() }
-                }
-            }
+            .board("장비") { dismiss() }
         }
         .preferredColorScheme(.dark)
     }

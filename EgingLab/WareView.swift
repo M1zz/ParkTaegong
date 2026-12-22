@@ -139,8 +139,8 @@ struct WareView: View {
                 }
                 if item.ware.id == GearCatalog.endless {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("얻는 방법").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                        Text("낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요.").font(.subheadline)
+                        Text("얻는 방법").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                        Text("낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요.").font(.body)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
@@ -153,7 +153,10 @@ struct WareView: View {
             .padding(16)
         }
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 16).padding(.vertical, 10).background(.bar) }
+        .background { Backdrop() }
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .fontDesign(.rounded)
+        .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 16).padding(.vertical, 10).background(Board.deep.opacity(0.9)) }
         .sensoryFeedback(.success, trigger: purse?.money)
         .preferredColorScheme(.dark)
     }

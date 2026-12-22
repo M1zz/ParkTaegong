@@ -56,13 +56,7 @@ struct CollectionSheet: View {
                 catches
             }
             .onAppear { contest.refresh(log) }
-            .navigationTitle("도감")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("완료") { dismiss() }
-                }
-            }
+            .board("도감") { dismiss() }
             .navigationDestination(item: $opened) { place in
                 CollectionPage(title: "\(place.size.name.localized) · \(place.light.label.localized)", entries: collection.catches[place] ?? [])
             }
@@ -102,6 +96,7 @@ struct CollectionSheet: View {
         } footer: {
             Text(species.hint.localized)
         }
+        .listRowBackground(Board.row)
     }
 
     /// A stamp for each look: its name stands there from the start, and lights up once one is landed.
@@ -231,6 +226,7 @@ struct CollectionSheet: View {
                 }
                 .onDelete { log.entries.remove(atOffsets: $0) }
             }
+            .listRowBackground(Board.row)
         }
     }
 }
@@ -253,6 +249,7 @@ private struct CollectionPage: View {
                         .frame(height: 280)
                         .listRowInsets(EdgeInsets())
                 }
+                .listRowBackground(Board.row)
                 Section {
                     LabeledContent("무게", value: shown.weightKg.kilos)
                     if let length = shown.individual.length { LabeledContent("길이", value: String(format: "%.1fcm", length)) }
@@ -260,6 +257,7 @@ private struct CollectionPage: View {
                     LabeledContent("루어", value: shown.egiName)
                     LabeledContent("잡은 날", value: shown.date.formatted(date: .abbreviated, time: .shortened))
                 }
+                .listRowBackground(Board.row)
                 if entries.count > 1 {
                     Section(String(format: "%d마리".localized, entries.count)) {
                         ForEach(entries) { entry in
@@ -279,6 +277,7 @@ private struct CollectionPage: View {
                             .buttonStyle(.plain)
                         }
                     }
+                    .listRowBackground(Board.row)
                 }
             }
         }

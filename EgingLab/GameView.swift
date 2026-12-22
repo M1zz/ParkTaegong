@@ -16,6 +16,7 @@ struct GameView: View {
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
     @State private var aimAtTouch: Double?
+    @State private var showRadio = false
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
     @AppStorage("trip") private var boat: Trip?     // which boat, when the place is one a boat goes to
@@ -95,6 +96,16 @@ struct GameView: View {
         #if DEBUG
         .overlay { if model.isCurtained { Color.black.ignoresSafeArea() } }
         #endif
+        .overlay(alignment: .top) {
+            if showRadio, sim.phase == .ready {
+                ZStack(alignment: .top) {
+                    // A touch anywhere else puts the set away.
+                    Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { withAnimation(.snappy) { showRadio = false } }
+                    radioSet.padding(.top, 64)
+                }
+                .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
+            }
+        }
         .preferredColorScheme(.dark)
         // The controls sit at the bottom edge, where the system would otherwise hold a touch back to see if it is a swipe home.
         .defersSystemGestures(on: .bottom)
@@ -116,7 +127,7 @@ struct GameView: View {
             default: mountResult = false; showResult = false
             }
         }
-        .sheet(isPresented: $showGear) {
+        .fullScreenCover(isPresented: $showGear) {
             #if DEBUG
             if scene == "detail" {
                 NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: .egi) }.preferredColorScheme(.dark)
@@ -127,7 +138,7 @@ struct GameView: View {
             GearSheet(sim: sim, tally: model.tally, purse: model.purse, hasWatch: model.watch.hasWatch)
             #endif
         }
-        .sheet(isPresented: $showSea) {
+        .fullScreenCover(isPresented: $showSea) {
             SeaSheet(sim: sim, purse: model.purse, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
@@ -136,10 +147,10 @@ struct GameView: View {
                 }
             }
         }
-        .sheet(isPresented: $showMarket) {
+        .fullScreenCover(isPresented: $showMarket) {
             MarketSheet(model: model, shopping: stagedShop)
         }
-        .sheet(isPresented: $showCollection) {
+        .fullScreenCover(isPresented: $showCollection) {
             CollectionSheet(log: model.log, contest: model.contest, opened: stagedPage)
         }
         .bragging($brag)
@@ -286,18 +297,48 @@ struct GameView: View {
             .accessibilityLabel("물속 보기")
     }
 
-    /// The radio: which station plays while they wait. What is on is read out, and written under the stations.
+    /// The radio: which station plays while they wait. It opens its own little set, with what is on written across it.
     private var radio: some View {
-        Menu {
-            Picker("라디오", selection: Bindable(model).station) {
-                ForEach(Station.allCases) { Label($0.name.localized, systemImage: $0.symbol).tag($0) }
-            }
-            if model.song > 0 { Section(String(format: "지금 나오는 곡 · %@".localized, SoundEngine.name(of: model.song).localized)) {} }
-        } label: {
+        Button { withAnimation(.snappy) { showRadio.toggle() } } label: {
             chip(systemImage: model.station == .sea ? "speaker.slash" : "radio", active: model.station != .sea)
         }
         .accessibilityLabel("라디오")
         .accessibilityValue(model.station.name.localized)
+    }
+
+    /// The set: a lit dial saying what is playing, and a button for every station.
+    private var radioSet: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "music.note")
+                Text(model.song > 0 ? SoundEngine.name(of: model.song).localized : Station.sea.name.localized).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .font(.body.weight(.bold))
+            .foregroundStyle(Color(red: 0.2, green: 0.11, blue: 0.02))
+            .frame(maxWidth: .infinity).padding(.vertical, 8)
+            .background(LinearGradient(colors: [Board.gold, Board.brass], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 10))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("지금 나오는 곡"))
+            .accessibilityValue(Text(SoundEngine.name(of: model.song).localized))
+            ForEach(Station.allCases) { station in
+                let on = model.station == station
+                Button { model.station = station } label: {
+                    Label(station.name.localized, systemImage: station.symbol)
+                        .font(.body.weight(.heavy)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(Chunky(color: on ? Color(red: 0.1, green: 0.5, blue: 0.55) : Color(red: 0.2, green: 0.26, blue: 0.34)))
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .fontDesign(.rounded)
+        .padding(14)
+        .frame(maxWidth: 300)
+        .background {
+            RoundedRectangle(cornerRadius: 22).fill(Board.deep.opacity(0.96))
+                .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Board.gold.opacity(0.8), lineWidth: 2))
+        }
+        .shadow(color: .black.opacity(0.5), radius: 12, y: 6)
     }
 
     @ViewBuilder
@@ -315,12 +356,18 @@ struct GameView: View {
     }
 
     private func chip(systemImage: String, active: Bool) -> some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 17, weight: .semibold))
-            .frame(width: 44, height: 44)
+        // A brass-rimmed button of the game's own, with a lip under it, and not a pane of the system's glass.
+        let face = active ? Color(red: 0.1, green: 0.42, blue: 0.5) : Color(red: 0.2, green: 0.24, blue: 0.3)
+        return Image(systemName: systemImage)
+            .font(.system(size: 19, weight: .heavy))
+            .frame(width: 46, height: 46)
             .foregroundStyle(active ? Color.white : Color.white.opacity(0.6))
-            .background(.ultraThinMaterial, in: Circle())
-            .overlay(Circle().stroke(active ? Color.cyan.opacity(0.9) : Color.white.opacity(0.15), lineWidth: 1.2))
+            .background {
+                RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [face.mix(with: .white, by: 0.25), face], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(active ? Board.gold.opacity(0.9) : Color.white.opacity(0.2), lineWidth: 1.5))
+                    .background { RoundedRectangle(cornerRadius: 14).fill(face.mix(with: .black, by: 0.6)).offset(y: 3) }
+            }
+            .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
     }
 
     // MARK: Controls
