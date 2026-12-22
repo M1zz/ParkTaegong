@@ -150,10 +150,8 @@ final class SquidActor: SeaActor {
             materials[skin]?.baseColor.tint = tint
         }
         for (entity, part) in zip(parts, mesh.parts(pose)) {
+            if part.skin != .eye { entity.reshape(part.geometry) }
             guard var model = entity.model else { continue }
-            if part.skin != .eye {
-                try? model.mesh.replace(with: MeshResource.Contents(part.geometry))
-            }
             if let material = materials[part.skin] { model.materials = [material] }
             entity.model = model
         }

@@ -458,7 +458,7 @@ final class FishingRenderer {
                     let at = laid.positions[i] + SIMD3(foamPlace.x, 0, foamPlace.y)
                     laid.positions[i] = [at.x, seaHeight(at.x, at.z) + 0.03, at.z]
                 }
-                try? line.model?.mesh.replace(with: MeshResource.Contents(laid))
+                line.reshape(laid)
             }
         }
         for (fish, seed) in bait {
@@ -549,7 +549,7 @@ final class FishingRenderer {
         guard Self.moved(line, from: drawn.line) else { return }
         drawn.line = line
         let mesh = MeshGeometry.tube(line.map { SIMD3<Double>($0) }, sides: 4) { _ in 0.0006 }
-        try? rodLine.model?.mesh.replace(with: MeshResource.Contents(mesh))
+        rodLine.reshape(mesh)
     }
 
     private func updateRod(dt: TimeInterval) {
@@ -587,7 +587,7 @@ final class FishingRenderer {
         rigRod(shape.points)
         guard Self.moved(shape.points, from: drawn.rod) else { return }
         drawn.rod = shape.points
-        try? rod.model?.mesh.replace(with: MeshResource.Contents(shape.mesh))
+        rod.reshape(shape.mesh)
     }
 
     private static func moved(_ points: [SIMD3<Float>], from last: [SIMD3<Float>]) -> Bool {
@@ -1262,7 +1262,7 @@ final class FishingRenderer {
         for speck in snow { speck.entity.isEnabled = under }
         if !under {
             // The swell is slow; a hot phone reshapes it every other frame.
-            if !thrifty || frame % 2 == 0 { try? sea.model?.mesh.replace(with: MeshResource.Contents(waves())) }
+            if !thrifty || frame % 2 == 0 { sea.reshape(waves()) }
             // Wind ripples run over the swell.
             let drift = Float(time) * SIMD2<Float>(-0.035, 0.018)
             seaMaterial.textureCoordinateTransform.offset = drift

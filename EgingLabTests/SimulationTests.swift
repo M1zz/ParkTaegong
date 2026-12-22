@@ -1,3 +1,5 @@
+import RealityKit
+import UIKit
 import Foundation
 import Testing
 @testable import EgingLab
@@ -1752,4 +1754,36 @@ struct Pumper {
         #expect(WristTurns(session: 2, total: 9).since(later) == 0)     // the watch app was opened again
         #expect(later.since(nil) == 0)
     }
+}
+
+/// A mesh reshaped where it lies is drawn as one made anew was: the same way up, with the same picture on it.
+@MainActor @Test func aLiveMeshIsDrawnAsOneMadeAnew() async throws {
+    let size = CGSize(width: 64, height: 64)
+    let image = UIGraphicsImageRenderer(size: size).image { c in
+        UIColor.red.setFill(); c.fill(CGRect(x: 0, y: 0, width: 64, height: 32))       // top of the image red
+        UIColor.blue.setFill(); c.fill(CGRect(x: 0, y: 32, width: 64, height: 32))
+    }
+    let texture = try await TextureResource(image: image.cgImage!, options: .init(semantic: .color))
+    var material = UnlitMaterial()
+    material.color = .init(texture: .init(texture))
+    func quad(_ x: Float) -> MeshGeometry {
+        MeshGeometry(positions: [[x, 0, 0], [x + 1, 0, 0], [x, 1, 0], [x + 1, 1, 0]], normals: Array(repeating: [0, 0, 1], count: 4),
+                     uvs: [[0, 0], [1, 0], [0, 1], [1, 1]], indices: [0, 1, 2, 1, 3, 2])
+    }
+    let view = ARView(frame: CGRect(x: 0, y: 0, width: 200, height: 100), cameraMode: .nonAR, automaticallyConfigureSession: false)
+    let window = UIWindow(frame: view.frame); window.addSubview(view); window.isHidden = false
+    let anchor = AnchorEntity(world: .zero)
+    anchor.addChild(ModelEntity(quad(-1), material: material))
+    let live = ModelEntity(); live.model = ModelComponent(mesh: .generateBox(size: 0.1), materials: [material]); live.reshape(quad(0))
+    anchor.addChild(live)
+    let camera = PerspectiveCamera(); camera.look(at: [0, 0.5, 0], from: [0, 0.5, 2], relativeTo: nil); anchor.addChild(camera)
+    view.scene.addAnchor(anchor)
+    try await Task.sleep(for: .seconds(2))
+    let shot: UIImage? = await withCheckedContinuation { done in view.snapshot(saveToHDR: false) { done.resume(returning: $0) } }
+    let cg = shot!.cgImage!, w = cg.width, h = cg.height
+    var px = [UInt8](repeating: 0, count: w * h * 4)
+    px.withUnsafeMutableBytes { CGContext(data: $0.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h)) }
+    func at(_ fx: Double, _ fy: Double) -> [UInt8] { let i = (Int(Double(h) * fy) * w + Int(Double(w) * fx)) * 4; return Array(px[i..<i + 3]) }
+    #expect(at(0.3, 0.3) == at(0.7, 0.3) && at(0.3, 0.7) == at(0.7, 0.7))
+    #expect(at(0.7, 0.3)[0] > 150 && at(0.7, 0.7)[2] > 150)      // red over blue, and not the other way up
 }
