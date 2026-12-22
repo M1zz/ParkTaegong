@@ -259,9 +259,9 @@ struct GameView: View {
             if idle {
                 // All in a row where there is room. On a narrow screen, or one set to larger text, the trip goes on a row of its own.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { trip; look; Spacer(minLength: 0); shelves }
+                    HStack(spacing: 6) { trip; look; radio; Spacer(minLength: 0); shelves }
                     VStack(alignment: .leading, spacing: 8) {
-                        trip
+                        HStack(spacing: 6) { trip; radio }
                         HStack(spacing: 6) { look; Spacer(minLength: 0); shelves }
                     }
                 }
@@ -284,6 +284,20 @@ struct GameView: View {
     private var look: some View {
         Button { model.blindMode.toggle() } label: { chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode) }
             .accessibilityLabel("물속 보기")
+    }
+
+    /// The radio: which station plays while they wait. What is on is read out, and written under the stations.
+    private var radio: some View {
+        Menu {
+            Picker("라디오", selection: Bindable(model).station) {
+                ForEach(Station.allCases) { Label($0.name.localized, systemImage: $0.symbol).tag($0) }
+            }
+            if model.song > 0 { Section(String(format: "지금 나오는 곡 · %@".localized, SoundEngine.name(of: model.song).localized)) {} }
+        } label: {
+            chip(systemImage: model.station == .sea ? "speaker.slash" : "radio", active: model.station != .sea)
+        }
+        .accessibilityLabel("라디오")
+        .accessibilityValue(model.station.name.localized)
     }
 
     @ViewBuilder

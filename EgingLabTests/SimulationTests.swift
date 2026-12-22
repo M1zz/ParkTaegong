@@ -1576,6 +1576,32 @@ struct Pumper {
         #expect(purse.booking == nil && purse.money == Trip.tipRun.fare)
     }
 
+    @Test func everyStationPlaysItsOwnAndNeverTheSameTwiceRunning() {
+        var rng = SeededRNG(seed: 7)
+        let waiting = Set(SoundEngine.calmTunes).union(SoundEngine.guitarTunes).union(SoundEngine.classicalTunes)
+        #expect(Set(Station.mix.tunes) == waiting && waiting.isDisjoint(with: SoundEngine.fightTunes))
+        #expect(SoundEngine.guitarTunes.count >= 3 && SoundEngine.classicalTunes.count >= 2)
+        for station in Station.allCases where station != .sea {
+            var tune = 0
+            for _ in 0..<20 {
+                let next = station.next(after: tune, using: &rng)
+                #expect(station.tunes.contains(next) && next != tune && !SoundEngine.name(of: next).isEmpty)
+                #expect(Station.airtime(of: next) >= 120 && Station.airtime(of: next) < 300)
+                tune = next
+            }
+        }
+        #expect(Station.sea.next(after: 3, using: &rng) == 0 && Station.airtime(of: 0) == 0)
+    }
+
+    @Test func whatTheRadioPlaysIsHeardAndNeverClips() {
+        func loud(_ sound: [Float]) -> Float { (sound.reduce(0) { $0 + $1 * $1 } / Float(sound.count)).squareRoot() }
+        let sea = loud(SoundEngine.playing(0, seconds: 3))
+        for tune in Station.mix.tunes {
+            let sound = SoundEngine.playing(tune, seconds: 3)
+            #expect(sound.allSatisfy { abs($0) < 1 } && loud(sound) > 1.2 * sea, "\(SoundEngine.name(of: tune))")
+        }
+    }
+
     @Test func theRocksAreFreeButAskForARestBetweenVisits() {
         let kept = UserDefaults(suiteName: "rocks-\(UUID())")!, purse = Purse(store: kept), now = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(purse.rocksOpen <= now)

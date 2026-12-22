@@ -7034,6 +7034,146 @@
           }
         }
       }
+    },
+    "섞어 듣기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Bit of Everything"
+          }
+        }
+      }
+    },
+    "기타와 베이스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitar & Bass"
+          }
+        }
+      }
+    },
+    "클래식" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classical"
+          }
+        }
+      }
+    },
+    "잔잔한 물결" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still Water"
+          }
+        }
+      }
+    },
+    "바닷소리만" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just the Sea"
+          }
+        }
+      }
+    },
+    "라디오" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radio"
+          }
+        }
+      }
+    },
+    "지금 나오는 곡 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing · %@"
+          }
+        }
+      }
+    },
+    "저녁 물때" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evening Tide"
+          }
+        }
+      }
+    },
+    "첫 빛" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Light"
+          }
+        }
+      }
+    },
+    "방파제 산책" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walk on the Breakwater"
+          }
+        }
+      }
+    },
+    "밤배 보사노바" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night Boat Bossa Nova"
+          }
+        }
+      }
+    },
+    "해질녘 블루스" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dusk Blues"
+          }
+        }
+      }
+    },
+    "바흐 · 프렐류드 다장조" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bach · Prelude in C"
+          }
+        }
+      }
+    },
+    "파헬벨 · 캐논" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pachelbel · Canon"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -15,8 +15,9 @@ extension AVAudioEngine: EarlierConnecting {
 }
 
 /// Fishing sounds made in code: the whir of the reel as you wind, gear ticks, the bail, drag clicks,
-/// line running through the guides, the splash, the swish of a jerk, a quiet sea, and music: something
-/// slow and healing while you wait, and a driving tune once a squid is on. No audio files. Clicks land on the same frame as their haptic taps.
+/// line running through the guides, the splash, the swish of a jerk, a quiet sea, and music: a radio of
+/// slow healing tunes, a guitar picked over a bass, and old pieces for the keyboard while you wait, and a driving
+/// tune once a squid is on. No audio files. Clicks land on the same frame as their haptic taps.
 final class SoundEngine {
     /// A short sound that rings out by itself.
     private struct Voice {
@@ -36,7 +37,12 @@ final class SoundEngine {
 
     /// A tune: a looping step sequence of drums, bass, and a lead running over chords.
     private struct Tune {
+        var name = ""                               // what the radio calls it
         var calm = false                            // healing: long soft chords, a few bell notes, an echo
+        var picked = false                          // played on plucked strings: a guitar's, and a bass's under them
+        var swing: Float = 0                        // how late the off sixteenths fall, for a shuffle
+        var bars: [[Float]] = []                    // written out note by note, bar by bar, where chords will not do
+        var harmony: [Int] = []                     // a second picked line under the lead
         var tempo: Float                            // beats per minute; a step is a sixteenth
         var chords: [(root: Float, minor: Bool)]    // one per bar; root as a MIDI note
         var kick: [Bool], snare: [Bool], hat: [Bool]            // 16 steps
@@ -62,19 +68,61 @@ final class SoundEngine {
         ]
         static let calm: [Tune] = [
             // Still water: a chord swells in each bar, and a bell note or two rings out over it.
-            Tune(calm: true, tempo: 60, chords: [(48, false), (43, false), (45, true), (41, false)],
+            Tune(name: "잔잔한 물결", calm: true, tempo: 60, chords: [(48, false), (43, false), (45, true), (41, false)],
                  kick: steps("................"), snare: steps("................"), hat: steps("................"),
                  bass: notes("0..............."), lead: notes("4.....2...3.....")),
             // Evening tide: slower, the notes falling late in the bar.
-            Tune(calm: true, tempo: 54, chords: [(41, false), (48, false), (43, false), (45, true)],
+            Tune(name: "저녁 물때", calm: true, tempo: 54, chords: [(41, false), (48, false), (43, false), (45, true)],
                  kick: steps("................"), snare: steps("................"), hat: steps("................"),
                  bass: notes("0..............."), lead: notes("....3.....4...2.")),
             // First light: a little brighter, a short tune that climbs and rests.
-            Tune(calm: true, tempo: 64, chords: [(50, false), (45, false), (47, true), (43, false)],
+            Tune(name: "첫 빛", calm: true, tempo: 64, chords: [(50, false), (45, false), (47, true), (43, false)],
                  kick: steps("................"), snare: steps("................"), hat: steps("................"),
                  bass: notes("0.......7......."), lead: notes("2...3...4.......")),
         ]
-        static let all = fight + calm
+        private static let rest = steps("................")
+        static let guitar: [Tune] = [
+            // A walk along the wall: the thumb goes root and fifth on the bass, the fingers pick between.
+            Tune(name: "방파제 산책", picked: true, tempo: 92, chords: [(43, false), (40, true), (48, false), (50, false)],
+                 kick: rest, snare: rest, hat: rest,
+                 bass: notes("0...7...0...7..."), lead: notes("..3.4.2...4.3.5...3.4.2.5.4.3.2.")),
+            // A night boat's bossa: the bass leans ahead of the bar, two strings answer each other, a brush keeps time.
+            Tune(name: "밤배 보사노바", picked: true, harmony: notes("1..3..2...2.1..."), tempo: 76,
+                 chords: [(45, true), (50, true), (43, false), (48, false)],
+                 kick: rest, snare: rest, hat: steps("x.x.x.x.x.x.x.x."),
+                 bass: notes("0.....7.0.....7."), lead: notes("2..4..3...4.3...")),
+            // A blues at dusk: the bass walks a shuffle up the chord, and the guitar says little.
+            Tune(name: "해질녘 블루스", picked: true, swing: 0.3, tempo: 72,
+                 chords: [(40, false), (40, false), (45, false), (40, false), (47, false), (45, false), (40, false), (47, false)],
+                 kick: rest, snare: rest, hat: steps("....x.......x..."),
+                 bass: notes("0.0.4.4.7.7.9.7."), lead: notes("......3.2.....1...4...3.2.3.....")),
+        ]
+        static let classical: [Tune] = [
+            // Bach, the first prelude of the Well-Tempered Clavier: five notes to a bar, broken the same way every time.
+            Tune(name: "바흐 · 프렐류드 다장조", picked: true, bars: [
+                [60, 64, 67, 72, 76], [60, 62, 69, 74, 77], [59, 62, 67, 74, 77], [60, 64, 67, 72, 76], [60, 64, 69, 76, 81],
+                [60, 62, 66, 69, 74], [59, 62, 67, 74, 79], [59, 60, 64, 67, 72], [57, 60, 64, 67, 72], [50, 57, 62, 66, 72],
+                [55, 59, 62, 67, 71], [55, 58, 64, 67, 73], [53, 57, 62, 69, 74], [53, 56, 62, 65, 71], [52, 55, 60, 67, 72],
+                [52, 53, 57, 60, 65], [50, 53, 57, 60, 65], [43, 50, 55, 59, 65], [48, 52, 55, 60, 64]],
+                 tempo: 66, chords: [(48, false)], kick: rest, snare: rest, hat: rest,
+                 bass: notes("................"), lead: notes("0123423401234234")),
+            // Pachelbel's canon: the same eight chords round and round, a slow line over them and then a running one.
+            Tune(name: "파헬벨 · 캐논", picked: true, tempo: 96,
+                 chords: [(50, false), (45, false), (47, true), (42, true), (43, false), (50, false), (43, false), (45, false)],
+                 kick: rest, snare: rest, hat: rest,
+                 bass: notes("0.......7......."),
+                 lead: notes("4...0.1.2.1.0.1." + "5...0.1.2.1.0.1." + "4...0.1.2.1.0.1." + "5...0.1.2.1.0.1."
+                             + "4...0.1.2.1.0.1." + "5...0.1.2.1.0.1." + "4...0.1.2.1.0.1." + "4...0.1.2.1.3.2."
+                             + "3.4.5.4.3.2.1.2." + "5.4.3.2.3.4.5.4." + "3.4.5.4.3.2.1.2." + "5.4.3.2.3.4.5.4."
+                             + "3.4.5.4.3.2.1.2." + "5.4.3.2.3.4.5.4." + "3.2.1.2.3.4.5.4." + "3.2.1.2.4.3.2.1.")),
+        ]
+        static let all = fight + calm + guitar + classical
+
+        /// Seconds once through, to where it comes round again.
+        var seconds: Double {
+            let steps = max(16 * max(chords.count, bars.count), lead.count, bass.count)
+            return Double(steps) * 15 / Double(tempo)
+        }
     }
 
     /// The steady sounds, set from the game every frame.
@@ -96,6 +144,30 @@ final class SoundEngine {
         private var seed: UInt32 = 22222   // a tiny generator: nothing on the audio thread may block
         private var tune = 0, step = 0, untilStep: Float = 0
         private var echo = [Float](repeating: 0, count: 18_522), echoAt = 0, soft: Float = 0
+        // Plucked strings: each is a loop of sound going round and round, wearing smooth as it goes, the way a string does.
+        // All the room they will ever need is taken here, since nothing on the audio thread may allocate.
+        private static let stringCount = 14, stringRoom = 1300
+        private var strings = [Float](repeating: 0, count: stringCount * stringRoom)
+        private var stringLength = [Int](repeating: 0, count: stringCount), stringAt = [Int](repeating: 0, count: stringCount)
+        private var stringKeep = [Float](repeating: 0, count: stringCount), stringLevel = [Float](repeating: 0, count: stringCount)
+        private var nextString = 0
+
+        /// Plucks the string that has rung longest. `soft` near 0 is the flesh of a thumb, near 1 a nail.
+        private func pluck(_ note: Float, gain: Float, ring: Float, soft: Float, sampleRate: Float) {
+            let pitch = 440 * pow(2, (note - 69) / 12), length = min(Self.stringRoom, max(8, Int(sampleRate / pitch + 0.5)))
+            let string = nextString, base = string * Self.stringRoom
+            nextString = (nextString + 1) % Self.stringCount
+            var low: Float = 0
+            for i in 0..<length {
+                seed = seed &* 1664525 &+ 1013904223
+                low += (Float(seed >> 8) / 8_388_608 - 1 - low) * soft
+                strings[base + i] = low
+            }
+            stringLength[string] = length
+            stringAt[string] = 0
+            stringKeep[string] = pow(0.001, 1 / (ring * pitch))     // fades to a thousandth in `ring` seconds, whatever its pitch
+            stringLevel[string] = gain / max(0.3, soft.squareRoot())
+        }
 
         init() { voices.reserveCapacity(128) }   // room for every voice, so playing never allocates
 
@@ -105,6 +177,30 @@ final class SoundEngine {
             func pitch(_ note: Float) -> Float { 2 * .pi * 440 * pow(2, (note - 69) / 12) / sampleRate }
             let chord = tune.chords[(step / 16) % tune.chords.count], at = step % 16
             guard voices.count < 110 else { return }
+            if tune.picked {
+                let third: Float = chord.minor ? 3 : 4
+                func above(_ tone: Int) -> Float { Float(tone / 3) * 12 + (tone % 3 == 0 ? 0 : (tone % 3 == 1 ? third : 7)) }
+                let low = tune.bass[step % tune.bass.count], high = tune.lead[step % tune.lead.count]
+                if !tune.bars.isEmpty {
+                    // Written out: the figure says which of the bar's notes comes now. The lowest are held under the rest.
+                    let bar = tune.bars[(step / 16) % tune.bars.count]
+                    if high >= 0, high < bar.count {
+                        pluck(bar[high], gain: high == 0 ? 0.3 : 0.2, ring: high < 2 ? 3.5 : 1.8, soft: high == 0 ? 0.35 : 0.5, sampleRate: sampleRate)
+                    }
+                    return
+                }
+                if low >= 0 { pluck(chord.root - 12 + Float(low), gain: 0.42, ring: 1.4, soft: 0.2, sampleRate: sampleRate) }
+                if high >= 0 { pluck(chord.root + 12 + above(high), gain: 0.22, ring: 2.4, soft: 0.5, sampleRate: sampleRate) }
+                if !tune.harmony.isEmpty {
+                    let under = tune.harmony[step % tune.harmony.count]
+                    if under >= 0 { pluck(chord.root + 12 + above(under), gain: 0.16, ring: 1.8, soft: 0.4, sampleRate: sampleRate) }
+                }
+                // A brush, or a palm on the strings, where the tune keeps time.
+                if tune.hat[at] {
+                    voices.append(Voice(gain: 0.035, decay: fade(0.05), step: 0, noise: 1, smooth: 0.5, music: true, attack: 1 / (0.004 * sampleRate)))
+                }
+                return
+            }
             if tune.calm {
                 // Nothing is struck: chords breathe in over most of a second, notes ring for seconds.
                 func swell(_ seconds: Float) -> Float { 1 / (seconds * sampleRate) }
@@ -187,7 +283,9 @@ final class SoundEngine {
             if tune > 0, tune <= Tune.all.count {
                 untilStep -= 1
                 if untilStep <= 0 {
-                    untilStep += sampleRate * 15 / Tune.all[tune - 1].tempo
+                    // In a shuffle the sixteenths go long and short by turns.
+                    let lilt = Tune.all[tune - 1].swing * (step % 2 == 0 ? 1 : -1)
+                    untilStep += sampleRate * 15 / Tune.all[tune - 1].tempo * (1 + lilt)
                     play(Tune.all[tune - 1], step: step, sampleRate: sampleRate)
                     step += 1
                 }
@@ -206,12 +304,20 @@ final class SoundEngine {
                 voices[i].phase += voices[i].step
                 voices[i].gain *= voices[i].decay
             }
+            for string in 0..<Self.stringCount where stringLength[string] > 0 {
+                let base = string * Self.stringRoom, at = stringAt[string], next = at + 1 == stringLength[string] ? 0 : at + 1
+                let out = strings[base + at]
+                strings[base + at] = 0.5 * (out + strings[base + next]) * stringKeep[string]
+                stringAt[string] = next
+                music += out * stringLevel[string]
+            }
             if tune > Tune.fight.count {
                 // Each note comes back, fainter, a little under half a second later, and the top is rounded off.
-                let wet = music + 0.5 * echo[echoAt]
+                // Strings have a room about them, no more.
+                let wet = music + (Tune.all[tune - 1].picked ? 0.22 : 0.5) * echo[echoAt]
                 echo[echoAt] = wet
                 echoAt = (echoAt + 1) % echo.count
-                soft += (wet - soft) * 0.35
+                soft += (wet - soft) * (Tune.all[tune - 1].picked ? 0.8 : 0.35)
                 sample += 1.3 * soft
             } else {
                 sample += 1.6 * music     // the fight tune is up front, over the reel and the sea
@@ -312,7 +418,19 @@ final class SoundEngine {
     }
 
     static let fightTunes = 1...Tune.fight.count
-    static let calmTunes = (Tune.fight.count + 1)...Tune.all.count
+    static let calmTunes = (Tune.fight.count + 1)...(Tune.fight.count + Tune.calm.count)
+    static let guitarTunes = (calmTunes.upperBound + 1)...(calmTunes.upperBound + Tune.guitar.count)
+    static let classicalTunes = (guitarTunes.upperBound + 1)...Tune.all.count
+    /// A tune as it would sound, played to nobody: so that what the radio plays can be measured.
+    static func playing(_ tune: Int, seconds: Double, sampleRate: Float = 44_100) -> [Float] {
+        let render = RenderState()
+        var levels = Levels()
+        levels.tune = tune
+        return (0..<Int(seconds * Double(sampleRate))).map { _ in render.next(levels, sampleRate: sampleRate) * levels.volume }
+    }
+    /// What a tune is called, and how long it takes to come round.
+    static func name(of tune: Int) -> String { Tune.all.indices.contains(tune - 1) ? Tune.all[tune - 1].name : "" }
+    static func seconds(of tune: Int) -> Double { Tune.all.indices.contains(tune - 1) ? Tune.all[tune - 1].seconds : 0 }
 
     /// Play a tune from its start, or 0 to stop.
     func setTune(_ tune: Int) {

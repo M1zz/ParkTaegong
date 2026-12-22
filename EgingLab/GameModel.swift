@@ -208,7 +208,22 @@ final class GameModel {
     private(set) var isCurtained = false
     #endif
     @ObservationIgnored private var fightTune = 0
-    @ObservationIgnored private var calmTune = SoundEngine.calmTunes.randomElement() ?? 0
+    /// The radio: which station it is on, what is playing, and until when.
+    var station = UserDefaults.standard.string(forKey: "station").flatMap(Station.init) ?? .mix {
+        didSet {
+            UserDefaults.standard.set(station.rawValue, forKey: "station")
+            tuneIn()
+        }
+    }
+    private(set) var song = 0
+    @ObservationIgnored private var songEnds = 0.0
+
+    /// Puts the next tune of the station on.
+    private func tuneIn() {
+        var rng = SystemRandomNumberGenerator()
+        song = station.next(after: song, using: &rng)
+        songEnds = clock + Station.airtime(of: song)
+    }
 
     private func tick(_ dt: Double) {
         clock += dt
@@ -288,7 +303,9 @@ final class GameModel {
         switch sim.phase {
         case .fight: sound.setTune(fightTune)
         case .landed: sound.setTune(0)
-        default: sound.setTune(calmTune)
+        default:
+            if song == 0 && station != .sea || song > 0 && clock > songEnds { tuneIn() }
+            sound.setTune(song)
         }
         haptics.setContinuous(.weight, intensity: frame.weight.intensity, sharpness: frame.weight.sharpness)
         haptics.setContinuous(.texture, intensity: frame.texture.intensity, sharpness: frame.texture.sharpness)
@@ -423,7 +440,7 @@ final class GameModel {
             }
             // The quiet music gives way to something driving, and not the same one twice running.
             fightTune = SoundEngine.fightTunes.filter { $0 != fightTune }.randomElement() ?? 1
-            calmTune = SoundEngine.calmTunes.filter { $0 != calmTune }.randomElement() ?? calmTune
+            tuneIn()
         case .heave(let force):
             // The blank groans under it.
             sound.burst(gain: 0.22 * Feel.press(1.75 * force), seconds: 0.16, brightness: 0.05)
