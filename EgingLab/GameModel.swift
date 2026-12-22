@@ -406,7 +406,7 @@ final class GameModel {
 
     private func handle(_ event: SimEvent) {
         haptics.play(HapticRecipe.taps(for: event, sensitivity: sim.sensitivity,
-                                       dragSmoothness: sim.reel.dragSmoothness, tuning: tuning))
+                                       dragSmoothness: sim.reel.dragSmoothness, tuning: tuning, take: sim.take))
         switch event {
         case .cast:
             sound.click(pitch: 1100, gain: 0.25, seconds: 0.04)   // the bail flips open
@@ -504,8 +504,37 @@ final class GameModel {
 enum HapticRecipe {
     typealias Tap = HapticsEngine.Tap
 
+    /// A bite as each kind gives it. A squid's, all weight and no knock, is the one the others are told from.
+    static func bite(_ take: Take, feel: Double) -> [Tap] {
+        let soft = 0.2 + 0.6 * feel, hard = 0.3 + 0.5 * feel
+        switch take {
+        case .hold:
+            return [Tap(time: 0, intensity: 0.25 + 0.6 * feel, sharpness: 0.1), Tap(time: 0.1, intensity: 0.2 + 0.5 * feel, sharpness: 0.05),
+                    Tap(time: 0.22, intensity: 0.1 + 0.4 * feel, sharpness: 0.05)]
+        case .sit:      // weight coming on slowly, with nothing sharp in it anywhere
+            return (0..<6).map { Tap(time: 0.16 * Double($0), intensity: soft * (0.3 + 0.14 * Double($0)), sharpness: 0) }
+        case .peck:     // pecks, light and sharp, and then the pull
+            return [0, 0.16, 0.3, 0.52, 0.66].map { Tap(time: $0, intensity: 0.5 * hard, sharpness: 0.9) }
+                + [Tap(time: 0.9, intensity: 0.9 * soft + 0.2, sharpness: 0.15), Tap(time: 1.02, intensity: 0.8 * soft + 0.2, sharpness: 0.1)]
+        case .rattle:   // quick and small, like a finger drummed on the rod
+            return (0..<7).map { Tap(time: 0.045 * Double($0), intensity: hard * (0.75 - 0.05 * Double($0)), sharpness: 0.8) }
+        case .slam:     // one blow, and the weight of it after
+            return [Tap(time: 0, intensity: 1, sharpness: 0.6), Tap(time: 0.05, intensity: 0.9, sharpness: 0.3), Tap(time: 0.14, intensity: 0.6, sharpness: 0.1)]
+        case .tug:      // a knock, nothing, and then it goes
+            return [Tap(time: 0, intensity: 0.8 * hard, sharpness: 0.7),
+                    Tap(time: 0.55, intensity: 0.8 * soft + 0.15, sharpness: 0.15), Tap(time: 0.7, intensity: 0.9 * soft + 0.15, sharpness: 0.1)]
+        case .wind:     // taps that go on as long as the handle turns
+            return (0..<8).map { Tap(time: 0.13 * Double($0), intensity: hard * (0.45 + 0.05 * Double($0)), sharpness: 0.6) }
+        case .slack:    // hardly there: a tick, and then nothing where the weight of the jig was
+            return [Tap(time: 0, intensity: 0.4 * hard, sharpness: 1)]
+        }
+    }
+
     static func taps(for event: SimEvent, sensitivity feel: Double, dragSmoothness: Double,
-                     tuning: FeelTuning = FeelTuning()) -> [Tap] {
+                     tuning: FeelTuning = FeelTuning(), take: Take = .hold) -> [Tap] {
+        if case .bite = event, take != .hold {
+            return bite(take, feel: feel).map { Tap(time: $0.time, intensity: min(1, $0.intensity * tuning.bite * tuning.master), sharpness: $0.sharpness) }
+        }
         let (taps, gain) = recipe(for: event, feel: feel, dragSmoothness: dragSmoothness, tuning: tuning)
         return taps.map { Tap(time: $0.time, intensity: $0.intensity * gain * tuning.master, sharpness: $0.sharpness) }
     }

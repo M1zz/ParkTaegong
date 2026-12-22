@@ -196,7 +196,7 @@ struct GameView: View {
         #if DEBUG
         if scene != nil { return }
         #endif
-        if place.isAfloat, model.purse.booking.map({ $0.trip == boat && $0.isOut(at: .now) }) != true {
+        if place.isAfloat, model.purse.booking.map({ $0.trip == boat && $0.isOut(at: GameClock.time()) }) != true {
             place = .breakwater
             boat = nil
         }
@@ -208,7 +208,7 @@ struct GameView: View {
     private var timeAfloat: some View {
         if place.isAfloat, let seat = model.purse.booking {
             TimelineView(.periodic(from: .now, by: 1)) { clock in
-                let left = max(0, seat.returns.timeIntervalSince(clock.date))
+                let left = GameClock.wait(max(0, seat.returns.timeIntervalSince(GameClock.time(at: clock.date))))
                 Label(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)), systemImage: "sailboat.fill")
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .foregroundStyle(left < 300 ? .orange : .white)

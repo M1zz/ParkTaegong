@@ -178,6 +178,11 @@ final class EgingSimulation {
     private var biteIndex: Int?
     private var biteClock = 0.0
     private var biteWindow = 0.0
+    /// How the one on the lure now is taking it.
+    private(set) var take = Take.hold
+    private var woundOn = 0.0       // seconds a red bream has been wound on since it began to tap
+    /// Whether it has the lure, and is not only touching it.
+    var hasTaken: Bool { phase == .bite && biteClock >= take.prelude }
     private var surgeClock = 0.0
     private var stamina = 1.0
     private var slackTime = 0.0
@@ -523,11 +528,21 @@ final class EgingSimulation {
             emit(.jerk(rattle: egi.rattle))
             exciteSquids(except: strikePunchers())
         case .bite:
-            startFight()
+            // Each is hooked in its own way: one still pecking is not yet on, and a red bream is wound on, never struck.
+            if take == .wind {
+                loseBite("채서 빠졌어요\n참돔은 채지 말고 같은 속도로 계속 감으세요")
+            } else if !hasTaken {
+                loseBite("아직 건드리는 중이었어요\n톡톡 뒤에 쭉 가져갈 때 채세요")
+            } else {
+                startFight()
+            }
         default:
             break
         }
     }
+
+    /// Hooks whatever is on, however it wants hooking. For the demo and for tests of what comes after.
+    func hook() { if phase == .bite { startFight() } }
 
     /// Return to the ready state for the next cast.
     func nextCast() {
@@ -693,6 +708,11 @@ final class EgingSimulation {
             let keen = max(0, appeal * squids[index].species.habits.liking(egi) - 0.45 * squids[index].wariness)
             // One that will not bite still comes to see what it is.
             let pull = refusal == nil ? keen : max(0.3, keen)
+            if squids[index].species.habits.jerkShy, squids[index].mode == .following {
+                // It was coming to something that crawled or swam, and that has leapt away from it.
+                squids[index].interest = max(0, squids[index].interest - 0.3)
+                continue
+            }
             var gain = 0.34 * squids[index].species.habits.jerkAppeal * pull * (0.6 + 0.8 * egi.dart)
             if egi.rattle {
                 let lowVisibility = water == .stained || light == .night
@@ -716,7 +736,10 @@ final class EgingSimulation {
             squid.interest = max(0, squid.interest - 0.04 * (falling ? 0.25 : 1) * dt)
             if swimming, habits.swimAppeal > 0, squid.mode != .spooked, refusal != .wrongLure, hypot(squid.x - egiX, squid.depth - egiDepth) < 7 {
                 // A lure that swims steadily past is prey getting away.
-                squid.interest = min(1, squid.interest + habits.swimAppeal * max(refusal == nil ? 0 : 0.3, egiAppeal * habits.liking(egi) - 0.4 * squid.wariness) * dt)
+                // Wound at its own pace: too slow is no prey to a hunter, and too fast is more than a small mouth will chase.
+                let paced = habits.pace.map { $0.contains(handleSpeed) ? 1 : 0.12 } ?? 1
+                squid.interest = min(1, squid.interest + paced * habits.swimAppeal * max(refusal == nil ? 0 : 0.3, egiAppeal * habits.liking(egi) - 0.4 * squid.wariness) * dt)
+                if paced < 1, squid.mode == .following { squid.interest = max(0, squid.interest - 0.1 * dt) }
             }
             if dragging, refusal != .wrongLure, squid.mode != .spooked, abs(squid.x - egiX) < 6 {
                 // The trail of sand it raises is what draws one that lives down there.
@@ -810,8 +833,10 @@ final class EgingSimulation {
     private func startBite(_ index: Int) {
         biteIndex = index
         biteClock = 0
-        biteWindow = 1.2 + 1.3 * (1 - squids[index].wariness)
-        reeling = false
+        take = squids[index].species.take
+        woundOn = 0
+        biteWindow = take.prelude + (1.2 + 1.3 * (1 - squids[index].wariness)) * take.patience
+        if take != .wind { reeling = false }        // a red bream is wound on through its taps
         weariness[egi.id] = min(0.4, weariness[egi.id, default: 0] + 0.11)
         phase = .bite
         emit(.bite)
@@ -828,18 +853,42 @@ final class EgingSimulation {
         egiDepth = min(seabedDepth(at: egiX), egiDepth + 0.05 * dt)
         squids[index].x = egiX
         squids[index].depth = egiDepth
-        // A squid swims off with it and the line throbs; a cuttlefish sits down on it, and the line only grows heavy.
-        tipTarget = squids[index].species.habits.bottomDweller ? 0.25 + 0.2 * min(1, biteClock) : 0.3 + 0.1 * sin(biteClock * 9)
-
+        // What the rod tip shows of it, each in its way.
+        let on = biteClock - take.prelude
+        tipTarget = switch take {
+        case .hold: 0.3 + 0.1 * sin(biteClock * 9)              // it swims off with it and the line throbs
+        case .sit: 0.25 + 0.2 * min(1, biteClock)               // it sits down on it, and the line only grows heavy
+        case .peck: on < 0 ? 0.08 + 0.14 * abs(sin(biteClock * 13)) : 0.4 + 0.1 * min(1, on)
+        case .rattle: 0.22 + 0.14 * sin(biteClock * 30)
+        case .slam: 0.7 * exp(-biteClock) + 0.3
+        case .tug: on < 0 ? (biteClock < 0.15 ? 0.3 : 0.05) : 0.35 + 0.2 * min(1, on)
+        case .wind: 0.25 + 0.12 * abs(sin(biteClock * 11))
+        case .slack: 0.02                                       // it has it and is coming up: the tip straightens
+        }
+        if take == .wind, reeling, handleSpeed > 0.3 {
+            woundOn += dt
+            if woundOn > 0.8 {
+                startFight()
+                return
+            }
+        }
         if biteClock > biteWindow {
+            loseBite(take == .wind ? "입질을 놓쳤어요\n톡톡 칠 때 멈추지 말고 계속 감으세요" : take == .slack ? "입질을 놓쳤어요\n줄이 가벼워지면 바로 채세요"
+                     : "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 채세요")
+        }
+    }
+
+    /// The one on the lure lets go, or has it pulled away, and is gone a while.
+    private func loseBite(_ why: String) {
+        if let index = biteIndex, squids.indices.contains(index) {
             squids[index].mode = .spooked
             squids[index].spookTime = 10
             squids[index].interest = 0
-            biteIndex = nil
-            phase = .inWater
-            message = "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 채세요"
-            emit(.missed)
         }
+        biteIndex = nil
+        phase = .inWater
+        message = why
+        emit(.missed)
     }
 
     // MARK: Fight

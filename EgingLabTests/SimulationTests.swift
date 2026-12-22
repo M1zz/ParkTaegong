@@ -326,6 +326,8 @@ private func biteStats(_ egi: Egi, _ light: Light, _ water: Water = .clear,
     private func fish(_ egi: Egi, _ light: Light, _ species: Species, line: Line = GearCatalog.lines[0], seed: UInt64) -> (bit: Bool, refused: [Refusal]) {
         let angler = Angler(seed: seed, egi: egi, light: light, residents: Array(repeating: species, count: 4))
         angler.sim.line = line
+        // Wound as that kind wants it wound: no faster than it will chase, and no slower.
+        if let pace = species.habits.pace { angler.sim.handleTurnsPerSecond = min(pace.upperBound - 0.2, max(pace.lowerBound + 0.2, 2.2)) }
         var refused: [Refusal] = []
         angler.sim.onEvent = { if case .refused(let why) = $0 { refused.append(why) } }
         return (angler.secondsToFirstBite(limit: 300) != nil, refused)
@@ -1601,6 +1603,88 @@ struct Pumper {
         // The webfoot boat is out for webfoot, by day and at dusk; and nothing is open at an hour when no one is there.
         #expect(Trip.webfootBoat.hours.allSatisfy { Trip.webfootBoat.residents($0).contains(.webfoot) })
         for trip in Trip.allCases { for hour in trip.hours { #expect(!trip.residents(hour).isEmpty, "\(trip) \(hour)") } }
+    }
+
+    @Test func everyKindBitesInItsOwnWayAndIsHookedInItsOwn() {
+        /// A sim with one of them on the lure.
+        func bitten(_ species: Species) -> EgingSimulation {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+            sim.beginCharge(); sim.releaseCast(snap: 0.5)
+            while sim.phase == .flying { sim.step(1.0 / 60) }
+            sim.invite(Squid(species: species, x: sim.egiX, depth: sim.egiDepth, weight: 0.5, wariness: 0.1, interest: 1, mode: .following))
+            sim.bite()
+            return sim
+        }
+        func wait(_ sim: EgingSimulation, _ seconds: Double) { for _ in 0..<Int(seconds * 60) { sim.step(1.0 / 60) } }
+        // A squid is struck at once.
+        var sim = bitten(.bigfin)
+        #expect(sim.take == .hold && sim.hasTaken)
+        sim.jerk()
+        #expect(sim.phase == .fight)
+        // A flounder pecks first: struck on the pecks it is gone, and struck on the pull it is on.
+        sim = bitten(.flounder)
+        #expect(sim.take == .peck && !sim.hasTaken)
+        sim.jerk()
+        #expect(sim.phase == .inWater)
+        sim = bitten(.flounder)
+        wait(sim, 1.1)
+        #expect(sim.hasTaken)
+        sim.jerk()
+        #expect(sim.phase == .fight)
+        // A red bream is never struck: it is wound on.
+        sim = bitten(.redBream)
+        sim.jerk()
+        #expect(sim.phase == .inWater)
+        sim = bitten(.redBream)
+        sim.reeling = true
+        wait(sim, 1)
+        #expect(sim.phase == .fight)
+        sim = bitten(.redBream)
+        sim.reeling = false
+        wait(sim, 5)
+        #expect(sim.phase == .inWater)       // the handle stopped at the taps, and it let go
+        // A scad is gone sooner than a cuttlefish, which sits.
+        let quick = bitten(.scad), slow = bitten(.cuttlefish)
+        wait(quick, 1.6); wait(slow, 1.6)
+        #expect(quick.phase == .inWater && slow.phase == .bite)
+        // And each is felt apart from a squid's: the bites are not one pattern.
+        let felt = Take.allCases.map { HapticRecipe.bite($0, feel: 0.6).map { "\($0.time) \($0.intensity) \($0.sharpness)" } }
+        #expect(Set(felt).count == Take.allCases.count)
+        #expect(HapticRecipe.bite(.slam, feel: 0.6)[0].intensity > HapticRecipe.bite(.slack, feel: 0.6)[0].intensity * 2)
+    }
+
+    @Test func eachIsDrawnOnlyByItsOwnWayOfWorkingALure() {
+        // Wound at the pace it hunts at, a lure draws it; too fast for a rockfish or too slow for a king mackerel, hardly.
+        for species in Species.allCases {
+            guard let pace = species.habits.pace else { continue }
+            #expect(species.habits.swimAppeal > 0 && pace.lowerBound < pace.upperBound, "\(species)")
+        }
+        #expect(!Species.rockfish.habits.pace!.contains(3) && !Species.kingMackerel.habits.pace!.contains(1.5) && Species.redBream.habits.pace!.contains(1.2))
+        // A lure snatched away from one that wants it crawling puts it off; a squid only comes on the harder.
+        func after(_ species: Species) -> Double {
+            let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
+            sim.beginCharge(); sim.releaseCast(snap: 0.5)
+            while sim.phase == .flying { sim.step(1.0 / 60) }
+            sim.invite(Squid(species: species, x: sim.egiX + 1, depth: sim.egiDepth, weight: 0.2, wariness: 0.1, interest: 0.6, mode: .following))
+            sim.jerk()
+            return sim.squids[0].interest
+        }
+        let webfoot = after(.webfoot), octopus = after(.octopus), bigfin = after(.bigfin)
+        #expect(webfoot < 0.4, "\(webfoot)")
+        #expect(octopus < 0.4, "\(octopus)")
+        #expect(bigfin > 0.6, "\(bigfin)")
+    }
+
+    @Test func theGamesClockRunsTwelveTimesAsFastAsTheWalls() {
+        let now = Date(timeIntervalSince1970: 1_798_100_000)
+        #expect(GameClock.time(at: now.addingTimeInterval(300)).timeIntervalSince(GameClock.time(at: now)) == 3600)   // five minutes is an hour
+        #expect(GameClock.wait(Place.boat.stay) == 40 * 60 && GameClock.wait(Place.offshore.stay) == 60 * 60 && GameClock.wait(Place.rocksRest) == 2 * 3600)
+        // No boat is more than a few hours of the game off, which is minutes of the player's.
+        let game = GameClock.time(at: now)
+        for trip in Place.boat.trips {
+            let next = trip.departures(after: game)[0]
+            #expect(GameClock.wait(next.timeIntervalSince(game)) <= 70 * 60, "\(trip)")
+        }
     }
 
     @Test func aLureIsChewedToRagsAfterEnoughFights() {

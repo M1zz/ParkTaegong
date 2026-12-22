@@ -34,9 +34,11 @@ enum Place: String, Codable, CaseIterable, Identifiable {
     }
     var isAfloat: Bool { self == .boat || self == .offshore }
     /// Seconds of rest after the rocks before they can be gone out to again.
-    static let rocksRest: TimeInterval = 3 * 3600
-    /// Seconds a boat is out before it brings everyone back. The far ones stay longer.
-    var stay: TimeInterval { self == .offshore ? 60 * 60 : 40 * 60 }
+    /// By the game's clock: a day of it, which is two hours of the player's.
+    static let rocksRest: TimeInterval = 24 * 3600
+    /// Seconds of the game's clock a boat is out before it brings everyone back: a morning's fishing near in, and
+    /// dawn to dusk far out. Forty minutes and an hour of the player's.
+    var stay: TimeInterval { self == .offshore ? 12 * 3600 : 8 * 3600 }
     /// What it is like to fish there, in a line.
     var character: String {
         switch self {
@@ -271,6 +273,18 @@ extension Trip {
         }
         return Array(found.prefix(count))
     }
+}
+
+/// The clock of the game. Boats leave by it, and the rocks are rested from by it. It runs twelve times as fast as
+/// the one on the wall, so that an hour of it is five minutes and nobody waits half a day for the afternoon boat.
+/// It is told from the real time alone and kept nowhere, so it goes on while the game is shut.
+enum GameClock {
+    static let pace = 12.0
+    private static let began = Date(timeIntervalSince1970: 1_798_000_000)
+    /// What time it is in the game.
+    static func time(at real: Date = .now) -> Date { began.addingTimeInterval(real.timeIntervalSince(began) * pace) }
+    /// How long so much of the game's time is to whoever is waiting for it.
+    static func wait(_ span: TimeInterval) -> TimeInterval { span / pace }
 }
 
 /// A seat on a boat, paid for ahead. The boat leaves at its hour, with them or without, and is out only so long.

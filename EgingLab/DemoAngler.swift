@@ -34,7 +34,7 @@ struct DemoAngler {
                 sim.bite()
             }
         case .bite:
-            if time > 0.7 { sim.jerk() }
+            if time > 0.7 { sim.hook() }
         case .fight:
             // Waits out each jet, draws the squid by raising the rod, and winds up the line while lowering it.
             guard sim.surge < 0.3 else { return 0 }

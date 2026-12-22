@@ -116,7 +116,7 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .octopus:
             Habits(weights: 0.25...2.2, rarity: 1.8, wariness: 0.2, height: 0.1...0.2, speed: 0.6,
                    jerkAppeal: 0.15, dragAppeal: 0.13, bottomDweller: true, punches: false, clings: true,
-                   heft: 0.42, kick: 0.15, rest: 1.5, armStrength: 1.6, rise: 0.2)
+                   heft: 0.42, kick: 0.15, rest: 1.5, armStrength: 1.6, rise: 0.2, jerkShy: true)
         case .swordtip:
             Habits(weights: 0.1...0.8, rarity: 2, wariness: 0.18, height: 3...13, speed: 1.8, jerkAppeal: 0.9,
                    heft: 0.2, kick: 0.7, rest: 0.8, armStrength: 0.75, rise: 0.3, egiSize: 2.5)
@@ -126,10 +126,10 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .webfoot:
             Habits(weights: 0.06...0.35, rarity: 1.6, wariness: 0.1, height: 0.1...0.2, speed: 0.6,
                    jerkAppeal: 0.3, dragAppeal: 0.18, bottomDweller: true, punches: false,
-                   heft: 0.6, kick: 0.15, rest: 1.5, armStrength: 1.2, rise: 0.2, egiSize: 2)
+                   heft: 0.6, kick: 0.15, rest: 1.5, armStrength: 1.2, rise: 0.2, egiSize: 2, jerkShy: true)
         case .rockfish:
             Habits(weights: 0.05...0.4, rarity: 1.7, wariness: 0.14, height: 0.8...3, speed: 1.5, jerkAppeal: 0.6, swimAppeal: 0.16,
-                   punches: false, kick: 0.9, rest: 0.8, armStrength: 0.75, egiSize: 1.7, takes: [.worm])
+                   punches: false, kick: 0.9, rest: 0.8, armStrength: 0.75, egiSize: 1.7, takes: [.worm], pace: 0.4...1.8)
         case .blackRockfish:
             Habits(weights: 0.2...2, rarity: 2, wariness: 0.16, height: 0.1...0.5, speed: 1.2, jerkAppeal: 0.8, dragAppeal: 0.15,
                    bottomDweller: true, punches: false, heft: 0.3, kick: 0.55, armStrength: 1.2, egiSize: 2.6, takes: [.worm, .jig])
@@ -138,25 +138,80 @@ enum Species: String, Codable, CaseIterable, Identifiable {
                    bottomDweller: true, punches: false, heft: 0.24, kick: 0.36, rest: 1.35, rise: 0.2, egiSize: 3.7, takes: [.worm])
         case .seaBass:
             Habits(weights: 0.5...5, rarity: 2.2, wariness: 0.24, height: 1...3.5, speed: 3, jerkAppeal: 0.3, swimAppeal: 0.17,
-                   punches: false, heft: 0.16, kick: 0.46, rest: 0.8, rise: 0.4, egiSize: 3.7, takes: [.minnow])
+                   punches: false, heft: 0.16, kick: 0.46, rest: 0.8, rise: 0.4, egiSize: 3.7, takes: [.minnow], pace: 1.2...3.2)
         case .scad:
             Habits(weights: 0.05...0.4, rarity: 1.7, wariness: 0.1, height: 1.2...5, speed: 2.2, jerkAppeal: 0.85, swimAppeal: 0.135,
-                   punches: false, kick: 1.1, rest: 0.6, armStrength: 0.7, rise: 0.3, egiSize: 1.8, takes: [.worm, .jig])
+                   punches: false, kick: 1.1, rest: 0.6, armStrength: 0.7, rise: 0.3, egiSize: 1.8, takes: [.worm, .jig], pace: 0.4...2.3)
         case .mackerel:
             Habits(weights: 0.15...0.9, rarity: 1.7, wariness: 0.1, height: 2...7, speed: 3, jerkAppeal: 0.9, swimAppeal: 0.145,
-                   punches: false, kick: 1.3, rest: 0.5, rise: 0.3, egiSize: 2.1, takes: [.jig])
+                   punches: false, kick: 1.3, rest: 0.5, rise: 0.3, egiSize: 2.1, takes: [.jig], pace: 1.9...4)
         case .blackBream:
             Habits(weights: 0.3...2.8, rarity: 2.1, wariness: 0.27, height: 0.1...0.6, speed: 1.4, jerkAppeal: 0.35, dragAppeal: 0.22,
-                   bottomDweller: true, punches: false, heft: 0.24, kick: 0.66, rest: 0.9, egiSize: 2.6, takes: [.worm])
+                   bottomDweller: true, punches: false, heft: 0.24, kick: 0.66, rest: 0.9, egiSize: 2.6, takes: [.worm], jerkShy: true)
         case .redBream:
             Habits(weights: 0.4...5, rarity: 2, wariness: 0.26, height: 0.5...4, speed: 2, jerkAppeal: 0.4, swimAppeal: 0.17,
-                   punches: false, heft: 0.2, kick: 0.48, rest: 0.9, rise: 0.4, egiSize: 3.3, takes: [.tairaba, .jig])
+                   punches: false, heft: 0.2, kick: 0.48, rest: 0.9, rise: 0.4, egiSize: 3.3, takes: [.tairaba, .jig], pace: 0.5...1.9, jerkShy: true)
         case .hairtail:
             Habits(weights: 0.15...1.2, rarity: 1.9, wariness: 0.18, height: 5...15, speed: 2, jerkAppeal: 0.9, swimAppeal: 0.12,
-                   punches: false, heft: 0.3, kick: 0.6, armStrength: 0.9, rise: 0.35, egiSize: 3.3, takes: [.jig])
+                   punches: false, heft: 0.3, kick: 0.6, armStrength: 0.9, rise: 0.35, egiSize: 3.3, takes: [.jig], pace: 0.4...2.6)
         case .kingMackerel:
             Habits(weights: 0.5...4, rarity: 2, wariness: 0.16, height: 4...13, speed: 4.5, jerkAppeal: 0.6, swimAppeal: 0.2,
-                   punches: false, heft: 0.16, kick: 0.52, rest: 0.6, rise: 0.45, egiSize: 2.9, takes: [.jig, .minnow])
+                   punches: false, heft: 0.16, kick: 0.52, rest: 0.6, rise: 0.45, egiSize: 2.9, takes: [.jig, .minnow], pace: 2.7...4)
+        }
+    }
+}
+
+/// How a bite comes up the line. Each kind takes a lure in its own way, and is hooked in its own.
+enum Take: CaseIterable {
+    case hold       // squid: no knock, only weight sliding onto the line
+    case sit        // cuttlefish, webfoot, octopus: it sits down on it, and the line slowly grows heavy
+    case peck       // flounder, black rockfish: it pecks first and then takes it; struck on the pecks it is gone
+    case rattle     // scad, rockfish, mackerel: a quick rattle, soon over
+    case slam       // sea bass, king mackerel: one blow, the rod pulled down
+    case tug        // black bream: a knock, a wait, and then it goes off with it
+    case wind       // red bream: taps on a lure being wound; wound on, it hooks itself, and struck it is gone
+    case slack      // hairtail: it takes it going down and swims up, and the line goes light
+
+    /// Seconds it only touches the lure before it has it. A strike then pulls the lure away from it.
+    var prelude: Double { self == .peck ? 0.9 : self == .tug ? 0.55 : 0 }
+    /// How long it holds on, against a squid.
+    var patience: Double {
+        switch self {
+        case .hold, .peck: 1
+        case .sit: 1.5
+        case .rattle: 0.55
+        case .slam: 0.7
+        case .tug: 0.9
+        case .wind: 1.3
+        case .slack: 0.65
+        }
+    }
+    /// What it feels like and what to do, in a line.
+    var sign: String {
+        switch self {
+        case .hold: "입질: 톡 하는 느낌 없이 묵직해져요. 바로 채세요"
+        case .sit: "입질: 올라타서 천천히 무거워져요. 느긋하게 크게 채세요"
+        case .peck: "입질: 토독토독 쪼다가 쭉 가져가요. 쪼는 동안은 참고, 가져갈 때 채세요"
+        case .rattle: "입질: 토도독 짧게 떨어요. 금방 뱉으니 바로 채세요"
+        case .slam: "입질: 쾅 하고 한 번에 가져가요. 곧바로 채세요"
+        case .tug: "입질: 툭 건드리고 잠깐 뒤에 끌고 가요. 끌고 갈 때 채세요"
+        case .wind: "입질: 감는 중에 톡톡 쳐요. 채지 말고 같은 속도로 계속 감으세요"
+        case .slack: "입질: 가라앉다가 줄이 갑자기 가벼워져요. 그때 바로 채세요"
+        }
+    }
+}
+
+extension Species {
+    var take: Take {
+        switch self {
+        case .bigfin, .swordtip, .flying: .hold
+        case .cuttlefish, .webfoot, .octopus: .sit
+        case .flounder, .blackRockfish: .peck
+        case .rockfish, .scad, .mackerel: .rattle
+        case .seaBass, .kingMackerel: .slam
+        case .blackBream: .tug
+        case .redBream: .wind
+        case .hairtail: .slack
         }
     }
 }
@@ -198,6 +253,8 @@ struct Habits {
     var rise = 0.25                 // m/s it comes up in the fight
     var egiSize = 3.5               // the size it takes most readily
     var takes: Set<Lure> = [.egi]
+    var pace: ClosedRange<Double>? = nil    // turns of the handle a second it will chase a wound lure at; any, if nothing
+    var jerkShy = false             // a lure snatched away near it puts it off: it wants it crawling or wound, and steady
 
     func liking(_ egi: Egi) -> Double { 1 - 0.28 * abs(egi.size - egiSize) }
 }

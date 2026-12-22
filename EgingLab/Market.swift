@@ -191,20 +191,20 @@ final class Purse {
     }
 
     /// Books a seat on a boat that has not left yet, and pays its fare. One seat at a time.
-    func book(_ trip: Trip, leaving: Date, on date: Date = .now) -> Bool {
+    func book(_ trip: Trip, leaving: Date, on date: Date = GameClock.time()) -> Bool {
         guard booking == nil, trip.place.isAfloat, leaving > date, money >= trip.fare else { return false }
         earn(-trip.fare)
         hold(Booking(trip: trip, leaves: leaving))
         return true
     }
     /// Gives the seat back. The fare is returned only while the boat is still at the quay.
-    func cancel(on date: Date = .now) {
+    func cancel(on date: Date = GameClock.time()) {
         guard let booking else { return }
         if booking.leaves > date { earn(booking.trip.fare) }
         hold(nil)
     }
     /// Forgets a booking whose boat has come back.
-    func settle(on date: Date = .now) {
+    func settle(on date: Date = GameClock.time()) {
         if let booking, booking.returns <= date { hold(nil) }
     }
     private func hold(_ seat: Booking?) {
@@ -213,7 +213,7 @@ final class Purse {
         store.set(seat?.leaves.timeIntervalSince1970 ?? 0, forKey: "bookedFor")
     }
     /// Coming down from the rocks: they are rested from before going out again.
-    func leaveRocks(on date: Date = .now) {
+    func leaveRocks(on date: Date = GameClock.time()) {
         rocksOpen = date.addingTimeInterval(Place.rocksRest)
         store.set(rocksOpen.timeIntervalSince1970, forKey: "rocksOpen")
     }

@@ -120,20 +120,20 @@ extension Species {
         switch self {
         case .bigfin: "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요"
         case .cuttlefish: "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요"
-        case .octopus: "가까이 던져 벽 아래 바닥을 천천히 끄세요. 묵직하면 채고 버티세요"
+        case .octopus: "가까이 던져 벽 아래 바닥을 천천히 끄세요. 채 올리면 달아나요"
         case .swordtip: "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요"
         case .flying: "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요"
-        case .webfoot: "바닥에 내려놓고 아주 천천히 끄세요. 묵직해지면 채세요"
-        case .rockfish: "발밑 가까이 던져 중간쯤 가라앉힌 뒤 천천히 감으세요"
+        case .webfoot: "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요"
+        case .rockfish: "중간쯤 가라앉힌 뒤 천천히 감으세요. 빨리 감으면 따라오지 않아요"
         case .blackRockfish: "바닥을 톡톡 튀기세요. 물면 돌 틈으로 들기 전에 띄우세요"
         case .flounder: "바닥에 붙여 천천히 끌다가 가끔 튀기세요"
-        case .seaBass: "멀리 던져 가라앉기 전에 쉬지 않고 감으세요"
+        case .seaBass: "멀리 던져 쉬지 않고 감으세요. 너무 느리면 먹이로 보지 않아요"
         case .scad: "바닥에서 조금 띄워 감다가 톡톡 채세요"
-        case .mackerel: "가라앉는 중간에 채고 빠르게 감으세요"
-        case .blackBream: "바닥을 아주 천천히 끄세요. 조용히 기다리세요"
-        case .redBream: "바닥에 닿으면 같은 속도로 천천히 감아올리세요"
+        case .mackerel: "가라앉는 중간에 채고 빠르게 감으세요. 느리게 감으면 따라오지 않아요"
+        case .blackBream: "바닥을 아주 천천히 끄세요. 채 올리면 달아나요"
+        case .redBream: "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요"
         case .hairtail: "중간에서 크게 채고 가라앉히기를 되풀이하세요"
-        case .kingMackerel: "중간까지 내린 뒤 있는 힘껏 빨리 감으세요"
+        case .kingMackerel: "중간까지 내린 뒤 있는 힘껏 빨리 감으세요. 느리면 쳐다보지도 않아요"
         }
     }
 }

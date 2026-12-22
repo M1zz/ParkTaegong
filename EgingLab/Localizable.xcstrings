@@ -34,6 +34,7 @@
         }
       }
     },
+    "%@" : {},
     "%@ " : {},
     "%@ · %@" : {
       "localizations" : {
@@ -72,6 +73,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · smoothness %.2f"
+          }
+        }
+      }
+    },
+    "%@ · 최대 %dm" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · up to %2$dm"
           }
         }
       }
@@ -294,6 +306,17 @@
         }
       }
     },
+    "%d마리 · 최대 %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d landed · best %2$@"
+          }
+        }
+      }
+    },
     "%d마리 모두 경매에" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -400,17 +423,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "t %.2fs · intensity %.3f · sharpness %.3f"
-          }
-        }
-      }
-    },
-    "가까이 던져 벽 아래 바닥을 천천히 끄세요. 묵직하면 채고 버티세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast short and crawl the bottom below the wall. When it goes heavy, strike and hold"
           }
         }
       }
@@ -1608,6 +1620,17 @@
         }
       }
     },
+    "내 채비 · %d / %d" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Rigs · %1$d / %2$d"
+          }
+        }
+      }
+    },
     "내가 잡은 것" : {
       "localizations" : {
         "en" : {
@@ -1847,6 +1870,17 @@
         }
       }
     },
+    "다시 던지기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast Again"
+          }
+        }
+      }
+    },
     "다음에 할게요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1887,6 +1921,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fitted"
+          }
+        }
+      }
+    },
+    "담기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "담아 둔 채비 %d개를 가져가요. 배에서는 이 채비로만 바꿀 수 있어요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You take %d kept rigs along. Aboard, you switch only among these."
           }
         }
       }
@@ -2593,17 +2649,6 @@
         }
       }
     },
-    "멀리 던져 가라앉기 전에 쉬지 않고 감으세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast far and keep winding before it sinks"
-          }
-        }
-      }
-    },
     "멀리 던질수록 깊어집니다. 무늬오징어가 주인이고, 저녁이면 볼락과 전갱이가 붙습니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3165,6 +3210,17 @@
         }
       }
     },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        }
+      }
+    },
     "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3198,6 +3254,17 @@
         }
       }
     },
+    "바다 시계 %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea clock %@"
+          }
+        }
+      }
+    },
     "바닥" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3216,50 +3283,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Near the bottom"
-          }
-        }
-      }
-    },
-    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
-          }
-        }
-      }
-    },
-    "바닥에 붙여 천천히 끌다가 가끔 튀기세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag it slowly along the bottom with the odd hop"
-          }
-        }
-      }
-    },
-    "발밑 5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 5 m out"
-          }
-        }
-      }
-    },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
           }
         }
       }
@@ -3297,13 +3320,13 @@
         }
       }
     },
-    "바닥에 내려놓고 아주 천천히 끄세요. 묵직해지면 채세요" : {
+    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set it on the bottom and drag very slowly. When it feels heavy, strike"
+            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
           }
         }
       }
@@ -3337,6 +3360,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lives on the bottom. Do not jerk: wind very slowly and crawl the egi along the sand."
+          }
+        }
+      }
+    },
+    "바닥에 붙여 천천히 끌다가 가끔 튀기세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag it slowly along the bottom with the odd hop"
           }
         }
       }
@@ -3392,17 +3426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crawl it and cuttlefish follow"
-          }
-        }
-      }
-    },
-    "바닥을 아주 천천히 끄세요. 조용히 기다리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crawl it very slowly along the bottom, and be patient"
           }
         }
       }
@@ -3605,13 +3628,13 @@
         }
       }
     },
-    "발밑 가까이 던져 중간쯤 가라앉힌 뒤 천천히 감으세요" : {
+    "발밑 5m에서 건져 올립니다" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cast close, let it sink halfway and wind slowly"
+            "value" : "Lands your catch from 5 m out"
           }
         }
       }
@@ -3847,6 +3870,28 @@
         }
       }
     },
+    "배 위에서는 담아 온 채비로만 바꿀 수 있어요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboard, you can only switch to the rigs you brought."
+          }
+        }
+      }
+    },
+    "배 위에서는 담아 온 채비만 쓸 수 있어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboard, only the rigs you brought"
+          }
+        }
+      }
+    },
     "배가 돌아가기까지" : {
       "localizations" : {
         "en" : {
@@ -3875,6 +3920,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The boat drifts over deep water, after nothing but big bigfin squid."
+          }
+        }
+      }
+    },
+    "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A boat has no shop and no tackle bag. Aboard, you fish only with the rigs kept here and the one on your rod when you boarded. Swipe to delete."
+          }
+        }
+      }
+    },
+    "배에서는 채비를 새로 꾸릴 수 없어요. 떠나기 전에 장비 화면에서 채비를 담아 두세요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't make up a rig on a boat. Keep some in the tackle screen before you sail."
           }
         }
       }
@@ -4216,6 +4283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spanish mackerel and mackerel charge a metal jig wound fast."
+          }
+        }
+      }
+    },
+    "빠지거나 망가진 장비가 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something is missing or broken"
           }
         }
       }
@@ -4800,6 +4877,17 @@
         }
       }
     },
+    "아직 건드리는 중이었어요\n톡톡 뒤에 쭉 가져갈 때 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was only pecking\nStrike when it pulls away after the taps"
+          }
+        }
+      }
+    },
     "아직 못 잡음" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4818,6 +4906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nobody yet. Land one and you lead"
+          }
+        }
+      }
+    },
+    "아직 여기서 잡은 것이 없어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing landed here yet."
           }
         }
       }
@@ -4961,6 +5059,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shallow and calm. A slow-sinking shallow lure works well"
+          }
+        }
+      }
+    },
+    "어군 많음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plenty of fish"
+          }
+        }
+      }
+    },
+    "어군 보통" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some fish"
+          }
+        }
+      }
+    },
+    "어군 적음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few fish"
           }
         }
       }
@@ -5672,6 +5803,94 @@
         }
       }
     },
+    "입질: 가라앉다가 줄이 갑자기 가벼워져요. 그때 바로 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: the line suddenly goes light on the drop. Strike right then"
+          }
+        }
+      }
+    },
+    "입질: 감는 중에 톡톡 쳐요. 채지 말고 같은 속도로 계속 감으세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: taps while you wind. Don't strike: keep winding at the same pace"
+          }
+        }
+      }
+    },
+    "입질: 올라타서 천천히 무거워져요. 느긋하게 크게 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: it climbs on and slowly grows heavy. Strike big, no hurry"
+          }
+        }
+      }
+    },
+    "입질: 쾅 하고 한 번에 가져가요. 곧바로 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: one hard slam. Strike straight away"
+          }
+        }
+      }
+    },
+    "입질: 토도독 짧게 떨어요. 금방 뱉으니 바로 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: a short rattle. It spits fast, so strike at once"
+          }
+        }
+      }
+    },
+    "입질: 토독토독 쪼다가 쭉 가져가요. 쪼는 동안은 참고, 가져갈 때 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: pecks, then a steady pull. Wait through the pecks and strike on the pull"
+          }
+        }
+      }
+    },
+    "입질: 톡 하는 느낌 없이 묵직해져요. 바로 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: no knock, just weight coming on. Strike at once"
+          }
+        }
+      }
+    },
+    "입질: 툭 건드리고 잠깐 뒤에 끌고 가요. 끌고 갈 때 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite: a knock, a pause, then it runs. Strike on the run"
+          }
+        }
+      }
+    },
     "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 채세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5679,6 +5898,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You missed the bite.\nWhen it feels heavy, lift your phone right away."
+          }
+        }
+      }
+    },
+    "입질을 놓쳤어요\n줄이 가벼워지면 바로 채세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed the bite\nStrike the moment the line goes light"
+          }
+        }
+      }
+    },
+    "입질을 놓쳤어요\n톡톡 칠 때 멈추지 말고 계속 감으세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed the bite\nKeep winding through the taps"
           }
         }
       }
@@ -6021,6 +6262,16 @@
         }
       }
     },
+    "조과 지도" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catch Map"
+          }
+        }
+      }
+    },
     "조류" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6251,6 +6502,16 @@
         }
       }
     },
+    "지금 낚싯대에 달린 채비를 이름을 붙여 담아 둡니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps the rig on your rod now, under a name."
+          }
+        }
+      }
+    },
     "지금 바다에서" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6258,6 +6519,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In this sea now"
+          }
+        }
+      }
+    },
+    "지금 채비 담아 두기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the rig I have on"
           }
         }
       }
@@ -6427,6 +6699,28 @@
         }
       }
     },
+    "채비 담아 두기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this rig"
+          }
+        }
+      }
+    },
+    "채비 이름" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rig name"
+          }
+        }
+      }
+    },
     "채비 장만" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6434,6 +6728,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gear up"
+          }
+        }
+      }
+    },
+    "채서 빠졌어요\n참돔은 채지 말고 같은 속도로 계속 감으세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Struck off\nDon't strike a red bream: keep winding at the same pace"
           }
         }
       }
@@ -7357,202 +7662,82 @@
         }
       }
     },
-    "조과 지도" : {
+    "가까이 던져 벽 아래 바닥을 천천히 끄세요. 채 올리면 달아나요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catch Map"
+            "value" : "Cast short and crawl it along the foot of the wall. Jerk it and it's gone"
           }
         }
       }
     },
-    "%d마리 · 최대 %@" : {
+    "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$d landed · best %2$@"
+            "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
           }
         }
       }
     },
-    "아직 여기서 잡은 것이 없어요." : {
+    "중간쯤 가라앉힌 뒤 천천히 감으세요. 빨리 감으면 따라오지 않아요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing landed here yet."
+            "value" : "Let it sink halfway, then wind slowly. Wind fast and it won't follow"
           }
         }
       }
     },
-    "채비 담아 두기" : {
+    "멀리 던져 쉬지 않고 감으세요. 너무 느리면 먹이로 보지 않아요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep this rig"
+            "value" : "Cast far and keep winding. Too slow and it isn't prey"
           }
         }
       }
     },
-    "채비 이름" : {
+    "가라앉는 중간에 채고 빠르게 감으세요. 느리게 감으면 따라오지 않아요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rig name"
+            "value" : "Jerk it mid-water and wind fast. Wind slowly and it won't follow"
           }
         }
       }
     },
-    "담기" : {
+    "바닥을 아주 천천히 끄세요. 채 올리면 달아나요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep"
+            "value" : "Crawl it very slowly on the bottom. Jerk it and it's gone"
           }
         }
       }
     },
-    "지금 낚싯대에 달린 채비를 이름을 붙여 담아 둡니다." : {
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keeps the rig on your rod now, under a name."
+            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
           }
         }
       }
     },
-    "빠지거나 망가진 장비가 있어요" : {
+    "중간까지 내린 뒤 있는 힘껏 빨리 감으세요. 느리면 쳐다보지도 않아요" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Something is missing or broken"
-          }
-        }
-      }
-    },
-    "지금 채비 담아 두기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep the rig I have on"
-          }
-        }
-      }
-    },
-    "내 채비 · %d / %d" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Rigs · %1$d / %2$d"
-          }
-        }
-      }
-    },
-    "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A boat has no shop and no tackle bag. Aboard, you fish only with the rigs kept here and the one on your rod when you boarded. Swipe to delete."
-          }
-        }
-      }
-    },
-    "배 위에서는 담아 온 채비로만 바꿀 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aboard, you can only switch to the rigs you brought."
-          }
-        }
-      }
-    },
-    "배 위에서는 담아 온 채비만 쓸 수 있어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aboard, only the rigs you brought"
-          }
-        }
-      }
-    },
-    "배에서는 채비를 새로 꾸릴 수 없어요. 떠나기 전에 장비 화면에서 채비를 담아 두세요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can't make up a rig on a boat. Keep some in the tackle screen before you sail."
-          }
-        }
-      }
-    },
-    "담아 둔 채비 %d개를 가져가요. 배에서는 이 채비로만 바꿀 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You take %d kept rigs along. Aboard, you switch only among these."
-          }
-        }
-      }
-    },
-    "다시 던지기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast Again"
-          }
-        }
-      }
-    },
-    "%@ · 최대 %dm" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · up to %2$dm"
-          }
-        }
-      }
-    },
-    "어군 많음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plenty of fish"
-          }
-        }
-      }
-    },
-    "어군 적음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Few fish"
-          }
-        }
-      }
-    },
-    "어군 보통" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some fish"
+            "value" : "Drop to mid-water, then wind as fast as you can. Slow, and it won't even look"
           }
         }
       }

@@ -188,12 +188,13 @@ struct SeaSheet: View {
             }
             .font(.subheadline)
             // What stands between them and the place: the boat's hour, or the rest the rocks ask for.
-            TimelineView(.periodic(from: .now, by: 20)) { clock in
+            TimelineView(.periodic(from: .now, by: 5)) { real in
+                let now = GameClock.time(at: real.date)
                 VStack(alignment: .leading, spacing: 10) {
                     if there.isAfloat, let boat {
-                        seat(on: boat, isHere: isHere, now: clock.date)
+                        seat(on: boat, isHere: isHere, now: now)
                     } else if !isHere {
-                        let rest = there == .rocks && place != .rocks ? purse.rocksOpen.timeIntervalSince(clock.date) : 0
+                        let rest = there == .rocks && place != .rocks ? purse.rocksOpen.timeIntervalSince(now) : 0
                         if rest > 0 {
                             note(String(format: "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요.".localized, span(rest)))
                         } else if there == .rocks, place != .rocks {
@@ -216,6 +217,9 @@ struct SeaSheet: View {
     /// A boat is booked for an hour it leaves at, boarded once it has left, and left when it comes back.
     @ViewBuilder
     private func seat(on boat: Trip, isHere: Bool, now: Date) -> some View {
+        // The game's own clock, which the boats keep: an hour of it is five minutes.
+        Label(String(format: "바다 시계 %@".localized, now.formatted(.dateTime.weekday().hour().minute())), systemImage: "clock.fill")
+            .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(Board.gold)
         let stay = span(boat.place.stay)
         if let held = purse.booking, held.returns > now {
             let leaving = held.leaves.formatted(.dateTime.weekday().hour().minute())
@@ -277,9 +281,10 @@ struct SeaSheet: View {
         Text(text).font(.body.weight(.semibold)).foregroundStyle(.orange)
     }
 
-    /// So long, in hours and minutes, as it is said.
-    private func span(_ seconds: TimeInterval) -> String {
-        Duration.seconds(max(60, (seconds / 60).rounded(.up) * 60)).formatted(.units(allowed: [.hours, .minutes], width: .wide))
+    /// So long of the game's time, said as what the player will wait: in hours and minutes of their own.
+    private func span(_ game: TimeInterval) -> String {
+        let seconds = GameClock.wait(game)
+        return Duration.seconds(max(60, (seconds / 60).rounded(.up) * 60)).formatted(.units(allowed: [.hours, .minutes], width: .wide))
     }
 
     /// The days of the week, by name.
@@ -352,7 +357,7 @@ struct SeaSheet: View {
         } header: {
             Text(String(format: "%@ 채비".localized, target.name.localized)).textCase(nil)
         } footer: {
-            Text(target.method.localized)
+            Text(target.method.localized + "\n" + target.take.sign.localized)
         }
         .listRowBackground(Board.row)
     }
