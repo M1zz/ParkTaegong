@@ -456,7 +456,7 @@ struct MarketSheet: View {
                             if !owned { sticker("NEW", Color(red: 1, green: 0.35, blue: 0.3)) }
                             if egi.glow > 0.8 { sticker("야광", Color(red: 0.6, green: 1, blue: 0.55)) }
                             if egi.rattle { sticker("래틀", Color(red: 1, green: 0.82, blue: 0.3)) }
-                            if egi.legs || sim.hasLegs(egi) { sticker("다리", Color(red: 1, green: 0.6, blue: 0.75)) }
+                            if egi.legs || sim.hasLegs(egi) { sticker("새우 다리", Color(red: 1, green: 0.6, blue: 0.75)) }
                         }
                         .padding(8)
                     }

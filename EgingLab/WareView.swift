@@ -159,7 +159,7 @@ struct WareView: View {
                     Image(systemName: fitted ? "checkmark.seal.fill" : withLegs ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 22)).foregroundStyle(fitted || withLegs ? .teal : .secondary)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("고무 다리").font(.subheadline.weight(.semibold))
+                        Text("새우 다리").font(.subheadline.weight(.semibold))
                         Text("천천히 가라앉고 윤곽이 진해져요. 한 번 사면 이 에기에 계속 달아 써요.").font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
@@ -173,7 +173,7 @@ struct WareView: View {
             // Already in the box without them: the legs can be bought alone.
             if let purse, !fitted, sim.owns(egi) {
                 Button { withAnimation { purse.fit(egi, for: sim); withLegs = false } } label: {
-                    Text(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "다리만 달기 · %@".localized, Egi.legsPrice.won))
+                    Text(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "새우 다리만 달기 · %@".localized, Egi.legsPrice.won))
                         .font(.subheadline.weight(.semibold).monospacedDigit()).frame(maxWidth: .infinity, minHeight: 30)
                 }
                 .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.teal)
@@ -241,7 +241,7 @@ struct WareView: View {
                     let adding = bare.map { withLegs && !sim.hasLegs($0) } ?? false
                     let cost = item.ware.cost + (adding ? Egi.legsPrice : 0), short = cost - purse.money
                     big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won)
-                        : String(format: (adding ? "다리 달고 사기 · %@" : "하나 사기 · %@").localized, cost.won)) {
+                        : String(format: (adding ? "새우 다리 달고 사기 · %@" : "하나 사기 · %@").localized, cost.won)) {
                         purse.buy(item.ware, for: sim)
                         if adding, let bare { purse.fit(bare, for: sim) }
                         withLegs = false

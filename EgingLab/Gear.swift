@@ -84,7 +84,7 @@ struct Egi: Identifiable, Equatable {
 
     enum Pattern { case plain, bars, waves, dots, scales, head, bands, shine }
 
-    /// What a set of rubber legs costs, to tie under an egi that came without.
+    /// What a set of shrimp legs costs, to tie under an egi that came without.
     static let legsPrice = 3_000
     /// Whether legs can be bought for it: an egi that has none.
     var takesLegs: Bool { kind == .egi && !(GearCatalog.egis.first { $0.id == id }?.legs ?? legs) }

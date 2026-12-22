@@ -919,16 +919,6 @@
         }
       }
     },
-    "고무 다리" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rubber legs"
-          }
-        }
-      }
-    },
     "고시" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1661,28 +1651,6 @@
         }
       }
     },
-    "다리" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legs"
-          }
-        }
-      }
-    },
-    "다리 달고 사기 · %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy with legs · %@"
-          }
-        }
-      }
-    },
     "다리가 끊어졌어요\n갑오징어는 다리가 약해요. 천천히 감으세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1723,17 +1691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Its arms tear easily. A soft rod takes the shock"
-          }
-        }
-      }
-    },
-    "다리만 달기 · %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add legs only · %@"
           }
         }
       }
@@ -6907,6 +6864,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "See my badges"
+          }
+        }
+      }
+    },
+    "새우 다리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrimp legs"
+          }
+        }
+      }
+    },
+    "새우 다리만 달기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add shrimp legs only · %@"
+          }
+        }
+      }
+    },
+    "새우 다리 달고 사기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy with shrimp legs · %@"
           }
         }
       }
