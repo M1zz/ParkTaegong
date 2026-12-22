@@ -84,6 +84,8 @@ final class EgingSimulation {
     private(set) var isRagged = false
     /// How many times each thing has been mended, by id.
     var mends: [String: Int] = [:]
+    /// The rigs made up and kept in the box.
+    var rigs: [Rig] = []
     /// What the angler calls their things, by id.
     var nicknames: [String: String] = [:]
     @ObservationIgnored private var wrecked: [String] = []

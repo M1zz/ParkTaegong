@@ -225,6 +225,7 @@ final class Purse {
         store.set(sim.health, forKey: "health")
         store.set(sim.mends, forKey: "mends")
         store.set(sim.nicknames, forKey: "nicknames")
+        store.set(try? JSONEncoder().encode(sim.rigs), forKey: "rigs")
     }
 
     /// What was on the rod when the game was last played goes back on it.
@@ -234,6 +235,7 @@ final class Purse {
         sim.setHealth(store.dictionary(forKey: "health") as? [String: Double] ?? [:])
         sim.mends = store.dictionary(forKey: "mends") as? [String: Int] ?? [:]
         sim.nicknames = store.dictionary(forKey: "nicknames") as? [String: String] ?? [:]
+        sim.rigs = store.data(forKey: "rigs").flatMap { try? JSONDecoder().decode([Rig].self, from: $0) } ?? []
         guard let worn = store.dictionary(forKey: "worn") as? [String: String] else { return }
         let tune = store.dictionary(forKey: "tunes") as? [String: Double] ?? [:]
         func last<W: Ware>(_ slot: String, _ all: [W]) -> W? { all.first { $0.id == worn[slot] && sim.owns($0) && !sim.isBroken($0) } }

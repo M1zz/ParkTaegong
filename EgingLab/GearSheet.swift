@@ -10,6 +10,8 @@ struct GearSheet: View {
     @State private var opened: GearSlot?
     @State private var looking: GearPicture.Item?
     @AppStorage("tapFreesLine") private var tapFreesLine = false
+    @State private var naming = false       // putting the rig on the rod in the box, under a name
+    @State private var rigName = ""
 
     var body: some View {
         NavigationStack {
@@ -32,6 +34,7 @@ struct GearSheet: View {
                     }
                 }
                 .listRowBackground(Board.row)
+                rigs
                 Section("에기") { lures { $0.kind == .egi } }
                 .listRowBackground(Board.row)
                 Section("물고기 루어") { lures { $0.kind != .egi } }
@@ -99,8 +102,69 @@ struct GearSheet: View {
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }
             .board("장비") { dismiss() }
+            .alert("채비 담아 두기", isPresented: $naming) {
+                TextField("채비 이름", text: $rigName)
+                Button("담기") {
+                    sim.keepRig(named: rigName)
+                    purse.keep(sim)
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text("지금 낚싯대에 달린 채비를 이름을 붙여 담아 둡니다.")
+            }
         }
         .preferredColorScheme(.dark)
+    }
+
+    /// The rig box: rigs made up beforehand, to tie on whole at one touch. On a boat they are all there is.
+    private var rigs: some View {
+        Section {
+            ForEach(sim.rigs) { rig in
+                let ready = rig.isReady(sim), on = rig.tackle?.fits(sim) ?? false
+                Button { withAnimation { sim.tie(rig) }; purse.remember(sim) } label: {
+                    HStack(spacing: 10) {
+                        if let tackle = rig.tackle {
+                            ForEach([GearPicture.Item.egi(tackle.egi), .rod(tackle.rod), .reel(tackle.reel)]) { part in
+                                GearPicture(item: part).frame(width: 50, height: 36)
+                                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(rig.name).font(.body.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.7)
+                            if !ready { Text("빠지거나 망가진 장비가 있어요").font(.body).foregroundStyle(.orange).lineLimit(1).minimumScaleFactor(0.6) }
+                        }
+                        Spacer(minLength: 0)
+                        if on { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(.white, .teal) }
+                    }
+                    .foregroundStyle(.white)
+                }
+                .disabled(!ready || on)
+                .accessibilityLabel(rig.name)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            .onDelete { gone in
+                sim.rigs.remove(atOffsets: gone)
+                purse.keep(sim)
+            }
+            .deleteDisabled(!sim.mayRig)
+            if sim.mayRig, sim.rigs.count < Rig.room {
+                Button {
+                    rigName = ""
+                    naming = true
+                } label: {
+                    Label("지금 채비 담아 두기", systemImage: "plus").font(.body.weight(.heavy)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(Chunky(color: Color(red: 0.1, green: 0.5, blue: 0.55)))
+                .listRowBackground(Color.clear)
+            }
+        } header: {
+            Text(String(format: "내 채비 · %d / %d".localized, sim.rigs.count, Rig.room))
+        } footer: {
+            Text(sim.mayRig ? "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다."
+                 : "배 위에서는 담아 온 채비로만 바꿀 수 있어요.")
+        }
+        .listRowBackground(Board.row)
     }
 
     private func lures(_ which: (Egi) -> Bool) -> some View {
@@ -155,7 +219,7 @@ struct GearSheet: View {
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("크게 보기")
-            Button(action: action) { HStack(spacing: 12) {
+            Button { if sim.mayRig { action() } } label: { HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))

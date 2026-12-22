@@ -7386,6 +7386,126 @@
           }
         }
       }
+    },
+    "채비 담아 두기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this rig"
+          }
+        }
+      }
+    },
+    "채비 이름" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rig name"
+          }
+        }
+      }
+    },
+    "담기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "지금 낚싯대에 달린 채비를 이름을 붙여 담아 둡니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keeps the rig on your rod now, under a name."
+          }
+        }
+      }
+    },
+    "빠지거나 망가진 장비가 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something is missing or broken"
+          }
+        }
+      }
+    },
+    "지금 채비 담아 두기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the rig I have on"
+          }
+        }
+      }
+    },
+    "내 채비 · %d / %d" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Rigs · %1$d / %2$d"
+          }
+        }
+      }
+    },
+    "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A boat has no shop and no tackle bag. Aboard, you fish only with the rigs kept here and the one on your rod when you boarded. Swipe to delete."
+          }
+        }
+      }
+    },
+    "배 위에서는 담아 온 채비로만 바꿀 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboard, you can only switch to the rigs you brought."
+          }
+        }
+      }
+    },
+    "배 위에서는 담아 온 채비만 쓸 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboard, only the rigs you brought"
+          }
+        }
+      }
+    },
+    "배에서는 채비를 새로 꾸릴 수 없어요. 떠나기 전에 장비 화면에서 채비를 담아 두세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't make up a rig on a boat. Keep some in the tackle screen before you sail."
+          }
+        }
+      }
+    },
+    "담아 둔 채비 %d개를 가져가요. 배에서는 이 채비로만 바꿀 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You take %d kept rigs along. Aboard, you switch only among these."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

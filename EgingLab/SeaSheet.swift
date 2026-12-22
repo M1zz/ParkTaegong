@@ -210,6 +210,7 @@ struct SeaSheet: View {
                 note(String(format: "이미 예약한 배가 있어요.\n%@ · %@ 출항".localized, held.trip.name.localized, leaving))
             } else if !held.isOut(at: now) {
                 note(String(format: "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요.".localized, leaving, span(held.leaves.timeIntervalSince(now)), stay))
+                rigsAboard
                 go(String(format: "예약 취소 · %@ 환불".localized, boat.fare.won), dim: true) { withAnimation { purse.cancel() } }
             } else if isHere {
                 note(String(format: "배는 %@ 뒤에 돌아와요.".localized, span(held.returns.timeIntervalSince(now))))
@@ -222,6 +223,7 @@ struct SeaSheet: View {
             let short = boat.fare - purse.money
             Text(String(format: "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요.".localized, stay))
                 .font(.body).foregroundStyle(.secondary)
+            rigsAboard
             if short > 0 {
                 note(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
             }
@@ -232,6 +234,13 @@ struct SeaSheet: View {
                 .disabled(short > 0)
             }
         }
+    }
+
+    /// What goes aboard with them: the rigs in the box. It is said before the boat leaves, while there is time to make some up.
+    private var rigsAboard: some View {
+        Label(sim.rigs.isEmpty ? "배에서는 채비를 새로 꾸릴 수 없어요. 떠나기 전에 장비 화면에서 채비를 담아 두세요.".localized
+              : String(format: "담아 둔 채비 %d개를 가져가요. 배에서는 이 채비로만 바꿀 수 있어요.".localized, sim.rigs.count), systemImage: "shippingbox.fill")
+            .font(.body).foregroundStyle(sim.rigs.isEmpty ? .orange : .secondary)
     }
 
     /// Goes there. Whoever comes down from the rocks has to rest before going out to them again.
@@ -316,8 +325,8 @@ struct SeaSheet: View {
                     .foregroundStyle(done ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white))
                     .frame(maxWidth: .infinity, minHeight: 34)
             }
-            .disabled(done)
-            .listRowBackground(done ? Board.row : Color.teal.opacity(0.75))
+            .disabled(done || !sim.mayRig)       // on a boat there is only what was made up beforehand
+            .listRowBackground(done || !sim.mayRig ? Board.row : Color.teal.opacity(0.75))
             Button {
                 dismiss()
                 openGear()

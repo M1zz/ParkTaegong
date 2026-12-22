@@ -67,6 +67,53 @@ struct Tackle: Equatable {
     }
 }
 
+/// A rig of the angler's own, made up ashore and kept in the box under a name. On a boat there is no shop and no
+/// time: only what was made up beforehand, and what was on the rod going aboard, can be fished with.
+struct Rig: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String
+    var egi: String, rod: String, reel: String, line: String
+    var drag: Double
+
+    /// How many the box holds.
+    static let room = 5
+
+    /// The rig that is on the rod now.
+    init(name: String, from sim: EgingSimulation) {
+        self.name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(16))
+        (egi, rod, reel, line, drag) = (sim.egi.id, sim.rod.id, sim.reel.id, sim.line.id, sim.drag)
+    }
+
+    /// Its parts, if they are all still made.
+    var tackle: Tackle? {
+        guard let egi = GearCatalog.egis.first(where: { $0.id == egi }), let rod = GearCatalog.rods.first(where: { $0.id == rod }),
+              let reel = GearCatalog.reels.first(where: { $0.id == reel }), let line = GearCatalog.lines.first(where: { $0.id == line }) else { return nil }
+        return Tackle(egi: egi, rod: rod, reel: reel, line: line, drag: drag, reasons: [])
+    }
+    /// Whether it can be fished with as it stands: every part of it in the box, and neither rod nor reel broken.
+    func isReady(_ sim: EgingSimulation) -> Bool {
+        guard let tackle else { return false }
+        return sim.owns(tackle.egi) && sim.owns(tackle.rod) && sim.owns(tackle.reel) && sim.owns(tackle.line) && !sim.isBroken(tackle.rod) && !sim.isBroken(tackle.reel)
+    }
+}
+
+extension EgingSimulation {
+    /// Whether tackle may be changed piece by piece: ashore, where the whole box is at hand.
+    var mayRig: Bool { !sea.place.isAfloat }
+    /// Keeps the rig on the rod under a name, where there is room for one more.
+    @discardableResult func keepRig(named name: String) -> Bool {
+        let rig = Rig(name: name, from: self)
+        guard mayRig, rigs.count < Rig.room, !rig.name.isEmpty else { return false }
+        rigs.append(rig)
+        return true
+    }
+    /// Ties a kept rig on, afloat or ashore.
+    func tie(_ rig: Rig) {
+        guard phase == .ready, rig.isReady(self), let tackle = rig.tackle else { return }
+        tackle.put(on: self)
+    }
+}
+
 extension Species {
     /// How it is fished for, in a line.
     var method: String {

@@ -333,7 +333,11 @@ struct WareView: View {
         } else if item.isWorn(sim) {
             Label("쓰는 중", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
         } else if sim.owns(item.ware) {
-            big("쓰기".localized) { item.wear(sim) }
+            if sim.mayRig {
+                big("쓰기".localized) { item.wear(sim) }
+            } else {
+                Label("배 위에서는 담아 온 채비만 쓸 수 있어요", systemImage: "shippingbox").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
+            }
         } else if let purse, !runsOut {
             let cost = sim.cost(of: item.ware), short = cost - purse.money
             big(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "%@에 사기".localized, cost.won)) {

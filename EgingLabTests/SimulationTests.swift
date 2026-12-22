@@ -1545,6 +1545,34 @@ struct Pumper {
         #expect(old.spot == nil && old.place == nil)
     }
 
+    @Test func rigsAreMadeUpAshoreAndAreAllThereIsOnABoat() throws {
+        let kept = UserDefaults(suiteName: "rigs-\(UUID())")!, purse = Purse(store: kept), sim = EgingSimulation(residents: [])
+        let rod = try #require(GearCatalog.rods.first { $0.price > 0 }), first = sim.rod
+        #expect(sim.mayRig && !sim.keepRig(named: "  ") && sim.keepRig(named: "방파제 무늬") && sim.rigs[0].isReady(sim))
+        sim.bought = [rod.id]
+        sim.rod = rod
+        sim.drag = 2
+        #expect(sim.keepRig(named: "큰 놈") && sim.rigs.count == 2)
+        for n in 0..<9 { sim.keepRig(named: "채비 \(n)") }
+        #expect(sim.rigs.count == Rig.room)
+        // Tied on whole, drag and all.
+        sim.tie(sim.rigs[0])
+        #expect(sim.rod.id == first.id && sim.rigs[0].tackle?.fits(sim) == true)
+        // Aboard, nothing new can be made up, but what was brought can be tied on.
+        sim.go(to: Sea(place: .boat, trip: .downshot))
+        #expect(!sim.mayRig && !sim.keepRig(named: "배에서"))
+        sim.tie(sim.rigs[1])
+        #expect(sim.rod.id == rod.id && sim.drag == min(2, sim.reel.maxDrag))
+        // A rig with a broken rod waits for the mending.
+        sim.setHealth([rod.id: 0])
+        #expect(!sim.rigs[1].isReady(sim))
+        // Kept with the rest.
+        purse.keep(sim)
+        let again = EgingSimulation(residents: [])
+        Purse(store: kept).dress(again)
+        #expect(again.rigs == sim.rigs)
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine
