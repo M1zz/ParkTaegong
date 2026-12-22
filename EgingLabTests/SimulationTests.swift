@@ -1534,12 +1534,14 @@ struct Pumper {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)
         }
-        let hauls = Haul.byPlace([entry(.bigfin, 0.6, nil), entry(.bigfin, 1.2, .breakwater, .wallEnd), entry(.cuttlefish, 0.4, .breakwater, .wallEnd),
-                                  entry(.redBream, 3.1, .offshore, .tairaba), entry(.bigfin, 0.9, .breakwater, .wallFoot)])
-        let wall = try #require(hauls[.breakwater])     // what was logged before there were places came from the wall
-        #expect(wall.count == 4 && wall.kinds.map(\.species) == [.bigfin, .cuttlefish] && wall.kinds[0].count == 3 && wall.kinds[0].best == 1.2)
-        #expect(wall.spots.map(\.trip) == [.wallEnd, .wallFoot] && wall.spots[0].count == 2)
-        #expect(hauls[.offshore]?.best?.species == .redBream && hauls[.rocks] == nil && hauls.count == 2)
+        let landed = Dictionary(grouping: [entry(.bigfin, 0.6, nil), entry(.bigfin, 1.2, .breakwater, .wallEnd), entry(.cuttlefish, 0.4, .breakwater, .wallEnd),
+                                           entry(.redBream, 3.1, .offshore, .tairaba), entry(.bigfin, 0.9, .rocks)], by: \.home)
+        // What was logged before there were places came from the wall, and before there were spots, from the first of its place.
+        #expect(landed[.wallFoot]?.count == 1 && landed[.wallEnd]?.count == 2 && landed[.tairaba]?.count == 1 && landed[.cove]?.count == 1 && landed.count == 4)
+        // Everywhere that can be fished is on the chart, each in a place of its own and inside it.
+        let charted = Trip.allCases.map(\.charted)
+        #expect(charted.allSatisfy { (40...1060).contains($0.x) && (40...300).contains($0.y) })
+        for (i, a) in charted.enumerated() { for b in charted[(i + 1)...] { #expect(hypot(a.x - b.x, a.y - b.y) > 90) } }
         // The stretch of shore is kept with the rest, and old entries without one still read.
         let kept = try JSONDecoder().decode([CatchLog.Entry].self, from: JSONEncoder().encode([entry(.bigfin, 1, .rocks, .cove)]))
         #expect(kept[0].spot == .cove)
