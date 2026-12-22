@@ -1687,6 +1687,21 @@ struct Pumper {
         }
     }
 
+    @Test func theFinderShowsWhatIsThereInEveryStrip() {
+        let sim = EgingSimulation(residents: [.bigfin, .cuttlefish])
+        sim.go(to: Sea(run: 1))
+        sim.respawnSquids()
+        let shown = sim.shoals()
+        let counts: [Int] = (-2...2).map { strip in shown.filter { $0.lane == strip }.count }
+        #expect(counts == [1, 1, 2, 3, 2])     // most where the bait runs
+        #expect(Set(shown.filter { $0.lane == 0 }.map(\.id)) == Set(sim.squids.map(\.id)))
+        // What was shown in a strip is what is found on turning to it.
+        sim.face(EgingSimulation.fan / 2)
+        #expect(Set(sim.squids.map(\.id)) == Set(shown.filter { $0.lane == 1 }.map(\.id)))
+        let again: Set<UUID> = Set(sim.shoals().map(\.id)), before: Set<UUID> = Set(shown.map(\.id))
+        #expect(again == before)
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine

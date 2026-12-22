@@ -41,6 +41,10 @@ final class GameModel {
     let tally = EgiTally()
     /// Whether the water was looked into at any time since the lure went in.
     @ObservationIgnored private var hasLooked = false
+    /// The water whose fish they have seen laid out on the finder: what is caught there was not caught by feel.
+    @ObservationIgnored private var scouted: String?
+    private var water: String { "\(sim.sea.place) \(sim.sea.trip.map { "\($0)" } ?? "") \(sim.sea.light)" }
+    func scout() { scouted = water }
     @ObservationIgnored private var toldWeary: String?     // the egi the angler was last told the squid are tired of
     /// Whether the squid just landed filled an empty place in the collection.
     private(set) var isNewInCollection = false
@@ -414,7 +418,7 @@ final class GameModel {
         case .splash:
             sound.plop(force: sim.egi.splash, distance: sim.egiX)
             tally.cast(sim.egi)
-            hasLooked = false
+            hasLooked = scouted == water
             if !sim.isWeary(of: sim.egi) {
                 if toldWeary == sim.egi.id { toldWeary = nil }
             } else if toldWeary != sim.egi.id, isBeginner {

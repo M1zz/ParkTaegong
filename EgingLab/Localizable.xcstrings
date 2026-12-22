@@ -5063,39 +5063,6 @@
         }
       }
     },
-    "어군 많음" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plenty of fish"
-          }
-        }
-      }
-    },
-    "어군 보통" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some fish"
-          }
-        }
-      }
-    },
-    "어군 적음" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Few fish"
-          }
-        }
-      }
-    },
     "어군 짐작" : {
       "localizations" : {
         "en" : {
@@ -7738,6 +7705,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drop to mid-water, then wind as fast as you can. Slow, and it won't even look"
+          }
+        }
+      }
+    },
+    "어군 보기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish finder"
+          }
+        }
+      }
+    },
+    "점 하나가 물고기 한 마리예요. 던질 쪽을 눌러 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each dot is one fish. Tap the side you want to cast to."
+          }
+        }
+      }
+    },
+    "어군을 보고 잡으면 기록에 표시돼요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catches made after looking are marked in your log"
           }
         }
       }

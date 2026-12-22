@@ -407,7 +407,8 @@ final class EgingSimulation {
     }
 
     /// Who is in the water faced now: one more of the commonest where the bait runs, one fewer well away from it.
-    private var dwellers: [Species] {
+    private var dwellers: [Species] { dwellers(in: lane) }
+    private func dwellers(in lane: Int) -> [Species] {
         let all = residents ?? sea.residents, plenty = sea.plenty(in: lane)
         return plenty > 0 ? all + all.prefix(1) : plenty < 0 && all.count > 1 ? Array(all.dropLast()) : all
     }
@@ -438,6 +439,15 @@ final class EgingSimulation {
                      depth: max(0.5, floor - random(in: habits.height)),
                      weight: weight,
                      wariness: min(0.95, wariness))
+    }
+
+    /// Where they lie across the whole fan, strip by strip, for the finder. Water not faced yet is stocked now and
+    /// kept, so that what is shown there is what will be found there.
+    func shoals() -> [(lane: Int, out: Double, id: UUID)] {
+        (-2...2).flatMap { strip -> [(lane: Int, out: Double, id: UUID)] in
+            if strip != lane, waters[strip] == nil { waters[strip] = (dwellers(in: strip).map(makeSquid), [:]) }
+            return (strip == lane ? squids : waters[strip]?.squids ?? []).map { (strip, $0.x, $0.id) }
+        }
     }
 
     // MARK: Player actions

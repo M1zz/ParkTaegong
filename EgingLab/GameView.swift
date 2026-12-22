@@ -17,6 +17,7 @@ struct GameView: View {
     @State private var tiltAtTouch: Double?
     @State private var aimAtTouch: Double?
     @State private var showRadio = false
+    @State private var showFinder = UserDefaults.standard.bool(forKey: "finder")      // `-finder YES` opens it, for its photograph
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
     @AppStorage("trip") private var boat: Trip?     // which boat, when the place is one a boat goes to
@@ -102,6 +103,15 @@ struct GameView: View {
                     // A touch anywhere else puts the set away.
                     Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { withAnimation(.snappy) { showRadio = false } }
                     radioSet.padding(.top, 64)
+                }
+                .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
+            }
+        }
+        .overlay(alignment: .top) {
+            if showFinder, sim.phase == .ready {
+                ZStack(alignment: .top) {
+                    Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { withAnimation(.snappy) { showFinder = false } }
+                    Finder(sim: sim).padding(.top, 150)
                 }
                 .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
             }
@@ -266,24 +276,25 @@ struct GameView: View {
         .transition(.opacity)
     }
 
-    /// What lies the way they are turned: the wind on the throw, how far it will go, and what sign of fish there is.
+    /// What lies the way they are turned: the wind on the throw and how far it will go. Touched, it opens the finder.
     private var facing: some View {
-        let sea = sim.sea, wind = sea.headwind(facing: sim.aim), plenty = sea.plenty(in: sim.lane)
+        let sea = sim.sea, wind = sea.headwind(facing: sim.aim)
         let blowing = sea.wind < 2 ? "잔잔함" : wind > 0.35 ? "앞바람" : wind < -0.35 ? "뒷바람" : "옆바람"
-        return HStack(spacing: 10) {
-            Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(min(EgingSimulation.maxDistance - 2, sim.longestCast))), systemImage: "wind")
-            if sea.run != nil {
-                Label((plenty > 0 ? "어군 많음" : plenty < 0 ? "어군 적음" : "어군 보통").localized, systemImage: plenty > 0 ? "bird.fill" : "fish.fill")
-                    .foregroundStyle(plenty > 0 ? Board.gold : plenty < 0 ? Color.white.opacity(0.55) : .white)
+        return Button {
+            model.scout()
+            withAnimation(.snappy) { showFinder.toggle() }
+        } label: {
+            HStack(spacing: 10) {
+                Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(min(EgingSimulation.maxDistance - 2, sim.longestCast))), systemImage: "wind")
+                Label("어군 보기", systemImage: "dot.radiowaves.left.and.right").foregroundStyle(Board.gold)
             }
+            .font(.body.weight(.heavy).monospacedDigit()).fontDesign(.rounded).foregroundStyle(.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(Board.deep.opacity(0.75), in: Capsule())
+            .overlay(Capsule().strokeBorder(Board.gold.opacity(0.6), lineWidth: 1.5))
         }
-        .font(.body.weight(.heavy).monospacedDigit()).fontDesign(.rounded).foregroundStyle(.white)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .padding(.horizontal, 12).padding(.vertical, 7)
-        .background(Board.deep.opacity(0.75), in: Capsule())
-        .overlay(Capsule().strokeBorder(Board.gold.opacity(plenty > 0 ? 0.9 : 0.35), lineWidth: 1.5))
-        .animation(.snappy, value: sim.lane)
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
     }
 
     private func bar(idle: Bool) -> some View {
