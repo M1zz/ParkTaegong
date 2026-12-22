@@ -575,22 +575,25 @@ struct ResultCard: View {
                             .font(.headline)
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(.white.opacity(0.14), in: Capsule())
                     }
+                    .buttonStyle(Chunky(color: Color(red: 0.2, green: 0.26, blue: 0.34)))
                 }
                 Button(action: action) {
-                    Image(systemName: "figure.fishing")
-                        .font(.system(size: 24, weight: .bold))
+                    Label("다시 던지기", systemImage: "figure.fishing")
+                        .font(.title3.weight(.heavy))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
-                        .background(LinearGradient(colors: [tint, tint.opacity(0.6)], startPoint: .top, endPoint: .bottom),
-                                    in: Capsule())
-                        .overlay(Capsule().stroke(.white.opacity(0.4), lineWidth: 1))
                 }
+                .buttonStyle(Chunky(color: tint == .red ? Color(red: 0.75, green: 0.25, blue: 0.2) : Color(red: 0.1, green: 0.5, blue: 0.55)))
             }
+            .fontDesign(.rounded)
             .padding(24)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26))
-            .overlay(RoundedRectangle(cornerRadius: 26).stroke(.white.opacity(0.25), lineWidth: 1))
+            // A board of the game's own, brass round the edge, and not a pane of the system's glass.
+            .background {
+                RoundedRectangle(cornerRadius: 26).fill(LinearGradient(colors: [Color(red: 0.07, green: 0.18, blue: 0.27), Board.deep], startPoint: .top, endPoint: .bottom).opacity(0.94))
+                    .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(Board.gold.opacity(0.85), lineWidth: 2.5))
+            }
+            .shadow(color: .black.opacity(0.5), radius: 14, y: 8)
             .padding(28)
         }
     }

@@ -1806,7 +1806,7 @@ struct Pumper {
         #expect(sim.phase == .flying && events == ["cast"])
         var seconds = 0.0
         while sim.phase == .flying, seconds < 5 { sim.step(1.0 / 60); seconds += 1.0 / 60 }
-        #expect(sim.phase == .inWater && events.last == "splash")
+        #expect(sim.phase == .inWater && events.last?.hasPrefix("splash(force:") == true)
         #expect(seconds > 0.7 && seconds < 2)
     }
 

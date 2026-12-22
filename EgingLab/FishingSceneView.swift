@@ -482,8 +482,16 @@ final class FishingRenderer {
     /// How high the sea stands at a point now. Inside the harbor it hardly stirs; out at sea it rolls.
     private func swell(_ x: Float, _ z: Float) -> Float {
         let t = Float(time), size = Float(0.25 + 1.4 * min(1.6, sim.sea.wave))       // as rough as it is today
+        let at = onSea(x, z)
         return size * exp(-max(0, x) / 70)          // far off the swell is too small to see, and would only shimmer
-            * (0.05 * sin(0.9 * x + 0.3 * z - 1.1 * t) + 0.035 * sin(0.5 * x - 0.8 * z + 0.8 * t) + 0.02 * sin(1.7 * x + 1.3 * z - 1.9 * t))
+            * (0.05 * sin(0.9 * at.x + 0.3 * at.y - 1.1 * t) + 0.035 * sin(0.5 * at.x - 0.8 * at.y + 0.8 * t) + 0.02 * sin(1.7 * at.x + 1.3 * at.y - 1.9 * t))
+    }
+
+    /// Where a point before the angler lies on the sea itself. The sea does not turn with them: as they face another
+    /// way its waves and its glitter go round with the shore, or the eye would swim.
+    private func onSea(_ x: Float, _ z: Float) -> SIMD2<Float> {
+        let out = x - Self.anglerEye.x, c = cos(facing), s = sin(facing)
+        return SIMD2(out * c - z * s + Self.anglerEye.x, out * s + z * c)
     }
 
     /// Rows run out to sea and columns along the shore, both widening with distance.
@@ -501,7 +509,7 @@ final class FishingRenderer {
         }
         seaSurface = positions
         return .grid(rows: Self.seaRows.count, cols: Self.seaColumns.count, positions,
-                     positions.map { SIMD2($0.x, $0.z) / 2.6 }, closedAround: false, flip: true)
+                     positions.map { onSea($0.x, $0.z) / 2.6 }, closedAround: false, flip: true)
     }
 
     /// The height of the water as it is drawn, flat between the points of its mesh, for what floats on it.
@@ -606,7 +614,7 @@ final class FishingRenderer {
     private func updateSplash(dt: TimeInterval) {
         let flying = sim.phase == .flying
         if wasFlying && !flying {
-            let place = SIMD3<Float>(Float(sim.egiX), 0, 0), force = Float(min(2, max(0.6, (sim.egi.weight / 20).squareRoot())))
+            let place = SIMD3<Float>(Float(sim.egiX), 0, 0), force = Float(sim.egi.splash)
             // Far off it would be a speck: drawn larger with distance, as the eye makes much of the one thing moving out there.
             let reach = max(1, place.x / 9)
             splashClock = 0
@@ -1206,6 +1214,7 @@ final class FishingRenderer {
         let swing = simd_quatf(angle: facing, axis: [0, 1, 0]), stand = Self.anglerEye * SIMD3(1, 0, 1)
         ground.transform = Transform(rotation: swing, translation: stand - swing.act(stand))
         horizon.transform = ground.transform
+        farSea.transform = Transform(rotation: swing, translation: ground.position + SIMD3(0, -0.15, 0))
         for sky in [skyDome, skyView, stars] as [Entity] { sky.orientation = swing }
 
         // Camera above water: watch the lure fly, then the water where the line goes in.

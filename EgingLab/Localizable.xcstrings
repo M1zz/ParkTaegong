@@ -7506,6 +7506,16 @@
           }
         }
       }
+    },
+    "다시 던지기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast Again"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

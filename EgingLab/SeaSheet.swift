@@ -43,7 +43,7 @@ struct SeaSheet: View {
                             }
                         }
                     }
-                    .padding(2)     // room for the ring round the chosen card, which the row would cut at its edge
+                    .padding(.horizontal, 4).padding(.top, 4)     // room for the ring round the chosen card, which the row would cut at its edge
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -53,18 +53,25 @@ struct SeaSheet: View {
                         ForEach(Light.allCases) { choice in
                             let then = Sea(light: choice, sky: skies(choice))
                             let out = sea.spot?.hours.contains(choice) ?? true     // a boat is out only at its own hours
-                            card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice) { if out { light = choice } } content: {
-                                HStack(spacing: 8) {
+                            // Each hour in its own sky: noon blue, the red of dusk, the dark.
+                            let sky: [Color] = choice == .day ? [Color(red: 0.25, green: 0.6, blue: 0.95), Color(red: 0.1, green: 0.35, blue: 0.6)]
+                                : choice == .dusk ? [Color(red: 0.95, green: 0.5, blue: 0.25), Color(red: 0.45, green: 0.2, blue: 0.45)]
+                                : [Color(red: 0.12, green: 0.16, blue: 0.4), Color(red: 0.03, green: 0.05, blue: 0.15)]
+                            card("\(choice.label.localized), \(then.skyLabel.localized)", chosen: light == choice, sky: sky) { if out { light = choice } } content: {
+                                HStack(spacing: 6) {
                                     Image(systemName: choice.symbol)
                                     if then.sky != .fair { Image(systemName: then.skySymbol) }
                                 }
-                                .font(.system(size: 20, weight: .medium))
-                                .frame(height: 24)
+                                .font(.system(size: 24, weight: .heavy))
+                                .symbolRenderingMode(.multicolor)
+                                .frame(height: 28)
+                                Text(choice.label.localized).font(.body.weight(.heavy)).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .opacity(out ? 1 : 0.3)
                             .disabled(!out)
                         }
                     }
+                    .padding(.horizontal, 4)
                     .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
@@ -254,11 +261,10 @@ struct SeaSheet: View {
 
     private func go(_ title: String, dim: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .background(Color.teal.opacity(dim ? 0.2 : 0.75), in: RoundedRectangle(cornerRadius: 12))
+            Text(title).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 46)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Chunky(color: dim ? Color(red: 0.2, green: 0.26, blue: 0.34) : Color(red: 0.1, green: 0.5, blue: 0.55)))
     }
 
     private func note(_ text: String) -> some View {
@@ -346,22 +352,29 @@ struct SeaSheet: View {
     }
 
     /// `photo`: a picture of the place behind what is written, darkened so that it can still be read.
-    private func card(_ label: String, chosen: Bool, viewed: Bool = false, photo: String? = nil, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
-        Button(action: choose) {
-            VStack(spacing: 8, content: content)
-            .foregroundStyle(chosen || viewed || photo != nil ? .white : .secondary)
-            .shadow(color: .black.opacity(photo == nil ? 0 : 0.8), radius: 3)
+    private func card(_ label: String, chosen: Bool, viewed: Bool = false, photo: String? = nil, sky: [Color]? = nil, choose: @escaping () -> Void, @ViewBuilder content: () -> some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 16)
+        return Button(action: choose) {
+            VStack(spacing: 6, content: content)
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.8), radius: 3)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background {
                 if let photo {
                     Color.clear.overlay { Image(photo).resizable().scaledToFill() }
-                        .overlay(Color.black.opacity(chosen || viewed ? 0.3 : 0.55))
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay(Color.black.opacity(chosen || viewed ? 0.25 : 0.5))
+                        .clipShape(shape)
+                } else {
+                    shape.fill(LinearGradient(colors: sky ?? [Color(red: 0.12, green: 0.3, blue: 0.42), Color(red: 0.07, green: 0.18, blue: 0.27)], startPoint: .top, endPoint: .bottom))
+                        .overlay(shape.fill(.black.opacity(chosen ? 0 : 0.35)))
                 }
             }
-            .background(chosen ? Color.teal.opacity(0.35) : Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.teal.opacity(chosen || viewed ? 0.9 : 0), lineWidth: 1.5))
+            // A tile with a lip under it: the chosen one rimmed in brass, the one being looked over in teal.
+            .overlay(shape.strokeBorder(chosen ? Board.gold : viewed ? Color.teal : Color.white.opacity(0.3), lineWidth: chosen || viewed ? 3 : 1.5))
+            .background { shape.fill(Color.black.opacity(0.7)).offset(y: 4) }
+            .padding(.bottom, 4)
+            .scaleEffect(chosen ? 1 : 0.97)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label.localized)

@@ -25,7 +25,7 @@ enum Phase: Equatable {
 
 enum SimEvent {
     case cast
-    case splash
+    case splash(force: Double)      // the lure hits the water, as hard as its weight makes it
     case bottomTouch
     case jerk(rattle: Bool)
     case punch      // a squid jabs the egi with its two long arms to test it, without taking hold
@@ -485,7 +485,7 @@ final class EgingSimulation {
         phase = .inWater
         for id in weariness.keys where id != egi.id { weariness[id] = max(0, weariness[id, default: 0] - 0.12) }
         message = String(format: "%.0fm 착수. 카운트를 세며 바닥을 기다리세요", egiX)
-        emit(.splash)
+        emit(.splash(force: egi.splash))
     }
 
     /// Lets line run off the spool. Winding, or jerking the rod, shuts the bail again.

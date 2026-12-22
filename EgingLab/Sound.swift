@@ -39,7 +39,7 @@ final class SoundEngine {
     private struct Tune {
         var name = ""                               // what the radio calls it
         var calm = false                            // healing: long soft chords, a few bell notes, an echo
-        var picked = false                          // played on plucked strings: a guitar's, and a bass's under them
+        var picked = false                          // played note by note with a soft touch: a guitar's part, and a bass's under it
         var swing: Float = 0                        // how late the off sixteenths fall, for a shuffle
         var bars: [[Float]] = []                    // written out note by note, bar by bar, where chords will not do
         var harmony: [Int] = []                     // a second picked line under the lead
@@ -83,7 +83,7 @@ final class SoundEngine {
         private static let rest = steps("................")
         static let guitar: [Tune] = [
             // A walk along the wall: the thumb goes root and fifth on the bass, the fingers pick between.
-            Tune(name: "방파제 산책", picked: true, tempo: 92, chords: [(43, false), (40, true), (48, false), (50, false)],
+            Tune(name: "방파제 산책", picked: true, tempo: 80, chords: [(43, false), (40, true), (48, false), (50, false)],
                  kick: rest, snare: rest, hat: rest,
                  bass: notes("0...7...0...7..."), lead: notes("..3.4.2...4.3.5...3.4.2.5.4.3.2.")),
             // A night boat's bossa: the bass leans ahead of the bar, two strings answer each other, a brush keeps time.
@@ -92,7 +92,7 @@ final class SoundEngine {
                  kick: rest, snare: rest, hat: steps("x.x.x.x.x.x.x.x."),
                  bass: notes("0.....7.0.....7."), lead: notes("2..4..3...4.3...")),
             // A blues at dusk: the bass walks a shuffle up the chord, and the guitar says little.
-            Tune(name: "해질녘 블루스", picked: true, swing: 0.3, tempo: 72,
+            Tune(name: "해질녘 블루스", picked: true, swing: 0.3, tempo: 62,
                  chords: [(40, false), (40, false), (45, false), (40, false), (47, false), (45, false), (40, false), (47, false)],
                  kick: rest, snare: rest, hat: steps("....x.......x..."),
                  bass: notes("0.0.4.4.7.7.9.7."), lead: notes("......3.2.....1...4...3.2.3.....")),
@@ -107,7 +107,7 @@ final class SoundEngine {
                  tempo: 66, chords: [(48, false)], kick: rest, snare: rest, hat: rest,
                  bass: notes("................"), lead: notes("0123423401234234")),
             // Pachelbel's canon: the same eight chords round and round, a slow line over them and then a running one.
-            Tune(name: "파헬벨 · 캐논", picked: true, tempo: 96,
+            Tune(name: "파헬벨 · 캐논", picked: true, tempo: 84,
                  chords: [(50, false), (45, false), (47, true), (42, true), (43, false), (50, false), (43, false), (45, false)],
                  kick: rest, snare: rest, hat: rest,
                  bass: notes("0.......7......."),
@@ -144,32 +144,14 @@ final class SoundEngine {
         private var seed: UInt32 = 22222   // a tiny generator: nothing on the audio thread may block
         private var tune = 0, step = 0, untilStep: Float = 0
         private var echo = [Float](repeating: 0, count: 18_522), echoAt = 0, soft: Float = 0
-        // Plucked strings: each is a loop of sound going round and round, wearing smooth as it goes, the way a string does.
-        // All the room they will ever need is taken here, since nothing on the audio thread may allocate.
-        private static let stringCount = 14, stringRoom = 1300
-        private var strings = [Float](repeating: 0, count: stringCount * stringRoom)
-        private var stringLength = [Int](repeating: 0, count: stringCount), stringAt = [Int](repeating: 0, count: stringCount)
-        private var stringKeep = [Float](repeating: 0, count: stringCount), stringLevel = [Float](repeating: 0, count: stringCount)
-        private var nextString = 0
-
-        /// Plucks the string that has rung longest. `soft` near 0 is the flesh of a thumb, near 1 a nail.
+        /// A note touched softly and left to ring: round, with only a breath of overtone, and no edge where it begins.
+        /// A plucked wire was tried here and was too hard a sound for quiet fishing. `soft` near 0 is the flesh of a
+        /// thumb, near 1 a fingertip.
         private func pluck(_ note: Float, gain: Float, ring: Float, soft: Float, sampleRate: Float) {
-            let pitch = 440 * pow(2, (note - 69) / 12), length = min(Self.stringRoom, max(8, Int(sampleRate / pitch + 0.5)))
-            let string = nextString, base = string * Self.stringRoom
-            nextString = (nextString + 1) % Self.stringCount
-            var low: Float = 0
-            for i in 0..<length {
-                seed = seed &* 1664525 &+ 1013904223
-                low += (Float(seed >> 8) / 8_388_608 - 1 - low) * soft
-                strings[base + i] = low
-            }
-            stringLength[string] = length
-            stringAt[string] = 0
-            stringKeep[string] = pow(0.001, 1 / (ring * pitch))     // fades to a thousandth in `ring` seconds, whatever its pitch
-            stringLevel[string] = gain / max(0.3, soft.squareRoot())
+            let step = 2 * .pi * 440 * pow(2, (note - 69) / 12) / sampleRate
+            voices.append(Voice(gain: 0.6 * gain, decay: pow(0.001, 1 / (0.8 * ring * sampleRate)), step: step, noise: 0, smooth: 1,
+                                bright: 0.3 * soft, music: true, attack: 1 / (0.014 * sampleRate)))
         }
-
-        init() { voices.reserveCapacity(128) }   // room for every voice, so playing never allocates
 
         /// Start the sounds of one sixteenth of the tune.
         private func play(_ tune: Tune, step: Int, sampleRate: Float) {
@@ -197,7 +179,7 @@ final class SoundEngine {
                 }
                 // A brush, or a palm on the strings, where the tune keeps time.
                 if tune.hat[at] {
-                    voices.append(Voice(gain: 0.035, decay: fade(0.05), step: 0, noise: 1, smooth: 0.5, music: true, attack: 1 / (0.004 * sampleRate)))
+                    voices.append(Voice(gain: 0.018, decay: fade(0.06), step: 0, noise: 1, smooth: 0.25, music: true, attack: 1 / (0.01 * sampleRate)))
                 }
                 return
             }
@@ -304,20 +286,13 @@ final class SoundEngine {
                 voices[i].phase += voices[i].step
                 voices[i].gain *= voices[i].decay
             }
-            for string in 0..<Self.stringCount where stringLength[string] > 0 {
-                let base = string * Self.stringRoom, at = stringAt[string], next = at + 1 == stringLength[string] ? 0 : at + 1
-                let out = strings[base + at]
-                strings[base + at] = 0.5 * (out + strings[base + next]) * stringKeep[string]
-                stringAt[string] = next
-                music += out * stringLevel[string]
-            }
             if tune > Tune.fight.count {
                 // Each note comes back, fainter, a little under half a second later, and the top is rounded off.
-                // Strings have a room about them, no more.
-                let wet = music + (Tune.all[tune - 1].picked ? 0.22 : 0.5) * echo[echoAt]
+                // What is picked has a little less of it, so that its notes stay apart.
+                let wet = music + (Tune.all[tune - 1].picked ? 0.36 : 0.5) * echo[echoAt]
                 echo[echoAt] = wet
                 echoAt = (echoAt + 1) % echo.count
-                soft += (wet - soft) * (Tune.all[tune - 1].picked ? 0.8 : 0.35)
+                soft += (wet - soft) * (Tune.all[tune - 1].picked ? 0.45 : 0.35)
                 sample += 1.3 * soft
             } else {
                 sample += 1.6 * music     // the fight tune is up front, over the reel and the sea
@@ -483,14 +458,15 @@ final class SoundEngine {
 
     /// The lure going into the water, heard from where the angler stands: the slap of it on the surface, the hollow
     /// gulp of the hole it leaves closing over, the wash of the water it threw up, and the last drops coming down.
-    func plop(weight: Double, distance: Double) {
-        let force = min(1.6, max(0.6, (weight / 20).squareRoot())), near = 1 / (1 + distance / 45), loud = force * near
-        add(Voice(gain: Float(0.5 * loud), decay: decay(over: 0.035), step: 0, noise: 1, smooth: 0.75))
+    func plop(force: Double, distance: Double) {
+        // A light lure only ticks the surface, high and brief. The hollow gulp and the wash belong to weight.
+        let near = 1 / (1 + distance / 45), loud = force * near
+        add(Voice(gain: Float(0.45 * loud.squareRoot() * near.squareRoot()), decay: decay(over: 0.02 + 0.02 * force), step: 0, noise: 1, smooth: 0.75))
         let pitch = 210 / force
-        add(Voice(gain: Float(0.55 * loud), decay: decay(over: 0.16), step: Float(2 * Double.pi * pitch) / sampleRate, noise: 0.08, smooth: 0.3,
+        add(Voice(gain: Float(0.5 * force * loud), decay: decay(over: 0.06 + 0.1 * force), step: Float(2 * Double.pi * pitch) / sampleRate, noise: 0.08, smooth: 0.3,
                   sweep: Float(pow(2.4, 1 / (0.11 * Double(sampleRate)))), attack: 1 / (0.012 * sampleRate)))
-        add(Voice(gain: Float(0.5 * loud), decay: decay(over: 0.45), step: 0, noise: 1, smooth: 0.11, attack: 1 / (0.03 * sampleRate)))
-        for drop in 0..<5 {
+        add(Voice(gain: Float(0.45 * force * loud), decay: decay(over: 0.15 + 0.3 * force), step: 0, noise: 1, smooth: 0.11, attack: 1 / (0.03 * sampleRate)))
+        for drop in 0..<Int((5 * force).rounded(.up)) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.16 + 0.07 * Double(drop) + 0.03 * Double((drop * 7) % 3)) { [weak self] in
                 guard let self else { return }
                 let note = 900.0 + 260 * Double((drop * 5) % 4)

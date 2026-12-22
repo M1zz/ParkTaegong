@@ -84,6 +84,8 @@ struct Egi: Identifiable, Equatable {
 
     enum Pattern { case plain, bars, waves, dots, scales, head, bands, shine }
 
+    /// How hard it hits the water, 1 being forty grams of lead: a worm of three grams only dimples it.
+    var splash: Double { min(1.5, max(0.15, pow(weight / 40, 0.8))) }
     /// What a set of shrimp legs costs, to tie under an egi that came without.
     static let legsPrice = 3_000
     /// Whether legs can be bought for it: an egi that has none.
