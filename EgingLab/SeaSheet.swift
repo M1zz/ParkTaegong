@@ -159,13 +159,19 @@ struct SeaSheet: View {
                 Button { withAnimation { boarding = choice } } label: {
                     HStack {
                         Image(systemName: choice == boat ? "largecircle.fill.circle" : "circle").foregroundStyle(choice == boat ? .teal : .secondary)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(choice.name.localized).font(.subheadline.weight(.semibold))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(choice.name.localized).font(.body.weight(.heavy))
+                            // Who each one is out for, said on its own row: not only for the one chosen.
+                            let met = choice.residents(choice.hours.contains(light) ? light : choice.hours[0])
+                            // What it is out for first: the commonest there leads.
+                            let most = Species.allCases.filter(met.contains).sorted { a, b in met.count { $0 == a } > met.count { $0 == b } }
+                            Text(most.map(\.name.localized).joined(separator: " · "))
+                                .font(.body).foregroundStyle(choice == boat ? Board.gold : .white.opacity(0.8))
                             Text((choice.hours.map(\.label.localized) + (choice.weekdays.map { [days($0)] } ?? [])).joined(separator: " · "))
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.body).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(choice.fare == 0 ? "무료".localized : choice.fare.won).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(choice.fare == 0 ? "무료".localized : choice.fare.won).font(.body.monospacedDigit()).foregroundStyle(.secondary)
                     }
                     .contentShape(Rectangle())
                 }
@@ -173,8 +179,8 @@ struct SeaSheet: View {
                 .accessibilityAddTraits(choice == boat ? .isSelected : [])
             }
             if !there.trips.isEmpty { Divider() }
-            Text((boat?.character ?? there.character).localized).font(.subheadline)
-            Text(kinds.map(\.name.localized).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            Text((boat?.character ?? there.character).localized).font(.body)
+            if there.trips.isEmpty { Text(kinds.map(\.name.localized).joined(separator: " · ")).font(.body).foregroundStyle(.secondary) }
             HStack {
                 Text("수심").foregroundStyle(.secondary)
                 Spacer()

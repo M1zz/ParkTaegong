@@ -1597,6 +1597,12 @@ struct Pumper {
         }
     }
 
+    @Test func everyBoatAndSpotHasItsFishAtEveryHourItIsOpen() {
+        // The webfoot boat is out for webfoot, by day and at dusk; and nothing is open at an hour when no one is there.
+        #expect(Trip.webfootBoat.hours.allSatisfy { Trip.webfootBoat.residents($0).contains(.webfoot) })
+        for trip in Trip.allCases { for hour in trip.hours { #expect(!trip.residents(hour).isEmpty, "\(trip) \(hour)") } }
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine
