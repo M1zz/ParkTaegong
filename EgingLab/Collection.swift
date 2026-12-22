@@ -51,6 +51,13 @@ struct CollectionSheet: View {
         let collection = SquidCollection(log.entries)
         NavigationStack {
             List {
+                Section {
+                    CatchMap(entries: log.entries)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 12, trailing: 0))
+                        .listRowBackground(Color.clear)
+                } header: {
+                    Text("조과 지도").textCase(nil)
+                }
                 ContestSection(contest: contest)
                 ForEach(Species.allCases) { page($0, collection) }
                 catches

@@ -661,11 +661,11 @@ extension GameModel {
             log.entries = [
                 CatchLog.Entry(date: first, weightKg: 1.237, egiName: "물비늘 3.5".localized, fightSeconds: 41, hour: "18:30", blind: true,
                                memo: korean ? "해질녘 첫 캐스팅에 바로. 오렌지가 답이었다" : "First cast at dusk. Orange was the answer."),
-                CatchLog.Entry(date: first - day, weightKg: 0.846, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true,
+                CatchLog.Entry(date: first - day, weightKg: 0.846, egiName: "밤여울 3.5".localized, fightSeconds: 28, hour: "23:00", blind: true, place: .rocks, spot: .cove,
                                memo: korean ? "밤에는 야광. 바닥에서 두 번 샤크리 후 입질" : "Glow at night. Bit after two jerks off the bottom."),
-                CatchLog.Entry(date: first - 3 * day, weightKg: 0.618, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false,
+                CatchLog.Entry(date: first - 3 * day, weightKg: 0.618, egiName: "쏜살 3.0".localized, fightSeconds: 19, hour: "14:00", blind: false, place: .breakwater, spot: .wallEnd,
                                memo: korean ? "낮에는 예민하다. 작은 것으로 천천히" : "Wary by day. Small lure, slow fall."),
-                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.442, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true,
+                CatchLog.Entry(date: first - 4 * day, species: .cuttlefish, weightKg: 0.442, egiName: "물비늘 3.5".localized, fightSeconds: 22, hour: "14:00", blind: true, place: .harbor, spot: .slipway,
                                memo: korean ? "바닥을 살살 끌었더니 묵직하게 앉았다" : "Crawled it along the bottom until it went heavy."),
             ]
         case "market", "shop":

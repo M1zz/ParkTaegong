@@ -129,6 +129,17 @@
         }
       }
     },
+    "%@ 예약 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book %1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ 채비" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -147,6 +158,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trip: %@"
+          }
+        }
+      }
+    },
+    "%@ 출항" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sails %@"
+          }
+        }
+      }
+    },
+    "%@ 하나가 너덜너덜해져 버렸어요 · %d개 남음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One %1$@ was chewed to rags · %2$d left"
           }
         }
       }
@@ -279,6 +312,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell all %d"
+          }
+        }
+      }
+    },
+    "%d번 고쳤어요. 고칠수록 수리비가 올라요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mended %d times. Each mending costs more than the last."
+          }
+        }
+      }
+    },
+    "%d번 고쳤어요. 이제 고치는 값이 새것보다 비싸요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mended %d times. Mending now costs more than a new one."
           }
         }
       }
@@ -776,6 +831,17 @@
         }
       }
     },
+    "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The rocks ask for a rest after a visit.\nYou can go again in %@."
+          }
+        }
+      }
+    },
     "갯지렁이 웜" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -926,6 +992,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Young"
+          }
+        }
+      }
+    },
+    "고장 났어요. 고치기 전에는 쓸 수 없어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken down. It can't be used until it is mended"
+          }
+        }
+      }
+    },
+    "고쳐야 쓸 수 있어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mend it to use it"
           }
         }
       }
@@ -1095,6 +1183,17 @@
         }
       }
     },
+    "기본 지급" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "STARTER"
+          }
+        }
+      }
+    },
     "기본값" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1113,6 +1212,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gear ratio %.1f · %.0f cm/turn · max drag %.1f kg"
+          }
+        }
+      }
+    },
+    "기타와 베이스" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guitar & Bass"
           }
         }
       }
@@ -1335,6 +1445,16 @@
         }
       }
     },
+    "낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is in your bag from the very first cast. The shop does not sell it, and a lost one is always replaced."
+          }
+        }
+      }
+    },
     "낚시를 좋아하는 아내를 위해, 혼자 박태공을 만들고 있습니다. 더 넓은 바다와 더 많은 어종을 담을 수 있도록 응원과 후원을 부탁드려요." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1375,6 +1495,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your rod is badly worn\nHave it mended at the shop"
+          }
+        }
+      }
+    },
+    "낚싯대가 부러졌어요\n기본 낚싯대로 바꿨어요. 상점에서 고칠 수 있어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your rod broke\nSwitched to the basic rod. The shop can mend it"
           }
         }
       }
@@ -1452,6 +1583,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My best five"
+          }
+        }
+      }
+    },
+    "내 뱃지 보기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See my badges"
+          }
+        }
+      }
+    },
+    "내 장비를 부를 이름이나 별명을 적으세요. 비워 두면 원래 이름으로 돌아가요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your gear a name or a nickname. Leave it empty to go back to the original."
           }
         }
       }
@@ -2024,6 +2176,17 @@
         }
       }
     },
+    "떠나기 · 무료" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go · Free"
+          }
+        }
+      }
+    },
     "떼로 다니며 빠른 것에 덤빕니다. 작은 지그를 채면서 감으세요. 작아도 몸을 떨며 힘을 씁니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2042,6 +2205,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Travels in schools. Wind a small worm or jig off the bottom with light twitches. Its mouth is soft, so go gently."
+          }
+        }
+      }
+    },
+    "라디오" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radio"
           }
         }
       }
@@ -2210,6 +2384,17 @@
         }
       }
     },
+    "릴이 고장 났어요\n기본 릴로 바꿨어요. 상점에서 고칠 수 있어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reel broke down\nSwitched to the basic reel. The shop can mend it"
+          }
+        }
+      }
+    },
     "릴이 뻑뻑해졌어요\n상점에서 손보세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2228,6 +2413,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A numbers game. Webfoot octopus and cuttlefish carpet the bottom."
+          }
+        }
+      }
+    },
+    "마지막 %@도 너덜너덜해졌어요. 기본 에기로 바꿨어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last %@ was chewed to rags. Switched to the basic egi"
           }
         }
       }
@@ -2316,6 +2512,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear"
+          }
+        }
+      }
+    },
+    "망가졌어요 · 상점에서 고치세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken · mend it at the shop"
           }
         }
       }
@@ -2958,28 +3165,6 @@
         }
       }
     },
-    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fewer catches lost right at your feet"
-          }
-        }
-      }
-    },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
-          }
-        }
-      }
-    },
     "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3035,6 +3220,50 @@
         }
       }
     },
+    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
+          }
+        }
+      }
+    },
+    "바닥에 붙여 천천히 끌다가 가끔 튀기세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag it slowly along the bottom with the odd hop"
+          }
+        }
+      }
+    },
+    "발밑 5m에서 건져 올립니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 5 m out"
+          }
+        }
+      }
+    },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        }
+      }
+    },
     "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3064,17 +3293,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don't go to the bottom. Jerk partway down"
-          }
-        }
-      }
-    },
-    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
           }
         }
       }
@@ -3119,17 +3337,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lives on the bottom. Do not jerk: wind very slowly and crawl the egi along the sand."
-          }
-        }
-      }
-    },
-    "바닥에 붙여 천천히 끌다가 가끔 튀기세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag it slowly along the bottom with the odd hop"
           }
         }
       }
@@ -3218,6 +3425,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hop it along the bottom. When it bites, lift before it gets into the rocks"
+          }
+        }
+      }
+    },
+    "바닷소리만" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just the Sea"
           }
         }
       }
@@ -3321,6 +3539,17 @@
         }
       }
     },
+    "바흐 · 프렐류드 다장조" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bach · Prelude in C"
+          }
+        }
+      }
+    },
     "박태공" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3332,17 +3561,6 @@
         }
       }
     },
-    "반짝이는 내추럴 · 투명한 색이 잘 보여요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flashy natural and clear colors show up well"
-          }
-        }
-      }
-    },
     "반짝임" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3350,6 +3568,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flash"
+          }
+        }
+      }
+    },
+    "반짝이는 내추럴 · 투명한 색이 잘 보여요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flashy natural and clear colors show up well"
           }
         }
       }
@@ -3376,17 +3605,6 @@
         }
       }
     },
-    "발밑 5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 5 m out"
-          }
-        }
-      }
-    },
     "발밑 가까이 던져 중간쯤 가라앉힌 뒤 천천히 감으세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3394,6 +3612,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cast close, let it sink halfway and wind slowly"
+          }
+        }
+      }
+    },
+    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer catches lost right at your feet"
           }
         }
       }
@@ -3460,6 +3689,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silver hairtail rise in schools through the night sea. It leaves at sundown."
+          }
+        }
+      }
+    },
+    "밤배 보사노바" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night Boat Bossa Nova"
           }
         }
       }
@@ -3574,6 +3814,17 @@
         }
       }
     },
+    "방파제 산책" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Walk on the Breakwater"
+          }
+        }
+      }
+    },
     "방파제 초입" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3596,6 +3847,27 @@
         }
       }
     },
+    "배가 돌아가기까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until the boat heads home"
+          }
+        }
+      }
+    },
+    "배는 %@ 뒤에 돌아와요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The boat heads home in %@."
+          }
+        }
+      }
+    },
     "배를 흘리며 깊은 곳의 굵은 무늬오징어만 노립니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3614,6 +3886,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bowsprit 63B"
+          }
+        }
+      }
+    },
+    "뱃삯은 없지만, 내려오면 %@ 쉬어야 다시 갈 수 있어요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fare, but once you leave you rest %@ before going back."
           }
         }
       }
@@ -3750,6 +4033,17 @@
         }
       }
     },
+    "부러졌어요. 고치기 전에는 쓸 수 없어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broken. It can't be used until it is mended"
+          }
+        }
+      }
+    },
     "불빛에 먹이가 모입니다. 해가 지면 볼락과 전갱이, 한치가 들어옵니다." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3812,6 +4106,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Red Skirt 60g"
+          }
+        }
+      }
+    },
+    "붙이기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
@@ -4069,6 +4374,17 @@
         }
       }
     },
+    "새것으로 바꾸기 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with a new one · %@"
+          }
+        }
+      }
+    },
     "새벽 지그 25g" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4076,6 +4392,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daybreak Jig 25g"
+          }
+        }
+      }
+    },
+    "새우 다리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shrimp legs"
+          }
+        }
+      }
+    },
+    "새우 다리 달고 사기 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy with shrimp legs · %@"
+          }
+        }
+      }
+    },
+    "새우 다리만 달기 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add shrimp legs only · %@"
           }
         }
       }
@@ -4142,6 +4490,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shallow"
+          }
+        }
+      }
+    },
+    "섞어 듣기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Bit of Everything"
           }
         }
       }
@@ -4317,6 +4676,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hidden Grain X9"
+          }
+        }
+      }
+    },
+    "승선하기 · %@ 남음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Board · %@ left"
           }
         }
       }
@@ -4660,6 +5030,16 @@
         }
       }
     },
+    "얻는 방법" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to get it"
+          }
+        }
+      }
+    },
     "얼음을 채워 싱싱하게 가져갑니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4803,6 +5183,28 @@
         }
       }
     },
+    "예약 취소 · %@ 환불" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel · %@ back"
+          }
+        }
+      }
+    },
+    "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Booked. Leaves %1$@, in %2$@.\nOnce it sails you fish for %3$@."
+          }
+        }
+      }
+    },
     "오늘 물색에서 잘 보이는 색이에요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4862,6 +5264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today's prices"
+          }
+        }
+      }
+    },
+    "오늘의 할인 · 20%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAY'S DEAL · 20% OFF"
           }
         }
       }
@@ -5172,6 +5584,28 @@
         }
       }
     },
+    "이름 붙이기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name it"
+          }
+        }
+      }
+    },
+    "이미 예약한 배가 있어요.\n%@ · %@ 출항" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already hold a seat.\n%1$@ · leaves %2$@"
+          }
+        }
+      }
+    },
     "이벤트 (눌러서 재생)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5359,6 +5793,17 @@
         }
       }
     },
+    "잔잔한 물결" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still Water"
+          }
+        }
+      }
+    },
     "잔잔함" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5441,6 +5886,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose where and when to fish, and see today's sea"
+          }
+        }
+      }
+    },
+    "저녁 물때" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evening Tide"
           }
         }
       }
@@ -5785,6 +6241,16 @@
         }
       }
     },
+    "지금 나오는 곡" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing"
+          }
+        }
+      }
+    },
     "지금 바다에서" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6026,6 +6492,17 @@
         }
       }
     },
+    "첫 빛" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Light"
+          }
+        }
+      }
+    },
     "첫바다 83ML" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6077,6 +6554,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fishing trip"
+          }
+        }
+      }
+    },
+    "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Book a sailing. The boat leaves on the hour and is back %@ later."
           }
         }
       }
@@ -6198,6 +6686,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Big Water 4.0"
+          }
+        }
+      }
+    },
+    "클래식" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classical"
           }
         }
       }
@@ -6387,6 +6886,17 @@
         }
       }
     },
+    "파헬벨 · 캐논" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pachelbel · Canon"
+          }
+        }
+      }
+    },
     "팔 것이 없어요. 한 마리 낚아 오세요" : {
       "localizations" : {
         "en" : {
@@ -6414,6 +6924,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sold squid stay in your log and collection."
+          }
+        }
+      }
+    },
+    "팔지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not for sale"
           }
         }
       }
@@ -6671,6 +7192,17 @@
         }
       }
     },
+    "해질녘 블루스" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dusk Blues"
+          }
+        }
+      }
+    },
     "해질녘 잔잔한 바다에 천천히" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6825,492 +7357,32 @@
         }
       }
     },
-    "내 뱃지 보기" : {
+    "조과 지도" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See my badges"
+            "value" : "Catch Map"
           }
         }
       }
     },
-    "새우 다리" : {
+    "%d마리 · 최대 %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shrimp legs"
+            "value" : "%1$d landed · best %2$@"
           }
         }
       }
     },
-    "새우 다리만 달기 · %@" : {
+    "아직 여기서 잡은 것이 없어요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add shrimp legs only · %@"
-          }
-        }
-      }
-    },
-    "새우 다리 달고 사기 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy with shrimp legs · %@"
-          }
-        }
-      }
-    },
-    "오늘의 할인 · 20%" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "TODAY'S DEAL · 20% OFF"
-          }
-        }
-      }
-    },
-    "기본 지급" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "STARTER"
-          }
-        }
-      }
-    },
-    "팔지 않아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not for sale"
-          }
-        }
-      }
-    },
-    "얻는 방법" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How to get it"
-          }
-        }
-      }
-    },
-    "낚시를 시작할 때부터 가방에 들어 있어요. 상점에서는 팔지 않고, 잃어버려도 다시 채워져요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It is in your bag from the very first cast. The shop does not sell it, and a lost one is always replaced."
-          }
-        }
-      }
-    },
-    "갯바위는 다녀오면 쉬어야 해요.\n%@ 뒤에 다시 갈 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The rocks ask for a rest after a visit.\nYou can go again in %@."
-          }
-        }
-      }
-    },
-    "뱃삯은 없지만, 내려오면 %@ 쉬어야 다시 갈 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No fare, but once you leave you rest %@ before going back."
-          }
-        }
-      }
-    },
-    "떠나기 · 무료" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Go · Free"
-          }
-        }
-      }
-    },
-    "이미 예약한 배가 있어요.\n%@ · %@ 출항" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You already hold a seat.\n%1$@ · leaves %2$@"
-          }
-        }
-      }
-    },
-    "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Booked. Leaves %1$@, in %2$@.\nOnce it sails you fish for %3$@."
-          }
-        }
-      }
-    },
-    "예약 취소 · %@ 환불" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancel · %@ back"
-          }
-        }
-      }
-    },
-    "배는 %@ 뒤에 돌아와요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The boat heads home in %@."
-          }
-        }
-      }
-    },
-    "승선하기 · %@ 남음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Board · %@ left"
-          }
-        }
-      }
-    },
-    "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book a sailing. The boat leaves on the hour and is back %@ later."
-          }
-        }
-      }
-    },
-    "%@ 예약 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book %1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ 출항" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sails %@"
-          }
-        }
-      }
-    },
-    "배가 돌아가기까지" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Until the boat heads home"
-          }
-        }
-      }
-    },
-    "섞어 듣기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Bit of Everything"
-          }
-        }
-      }
-    },
-    "기타와 베이스" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guitar & Bass"
-          }
-        }
-      }
-    },
-    "클래식" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Classical"
-          }
-        }
-      }
-    },
-    "잔잔한 물결" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still Water"
-          }
-        }
-      }
-    },
-    "바닷소리만" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Just the Sea"
-          }
-        }
-      }
-    },
-    "라디오" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Radio"
-          }
-        }
-      }
-    },
-    "저녁 물때" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Evening Tide"
-          }
-        }
-      }
-    },
-    "첫 빛" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First Light"
-          }
-        }
-      }
-    },
-    "방파제 산책" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Walk on the Breakwater"
-          }
-        }
-      }
-    },
-    "밤배 보사노바" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night Boat Bossa Nova"
-          }
-        }
-      }
-    },
-    "해질녘 블루스" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dusk Blues"
-          }
-        }
-      }
-    },
-    "바흐 · 프렐류드 다장조" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bach · Prelude in C"
-          }
-        }
-      }
-    },
-    "파헬벨 · 캐논" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pachelbel · Canon"
-          }
-        }
-      }
-    },
-    "지금 나오는 곡" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Now playing"
-          }
-        }
-      }
-    },
-    "%@ 하나가 너덜너덜해져 버렸어요 · %d개 남음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One %1$@ was chewed to rags · %2$d left"
-          }
-        }
-      }
-    },
-    "마지막 %@도 너덜너덜해졌어요. 기본 에기로 바꿨어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your last %@ was chewed to rags. Switched to the basic egi"
-          }
-        }
-      }
-    },
-    "낚싯대가 부러졌어요\n기본 낚싯대로 바꿨어요. 상점에서 고칠 수 있어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your rod broke\nSwitched to the basic rod. The shop can mend it"
-          }
-        }
-      }
-    },
-    "릴이 고장 났어요\n기본 릴로 바꿨어요. 상점에서 고칠 수 있어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your reel broke down\nSwitched to the basic reel. The shop can mend it"
-          }
-        }
-      }
-    },
-    "부러졌어요. 고치기 전에는 쓸 수 없어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Broken. It can't be used until it is mended"
-          }
-        }
-      }
-    },
-    "고장 났어요. 고치기 전에는 쓸 수 없어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Broken down. It can't be used until it is mended"
-          }
-        }
-      }
-    },
-    "이름 붙이기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name it"
-          }
-        }
-      }
-    },
-    "붙이기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name"
-          }
-        }
-      }
-    },
-    "내 장비를 부를 이름이나 별명을 적으세요. 비워 두면 원래 이름으로 돌아가요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Give your gear a name or a nickname. Leave it empty to go back to the original."
-          }
-        }
-      }
-    },
-    "%d번 고쳤어요. 이제 고치는 값이 새것보다 비싸요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mended %d times. Mending now costs more than a new one."
-          }
-        }
-      }
-    },
-    "%d번 고쳤어요. 고칠수록 수리비가 올라요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mended %d times. Each mending costs more than the last."
-          }
-        }
-      }
-    },
-    "새것으로 바꾸기 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Replace with a new one · %@"
-          }
-        }
-      }
-    },
-    "고쳐야 쓸 수 있어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mend it to use it"
-          }
-        }
-      }
-    },
-    "망가졌어요 · 상점에서 고치세요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Broken · mend it at the shop"
+            "value" : "Nothing landed here yet."
           }
         }
       }

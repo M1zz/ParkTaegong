@@ -1528,6 +1528,23 @@ struct Pumper {
         #expect(again.nickname(of: rod) == nil)
     }
 
+    @Test func theChartCountsWhatCameUpWhere() throws {
+        func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
+            CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)
+        }
+        let hauls = Haul.byPlace([entry(.bigfin, 0.6, nil), entry(.bigfin, 1.2, .breakwater, .wallEnd), entry(.cuttlefish, 0.4, .breakwater, .wallEnd),
+                                  entry(.redBream, 3.1, .offshore, .tairaba), entry(.bigfin, 0.9, .breakwater, .wallFoot)])
+        let wall = try #require(hauls[.breakwater])     // what was logged before there were places came from the wall
+        #expect(wall.count == 4 && wall.kinds.map(\.species) == [.bigfin, .cuttlefish] && wall.kinds[0].count == 3 && wall.kinds[0].best == 1.2)
+        #expect(wall.spots.map(\.trip) == [.wallEnd, .wallFoot] && wall.spots[0].count == 2)
+        #expect(hauls[.offshore]?.best?.species == .redBream && hauls[.rocks] == nil && hauls.count == 2)
+        // The stretch of shore is kept with the rest, and old entries without one still read.
+        let kept = try JSONDecoder().decode([CatchLog.Entry].self, from: JSONEncoder().encode([entry(.bigfin, 1, .rocks, .cove)]))
+        #expect(kept[0].spot == .cove)
+        let old = try JSONDecoder().decode(CatchLog.Entry.self, from: Data(#"{"id":"\#(UUID().uuidString)","date":0,"weightKg":1,"egiName":"","fightSeconds":1,"hour":"","memo":""}"#.utf8))
+        #expect(old.spot == nil && old.place == nil)
+    }
+
     @Test func aLureIsChewedToRagsAfterEnoughFights() {
         let sim = EgingSimulation(rng: SeededRNG(seed: 3), residents: [])
         sim.egi = sardine

@@ -16,6 +16,7 @@ final class CatchLog {
         /// Caught by feel alone, never looking under the water. Nothing for those logged before this was kept.
         var blind: Bool?
         var place: Place?       // nothing for those logged when there was only one
+        var spot: Trip?         // which stretch of the shore, or which boat; nothing for those logged before it was kept
         var memo = ""
         var soldFor: Int?       // won, once it went to the market
     }
@@ -35,7 +36,7 @@ final class CatchLog {
 
     func add(_ record: CatchRecord, sea: Sea, blind: Bool) {
         entries.insert(Entry(species: record.species, weightKg: record.weightKg, egiName: record.egiName,
-                             fightSeconds: record.fightSeconds, hour: sea.light.clock, blind: blind, place: sea.place), at: 0)
+                             fightSeconds: record.fightSeconds, hour: sea.light.clock, blind: blind, place: sea.place, spot: sea.spot), at: 0)
     }
 }
 
@@ -52,6 +53,7 @@ extension CatchLog.Entry {
                   hour: try values.decode(String.self, forKey: .hour),
                   blind: try values.decodeIfPresent(Bool.self, forKey: .blind),
                   place: try values.decodeIfPresent(Place.self, forKey: .place),
+                  spot: try values.decodeIfPresent(Trip.self, forKey: .spot),
                   memo: try values.decode(String.self, forKey: .memo),
                   soldFor: try values.decodeIfPresent(Int.self, forKey: .soldFor))
     }
