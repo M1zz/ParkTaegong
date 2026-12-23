@@ -4,6 +4,7 @@ import SwiftUI
 struct SeaSheet: View {
     let sim: EgingSimulation
     let purse: Purse
+    let log: CatchLog
     @Binding var place: Place
     @Binding var trip: Trip?
     @Binding var light: Light
@@ -370,7 +371,10 @@ struct SeaSheet: View {
         } header: {
             Text(String(format: "%@ 채비".localized, target.name.localized)).textCase(nil)
         } footer: {
-            Text(target.method.localized + "\n" + target.take.sign.localized)
+            // What the notebook has of it: until a leaf is written there, only what everyone knows.
+            let book = Notebook(target, in: log.entries)
+            Text((book.knows(.way) ? target.method : target.hint).localized + "\n"
+                 + (book.knows(.bite) ? target.take.sign.localized : String(format: "%d마리 더 잡으면 수첩에 입질이 적혀요".localized, Notebook.Leaf.bite.needs - book.count)))
         }
         .listRowBackground(Board.row)
     }

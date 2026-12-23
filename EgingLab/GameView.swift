@@ -13,6 +13,7 @@ struct GameView: View {
     @State private var model = GameModel()
     @State private var showGear = false
     @State private var showCollection = false
+    @State private var showMap = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
     @State private var aimAtTouch: Double?
@@ -39,7 +40,7 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, covered: showGear || showCollection || showHapticLab || showSea || showMarket, onTrophy: { model.trophyPhoto = $0 })
+            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, covered: showGear || showCollection || showMap || showHapticLab || showSea || showMarket, onTrophy: { model.trophyPhoto = $0 })
                 .ignoresSafeArea()
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
@@ -149,7 +150,7 @@ struct GameView: View {
             #endif
         }
         .fullScreenCover(isPresented: $showSea) {
-            SeaSheet(sim: sim, purse: model.purse, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
+            SeaSheet(sim: sim, purse: model.purse, log: model.log, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
@@ -161,8 +162,9 @@ struct GameView: View {
             MarketSheet(model: model, shopping: stagedShop)
         }
         .fullScreenCover(isPresented: $showCollection) {
-            CollectionSheet(log: model.log, contest: model.contest, opened: stagedPage)
+            CollectionSheet(log: model.log, contest: model.contest, opened: stagedPage, reading: stagedPage?.species ?? stagedBook)
         }
+        .fullScreenCover(isPresented: $showMap) { MapSheet(log: model.log) }
         .bragging($brag)
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
@@ -177,10 +179,11 @@ struct GameView: View {
             showSea = scene == "sea"
             showMarket = ["market", "shop"].contains(scene ?? "")
             showGear = ["gear", "detail"].contains(scene ?? "")
-            showCollection = ["log", "page"].contains(scene ?? "")
+            showCollection = ["log", "page", "book"].contains(scene ?? "")
+            showMap = scene == "map"
             #endif
         }
-        .onChange(of: showGear || showCollection || showHapticLab || showSea || showMarket) { _, covered in
+        .onChange(of: showGear || showCollection || showMap || showHapticLab || showSea || showMarket) { _, covered in
             model.mayCast = !covered
             if !covered { model.purse.remember(sim) }
         }
@@ -253,6 +256,9 @@ struct GameView: View {
     }
 
     /// The page of the collection a staged screenshot opens on.
+    /// `-scene book` opens the collection at the bigfin's notebook.
+    private var stagedBook: Species? { UserDefaults.standard.string(forKey: "scene") == "book" ? .bigfin : nil }
+
     private var stagedPage: SquidCollection.Place? {
         #if DEBUG
         if UserDefaults.standard.string(forKey: "scene") == "page" {
@@ -353,6 +359,8 @@ struct GameView: View {
     private var shelves: some View {
         Button { showMarket = true } label: { chip("어시장", systemImage: "storefront") }
             .accessibilityLabel("어시장")
+        Button { showMap = true } label: { chip("지도", systemImage: "map") }
+            .accessibilityLabel("조과 지도")
         Button { showCollection = true } label: { chip("도감", systemImage: "book.closed") }
             .accessibilityLabel("도감")
         // Tackle box. Hold it for the hidden haptic tuning screen.
@@ -432,7 +440,7 @@ struct GameView: View {
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection, newTraits: model.newTraits,
+            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection, newTraits: model.newTraits, newLeaf: model.newLeaf,
                        blind: model.log.entries.first?.blind, egi: egiLine, freshness: sim.freshness,
                        share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
@@ -517,6 +525,7 @@ struct ResultCard: View {
     let tint: Color
     var isNew = false       // the first of its size at this hour
     var newTraits: [Individual.Trait] = []
+    var newLeaf: Notebook.Leaf?     // a leaf of the notebook written by this one
     var blind: Bool?        // landed by feel, or while looking under the water
     let egi: String
     var freshness = 1.0
@@ -565,6 +574,11 @@ struct ResultCard: View {
                           systemImage: "book.closed.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
+                }
+                if let newLeaf {
+                    Label(String(format: "수첩에 새로 적음 · %@".localized, newLeaf.title.localized), systemImage: "pencil.line")
+                        .font(.title3.weight(.heavy))
+                        .foregroundStyle(Board.gold)
                 }
                 if !newTraits.isEmpty {
                     Label(String(format: "처음 만난 생김새 · %@".localized, newTraits.map { $0.rawValue.localized }.joined(separator: ", ")), systemImage: "sparkles")

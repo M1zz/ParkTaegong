@@ -1296,7 +1296,6 @@
       }
     },
     "기본값" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1516,11 +1515,23 @@
       }
     },
     "꽉 잡음" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Holds tight"
+          }
+        }
+      }
+    },
+    "끔" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
           }
         }
       }
@@ -2206,6 +2217,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stone Wall 80H"
+          }
+        }
+      }
+    },
+    "돌려 보고 튜닝" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn & Tune"
+          }
+        }
+      }
+    },
+    "뒤로" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
           }
         }
       }
@@ -3188,6 +3221,17 @@
         }
       }
     },
+    "물속" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under"
+          }
+        }
+      }
+    },
     "물속 보기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3382,28 +3426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sea clock %@"
-          }
-        }
-      }
-    },
-    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fewer catches lost right at your feet"
-          }
-        }
-      }
-    },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
           }
         }
       }
@@ -3811,6 +3833,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lands your catch from 5 m out"
+          }
+        }
+      }
+    },
+    "발앞에서 털려 놓치는 일이 줄어듭니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer catches lost right at your feet"
+          }
+        }
+      }
+    },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
           }
         }
       }
@@ -4535,6 +4579,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Japanese flying squid"
+          }
+        }
+      }
+    },
+    "살펴보기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look Over"
           }
         }
       }
@@ -5279,6 +5334,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shallow and calm. A slow-sinking shallow lure works well"
+          }
+        }
+      }
+    },
+    "어군" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder"
           }
         }
       }
@@ -6310,6 +6376,7 @@
       }
     },
     "잘 풀림" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7302,6 +7369,17 @@
         }
       }
     },
+    "켬" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
     "크게 보기" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8090,72 +8168,302 @@
         }
       }
     },
-    "뒤로" : {
+    "만남" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Back"
+            "value" : "First Meeting"
           }
         }
       }
     },
-    "켬" : {
+    "꼬시는 법" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On"
+            "value" : "How to Tempt It"
           }
         }
       }
     },
-    "끔" : {
+    "나의 비결" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Off"
+            "value" : "My Secret"
           }
         }
       }
     },
-    "돌려 보고 튜닝" : {
+    "아직 못 만남" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Turn & Tune"
+            "value" : "Not Met Yet"
           }
         }
       }
     },
-    "살펴보기" : {
+    "처음 본 사이" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look Over"
+            "value" : "Just Met"
           }
         }
       }
     },
-    "물속" : {
+    "낯익은 사이" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Under"
+            "value" : "Familiar"
           }
         }
       }
     },
-    "어군" : {
+    "손에 익음" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finder"
+            "value" : "Well Practised"
+          }
+        }
+      }
+    },
+    "박사" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expert"
+          }
+        }
+      }
+    },
+    "바다의 박태공" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Master of the Sea"
+          }
+        }
+      }
+    },
+    "바다 박사" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea Scholar"
+          }
+        }
+      }
+    },
+    "방파제 터줏대감" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakwater Regular"
+          }
+        }
+      }
+    },
+    "동네 낚시꾼" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Angler"
+          }
+        }
+      }
+    },
+    "초보 낚시꾼" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginner"
+          }
+        }
+      }
+    },
+    "잡을수록 수첩이 적혀요. 입질과 꼬시는 법은 적힌 뒤에야 출조 화면에 나와요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The more you land, the more gets written. The bite and how to tempt it show on the trip screen only once they are in your notebook."
+          }
+        }
+      }
+    },
+    "다 적었어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All written"
+          }
+        }
+      }
+    },
+    "%@까지 %d마리" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$d more for %1$@"
+          }
+        }
+      }
+    },
+    "아직 한 마리도 못 잡았어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None landed yet"
+          }
+        }
+      }
+    },
+    "%d마리 · 가장 큰 놈 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d landed · biggest %2$@"
+          }
+        }
+      }
+    },
+    "%d마리 더" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d more"
+          }
+        }
+      }
+    },
+    "%d마리를 잡으면 적혀요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written once you land %d"
+          }
+        }
+      }
+    },
+    "사는 곳 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lives at · %@"
+          }
+        }
+      }
+    },
+    "나오는 때 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out at · %@"
+          }
+        }
+      }
+    },
+    "가장 많이 잡은 곳 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most landed at · %@"
+          }
+        }
+      }
+    },
+    "가장 많이 잡은 때 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most landed at · %@ hours"
+          }
+        }
+      }
+    },
+    "가장 잘 먹힌 루어 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best lure · %@"
+          }
+        }
+      }
+    },
+    "크기와 시간" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizes and Hours"
+          }
+        }
+      }
+    },
+    "지우기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "지도" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map"
+          }
+        }
+      }
+    },
+    "수첩에 새로 적음 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in your notebook · %@"
+          }
+        }
+      }
+    },
+    "%d마리 더 잡으면 수첩에 입질이 적혀요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Land %d more and its bite goes in your notebook"
           }
         }
       }

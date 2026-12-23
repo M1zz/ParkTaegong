@@ -39,12 +39,13 @@ extension CatchLog.Entry {
     var light: Light? { Light.allCases.first { $0.clock == hour } }
 }
 
-/// The collection, and under it the log of every catch.
+/// The collection: the angler's notebooks, one for every kind.
 struct CollectionSheet: View {
     @Bindable var log: CatchLog
     let contest: Contest
     @State var opened: SquidCollection.Place?
     @State private var looked: SquidCollection.Look?
+    @State var reading: Species?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -52,189 +53,26 @@ struct CollectionSheet: View {
         NavigationStack {
             List {
                 Section {
-                    CatchMap(entries: log.entries)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 12, trailing: 0))
+                    NotebookShelf(entries: log.entries) { reading = $0 }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 8, trailing: 0))
                         .listRowBackground(Color.clear)
-                } header: {
-                    Text("조과 지도").textCase(nil)
                 }
                 ContestSection(contest: contest)
-                ForEach(Species.allCases) { page($0, collection) }
-                catches
             }
             .onAppear { contest.refresh(log) }
             .board("도감") { dismiss() }
-            .navigationDestination(item: $opened) { place in
-                CollectionPage(title: "\(place.size.name.localized) · \(place.light.label.localized)", entries: collection.catches[place] ?? [])
-            }
-            .navigationDestination(item: $looked) { look in
-                CollectionPage(title: "\(look.species.name.localized) · \(look.trait.rawValue.localized)", entries: collection.looks[look] ?? [])
+            .navigationDestination(item: $reading) { species in
+                NotebookPage(species: species, log: log, collection: collection, openPlace: { opened = $0 }, openLook: { looked = $0 })
+                    .navigationDestination(item: $opened) { place in
+                        CollectionPage(title: "\(place.size.name.localized) · \(place.light.label.localized)", entries: collection.catches[place] ?? [])
+                    }
+                    .navigationDestination(item: $looked) { look in
+                        CollectionPage(title: "\(look.species.name.localized) · \(look.trait.rawValue.localized)", entries: collection.looks[look] ?? [])
+                    }
             }
         }
         .tint(.white)
         .preferredColorScheme(.dark)
-    }
-
-    private func page(_ species: Species, _ collection: SquidCollection) -> some View {
-        let filled = collection.filled(species), total = SquidCollection.total(species)
-        return Section {
-            VStack(spacing: 10) {
-                grid(species, collection)
-                looks(species, collection)
-            }
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                .listRowBackground(Color.clear)
-        } header: {
-            HStack {
-                Text(species.name.localized)
-                Spacer()
-                Label("\(collection.golden(species))", systemImage: "hand.raised.fingers.spread.fill")
-                    .labelStyle(.titleAndIcon)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.byFeel)
-                    .padding(.trailing, 8)
-                    .accessibilityLabel(String(format: "손끝으로 채운 칸 %d".localized, collection.golden(species)))
-                Text("\(filled) / \(total)")
-                    .monospacedDigit()
-                    .foregroundStyle(filled == total ? Color.yellow : .secondary)
-            }
-            .font(.headline)
-            .textCase(nil)
-        } footer: {
-            Text(species.hint.localized)
-        }
-        .listRowBackground(Board.row)
-    }
-
-    /// A stamp for each look: its name stands there from the start, and lights up once one is landed.
-    private func looks(_ species: Species, _ collection: SquidCollection) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-            ForEach(Individual.Trait.allCases) { trait in
-                let look = SquidCollection.Look(species: species, trait: trait), count = collection.looks[look]?.count ?? 0
-                Button { looked = look } label: {
-                    VStack(spacing: 2) {
-                        Text(trait.rawValue.localized).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(count == 0 ? "?" : "×\(count)").font(.caption2.monospacedDigit()).opacity(0.8)
-                    }
-                    .foregroundStyle(count == 0 ? Color.secondary : trait.color)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(count == 0 ? Color.white.opacity(0.05) : trait.color.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-                .disabled(count == 0)
-                .accessibilityLabel(trait.rawValue.localized)
-                .accessibilityValue(count == 0 ? "아직 못 잡음".localized : "\(count)")
-            }
-        }
-    }
-
-    private func grid(_ species: Species, _ collection: SquidCollection) -> some View {
-        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-            GridRow {
-                Color.clear.frame(width: 52, height: 1)
-                ForEach(species.lights) { light in
-                    HStack(spacing: 4) {
-                        Image(systemName: light.symbol)
-                        Text(light.label.localized)
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                }
-            }
-            ForEach(species.sizes) { size in
-                GridRow {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(size.name.localized)
-                            .font(.subheadline.weight(.semibold))
-                        Text(size.range)
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 52, alignment: .leading)
-                    ForEach(species.lights) { light in
-                        let place = SquidCollection.Place(species: species, size: size, light: light)
-                        Button { opened = place } label: { card(place, collection.catches[place]) }
-                            .buttonStyle(.plain)
-                            .disabled(collection.catches[place] == nil)
-                    }
-                }
-            }
-        }
-    }
-
-    /// The photograph once one is landed, with the heaviest so far; until then only its shape.
-    private func card(_ place: SquidCollection.Place, _ caught: [CatchLog.Entry]?) -> some View {
-        let byFeel = caught?.contains { $0.blind == true } == true
-        return VStack(spacing: 4) {
-            SquidPicture(species: place.species, size: place.size, found: caught != nil)
-                .frame(height: 46)
-            Text(caught?.first.map { $0.weightKg.kilos } ?? "?")
-                .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(caught == nil ? Color.secondary : Color(red: 1, green: 0.85, blue: 0.4))
-        }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity)
-        .background(place.light.water.opacity(caught == nil ? 0.25 : 1), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(alignment: .topTrailing) {
-            if let caught, caught.count > 1 {
-                Text("×\(caught.count)")
-                    .font(.caption2.weight(.bold).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.85))
-                    .padding(5)
-            }
-        }
-        // Landed by feel it is framed in gold; only ever landed while looking, an eye says so.
-        .overlay { if byFeel { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.byFeel, lineWidth: 2) } }
-        .overlay(alignment: .topLeading) {
-            if let caught, !byFeel, caught.contains(where: { $0.blind == false }) {
-                Image(systemName: "eye.fill")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.7))
-                    .padding(5)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(place.species.name.localized), \(place.size.name.localized), \(place.light.label.localized)")
-        .accessibilityValue(caught?.first.map { $0.weightKg.kilos } ?? "아직 못 잡음".localized)
-    }
-
-    @ViewBuilder
-    private var catches: some View {
-        if !log.entries.isEmpty {
-            // Written by the game as each squid comes up; the note is the angler's.
-            Section("조과") {
-                ForEach($log.entries) { $entry in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(entry.weightKg.kilos)
-                                .font(.headline.monospacedDigit())
-                            if let blind = entry.blind {
-                                Image(systemName: blind ? "hand.raised.fingers.spread.fill" : "eye.fill")
-                                    .font(.caption)
-                                    .foregroundStyle(blind ? Color.byFeel : .secondary)
-                                    .accessibilityLabel((blind ? "손끝으로 낚음" : "물속을 보고 낚음").localized)
-                            }
-                            Spacer()
-                            Text(entry.date.formatted(date: .abbreviated, time: .shortened))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Text("\(entry.species.name.localized) · \(entry.egiName) · \(entry.place.map { $0.name.localized + " " } ?? "")\(entry.hour)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text(entry.individual.summary).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        TraitLine(traits: entry.individual.marks)
-                        TextField("메모", text: $entry.memo, axis: .vertical)
-                            .font(.subheadline)
-                    }
-                }
-                .onDelete { log.entries.remove(atOffsets: $0) }
-            }
-            .listRowBackground(Board.row)
-        }
     }
 }
 
@@ -310,7 +148,7 @@ struct TraitLine: View {
             HStack(spacing: 5) {
                 ForEach(traits) { trait in
                     Text(trait.rawValue.localized)
-                        .font(.caption2.weight(.bold))
+                        .font(.body.weight(.bold))
                         .foregroundStyle(trait.color)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)

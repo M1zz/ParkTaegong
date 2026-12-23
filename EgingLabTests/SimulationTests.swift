@@ -1530,6 +1530,30 @@ struct Pumper {
         #expect(again.nickname(of: rod) == nil)
     }
 
+    @Test func theNotebookIsWrittenALeafAtATimeByLandingThem() {
+        func landed(_ count: Int, _ species: Species = .rockfish, at spot: Trip = .cove, on lure: String = "웜") -> [CatchLog.Entry] {
+            (0..<count).map { CatchLog.Entry(species: species, weightKg: 0.2 + Double($0) * 0.01, egiName: lure, fightSeconds: 5, hour: Light.night.clock, place: .rocks, spot: spot) }
+        }
+        // Nothing is known of a kind never landed, and each leaf comes with more of them.
+        let none = Notebook(.rockfish, in: landed(4, .bigfin))
+        #expect(none.count == 0 && none.leaves == 0 && none.next == .met && none.toGo == 1)
+        let written = [1, 2, 3, 5, 6, 9, 10, 30].map { Notebook(.rockfish, in: landed($0)).leaves }
+        #expect(written == [1, 1, 2, 2, 3, 3, 4, 4])
+        let two = Notebook(.rockfish, in: landed(2))
+        #expect(two.knows(.met) && !two.knows(.bite) && two.next == .bite && two.toGo == 1 && two.progress == 0.5)
+        let full = Notebook(.rockfish, in: landed(10))
+        #expect(full.next == nil && full.toGo == 0 && full.progress == 1)
+        // Their own secret is out of their own log: where and on what it came up most.
+        let mixed = Notebook(.rockfish, in: landed(3, at: .wallEnd, on: "지그") + landed(7, at: .cove, on: "웜"))
+        #expect(mixed.bestSpot == .cove && mixed.bestLure == "웜" && mixed.bestHour == .night)
+        // Where it lives is every shore and boat that has it, and every kind lives somewhere.
+        #expect(Notebook(.webfoot, in: []).haunts.contains(.webfootBoat))
+        #expect(Species.allCases.allSatisfy { !Notebook($0, in: []).haunts.isEmpty })
+        // The angler is what all their leaves make of them.
+        #expect(Notebook.leaves(in: landed(10) + landed(1, .bigfin)) == 5)
+        #expect(Notebook.title(for: 0) == "초보 낚시꾼" && Notebook.title(for: Notebook.allLeaves) == "바다의 박태공")
+    }
+
     @Test func theChartCountsWhatCameUpWhere() throws {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)

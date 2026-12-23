@@ -217,3 +217,19 @@ struct CatchMap: View {
         }
     }
 }
+
+/// The chart on a board of its own, filling the screen.
+struct MapSheet: View {
+    let log: CatchLog
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                CatchMap(entries: log.entries).padding(.horizontal, 16).padding(.bottom, 24)
+            }
+            .board("조과 지도") { dismiss() }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
