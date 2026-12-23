@@ -1583,6 +1583,36 @@ struct Pumper {
         store.removePersistentDomain(forName: "notebook-prizes")
     }
 
+    @Test func theBaitWandersAcrossTheFanAndTheFishGoWithIt() {
+        var sea = Sea()
+        sea.run = 0
+        let sim = EgingSimulation(rng: SeededRNG(seed: 5), residents: [.rockfish, .rockfish, .scad])
+        sim.go(to: sea)
+        // It starts where the day put it: thickest straight ahead, thinnest at the edges.
+        #expect(sim.shoal == 0 && sim.plenty(in: 0) == 1 && sim.plenty(in: 1) == 0 && sim.plenty(in: 2) == -1)
+        #expect(sim.shoals().count { $0.lane == 0 } == 4 && sim.squids.count == 4)
+        // It does not stay there, whether the finder is open or not, and it never leaves the fan.
+        var seen: Set<Int> = []
+        for _ in 0..<(400 * 60) {
+            sim.step(1.0 / 60)
+            if let at = sim.shoal {
+                #expect(abs(at) <= 2)
+                seen.insert(Int(at.rounded()))
+            }
+        }
+        #expect(seen.count >= 4)
+        // And the fish are where it is now: each strip holds what the bait makes of it.
+        let thick = (-2...2).first { sim.plenty(in: $0) > 0 }, thin = (-2...2).first { sim.plenty(in: $0) < 0 }
+        let counts = Dictionary(grouping: sim.shoals(), by: \.lane).mapValues(\.count)
+        if let thick { #expect(counts[thick] == 4) }
+        if let thin { #expect(counts[thin] == 2) }
+        // Where no bait runs, every strip is alike and stays so.
+        sea.run = nil
+        sim.go(to: sea)
+        for _ in 0..<600 { sim.step(0.1) }
+        #expect(sim.shoal == nil && Set(Dictionary(grouping: sim.shoals(), by: \.lane).values.map(\.count)) == [3])
+    }
+
     @Test func theChartCountsWhatCameUpWhere() throws {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)
@@ -1644,7 +1674,7 @@ struct Pumper {
         sim.face(0)
         #expect(sim.squids.count == 1)
         sim.face(-EgingSimulation.fan)
-        #expect(sim.longestCast > ahead + 1 && sim.squids.count == 1 && sim.sea.plenty(in: sim.lane) < 0)
+        #expect(sim.longestCast > ahead + 1 && sim.squids.count == 1 && sim.plenty(in: sim.lane) < 0)
         sim.face(EgingSimulation.fan / 2)
         #expect(sim.squids.count == 2)
         // Every day's sea has its run somewhere in the fan.

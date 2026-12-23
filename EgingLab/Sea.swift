@@ -359,12 +359,6 @@ struct Sea: Equatable {
     /// How much of the wind is in the face of one turned `aim` radians to the right. Turning from a side wind puts
     /// it behind the throw, and turning into it shortens the throw.
     func headwind(facing aim: Double) -> Double { cos(windSide * acos(max(-1, min(1, headwind))) - aim) }
-    /// How many are to be found one way, against how many straight water holds: most where the bait runs, and
-    /// fewer the further from it.
-    func plenty(in lane: Int) -> Int {
-        guard let run else { return 0 }
-        return abs(lane - run) == 0 ? 1 : abs(lane - run) == 1 ? 0 : -1
-    }
     /// How much of what happens down there the wind leaves in the line, bellying it out. A thin line catches less of it.
     func quiet(_ line: Line) -> Double { 1 - min(0.4, 0.045 * max(0, wind - 2) * line.pe / 0.6) }
 

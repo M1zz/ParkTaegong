@@ -162,6 +162,35 @@ final class EgingSimulation {
     /// The fan is five strips of water, each with its own squid, who have seen only what was thrown at them.
     var lane: Int { Int((aim / Self.fan * 2).rounded()) }
     @ObservationIgnored private var waters: [Int: (squids: [Squid], weariness: [String: Double])] = [:]
+    /// How long the bait has been wandering, and how thick each strip was with fish when it was last stocked.
+    @ObservationIgnored private(set) var wandered = 0.0
+    @ObservationIgnored private var stocked: [Int: Int] = [:]
+    /// Where across the fan the bait is running now, -2 the far left ... 2 the far right: it starts where the day put
+    /// it and never stays, whether anyone is watching or not. Nothing where no bait runs.
+    var shoal: Double? { shoal(after: 0) }
+    func shoal(after seconds: Double) -> Double? {
+        guard let run = sea.run else { return nil }
+        let t = wandered + seconds
+        return max(-2, min(2, Double(run) + 1.4 * sin(t / 30) + 0.6 * sin(t / 11)))
+    }
+    /// What the bait does to a strip: one more fish where it is, one fewer two strips or more away from it.
+    func plenty(in lane: Int) -> Int {
+        guard let shoal else { return 0 }
+        let away = abs(Double(lane) - shoal)
+        return away <= 0.5 ? 1 : away <= 1.5 ? 0 : -1
+    }
+    /// The bait wanders on, and the fish go with it: a strip it has come to or left is other water at the next throw.
+    func wander(_ dt: Double) {
+        wandered += dt
+        for strip in -2...2 where stocked[strip] != nil && stocked[strip] != plenty(in: strip) {
+            if strip != lane {
+                waters[strip] = nil
+                stocked[strip] = nil
+            } else if phase == .ready {
+                squids = dwellers.map(makeSquid)
+            }
+        }
+    }
     private(set) var hooked: Squid?
     private(set) var catches: [CatchRecord] = []
     private(set) var message = "캐스팅 버튼을 길게 눌렀다 놓으세요"
@@ -416,7 +445,8 @@ final class EgingSimulation {
     /// Who is in the water faced now: one more of the commonest where the bait runs, one fewer well away from it.
     private var dwellers: [Species] { dwellers(in: lane) }
     private func dwellers(in lane: Int) -> [Species] {
-        let all = residents ?? sea.residents, plenty = sea.plenty(in: lane)
+        let all = residents ?? sea.residents, plenty = plenty(in: lane)
+        stocked[lane] = plenty
         return plenty > 0 ? all + all.prefix(1) : plenty < 0 && all.count > 1 ? Array(all.dropLast()) : all
     }
 
@@ -591,6 +621,7 @@ final class EgingSimulation {
     // MARK: Main loop
 
     func step(_ dt: Double) {
+        wander(dt)
         jerkCooldown = max(0, jerkCooldown - dt)
         // A sharp lift of the rod is a jerk, the moment it turns sharp.
         let lifting = rodLift > 0.5

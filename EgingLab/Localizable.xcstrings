@@ -6900,16 +6900,6 @@
         }
       }
     },
-    "점 하나가 물고기 한 마리예요. 던질 쪽을 눌러 보세요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each dot is one fish. Tap the side you want to cast to."
-          }
-        }
-      }
-    },
     "접이식 핸들과 굵은 베일" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8579,6 +8569,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menu"
+          }
+        }
+      }
+    },
+    "밝을수록 물고기가 많아요. 금빛은 먹이 떼예요. 계속 움직이니 따라가며 던지세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brighter means more fish. The gold glow is the bait. It keeps moving, so follow it with your casts."
+          }
+        }
+      }
+    },
+    "적음" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few"
           }
         }
       }
