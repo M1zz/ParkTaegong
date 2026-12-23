@@ -141,17 +141,6 @@
         }
       }
     },
-    "%@ 예약 · %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book %1$@ · %2$@"
-          }
-        }
-      }
-    },
     "%@ 채비" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -207,6 +196,7 @@
         }
       }
     },
+    "%@m" : {},
     "%@까지" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -416,6 +406,17 @@
         }
       }
     },
+    "SiC 가이드 8개" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 SiC guides"
+          }
+        }
+      }
+    },
     "t %.2fs · 세기 %.3f · 날카로움 %.3f" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -423,6 +424,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "t %.2fs · intensity %.3f · sharpness %.3f"
+          }
+        }
+      }
+    },
+    "가까이 던져 벽 아래 바닥을 천천히 끄세요. 채 올리면 달아나요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast short and crawl it along the foot of the wall. Jerk it and it's gone"
           }
         }
       }
@@ -511,6 +523,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jerk it on the way down, then wind fast"
+          }
+        }
+      }
+    },
+    "가라앉는 중간에 채고 빠르게 감으세요. 느리게 감으면 따라오지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jerk it mid-water and wind fast. Wind slowly and it won't follow"
           }
         }
       }
@@ -669,6 +692,17 @@
         }
       }
     },
+    "감는 것이 느껴지지 않을 만큼 조용해서 줄 끝의 작은 떨림만 손에 남아요. 큰 놈에도 힘이 새지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So quiet you don't feel it wind, leaving only the tremor at the end of the line. No power lost even on a big fish"
+          }
+        }
+      }
+    },
     "감는 속도" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -740,6 +774,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Black seabream and rockfish take it for a ragworm"
+          }
+        }
+      }
+    },
+    "감으면 기어가 드르륵 손에 걸려요. 큰 놈이 걸리면 몸체가 휘어 감는 힘이 새요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You feel the gears grind as you wind. Under a big fish the body flexes and winding power leaks away"
           }
         }
       }
@@ -964,6 +1009,17 @@
         }
       }
     },
+    "고급" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High-end"
+          }
+        }
+      }
+    },
     "고도리" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1147,6 +1203,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Earwhisper 90M"
+          }
+        }
+      }
+    },
+    "그리고 %d마리 더" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "And %d more"
           }
         }
       }
@@ -2397,16 +2464,6 @@
         }
       }
     },
-    "릴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reel"
-          }
-        }
-      }
-    },
     "리더 튜닝" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2414,6 +2471,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leader tuning"
+          }
+        }
+      }
+    },
+    "릴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reel"
           }
         }
       }
@@ -2583,6 +2650,17 @@
         }
       }
     },
+    "매끄럽게 감겨요. 힘을 받아도 덜 휘어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winds smoothly. Flexes less under load"
+          }
+        }
+      }
+    },
     "먹이를 따라 발앞까지 들어왔어요. 물 위 거품 줄까지 가볍게 던지세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2645,6 +2723,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Far Wind 96M"
+          }
+        }
+      }
+    },
+    "멀리 던져 쉬지 않고 감으세요. 너무 느리면 먹이로 보지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast far and keep winding. Too slow and it isn't prey"
           }
         }
       }
@@ -3210,17 +3299,6 @@
         }
       }
     },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
-          }
-        }
-      }
-    },
     "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3331,6 +3409,17 @@
         }
       }
     },
+    "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
+          }
+        }
+      }
+    },
     "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3338,6 +3427,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Once it touches bottom, wind up slowly at one speed"
+          }
+        }
+      }
+    },
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
           }
         }
       }
@@ -3426,6 +3526,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crawl it and cuttlefish follow"
+          }
+        }
+      }
+    },
+    "바닥을 아주 천천히 끄세요. 채 올리면 달아나요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crawl it very slowly on the bottom. Jerk it and it's gone"
           }
         }
       }
@@ -3646,6 +3757,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fewer catches lost right at your feet"
+          }
+        }
+      }
+    },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
           }
         }
       }
@@ -4107,6 +4229,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Broken. It can't be used until it is mended"
+          }
+        }
+      }
+    },
+    "분리형 코르크 손잡이" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split cork grip"
           }
         }
       }
@@ -4942,6 +5075,28 @@
         }
       }
     },
+    "알루미늄 몸체" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aluminium body"
+          }
+        }
+      }
+    },
+    "알루미늄 핸들" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aluminium handle"
+          }
+        }
+      }
+    },
     "알배기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5063,12 +5218,34 @@
         }
       }
     },
+    "어군 보기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish finder"
+          }
+        }
+      }
+    },
     "어군 짐작" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where they may be"
+          }
+        }
+      }
+    },
+    "어군을 보고 잡으면 기록에 표시돼요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catches made after looking are marked in your log"
           }
         }
       }
@@ -5288,17 +5465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel · %@ back"
-          }
-        }
-      }
-    },
-    "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Booked. Leaves %1$@, in %2$@.\nOnce it sails you fish for %3$@."
           }
         }
       }
@@ -5529,6 +5695,17 @@
         }
       }
     },
+    "유리 섞인 굵은 블랭크" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thick glass-mix blank"
+          }
+        }
+      }
+    },
     "은멸치 2.5" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5744,6 +5921,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "That was only a squid punch.\nHold still on a sharp tap. Strike when it turns heavy."
+          }
+        }
+      }
+    },
+    "입문급" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entry"
           }
         }
       }
@@ -6196,6 +6384,27 @@
         }
       }
     },
+    "절삭 기어 · 베어링 6개" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cut gears · 6 bearings"
+          }
+        }
+      }
+    },
+    "점 하나가 물고기 한 마리예요. 던질 쪽을 눌러 보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each dot is one fish. Tap the side you want to cast to."
+          }
+        }
+      }
+    },
     "젓볼락" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6203,6 +6412,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Small fry"
+          }
+        }
+      }
+    },
+    "정밀 절삭 기어 · 베어링 10개" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precision-cut gears · 10 bearings"
           }
         }
       }
@@ -6338,6 +6558,17 @@
         }
       }
     },
+    "주물 기어 · 베어링 3개" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast gears · 3 bearings"
+          }
+        }
+      }
+    },
     "줄 풀기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6345,6 +6576,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open the bail"
+          }
+        }
+      }
+    },
+    "줄이 가이드에 감겨 덜 날아갔어요\n좋은 가이드는 바람에도 줄이 감기지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The line wrapped a guide and the cast fell short\nGood guides don't catch the line, even in wind"
           }
         }
       }
@@ -6426,6 +6668,17 @@
         }
       }
     },
+    "중간까지 내린 뒤 있는 힘껏 빨리 감으세요. 느리면 쳐다보지도 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop to mid-water, then wind as fast as you can. Slow, and it won't even look"
+          }
+        }
+      }
+    },
     "중간에서 크게 채고 가라앉히기를 되풀이하세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6433,6 +6686,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In midwater, jerk it high and let it fall, over and over"
+          }
+        }
+      }
+    },
+    "중간쯤 가라앉힌 뒤 천천히 감으세요. 빨리 감으면 따라오지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let it sink halfway, then wind slowly. Wind fast and it won't follow"
+          }
+        }
+      }
+    },
+    "중급" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mid-range"
           }
         }
       }
@@ -6655,6 +6930,28 @@
         }
       }
     },
+    "채고 나면 초릿대가 한참 출렁여 그동안 입질이 묻혀요. 바람 불면 줄이 가이드에 감겨 덜 날아가요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip keeps nodding after a jerk and bites are lost in it. In wind the line wraps a guide and casts fall short"
+          }
+        }
+      }
+    },
+    "채는 즉시 초릿대가 멎어 바로 다음 입질이 읽혀요. 줄이 가이드에 감기지 않아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip stops dead after a jerk, so the next bite reads at once. The line never wraps a guide"
+          }
+        }
+      }
+    },
     "채는 힘" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6797,6 +7094,17 @@
         }
       }
     },
+    "초릿대가 금방 멎어요. 줄이 가이드에 감기는 일이 드물어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tip settles quickly. The line seldom wraps a guide"
+          }
+        }
+      }
+    },
     "총알오징어" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6830,17 +7138,6 @@
         }
       }
     },
-    "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Book a sailing. The boat leaves on the hour and is back %@ later."
-          }
-        }
-      }
-    },
     "취소" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6848,6 +7145,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "카본 블랭크" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbon blank"
           }
         }
       }
@@ -7044,6 +7352,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap to free the line and drop straight down"
+          }
+        }
+      }
+    },
+    "통 EVA 손잡이" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-piece EVA grip"
           }
         }
       }
@@ -7629,402 +7948,132 @@
         }
       }
     },
-    "가까이 던져 벽 아래 바닥을 천천히 끄세요. 채 올리면 달아나요" : {
+    "속이 빈 카본 통 손잡이" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cast short and crawl it along the foot of the wall. Jerk it and it's gone"
+            "value" : "Hollow carbon monocoque grip"
           }
         }
       }
     },
-    "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
+    "칠하지 않은 고탄성 카본에 X 랩" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
+            "value" : "Unpainted high-modulus carbon with X-wrap"
           }
         }
       }
     },
-    "중간쯤 가라앉힌 뒤 천천히 감으세요. 빨리 감으면 따라오지 않아요" : {
+    "티타늄 외발 가이드 10개" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let it sink halfway, then wind slowly. Wind fast and it won't follow"
+            "value" : "10 titanium single-foot guides"
           }
         }
       }
     },
-    "멀리 던져 쉬지 않고 감으세요. 너무 느리면 먹이로 보지 않아요" : {
+    "스테인리스 양발 가이드 6개" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cast far and keep winding. Too slow and it isn't prey"
+            "value" : "6 stainless double-foot guides"
           }
         }
       }
     },
-    "가라앉는 중간에 채고 빠르게 감으세요. 느리게 감으면 따라오지 않아요" : {
+    "한 덩이로 깎은 몸체와 나사 없는 옆판" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jerk it mid-water and wind fast. Wind slowly and it won't follow"
+            "value" : "One-piece body with a screwless side plate"
           }
         }
       }
     },
-    "바닥을 아주 천천히 끄세요. 채 올리면 달아나요" : {
+    "구멍 뚫은 얕은 스풀 · 가벼운 비대칭 로터" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crawl it very slowly on the bottom. Jerk it and it's gone"
+            "value" : "Ported shallow spool · light asymmetric rotor"
           }
         }
       }
     },
-    "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
+    "나사로 조인 수지 몸체" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
+            "value" : "Resin body held by screws"
           }
         }
       }
     },
-    "중간까지 내린 뒤 있는 힘껏 빨리 감으세요. 느리면 쳐다보지도 않아요" : {
+    "접이식 핸들과 굵은 베일" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop to mid-water, then wind as fast as you can. Slow, and it won't even look"
+            "value" : "Folding handle and a thick bail"
           }
         }
       }
     },
-    "어군 보기" : {
+    "다음 배 출항까지" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fish finder"
+            "value" : "Next boat leaves in"
           }
         }
       }
     },
-    "점 하나가 물고기 한 마리예요. 던질 쪽을 눌러 보세요." : {
+    "자리를 잡아 두면 그 시각에 떠나 %@ 동안 낚시해요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each dot is one fish. Tap the side you want to cast to."
+            "value" : "Take a seat and it leaves at that hour, for %@ of fishing."
           }
         }
       }
     },
-    "어군을 보고 잡으면 기록에 표시돼요" : {
+    "자리를 잡았어요 · %@ 출항까지" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catches made after looking are marked in your log"
+            "value" : "Seat taken · %@ boat leaves in"
           }
         }
       }
     },
-    "그리고 %d마리 더" : {
+    "출항하면 %@ 동안 낚시할 수 있어요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And %d more"
+            "value" : "Once out, you fish for %@."
           }
         }
       }
     },
-    "입문급" : {
+    "%@ 배 · %@ 뒤 · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entry"
-          }
-        }
-      }
-    },
-    "중급" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mid-range"
-          }
-        }
-      }
-    },
-    "고급" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High-end"
-          }
-        }
-      }
-    },
-    "유리 섞인 굵은 블랭크" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thick glass-mix blank"
-          }
-        }
-      }
-    },
-    "스테인리스 가이드 6개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "6 stainless guides"
-          }
-        }
-      }
-    },
-    "통 EVA 손잡이" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One-piece EVA grip"
-          }
-        }
-      }
-    },
-    "카본 블랭크" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carbon blank"
-          }
-        }
-      }
-    },
-    "SiC 가이드 8개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8 SiC guides"
-          }
-        }
-      }
-    },
-    "분리형 코르크 손잡이" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Split cork grip"
-          }
-        }
-      }
-    },
-    "고탄성 카본에 X 랩 보강" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "High-modulus carbon with X-wrap"
-          }
-        }
-      }
-    },
-    "티타늄 가이드 10개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "10 titanium guides"
-          }
-        }
-      }
-    },
-    "코르크와 카본 릴 시트" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cork with a carbon reel seat"
-          }
-        }
-      }
-    },
-    "채고 나면 초릿대가 한참 출렁여 그동안 입질이 묻혀요. 바람 불면 줄이 가이드에 감겨 덜 날아가요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tip keeps nodding after a jerk and bites are lost in it. In wind the line wraps a guide and casts fall short"
-          }
-        }
-      }
-    },
-    "초릿대가 금방 멎어요. 줄이 가이드에 감기는 일이 드물어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tip settles quickly. The line seldom wraps a guide"
-          }
-        }
-      }
-    },
-    "채는 즉시 초릿대가 멎어 바로 다음 입질이 읽혀요. 줄이 가이드에 감기지 않아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The tip stops dead after a jerk, so the next bite reads at once. The line never wraps a guide"
-          }
-        }
-      }
-    },
-    "수지 몸체" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resin body"
-          }
-        }
-      }
-    },
-    "주물 기어 · 베어링 3개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cast gears · 3 bearings"
-          }
-        }
-      }
-    },
-    "철판 핸들과 고무 손잡이" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stamped handle with a rubber knob"
-          }
-        }
-      }
-    },
-    "알루미늄 몸체" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aluminium body"
-          }
-        }
-      }
-    },
-    "절삭 기어 · 베어링 6개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cut gears · 6 bearings"
-          }
-        }
-      }
-    },
-    "알루미늄 핸들" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aluminium handle"
-          }
-        }
-      }
-    },
-    "마그네슘 한 덩이 몸체" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One-piece magnesium body"
-          }
-        }
-      }
-    },
-    "정밀 절삭 기어 · 베어링 10개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Precision-cut gears · 10 bearings"
-          }
-        }
-      }
-    },
-    "구멍 뚫은 가벼운 스풀과 카본 핸들" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ported light spool and carbon handle"
-          }
-        }
-      }
-    },
-    "감으면 기어가 드르륵 손에 걸려요. 큰 놈이 걸리면 몸체가 휘어 감는 힘이 새요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You feel the gears grind as you wind. Under a big fish the body flexes and winding power leaks away"
-          }
-        }
-      }
-    },
-    "매끄럽게 감겨요. 힘을 받아도 덜 휘어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Winds smoothly. Flexes less under load"
-          }
-        }
-      }
-    },
-    "감는 것이 느껴지지 않을 만큼 조용해서 줄 끝의 작은 떨림만 손에 남아요. 큰 놈에도 힘이 새지 않아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So quiet you don't feel it wind, leaving only the tremor at the end of the line. No power lost even on a big fish"
-          }
-        }
-      }
-    },
-    "줄이 가이드에 감겨 덜 날아갔어요\n좋은 가이드는 바람에도 줄이 감기지 않아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The line wrapped a guide and the cast fell short\nGood guides don't catch the line, even in wind"
+            "value" : "%1$@ boat · in %2$@ · %3$@"
           }
         }
       }

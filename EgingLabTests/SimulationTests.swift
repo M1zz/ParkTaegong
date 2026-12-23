@@ -1604,6 +1604,9 @@ struct Pumper {
     @Test func everyBoatAndSpotHasItsFishAtEveryHourItIsOpen() {
         // The webfoot boat is out for webfoot, by day and at dusk; and nothing is open at an hour when no one is there.
         #expect(Trip.webfootBoat.hours.allSatisfy { Trip.webfootBoat.residents($0).contains(.webfoot) })
+        // And what a boat is out for leads the list of who is there, where it cannot be missed.
+        #expect(Trip.webfootBoat.hours.allSatisfy { Sea(place: .boat, trip: .webfootBoat, light: $0).kinds.first == .webfoot })
+        #expect(Sea(place: .offshore, trip: .tairaba, light: .day).kinds.first == .redBream && Sea(place: .boat, trip: .swordtipBoat, light: .night).kinds.first == .swordtip)
         for trip in Trip.allCases { for hour in trip.hours { #expect(!trip.residents(hour).isEmpty, "\(trip) \(hour)") } }
     }
 

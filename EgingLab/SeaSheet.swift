@@ -36,7 +36,7 @@ struct SeaSheet: View {
                                 Image(systemName: choice.symbol).font(.system(size: 24, weight: .medium)).frame(height: 30)
                                 VStack(spacing: 2) {
                                     Text(choice.name.localized).font(.subheadline.weight(.semibold))
-                                    Text(fare(choice)).font(.caption.monospacedDigit()).opacity(0.75)
+                                    Text(fare(choice)).font(.body.monospacedDigit()).opacity(0.85)
                                 }
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
@@ -226,7 +226,12 @@ struct SeaSheet: View {
             if held.trip != boat {
                 note(String(format: "이미 예약한 배가 있어요.\n%@ · %@ 출항".localized, held.trip.name.localized, leaving))
             } else if !held.isOut(at: now) {
-                note(String(format: "예약했어요. %@ 출항, %@ 남았어요.\n출항하면 %@ 동안 낚시할 수 있어요.".localized, leaving, span(held.leaves.timeIntervalSince(now)), stay))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: "자리를 잡았어요 · %@ 출항까지".localized, leaving)).font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(span(held.leaves.timeIntervalSince(now))).font(.title.weight(.black).monospacedDigit()).foregroundStyle(Board.gold)
+                        .contentTransition(.numericText())
+                }
+                Text(String(format: "출항하면 %@ 동안 낚시할 수 있어요.".localized, stay)).font(.body).foregroundStyle(.secondary)
                 rigsAboard
                 go(String(format: "예약 취소 · %@ 환불".localized, boat.fare.won), dim: true) { withAnimation { purse.cancel() } }
             } else if isHere {
@@ -238,14 +243,22 @@ struct SeaSheet: View {
             }
         } else {
             let short = boat.fare - purse.money
-            Text(String(format: "출항 시각을 예약하세요. 배는 그 시각에 떠나 %@ 뒤에 돌아와요.".localized, stay))
+            if let next = boat.departures(after: now, count: 1).first {
+                // Not a door shut in the face: how long until it opens.
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("다음 배 출항까지").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(span(next.timeIntervalSince(now))).font(.title.weight(.black).monospacedDigit()).foregroundStyle(Board.gold)
+                        .contentTransition(.numericText())
+                }
+            }
+            Text(String(format: "자리를 잡아 두면 그 시각에 떠나 %@ 동안 낚시해요.".localized, stay))
                 .font(.body).foregroundStyle(.secondary)
             rigsAboard
             if short > 0 {
                 note(String(format: "%@이 모자라요.\n잡은 것을 어시장에 팔아 모아 보세요.".localized, short.won))
             }
             ForEach(boat.departures(after: now), id: \.self) { leaves in
-                go(String(format: "%@ 예약 · %@".localized, leaves.formatted(.dateTime.weekday().hour().minute()), boat.fare.won), dim: short > 0) {
+                go(String(format: "%@ 배 · %@ 뒤 · %@".localized, leaves.formatted(.dateTime.weekday().hour().minute()), span(leaves.timeIntervalSince(now)), boat.fare.won), dim: short > 0) {
                     withAnimation { _ = purse.book(boat, leaving: leaves) }
                 }
                 .disabled(short > 0)
@@ -411,7 +424,15 @@ struct SeaSheet: View {
 
 // What the numbers of the sea mean to someone choosing tackle. Every line here is true of the simulation.
 extension Sea {
-    var kinds: [Species] { Species.allCases.filter(residents.contains) }
+    /// Who lives here, the commonest first: what a boat is out for leads its list, and is what is fished for unless they say otherwise.
+    var kinds: [Species] {
+        let here = residents
+        return Species.allCases.filter(here.contains).enumerated()
+            .sorted { a, b in
+                let more = here.count { $0 == a.element }, fewer = here.count { $0 == b.element }
+                return more != fewer ? more > fewer : a.offset < b.offset
+            }.map(\.element)
+    }
 
     var tideLabel: String { tide > 0.45 ? "만조" : tide < -0.45 ? "간조" : rising ? "들물" : "날물" }
 

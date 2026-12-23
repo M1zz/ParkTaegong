@@ -169,9 +169,9 @@ struct Rod: Identifiable, Equatable {
     /// What it is built of, as anyone would see picking it up.
     var build: [String] {
         switch grade {
-        case 0: ["유리 섞인 굵은 블랭크", "스테인리스 가이드 6개", "통 EVA 손잡이"]
+        case 0: ["유리 섞인 굵은 블랭크", "스테인리스 양발 가이드 6개", "통 EVA 손잡이"]
         case 1: ["카본 블랭크", "SiC 가이드 8개", "분리형 코르크 손잡이"]
-        default: ["고탄성 카본에 X 랩 보강", "티타늄 가이드 10개", "코르크와 카본 릴 시트"]
+        default: ["칠하지 않은 고탄성 카본에 X 랩", "티타늄 외발 가이드 10개", "속이 빈 카본 통 손잡이"]
         }
     }
     /// What that does on the water.
@@ -217,9 +217,9 @@ struct Reel: Identifiable, Hashable {
     var grade: Int { price >= 200_000 ? 2 : price >= 100_000 ? 1 : 0 }
     var build: [String] {
         switch grade {
-        case 0: ["수지 몸체", "주물 기어 · 베어링 3개", "철판 핸들과 고무 손잡이"]
+        case 0: ["나사로 조인 수지 몸체", "주물 기어 · 베어링 3개", "접이식 핸들과 굵은 베일"]
         case 1: ["알루미늄 몸체", "절삭 기어 · 베어링 6개", "알루미늄 핸들"]
-        default: ["마그네슘 한 덩이 몸체", "정밀 절삭 기어 · 베어링 10개", "구멍 뚫은 가벼운 스풀과 카본 핸들"]
+        default: ["한 덩이로 깎은 몸체와 나사 없는 옆판", "정밀 절삭 기어 · 베어링 10개", "구멍 뚫은 얕은 스풀 · 가벼운 비대칭 로터"]
         }
     }
     var manner: String {
