@@ -142,7 +142,7 @@ struct GameView: View {
         .fullScreenCover(isPresented: $showGear) {
             #if DEBUG
             if scene == "detail" {
-                NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: .egi) }.preferredColorScheme(.dark)
+                NavigationStack { GearDetailView(sim: sim, tally: model.tally, slot: UserDefaults.standard.string(forKey: "slot").flatMap(GearSlot.init) ?? .egi, purse: model.purse) }.preferredColorScheme(.dark)
             } else {
                 GearSheet(sim: sim, tally: model.tally, purse: model.purse, hasWatch: model.watch.hasWatch)
             }

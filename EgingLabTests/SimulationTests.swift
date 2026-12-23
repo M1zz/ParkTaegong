@@ -1613,6 +1613,40 @@ struct Pumper {
         #expect(sim.shoal == nil && Set(Dictionary(grouping: sim.shoals(), by: \.lane).values.map(\.count)) == [3])
     }
 
+    @Test func aHandlePutOnAReelGivesOneWayAndTakesAnother() {
+        let store = UserDefaults(suiteName: "handles")!
+        store.removePersistentDomain(forName: "handles")
+        let purse = Purse(store: store), sim = EgingSimulation()
+        let long = Handle.all.first { $0.id == "handle-long" }!, short = Handle.all.first { $0.id == "handle-short" }!
+        // The reel's own is on it until another is, and one that can not be paid for does not go on.
+        #expect(sim.handle == .stock)
+        purse.fit(long, for: sim)
+        #expect(sim.handle == .stock && purse.money == 0)
+        purse.earn(100_000)
+        purse.fit(long, for: sim)
+        #expect(sim.handle == long && purse.money == 100_000 - long.price)
+        // Paid for once: back to its own and on again costs nothing, and it goes on another reel too.
+        purse.fit(.stock, for: sim); purse.fit(long, for: sim)
+        #expect(sim.handle == long && purse.money == 100_000 - long.price)
+        // A long arm turns slower for the same hand and a short one faster.
+        sim.reeling = true
+        sim.handleTurnsPerSecond = 2
+        let slow = sim.handleSpeed
+        purse.fit(short, for: sim)
+        #expect(slow < 2 && sim.handleSpeed > 2 && sim.reelSpeed > sim.reel.retrievePerTurn * 2)
+        // Each reel keeps its own, and it is all there the next time the game is opened.
+        let first = sim.reel.id
+        sim.reel = GearCatalog.reels.first { $0.id != first }!
+        #expect(sim.handle == .stock)
+        purse.fit(long, for: sim)
+        let again = EgingSimulation()
+        Purse(store: store).dress(again)
+        #expect(again.handles[first] == short.id && again.handles[sim.reel.id] == long.id && again.bought.contains(long.id))
+        // Every one of them gives something and takes something, but the one that costs most.
+        #expect(Handle.all.filter { $0.price > 0 && $0.price < 50_000 }.allSatisfy { ($0.wind > 1) != ($0.power > 1) })
+        store.removePersistentDomain(forName: "handles")
+    }
+
     @Test func theChartCountsWhatCameUpWhere() throws {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)

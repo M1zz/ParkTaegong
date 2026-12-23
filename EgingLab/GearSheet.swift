@@ -97,7 +97,7 @@ struct GearSheet: View {
                 .listRowBackground(Board.row)
             }
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim, purse: purse) }
-            .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0) }
+            .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0, purse: purse) }
             .task { await TipJar.shared.start() }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }

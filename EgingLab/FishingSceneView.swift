@@ -547,7 +547,9 @@ final class FishingRenderer {
 
     /// The reel on its seat, the guides along the blank, and the line running through them.
     private func rigRod(_ points: [SIMD3<Float>]) {
-        handReel.fit(sim.reel)
+        var reel = sim.reel
+        reel.handle = sim.handle
+        handReel.fit(reel)
         handReel.hold(at: hand, forward: rodDirection)
         handReel.turn(handle, bail: bailSwing)
         let under = handReel.under

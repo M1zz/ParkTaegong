@@ -11,10 +11,13 @@ enum GearSlot: String, CaseIterable, Identifiable {
 
     func picture(_ sim: EgingSimulation) -> GearPicture.Item {
         switch self {
-        case .egi: .egi(sim.egi)
-        case .rod: .rod(sim.rod)
-        case .reel: .reel(sim.reel)
-        case .line: .line(sim.line)
+        case .egi: return .egi(sim.egi)
+        case .rod: return .rod(sim.rod)
+        case .reel:
+            var reel = sim.reel
+            reel.handle = sim.handle
+            return .reel(reel)
+        case .line: return .line(sim.line)
         }
     }
 
@@ -90,8 +93,42 @@ struct GearDetailView: View {
     let sim: EgingSimulation
     let tally: EgiTally
     let slot: GearSlot
+    var purse: Purse?
 
     var body: some View {
+        ScrollView { content }.page("돌려 보고 튜닝".localized)
+    }
+
+    /// The handles that can go on the reel in place of its own: what each gives and takes, and what it costs the first time.
+    private var handles: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("핸들 튜닝").font(.body.weight(.heavy))
+            ForEach(Handle.all) { handle in
+                let on = sim.handle.id == handle.id, owned = handle.price == 0 || sim.bought.contains(handle.id)
+                let short = handle.price - (purse?.money ?? 0)
+                Button { withAnimation { purse?.fit(handle, for: sim) } } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(handle.name.localized).font(.body.weight(.heavy)).foregroundStyle(.white)
+                            Text(handle.note.localized).font(.body).foregroundStyle(.white.opacity(0.75))
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Text(on ? "쓰는 중".localized : owned ? "달기".localized : handle.price.won)
+                            .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(on ? Board.gold : .white)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(Chunky(color: on ? Color(red: 0.1, green: 0.42, blue: 0.5) : Color(red: 0.14, green: 0.22, blue: 0.32)))
+                .disabled(purse == nil || on || (!owned && short > 0))
+            }
+        }
+        .padding(16)
+        .background(Board.row, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var content: some View {
         VStack(spacing: 18) {
             HStack {
                 arrow("chevron.left") { slot.step(-1, sim) }
@@ -148,10 +185,9 @@ struct GearDetailView: View {
             }
             .padding(16)
             .background(Board.row, in: RoundedRectangle(cornerRadius: 16))
-            Spacer()
+            if case .reel = slot { handles }
         }
         .padding(16)
-        .page("돌려 보고 튜닝".localized)
     }
 
     private var title: String {
@@ -166,7 +202,7 @@ struct GearDetailView: View {
         switch slot {
         case .egi: sim.egi.id
         case .rod: sim.rod.id
-        case .reel: sim.reel.id
+        case .reel: sim.reel.id + sim.handle.id
         case .line: sim.line.id
         }
     }
@@ -672,26 +708,51 @@ enum GearModel {
         } else {
             parts.handle.addChild(bar([0.042, 0, 0], [0.0455, 0, 0], 0.0062, 0.0045, trim))
         }
-        // A high gear takes a long arm to turn; a low one, made to winch, a short one.
-        let reach = reel.gearRatio >= 6 ? -0.068 : reel.gearRatio < 4.8 ? -0.05 : -0.058
-        parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, reach, 0], [0.007, 0.0052, 0.004][grade], [0.006, 0.003, 0.0026][grade], grade == 2 ? carbon : metal))
-        if reel.maxDrag >= 6 {      // made to be leaned on: a round knob that fills the palm
-            parts.handle.addChild(bar([0.044, reach, 0], [0.052, reach, 0], 0.0045, metal))
-            let knob = ModelEntity(mesh: .generateSphere(radius: 0.0155), materials: [grade == 0 ? dark : accent])
-            knob.position = [0.062, Float(reach), 0]
+        let arm: any RealityKit.Material = grade == 2 ? carbon : metal
+        switch reel.handle.id {
+        case "handle-long":
+            // A long arm and a ball of foam that fills the palm.
+            parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.078, 0], 0.0055, 0.0042, arm))
+            parts.handle.addChild(bar([0.044, -0.078, 0], [0.054, -0.078, 0], 0.0045, metal))
+            let knob = ModelEntity(mesh: .generateSphere(radius: 0.0185), materials: [foamKnob])
+            knob.position = [0.068, -0.078, 0]
             parts.handle.addChild(knob)
-            if grade >= 1 { parts.handle.addChild(bar([0.0765, reach, 0], [0.0785, reach, 0], 0.005, trim)) }
-        } else if reel.gearRatio >= 6 {
-            // For winding fast: a bar across the fingers, gripped like a T.
-            parts.handle.addChild(bar([0.044, reach, 0], [0.058, reach, 0], 0.004, metal))
-            parts.handle.addChild(bar([0.06, reach, -0.019], [0.06, reach, 0.019], 0.0068, grade == 0 ? dark : foamKnob))
-            for z in [-0.019, 0.019] { parts.handle.addChild(bar([0.06, reach, z - 0.0012], [0.06, reach, z + 0.0012], 0.0072, grade == 0 ? dark : accent)) }
-        } else if grade == 0 {
-            parts.handle.addChild(bar([0.044, reach, 0], [0.07, reach, 0], 0.0085, 0.0105, dark))
-        } else {
-            // A slim barrel for finger and thumb, capped in metal.
-            parts.handle.addChild(bar([0.044, reach, 0], [0.068, reach, 0], 0.0062, 0.0088, grade == 2 ? foamKnob : dark))
-            parts.handle.addChild(bar([0.068, reach, 0], [0.0705, reach, 0], 0.0082, 0.006, trim))
+            parts.handle.addChild(bar([0.0855, -0.078, 0], [0.0875, -0.078, 0], 0.0055, accent))
+        case "handle-short":
+            // A short arm and a little barrel of cork for finger and thumb.
+            let cork = GameAssets.material(tint: UIColor(red: 0.74, green: 0.57, blue: 0.38, alpha: 1), roughness: 0.9)
+            parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.044, 0], 0.0045, 0.0032, arm))
+            parts.handle.addChild(bar([0.044, -0.044, 0], [0.064, -0.044, 0], 0.0058, 0.0078, cork))
+            parts.handle.addChild(bar([0.064, -0.044, 0], [0.066, -0.044, 0], 0.0074, 0.0056, accent))
+        case "handle-double":
+            // One arm of carbon across the middle with a knob at each end, each the other's counterweight.
+            parts.handle.addChild(bar([0.042, 0.05, 0], [0.042, -0.05, 0], 0.0046, carbon))
+            for end in [-0.05, 0.05] {
+                parts.handle.addChild(bar([0.044, end, 0], [0.064, end, 0], 0.006, 0.0082, foamKnob))
+                parts.handle.addChild(bar([0.064, end, 0], [0.0662, end, 0], 0.0078, 0.0058, gold))
+            }
+        default:
+            // A high gear takes a long arm to turn; a low one, made to winch, a short one.
+            let reach = reel.gearRatio >= 6 ? -0.068 : reel.gearRatio < 4.8 ? -0.05 : -0.058
+            parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, reach, 0], [0.007, 0.0052, 0.004][grade], [0.006, 0.003, 0.0026][grade], grade == 2 ? carbon : metal))
+            if reel.maxDrag >= 6 {      // made to be leaned on: a round knob that fills the palm
+                parts.handle.addChild(bar([0.044, reach, 0], [0.052, reach, 0], 0.0045, metal))
+                let knob = ModelEntity(mesh: .generateSphere(radius: 0.0155), materials: [grade == 0 ? dark : accent])
+                knob.position = [0.062, Float(reach), 0]
+                parts.handle.addChild(knob)
+                if grade >= 1 { parts.handle.addChild(bar([0.0765, reach, 0], [0.0785, reach, 0], 0.005, trim)) }
+            } else if reel.gearRatio >= 6 {
+                // For winding fast: a bar across the fingers, gripped like a T.
+                parts.handle.addChild(bar([0.044, reach, 0], [0.058, reach, 0], 0.004, metal))
+                parts.handle.addChild(bar([0.06, reach, -0.019], [0.06, reach, 0.019], 0.0068, grade == 0 ? dark : foamKnob))
+                for z in [-0.019, 0.019] { parts.handle.addChild(bar([0.06, reach, z - 0.0012], [0.06, reach, z + 0.0012], 0.0072, grade == 0 ? dark : accent)) }
+            } else if grade == 0 {
+                parts.handle.addChild(bar([0.044, reach, 0], [0.07, reach, 0], 0.0085, 0.0105, dark))
+            } else {
+                // A slim barrel for finger and thumb, capped in metal.
+                parts.handle.addChild(bar([0.044, reach, 0], [0.068, reach, 0], 0.0062, 0.0088, grade == 2 ? foamKnob : dark))
+                parts.handle.addChild(bar([0.068, reach, 0], [0.0705, reach, 0], 0.0082, 0.006, trim))
+            }
         }
         return parts
     }

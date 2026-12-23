@@ -90,7 +90,7 @@ enum Feel {
                 let turns = sim.handleTurnsPerSecond
                 let ripple = 0.05 * sin(2 * Double.pi * handle)
                 // Cheap gears are felt tooth by tooth; good ones are not felt at all, and leave the line to speak.
-                let grit = sim.reel.grit, teeth = grit * 0.09 * abs(sin(2 * Double.pi * 9 * handle))
+                let grit = sim.reel.grit * sim.handle.grit, teeth = grit * 0.09 * abs(sin(2 * Double.pi * 9 * handle))
                 frame.weight = Channel(intensity: tuning.reel * ((0.05 + 0.035 * turns + ripple) * (0.45 + 0.55 * grit) + teeth), sharpness: 0.35 + 0.45 * grit)
             } else {
                 // A lure falling on a slack line sends nothing up it. Only with the rod held up, the line

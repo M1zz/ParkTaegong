@@ -18,7 +18,7 @@ final class HandReel {
     private static let roll: Float = 0.75
 
     func fit(_ reel: Reel) {
-        guard fitted?.id != reel.id else { return }
+        guard fitted?.id != reel.id || fitted?.handle != reel.handle else { return }
         fitted = reel
         parts?.root.removeFromParent()
         let made = GearModel.mountedReel(reel)

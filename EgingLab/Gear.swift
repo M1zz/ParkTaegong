@@ -199,6 +199,29 @@ struct Rod: Identifiable, Equatable {
     var snarl: Int { [14, 4, 0][grade] }
 }
 
+/// A handle to put on a reel in place of the one it came with. What is gained one way is paid for another: a long
+/// arm is a longer lever and a wider circle, a short one the reverse, and two knobs balance each other.
+struct Handle: Identifiable, Hashable {
+    var id: String
+    var name: String
+    var wind = 1.0      // how fast it turns for the same hand
+    var power = 1.0     // how much of the hand gets through to a fish that pulls
+    var grit = 1.0      // how much of the gears' roughness comes up through it
+    var price = 0
+    var note: String
+
+    static let stock = Handle(id: "handle-stock", name: "순정 핸들", note: "릴에 달려 나온 그대로예요")
+    static let all = [
+        stock,
+        Handle(id: "handle-long", name: "롱 파워 핸들", wind: 0.88, power: 1.18, price: 32_000,
+               note: "긴 팔과 둥근 노브. 큰 놈을 감아 들이는 힘이 세지고, 그만큼 느리게 돌아요"),
+        Handle(id: "handle-short", name: "쇼트 라이트 핸들", wind: 1.12, power: 0.9, price: 28_000,
+               note: "짧은 팔과 코르크 노브. 빨리 돌아 빠른 고기를 따라가고, 큰 놈에게는 힘이 달려요"),
+        Handle(id: "handle-double", name: "카본 더블 핸들", wind: 1.0, power: 1.06, grit: 0.4, price: 54_000,
+               note: "노브 둘이 서로 균형을 잡아요. 기어의 걸림이 손에 덜 오고 감는 속도가 고르게 나와요"),
+    ]
+}
+
 struct Reel: Identifiable, Hashable {
     var id: String
     var name: String
@@ -210,6 +233,7 @@ struct Reel: Identifiable, Hashable {
     var shell = RGB(r: 0.8, g: 0.8, b: 0.8)
     var tune = 0.0              // -1 harder drag washers ... 1 softer
     var price = 0
+    var handle = Handle.stock   // what is drawn on it; the game asks the angler's tackle which one is fitted
 
     /// Its size, as its name says: 1000 the smallest, 5000 the largest.
     var size: Int { Int(name.split(separator: " ").last?.prefix { $0.isNumber } ?? "") ?? 2500 }

@@ -191,6 +191,16 @@ final class Purse {
         earn(-cost)
     }
 
+    /// Puts a handle on the reel in use. It is paid for once, and after that goes on any reel.
+    func fit(_ handle: Handle, for sim: EgingSimulation) {
+        let owned = handle.price == 0 || sim.bought.contains(handle.id)
+        guard owned || money >= handle.price else { return }
+        if !owned { sim.bought.insert(handle.id) }
+        sim.handles[sim.reel.id] = handle.id == Handle.stock.id ? nil : handle.id
+        keep(sim)
+        if !owned { earn(-handle.price) }
+    }
+
     /// Buys legs for an egi that came without.
     func fit(_ egi: Egi, for sim: EgingSimulation) {
         guard egi.takesLegs, !sim.hasLegs(egi), money >= Egi.legsPrice else { return }
@@ -251,6 +261,7 @@ final class Purse {
         store.set(sim.health, forKey: "health")
         store.set(sim.mends, forKey: "mends")
         store.set(sim.nicknames, forKey: "nicknames")
+        store.set(sim.handles, forKey: "handles")
         store.set(try? JSONEncoder().encode(sim.rigs), forKey: "rigs")
     }
 
@@ -261,6 +272,7 @@ final class Purse {
         sim.setHealth(store.dictionary(forKey: "health") as? [String: Double] ?? [:])
         sim.mends = store.dictionary(forKey: "mends") as? [String: Int] ?? [:]
         sim.nicknames = store.dictionary(forKey: "nicknames") as? [String: String] ?? [:]
+        sim.handles = store.dictionary(forKey: "handles") as? [String: String] ?? [:]
         sim.rigs = store.data(forKey: "rigs").flatMap { try? JSONDecoder().decode([Rig].self, from: $0) } ?? []
         guard let worn = store.dictionary(forKey: "worn") as? [String: String] else { return }
         let tune = store.dictionary(forKey: "tunes") as? [String: Double] ?? [:]

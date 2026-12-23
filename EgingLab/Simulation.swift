@@ -88,6 +88,9 @@ final class EgingSimulation {
     var rigs: [Rig] = []
     /// What the angler calls their things, by id.
     var nicknames: [String: String] = [:]
+    /// The handle put on each reel in place of its own, by the reel's id.
+    var handles: [String: String] = [:]
+    var handle: Handle { handles[reel.id].flatMap { id in Handle.all.first { $0.id == id } } ?? .stock }
     @ObservationIgnored private var wrecked: [String] = []
     /// Chum has been thrown here: they are bolder for it.
     private(set) var isBaited = false
@@ -295,9 +298,10 @@ final class EgingSimulation {
     /// lags behind, all but stops while the squid jets or the drag slips, and comes light again as it rests.
     var handleSpeed: Double {
         guard reeling else { return 0 }
+        let handle = handle, handleTurnsPerSecond = handleTurnsPerSecond * handle.wind
         guard phase == .fight, let squid = hooked else { return handleTurnsPerSecond }
         let held = 0.4 * Feel.press(tension), run = 0.9 * surge * min(1, squid.weight)
-        let loaded = slipping ? 0.1 : (1 - held) * (1 - run) * Self.winch(squid.weight) * reel.stiffness
+        let loaded = slipping ? 0.1 : (1 - held) * (1 - run) * min(1, Self.winch(squid.weight) * reel.stiffness * handle.power)
         return handleTurnsPerSecond * (1 - tautness + tautness * loaded)      // loose line comes in freely
     }
     /// How well the reel alone brings in a squid of this weight. A reel takes up line; it is not a winch. A small one

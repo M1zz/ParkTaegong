@@ -34,12 +34,8 @@
         }
       }
     },
-    "%@" : {
-
-    },
-    "%@ " : {
-
-    },
+    "%@" : {},
+    "%@ " : {},
     "%@ · %@" : {
       "localizations" : {
         "ko" : {
@@ -211,9 +207,7 @@
         }
       }
     },
-    "%@m" : {
-
-    },
+    "%@m" : {},
     "%@까지" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -434,9 +428,7 @@
         }
       }
     },
-    "×%@" : {
-
-    },
+    "×%@" : {},
     "1kg · 어제보다" : {
       "localizations" : {
         "en" : {
@@ -8599,6 +8591,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strong and smooth, both at once"
+          }
+        }
+      }
+    },
+    "순정 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stock Handle"
+          }
+        }
+      }
+    },
+    "릴에 달려 나온 그대로예요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just as the reel came"
+          }
+        }
+      }
+    },
+    "롱 파워 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long Power Handle"
+          }
+        }
+      }
+    },
+    "긴 팔과 둥근 노브. 큰 놈을 감아 들이는 힘이 세지고, 그만큼 느리게 돌아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A long arm and a round knob. More power to winch in a big one, and it turns that much slower."
+          }
+        }
+      }
+    },
+    "쇼트 라이트 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short Light Handle"
+          }
+        }
+      }
+    },
+    "짧은 팔과 코르크 노브. 빨리 돌아 빠른 고기를 따라가고, 큰 놈에게는 힘이 달려요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short arm and a cork knob. Turns fast enough for fast fish, and runs short of power on a big one."
+          }
+        }
+      }
+    },
+    "카본 더블 핸들" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carbon Double Handle"
+          }
+        }
+      }
+    },
+    "노브 둘이 서로 균형을 잡아요. 기어의 걸림이 손에 덜 오고 감는 속도가 고르게 나와요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two knobs balance each other. Less of the gears' roughness reaches your hand, and the retrieve comes out even."
+          }
+        }
+      }
+    },
+    "핸들 튜닝" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handle Tuning"
+          }
+        }
+      }
+    },
+    "달기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fit"
           }
         }
       }
