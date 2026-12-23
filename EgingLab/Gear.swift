@@ -282,6 +282,8 @@ struct Extra: Identifiable, Equatable {
 enum GearCatalog {
     /// The one lure that never runs out, so that nobody is left without.
     static let endless = "tg35n-orange"
+    /// The rod that is not sold: it is given for what the notebooks hold.
+    static let prize = "taegong-88m"
 
     static let kits: [Extra] = [
         Extra(id: "net-short", name: "작은 뜰채", effect: "발밑 3.5m에서 건져 올립니다", tint: RGB(r: 0.2, g: 0.6, b: 0.7), price: 35_000),
@@ -484,6 +486,8 @@ enum GearCatalog {
     ]
 
     static let rods: [Rod] = [
+        Rod(id: prize, name: "박태공 88M", lengthMeters: 2.64, action: .fast,
+            sensitivity: 0.98, jerkPower: 1.15, castFactor: 1.14, finish: RGB(r: 0.72, g: 0.56, b: 0.16), price: 260_000),
         Rod(id: "shoreline-83ml", name: "첫바다 83ML", lengthMeters: 2.52, action: .regular,
             sensitivity: 0.58, jerkPower: 0.85, castFactor: 0.95, finish: RGB(r: 0.18, g: 0.35, b: 0.42)),
         Rod(id: "stiletto-86m", name: "곧은결 86M", lengthMeters: 2.59, action: .fast,
@@ -564,6 +568,7 @@ enum GearCatalog {
 
     /// What the shop says of each.
     static let pitch = [
+        prize: "수첩을 적은 낚시꾼에게만 주는 낚싯대입니다",
         "sp20s-shrimp": "한치와 살오징어가 새우인 줄 압니다",
         "ml25n-silver": "해질녘 떠오른 한치에게 반짝입니다",
         "nr25s-glow": "밤에 떠다니는 한치와 살오징어에게",

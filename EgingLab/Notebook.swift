@@ -11,7 +11,20 @@ struct Notebook {
         var needs: Int { [1, 3, 6, 10][rawValue] }
         var title: String { ["만남", "입질", "꼬시는 법", "나의 비결"][rawValue] }
         var symbol: String { ["eye.fill", "waveform.path.ecg", "figure.fishing", "star.fill"][rawValue] }
+        /// Won paid when it is written.
+        var prize: Int { [2_000, 5_000, 12_000, 30_000][rawValue] }
     }
+
+    /// What a catch earned from the notebook.
+    struct Prize: Equatable {
+        var leaf: Leaf?         // the last leaf it wrote
+        var money = 0
+        var lures = 0           // more of the lure that did it, with the last leaf of a kind
+        var rod = false         // the rod that is not sold
+    }
+    /// Lures given with the last leaf of a kind, and the leaves over all kinds that the rod is given for.
+    static let lures = 3
+    static var rodAt: Int { allLeaves * 3 / 10 }
 
     let species: Species
     let entries: [CatchLog.Entry]       // of this kind, newest first
@@ -80,8 +93,11 @@ struct NotebookShelf: View {
                     Text("\(written) / \(all)").font(.title3.weight(.heavy).monospacedDigit()).foregroundStyle(.white)
                 }
                 Bar(share: Double(written) / Double(all))
-                Text("잡을수록 수첩이 적혀요. 입질과 꼬시는 법은 적힌 뒤에야 출조 화면에 나와요.")
+                Text("잡을수록 수첩이 적히고, 한 장 적을 때마다 상금을 받아요. 한 어종을 다 적으면 박사 뱃지와 루어 3개를 받아요.")
                     .font(.body).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Label(written >= Notebook.rodAt ? "박태공 88M 낚싯대를 받았어요".localized
+                      : String(format: "%d장을 더 적으면 박태공 88M 낚싯대를 받아요".localized, Notebook.rodAt - written), systemImage: "gift.fill")
+                    .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(Board.gold).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
             .background(Board.row, in: RoundedRectangle(cornerRadius: 18))
@@ -118,6 +134,10 @@ struct NotebookShelf: View {
         .padding(.horizontal, 12).padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .overlay { if done { RoundedRectangle(cornerRadius: 14).strokeBorder(Board.gold, lineWidth: 2) } }
+        .overlay(alignment: .topTrailing) {
+            // The badge of one who has written all there is of it.
+            if done { Image(systemName: "rosette").font(.system(size: 24, weight: .black)).foregroundStyle(Board.gold).padding(8) }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(book.species.name.localized)
         .accessibilityValue("\(book.rank.localized), \(book.leaves) / \(Notebook.Leaf.allCases.count)")
@@ -203,7 +223,7 @@ struct NotebookPage: View {
                     .font(.title3.weight(.heavy)).foregroundStyle(known ? Board.gold : Color.white.opacity(0.45))
                 Spacer()
                 if !known {
-                    Text(String(format: "%d마리 더".localized, leaf.needs - book.count))
+                    Text(String(format: "%d마리 더 · %@".localized, leaf.needs - book.count, leaf.prize.won))
                         .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(.white.opacity(0.7))
                 }
             }

@@ -181,6 +181,15 @@ struct WareView: View {
                     }
                     if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
                 }
+                if item.ware.id == GearCatalog.prize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("얻는 방법").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                        Text(String(format: "상점에서는 팔지 않아요. 도감의 수첩을 %d장 적으면 받아요.".localized, Notebook.rodAt)).font(.body)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
+                }
                 if item.ware.id == GearCatalog.endless {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("얻는 방법").font(.body.weight(.semibold)).foregroundStyle(.secondary)
@@ -342,7 +351,9 @@ struct WareView: View {
 
     @ViewBuilder
     private var wearing: some View {
-        if case .kit = item, item.isWorn(sim) {
+        if item.ware.id == GearCatalog.prize, !sim.owns(item.ware) {
+            Label("수첩을 적어야 받아요", systemImage: "gift.fill").font(.title3.weight(.heavy)).foregroundStyle(Board.gold).frame(maxWidth: .infinity, minHeight: 50)
+        } else if case .kit = item, item.isWorn(sim) {
             Label("늘 챙겨 다녀요", systemImage: "checkmark").font(.headline).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 50)
         } else if case .kit = item, runsOut {
             EmptyView()

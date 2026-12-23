@@ -48,7 +48,7 @@ final class GameModel {
     @ObservationIgnored private var toldWeary: String?     // the egi the angler was last told the squid are tired of
     /// Whether the squid just landed filled an empty place in the collection.
     private(set) var isNewInCollection = false
-    private(set) var newLeaf: Notebook.Leaf?      // the leaf of the notebook this catch wrote
+    private(set) var prize: Notebook.Prize?       // what the notebook paid for this catch
     private(set) var newTraits: [Individual.Trait] = []     // seen for the first time in this kind
     /// Fishing by feel is the game: the camera stays above the water. Turning this off is practice
     /// mode, where the camera follows the lure under water.
@@ -465,9 +465,8 @@ final class GameModel {
             // The squid breaks the surface: a deep crash of water with spray on top.
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled, seen = log.entries.filter { $0.species == record.species }.flatMap(\.individual.traits)
-                let leaves = Notebook(record.species, in: log.entries).leaves
                 log.add(record, sea: sim.sea, blind: !hasLooked)
-                newLeaf = Notebook(record.species, in: log.entries).leaves > leaves ? Notebook.Leaf(rawValue: leaves) : nil
+                prize = log.saves ? purse.reward(record.species, in: log.entries, for: sim) : nil
                 MainActor.assumeIsolated { contest.refresh(log) }
                 isNewInCollection = SquidCollection(log.entries).filled > before
                 newTraits = (log.entries.first?.individual.traits ?? []).filter { !seen.contains($0) }

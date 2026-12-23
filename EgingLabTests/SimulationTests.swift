@@ -1554,6 +1554,35 @@ struct Pumper {
         #expect(Notebook.title(for: 0) == "초보 낚시꾼" && Notebook.title(for: Notebook.allLeaves) == "바다의 박태공")
     }
 
+    @Test func theNotebookPaysForEveryLeafOnceAndGivesTheRodThatIsNotSold() {
+        let store = UserDefaults(suiteName: "notebook-prizes")!
+        store.removePersistentDomain(forName: "notebook-prizes")
+        let purse = Purse(store: store), sim = EgingSimulation()
+        func landed(_ count: Int, _ species: Species) -> [CatchLog.Entry] {
+            (0..<count).map { _ in CatchLog.Entry(species: species, weightKg: 0.3, egiName: "웜", fightSeconds: 5, hour: Light.night.clock) }
+        }
+        // The first one writes a leaf and is paid for it; the second writes nothing.
+        #expect(purse.reward(.rockfish, in: landed(1, .rockfish), for: sim) == Notebook.Prize(leaf: .met, money: 2_000))
+        #expect(purse.reward(.rockfish, in: landed(2, .rockfish), for: sim) == nil && purse.money == 2_000)
+        // A leaf struck from the log and written again is not paid twice.
+        #expect(purse.reward(.rockfish, in: landed(1, .rockfish), for: sim) == nil)
+        // The last leaf of a kind comes with more of the lure that did it, unless it is the one that never runs out.
+        sim.egi = GearCatalog.egis.first { $0.id != GearCatalog.endless }!
+        let had = sim.left(sim.egi)
+        let last = purse.reward(.rockfish, in: landed(10, .rockfish), for: sim)
+        #expect(last == Notebook.Prize(leaf: .secret, money: 47_000, lures: 3) && sim.left(sim.egi) == had + 3 && purse.money == 49_000)
+        // The rod is not sold and can not be bought; it comes when enough is written over all kinds, and once.
+        let rod = GearCatalog.rods.first { $0.id == GearCatalog.prize }!
+        #expect(!sim.owns(rod) && rod.grade == 2 && !GearCatalog.shelf(of: rod).contains { $0.id == rod.id })
+        purse.earn(1_000_000); purse.buy(rod, for: sim)
+        #expect(!sim.owns(rod))
+        let many = Species.allCases.prefix(5).flatMap { landed(10, $0) }
+        #expect(Notebook.leaves(in: many) >= Notebook.rodAt)
+        #expect(purse.reward(.rockfish, in: many, for: sim)?.rod == true && sim.owns(rod))
+        #expect(purse.reward(.rockfish, in: many, for: sim) == nil)
+        store.removePersistentDomain(forName: "notebook-prizes")
+    }
+
     @Test func theChartCountsWhatCameUpWhere() throws {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)

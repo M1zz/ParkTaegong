@@ -69,7 +69,7 @@ extension GearCatalog {
     static func shelf(of ware: any Ware) -> [any Ware] {
         switch ware {
         case let egi as Egi: egis.filter { ($0.kind == .egi) == (egi.kind == .egi) && $0.id != endless }
-        case is Rod: rods.filter { $0.price > 0 }
+        case is Rod: rods.filter { $0.price > 0 && $0.id != prize }
         case is Reel: reels.filter { $0.price > 0 }
         case is Line: lines.filter { $0.price > 0 }
         default: kits.filter { $0.price > 0 }
@@ -133,6 +133,32 @@ final class Purse {
         money = store.integer(forKey: "money")
     }
 
+    /// Pays what a catch has earned from the notebook: the prize of each leaf it wrote, lures with the last leaf of a
+    /// kind, and the rod once enough is written over all. A leaf is paid once, whatever is struck from the log after.
+    func reward(_ species: Species, in entries: [CatchLog.Entry], for sim: EgingSimulation) -> Notebook.Prize? {
+        var paid = store.dictionary(forKey: "leavesPaid") as? [String: Int] ?? [:]
+        let book = Notebook(species, in: entries), before = paid[species.rawValue, default: 0]
+        var prize = Notebook.Prize()
+        if book.leaves > before {
+            prize.leaf = Notebook.Leaf(rawValue: book.leaves - 1)
+            prize.money = Notebook.Leaf.allCases[before..<book.leaves].reduce(0) { $0 + $1.prize }
+            if book.next == nil, sim.egi.id != GearCatalog.endless {
+                prize.lures = Notebook.lures
+                sim.stock[sim.egi.id] = sim.left(sim.egi) + Notebook.lures
+            }
+            paid[species.rawValue] = book.leaves
+            store.set(paid, forKey: "leavesPaid")
+        }
+        if Notebook.leaves(in: entries) >= Notebook.rodAt, !sim.bought.contains(GearCatalog.prize) {
+            prize.rod = true
+            sim.bought.insert(GearCatalog.prize)
+        }
+        guard prize.leaf != nil || prize.rod else { return nil }
+        keep(sim)
+        if prize.money > 0 { earn(prize.money) }
+        return prize
+    }
+
     func earn(_ won: Int) {
         money += won
         store.set(money, forKey: "money")
@@ -154,7 +180,7 @@ final class Purse {
 
     func buy(_ ware: some Ware, for sim: EgingSimulation, on date: Date = .now) {
         let runsOut = ware is Egi || (ware as? Extra)?.isUsedUp == true, cost = sim.cost(of: ware, on: date)
-        guard runsOut || !sim.owns(ware), money >= cost else { return }
+        guard runsOut || !sim.owns(ware), money >= cost, ware.id != GearCatalog.prize else { return }
         if let egi = ware as? Egi {
             sim.stock[egi.id] = sim.left(egi) + 1
         } else if runsOut {

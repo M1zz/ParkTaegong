@@ -8298,16 +8298,6 @@
         }
       }
     },
-    "잡을수록 수첩이 적혀요. 입질과 꼬시는 법은 적힌 뒤에야 출조 화면에 나와요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The more you land, the more gets written. The bite and how to tempt it show on the trip screen only once they are in your notebook."
-          }
-        }
-      }
-    },
     "다 적었어요" : {
       "localizations" : {
         "en" : {
@@ -8344,16 +8334,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$d landed · biggest %2$@"
-          }
-        }
-      }
-    },
-    "%d마리 더" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%d more"
           }
         }
       }
@@ -8458,12 +8438,102 @@
         }
       }
     },
-    "%d마리 더 잡으면 수첩에 입질이 적혀요" : {
+    "잡을수록 수첩이 적히고, 한 장 적을 때마다 상금을 받아요. 한 어종을 다 적으면 박사 뱃지와 루어 3개를 받아요." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Land %d more and its bite goes in your notebook"
+            "value" : "The more you land, the more gets written, with prize money for every leaf. Finish a kind for the Expert badge and 3 lures."
+          }
+        }
+      }
+    },
+    "박태공 88M 낚싯대를 받았어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You received the Taegong 88M rod"
+          }
+        }
+      }
+    },
+    "%d장을 더 적으면 박태공 88M 낚싯대를 받아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write %d more leaves for the Taegong 88M rod"
+          }
+        }
+      }
+    },
+    "%d마리 더 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d more · %2$@"
+          }
+        }
+      }
+    },
+    "상금 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prize %@"
+          }
+        }
+      }
+    },
+    "박사 뱃지 · %@ %d개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expert badge · %2$d × %1$@"
+          }
+        }
+      }
+    },
+    "박태공 88M" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taegong 88M"
+          }
+        }
+      }
+    },
+    "상점에서는 팔지 않아요. 도감의 수첩을 %d장 적으면 받아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sold in the shop. Given once %d leaves of your notebooks are written."
+          }
+        }
+      }
+    },
+    "수첩을 적어야 받아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earned from your notebooks"
+          }
+        }
+      }
+    },
+    "수첩을 적은 낚시꾼에게만 주는 낚싯대입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rod given only to anglers who fill their notebooks"
           }
         }
       }

@@ -150,7 +150,7 @@ struct GameView: View {
             #endif
         }
         .fullScreenCover(isPresented: $showSea) {
-            SeaSheet(sim: sim, purse: model.purse, log: model.log, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
+            SeaSheet(sim: sim, purse: model.purse, place: $place, trip: $boat, light: $light, skies: { sea(at: $0).sky }) {
                 // One sheet has to be gone before the next can come up.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
@@ -440,7 +440,7 @@ struct GameView: View {
     private var resultOverlay: some View {
         switch sim.phase {
         case .landed(let record):
-            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection, newTraits: model.newTraits, newLeaf: model.newLeaf,
+            ResultCard(record: record, reason: nil, tint: .teal, isNew: model.isNewInCollection, newTraits: model.newTraits, prize: model.prize,
                        blind: model.log.entries.first?.blind, egi: egiLine, freshness: sim.freshness,
                        share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
@@ -525,7 +525,7 @@ struct ResultCard: View {
     let tint: Color
     var isNew = false       // the first of its size at this hour
     var newTraits: [Individual.Trait] = []
-    var newLeaf: Notebook.Leaf?     // a leaf of the notebook written by this one
+    var prize: Notebook.Prize?      // what the notebook paid for this one
     var blind: Bool?        // landed by feel, or while looking under the water
     let egi: String
     var freshness = 1.0
@@ -575,10 +575,20 @@ struct ResultCard: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white)
                 }
-                if let newLeaf {
-                    Label(String(format: "수첩에 새로 적음 · %@".localized, newLeaf.title.localized), systemImage: "pencil.line")
-                        .font(.title3.weight(.heavy))
-                        .foregroundStyle(Board.gold)
+                if let prize {
+                    VStack(spacing: 4) {
+                        if let leaf = prize.leaf {
+                            Label(String(format: "수첩에 새로 적음 · %@".localized, leaf.title.localized), systemImage: "pencil.line")
+                            Label(String(format: "상금 %@".localized, prize.money.won), systemImage: "wonsign.circle.fill")
+                        }
+                        if prize.lures > 0 {
+                            Label(String(format: "박사 뱃지 · %@ %d개".localized, egi, prize.lures), systemImage: "rosette")
+                        }
+                        if prize.rod { Label("박태공 88M 낚싯대를 받았어요", systemImage: "gift.fill") }
+                    }
+                    .font(.title3.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(Board.gold)
+                    .multilineTextAlignment(.center)
                 }
                 if !newTraits.isEmpty {
                     Label(String(format: "처음 만난 생김새 · %@".localized, newTraits.map { $0.rawValue.localized }.joined(separator: ", ")), systemImage: "sparkles")

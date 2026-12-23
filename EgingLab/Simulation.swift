@@ -95,7 +95,7 @@ final class EgingSimulation {
     /// Whether legs were bought for this egi. Bought once, every one of its kind in the box wears them.
     func hasLegs(_ egi: Egi) -> Bool { bought.contains("legs." + egi.id) }
     private func fitEgi() { if !egi.legs, hasLegs(egi) { egi = egi.legged() } }
-    var rod: Rod = GearCatalog.rods[1]
+    var rod: Rod = GearCatalog.rods[2]
     var reel: Reel = GearCatalog.reels[0]
     var line: Line = GearCatalog.lines[1]
     private(set) var sea = Sea()
