@@ -1,26 +1,28 @@
 {
-  "sourceLanguage": "ko",
-  "strings": {
-    "릴 손잡이를 쥔 듯 돌리세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Circle your hand as if turning a reel handle"
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "릴 손잡이를 쥔 듯 돌리세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circle your hand as if turning a reel handle"
           }
         }
       }
     },
-    "아이폰을 가까이 두세요": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep your iPhone close"
+    "아이폰을 가까이 두세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep your iPhone close"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

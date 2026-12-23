@@ -1,38 +1,52 @@
 {
-  "sourceLanguage": "ko",
-  "version": "1.0",
-  "strings": {
-    "CFBundleDisplayName": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "박태공"
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Park Taegong"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Park Taegong"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "박태공"
           }
         }
       }
     },
-    "NSMotionUsageDescription": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "손목이 도는 만큼 릴을 감습니다."
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "EgingLabWatch"
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "comment" : "Privacy - Motion Usage Description",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winds the reel as your wrist goes round."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Winds the reel as your wrist goes round."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손목이 도는 만큼 릴을 감습니다."
           }
         }
       }
     }
-  }
+  },
+  "version" : "1.0"
 }
