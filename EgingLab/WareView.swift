@@ -196,10 +196,7 @@ struct WareView: View {
             }
             .padding(16)
         }
-        .navigationBarTitleDisplayMode(.inline)
-        .background { Backdrop() }
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .fontDesign(.rounded)
+        .page("살펴보기".localized)
         .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 16).padding(.vertical, 10).background(Board.deep.opacity(0.9)) }
         .alert("이름 붙이기", isPresented: $naming) {
             TextField(item.title, text: $name)
@@ -240,10 +237,11 @@ struct WareView: View {
             if let purse, !fitted, sim.owns(egi) {
                 Button { withAnimation { purse.fit(egi, for: sim); withLegs = false } } label: {
                     Text(short > 0 ? String(format: "%@ 더 모으면 살 수 있어요".localized, short.won) : String(format: "새우 다리만 달기 · %@".localized, Egi.legsPrice.won))
-                        .font(.subheadline.weight(.semibold).monospacedDigit()).frame(maxWidth: .infinity, minHeight: 30)
+                        .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 42)
                 }
-                .buttonStyle(.bordered).buttonBorderShape(.capsule).tint(.teal)
+                .buttonStyle(Chunky(color: Color(red: 0.22, green: 0.3, blue: 0.4)))
                 .disabled(short > 0)
+                .opacity(short > 0 ? 0.55 : 1)
             }
         }
         .padding(16)
@@ -369,10 +367,8 @@ struct WareView: View {
 
     private func big(_ text: String, action: @escaping () -> Void) -> some View {
         Button { withAnimation { action() } } label: {
-            Text(text).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 34)
+            Text(text).font(.title3.weight(.heavy).monospacedDigit()).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 50)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .tint(.teal)
+        .buttonStyle(Chunky(color: Color(red: 0.1, green: 0.5, blue: 0.55)))
     }
 }

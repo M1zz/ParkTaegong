@@ -87,10 +87,10 @@ struct GearSheet: View {
                     Toggle(isOn: $tapFreesLine) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("톡 쳐서 줄 풀기")
-                            Text("낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요").font(.caption).foregroundStyle(.secondary)
+                            Text("낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요").font(.body).foregroundStyle(.secondary)
                         }
                     }
-                    .tint(.teal)
+                    .toggleStyle(Lever())
                 }
                 .listRowBackground(Board.row)
                 Section { TipMenu() }

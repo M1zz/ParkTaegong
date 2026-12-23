@@ -9,7 +9,12 @@ struct Finder: View {
 
     var body: some View {
         let shoals = sim.shoals(), lane = sim.lane, reach = min(EgingSimulation.maxDistance - 2, sim.longestCast)
+        let sea = sim.sea, wind = sea.headwind(facing: sim.aim)
+        let blowing = sea.wind < 2 ? "잔잔함" : wind > 0.35 ? "앞바람" : wind < -0.35 ? "뒷바람" : "옆바람"
         VStack(spacing: 6) {
+            // The wind on a throw that way, and how far it will carry.
+            Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(reach)), systemImage: "wind")
+                .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(.white)
             Canvas { context, size in
                 let foot = CGPoint(x: size.width / 2, y: size.height - 8), far = size.height - 26
                 func point(_ strip: Double, _ out: Double) -> CGPoint {
@@ -53,12 +58,12 @@ struct Finder: View {
                 context.fill(Path(ellipseIn: CGRect(x: foot.x - 6, y: foot.y - 6, width: 12, height: 12)), with: .color(.white))
             }
             .frame(height: 250)
-            .padding(.trailing, 46)     // room for the distances written down its right edge
+            .padding(.trailing, 58)     // room for the distances written down its right edge
             .overlay {
                 GeometryReader { space in
                     // Which strip was touched, by the angle from where the angler stands.
                     Color.clear.contentShape(Rectangle()).gesture(SpatialTapGesture().onEnded { touch in
-                        let foot = CGPoint(x: (space.size.width - 46) / 2, y: space.size.height - 8)
+                        let foot = CGPoint(x: (space.size.width - 58) / 2, y: space.size.height - 8)
                         let turn = atan2(touch.location.x - foot.x, foot.y - touch.location.y) / Self.spread
                         withAnimation(.snappy) { sim.face(max(-2, min(2, turn.rounded())) * EgingSimulation.fan / 2) }
                     })

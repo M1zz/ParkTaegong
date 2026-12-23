@@ -102,7 +102,7 @@ struct GameView: View {
                 ZStack(alignment: .top) {
                     // A touch anywhere else puts the set away.
                     Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { withAnimation(.snappy) { showRadio = false } }
-                    radioSet.padding(.top, 64)
+                    radioSet.padding(.top, 86)
                 }
                 .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
             }
@@ -111,7 +111,7 @@ struct GameView: View {
             if showFinder, sim.phase == .ready {
                 ZStack(alignment: .top) {
                     Color.black.opacity(0.001).ignoresSafeArea().onTapGesture { withAnimation(.snappy) { showFinder = false } }
-                    Finder(sim: sim).padding(.top, 150)
+                    Finder(sim: sim).padding(.top, 86)
                 }
                 .transition(.scale(scale: 0.85, anchor: .top).combined(with: .opacity))
             }
@@ -266,73 +266,49 @@ struct GameView: View {
 
     /// Between casts: where and when to fish, the collection and the tackle. With the lure out only the way to look
     /// under the water is left, and with a squid in hand nothing.
+    /// Across the top, where to go: out to sea on the left, and the market, the book and the tackle box on the right.
+    /// Down the left edge under them, what is used while fishing: the finder, the look under water, the radio.
     private var topBar: some View {
         let idle = sim.phase == .ready
         return VStack(alignment: .leading, spacing: 8) {
-            bar(idle: idle)
+            if idle { HStack(spacing: 6) { trip; Spacer(minLength: 0); shelves } }
             timeAfloat
-            if idle { facing }
-        }
-        .transition(.opacity)
-    }
-
-    /// What lies the way they are turned: the wind on the throw and how far it will go. Touched, it opens the finder.
-    private var facing: some View {
-        let sea = sim.sea, wind = sea.headwind(facing: sim.aim)
-        let blowing = sea.wind < 2 ? "잔잔함" : wind > 0.35 ? "앞바람" : wind < -0.35 ? "뒷바람" : "옆바람"
-        return Button {
-            model.scout()
-            withAnimation(.snappy) { showFinder.toggle() }
-        } label: {
-            HStack(spacing: 10) {
-                Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(min(EgingSimulation.maxDistance - 2, sim.longestCast))), systemImage: "wind")
-                Label("어군 보기", systemImage: "dot.radiowaves.left.and.right").foregroundStyle(Board.gold)
-            }
-            .font(.body.weight(.heavy).monospacedDigit()).fontDesign(.rounded).foregroundStyle(.white)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(Board.deep.opacity(0.75), in: Capsule())
-            .overlay(Capsule().strokeBorder(Board.gold.opacity(0.6), lineWidth: 1.5))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func bar(idle: Bool) -> some View {
-        Group {
-            if idle {
-                // All in a row where there is room. On a narrow screen, or one set to larger text, the trip goes on a row of its own.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { trip; look; radio; Spacer(minLength: 0); shelves }
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 6) { trip; radio }
-                        HStack(spacing: 6) { look; Spacer(minLength: 0); shelves }
-                    }
-                }
-            } else {
-                HStack { if isLineOut { look }; Spacer() }.frame(height: 44)
+            VStack(alignment: .leading, spacing: 8) {
+                if idle { finder }
+                if idle || isLineOut { look }
+                if idle { radio }
             }
         }
         .transition(.opacity)
         .animation(.easeOut(duration: 0.25), value: sim.phase)
     }
 
+    /// The finder: the fan of water before them, with a dot for every fish in it.
+    private var finder: some View {
+        Button {
+            model.scout()
+            withAnimation(.snappy) { showFinder.toggle() }
+        } label: { chip("어군", systemImage: "dot.radiowaves.left.and.right") }
+            .accessibilityLabel("어군 보기")
+    }
+
     /// Going somewhere: a boat, whatever the place and the hour are. Those are read out, and shown on the sheet it opens.
     private var trip: some View {
-        Button { showSea = true } label: { chip(systemImage: "sailboat.fill", active: true) }
+        Button { showSea = true } label: { chip("출조", systemImage: "sailboat.fill") }
         .accessibilityLabel([sim.sea.spot?.name ?? place.name, light.label, sim.sea.skyLabel].map(\.localized).joined(separator: ", "))
         .accessibilityHint("장소와 시간을 고르고 오늘의 바다를 봅니다")
     }
 
     /// Practice: look under the water.
     private var look: some View {
-        Button { model.blindMode.toggle() } label: { chip(systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode) }
+        Button { model.blindMode.toggle() } label: { chip("물속", systemImage: model.blindMode ? "eye.slash" : "eye", active: !model.blindMode) }
             .accessibilityLabel("물속 보기")
     }
 
     /// The radio: which station plays while they wait. It opens its own little set, with what is on written across it.
     private var radio: some View {
         Button { withAnimation(.snappy) { showRadio.toggle() } } label: {
-            chip(systemImage: model.station == .sea ? "speaker.slash" : "radio", active: model.station != .sea)
+            chip("라디오", systemImage: model.station == .sea ? "speaker.slash" : "radio", active: model.station != .sea)
         }
         .accessibilityLabel("라디오")
         .accessibilityValue(model.station.name.localized)
@@ -375,16 +351,26 @@ struct GameView: View {
 
     @ViewBuilder
     private var shelves: some View {
-        Button { showMarket = true } label: { chip(systemImage: "storefront", active: true) }
+        Button { showMarket = true } label: { chip("어시장", systemImage: "storefront") }
             .accessibilityLabel("어시장")
-        Button { showCollection = true } label: { chip(systemImage: "book.closed", active: true) }
+        Button { showCollection = true } label: { chip("도감", systemImage: "book.closed") }
             .accessibilityLabel("도감")
         // Tackle box. Hold it for the hidden haptic tuning screen.
-        chip(systemImage: "backpack", active: true)
+        chip("장비", systemImage: "backpack")
             .onTapGesture { showGear = true }
             .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
             .accessibilityLabel("장비")
             .accessibilityAddTraits(.isButton)
+    }
+
+    /// A button of the bar with its name under it, as a game writes them.
+    private func chip(_ name: String, systemImage: String, active: Bool = true) -> some View {
+        VStack(spacing: 2) {
+            chip(systemImage: systemImage, active: active)
+            Text(name.localized).font(.body.weight(.heavy)).fontDesign(.rounded).foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.9), radius: 2, y: 1).lineLimit(1).fixedSize()
+        }
+        .frame(minWidth: 52)
     }
 
     private func chip(systemImage: String, active: Bool) -> some View {

@@ -288,10 +288,14 @@ private struct CollectionPage: View {
                 }
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let shown { Button("자랑하기", systemImage: "square.and.arrow.up") { brag = Brag(entry: shown) } }
+        .page(title) {
+            if let shown {
+                Button { brag = Brag(entry: shown) } label: {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 17, weight: .black)).foregroundStyle(.white).frame(width: 44, height: 44)
+                }
+                .buttonStyle(Chunky(color: Color(red: 0.75, green: 0.5, blue: 0.1), isRound: true))
+                .accessibilityLabel("자랑하기")
+            }
         }
         .bragging($brag)
     }

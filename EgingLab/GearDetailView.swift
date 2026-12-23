@@ -103,9 +103,9 @@ struct GearDetailView: View {
             }
             VStack(spacing: 4) {
                 Text(title)
-                    .font(.headline)
+                    .font(.title3.weight(.heavy))
                 Text(slot.spec(sim))
-                    .font(.subheadline.monospacedDigit())
+                    .font(.body.monospacedDigit())
                     .foregroundStyle(.secondary)
                 if case .egi = slot {
                     Text(tally.summary(of: sim.egi))
@@ -113,7 +113,7 @@ struct GearDetailView: View {
                         .padding(.top, 4)
                     if sim.isWeary(of: sim.egi) {
                         Text("다들 질려 함")
-                            .font(.caption.weight(.semibold))
+                            .font(.body.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
                 }
@@ -121,48 +121,37 @@ struct GearDetailView: View {
             if case .reel = slot {
                 @Bindable var sim = sim
                 // How hard the line is held before the reel gives some. Set here, not on the water.
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text(String(format: "드랙 %.1fkg".localized, sim.drag))
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                    Slider(value: $sim.drag, in: 0.3...sim.reel.maxDrag)
-                        .tint(.teal)
+                        .font(.body.weight(.heavy).monospacedDigit())
+                    Notches(value: $sim.drag, range: 0.3...sim.reel.maxDrag, step: 0.1, low: "잘 풀림".localized, high: "꽉 잡음".localized)
                         .accessibilityLabel(String(format: "드랙 %.1fkg".localized, sim.drag))
-                    HStack {
-                        Text("잘 풀림")
-                        Spacer()
-                        Text("꽉 잡음")
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 }
                 .padding(16)
-                .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+                .background(Board.row, in: RoundedRectangle(cornerRadius: 16))
             }
-            VStack(spacing: 8) {
+            VStack(spacing: 10) {
                 HStack {
                     Text(slot.tuning.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.body.weight(.heavy))
                     Spacer()
-                    Button("기본값") { slot.setTune(0, sim) }
-                        .font(.caption)
-                        .disabled(slot.tune(sim) == 0)
+                    Button { slot.setTune(0, sim) } label: {
+                        Text("기본값").font(.body.weight(.heavy)).foregroundStyle(.white).padding(.horizontal, 14).frame(height: 34)
+                    }
+                    .buttonStyle(Chunky(color: Color(red: 0.22, green: 0.26, blue: 0.32), isRound: true))
+                    .disabled(slot.tune(sim) == 0)
+                    .opacity(slot.tune(sim) == 0 ? 0.4 : 1)
                 }
-                Slider(value: Binding(get: { slot.tune(sim) }, set: { slot.setTune($0, sim) }), in: -1...1, step: 0.25)
-                    .tint(.teal)
-                HStack {
-                    Text(slot.tuning.low)
-                    Spacer()
-                    Text(slot.tuning.high)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                Notches(value: Binding(get: { slot.tune(sim) }, set: { slot.setTune($0, sim) }), range: -1...1, step: 0.25,
+                        low: slot.tuning.low, high: slot.tuning.high)
+                    .accessibilityLabel(slot.tuning.title)
             }
             .padding(16)
-            .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 16))
+            .background(Board.row, in: RoundedRectangle(cornerRadius: 16))
             Spacer()
         }
         .padding(16)
-        .navigationBarTitleDisplayMode(.inline)
+        .page("돌려 보고 튜닝".localized)
     }
 
     private var title: String {
@@ -185,9 +174,10 @@ struct GearDetailView: View {
     private func arrow(_ systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.title3.weight(.semibold))
-                .frame(width: 30, height: 60)
+                .font(.system(size: 16, weight: .black)).foregroundStyle(.white)
+                .frame(width: 34, height: 56)
         }
+        .buttonStyle(Chunky(color: Color(red: 0.1, green: 0.42, blue: 0.5)))
     }
 }
 
