@@ -521,7 +521,29 @@ enum GearCatalog {
         Egi(kind: .tairaba, id: "tr90-gold", name: "금빛치마 90g", size: 3.4, typeLabel: "딥", weight: 90,
             secondsPerMeter: 0.9, dart: 0.4, rattle: true, castFactor: 1.0,
             flash: 0.95, silhouette: 0.95, glow: 0.6,
-            body: RGB(r: 0.95, g: 0.75, b: 0.2), colorLabel: "금색 / 검은 치마", belly: RGB(r: 0.2, g: 0.18, b: 0.2), pattern: .plain, price: 22_000)
+            body: RGB(r: 0.95, g: 0.75, b: 0.2), colorLabel: "금색 / 검은 치마", belly: RGB(r: 0.2, g: 0.18, b: 0.2), pattern: .plain, price: 22_000),
+        // What the best-selling egis of the day are sold on: a fin that keeps the fall straight, a bright line down
+        // the side, cloth that warms in the light, and a fall slow enough for water a metre deep.
+        Egi(id: "fn35n-redtape", name: "곧은날개 3.5", size: 3.5, typeLabel: "노멀", weight: 20.5,
+            secondsPerMeter: 3.1, dart: 0.5, rattle: false, castFactor: 1.06,
+            flash: 0.6, silhouette: 0.85, glow: 0.15,
+            body: RGB(r: 0.5, g: 0.3, b: 0.16), colorLabel: "브라운 / 빨강테이프",
+            belly: RGB(r: 0.86, g: 0.2, b: 0.16), pattern: .scales, price: 9_000),
+        Egi(id: "ln35n-holo", name: "빛줄기 3.5", size: 3.5, typeLabel: "노멀", weight: 20,
+            secondsPerMeter: 3.2, dart: 0.62, rattle: false, castFactor: 1.0,
+            flash: 1.0, silhouette: 0.45, glow: 0.15,
+            body: RGB(r: 0.2, g: 0.45, b: 0.85), colorLabel: "블루 / 홀로그램",
+            belly: RGB(r: 0.88, g: 0.93, b: 0.98), pattern: .shine, price: 9_500),
+        Egi(id: "wm30n-marble", name: "따스미 3.0", size: 3.0, typeLabel: "노멀", weight: 15,
+            secondsPerMeter: 3.5, dart: 0.55, rattle: false, castFactor: 0.94,
+            flash: 0.4, silhouette: 0.95, glow: 0.35,
+            body: RGB(r: 0.55, g: 0.3, b: 0.7), colorLabel: "퍼플 / 마블테이프",
+            belly: RGB(r: 0.95, g: 0.6, b: 0.75), pattern: .dots, price: 10_000),
+        Egi(id: "tg35ss-olive", name: "물비늘 3.5 슈퍼섈로우", size: 3.5, typeLabel: "섈로우", weight: 17,
+            secondsPerMeter: 8.5, dart: 0.5, rattle: false, castFactor: 0.94,
+            flash: 0.65, silhouette: 0.7, glow: 0.15,
+            body: RGB(r: 0.45, g: 0.55, b: 0.2), colorLabel: "올리브 / 금테이프",
+            belly: RGB(r: 1, g: 0.84, b: 0.48), pattern: .bars, price: 9_000),
     ]
 
     static let rods: [Rod] = [
@@ -608,6 +630,10 @@ enum GearCatalog {
     /// What the shop says of each.
     static let pitch = [
         prize: "수첩을 적은 낚시꾼에게만 주는 낚싯대입니다",
+        "fn35n-redtape": "꼬리 날개가 폴링을 곧게 잡아 줍니다. 바람에도 멀리 날아갑니다",
+        "ln35n-holo": "옆줄이 번쩍여 맑은 낮에 멀리서도 보입니다",
+        "wm30n-marble": "빛을 받으면 따뜻해지는 천. 흐린 날과 해질녘에 진하게 보입니다",
+        "tg35ss-olive": "아주 천천히 가라앉아 얕은 잘피밭 위를 오래 보여 줍니다",
         "sp20s-shrimp": "한치와 살오징어가 새우인 줄 압니다",
         "ml25n-silver": "해질녘 떠오른 한치에게 반짝입니다",
         "nr25s-glow": "밤에 떠다니는 한치와 살오징어에게",

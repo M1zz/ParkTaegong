@@ -502,6 +502,12 @@
             "state" : "translated",
             "value" : "Cast short and crawl it along the foot of the wall. Jerk it and it's gone"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가까이 던져 벽 아래 바닥을 천천히 끄세요. 샤크리를 주면 달아나요"
+          }
         }
       }
     },
@@ -568,6 +574,12 @@
             "state" : "translated",
             "value" : "Sink speed"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴링 속도"
+          }
         }
       }
     },
@@ -600,6 +612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jerk it mid-water and wind fast. Wind slowly and it won't follow"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴링 중간에 저킹하고 빠르게 감으세요. 느리게 감으면 따라오지 않아요"
           }
         }
       }
@@ -2132,6 +2150,12 @@
             "state" : "translated",
             "value" : "Cast Again"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 캐스팅"
+          }
         }
       }
     },
@@ -2296,6 +2320,12 @@
             "state" : "translated",
             "value" : "Casts farther and jerks harder"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 멀리 캐스팅하고 샤크리가 힘 있게 들어갑니다"
+          }
         }
       }
     },
@@ -2305,6 +2335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cast"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐스팅"
           }
         }
       }
@@ -2690,6 +2726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jerks the lure up with power"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "샤크리가 힘 있게 들어가요"
           }
         }
       }
@@ -3603,6 +3645,12 @@
             "state" : "translated",
             "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "털렸어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요"
+          }
         }
       }
     },
@@ -3613,6 +3661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The hook pulled out\nIts mouth is soft. Wind slowly"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "털렸어요\n입이 약해요. 천천히 감으세요"
           }
         }
       }
@@ -3691,6 +3745,12 @@
             "state" : "translated",
             "value" : "Keep it off the bottom with quick, steady jerks"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥 위로 띄워 쉬지 않고 빠르게 샤크리를 줘 보세요"
+          }
         }
       }
     },
@@ -3713,6 +3773,12 @@
             "state" : "translated",
             "value" : "Don't go to the bottom. Jerk partway down"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥을 찍지 말고, 폴링 중간에 샤크리를 줘 보세요"
+          }
         }
       }
     },
@@ -3724,6 +3790,12 @@
             "state" : "translated",
             "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥을 찍고 샤크리를 준 뒤, 폴링 때 기다리세요"
+          }
         }
       }
     },
@@ -3734,6 +3806,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥에 내려놓고 아주 천천히 끄세요. 샤크리를 주면 달아나요"
           }
         }
       }
@@ -3757,6 +3835,12 @@
             "state" : "translated",
             "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥을 찍으면 같은 속도로 천천히 감아올리세요. 챔질하거나 빨리 감으면 돌아서요"
+          }
         }
       }
     },
@@ -3767,6 +3851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the bottom, don't jerk. Wind very slowly and crawl it"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥을 찍으면 샤크리 말고 아주 천천히 감아 끄세요"
           }
         }
       }
@@ -3834,6 +3924,12 @@
             "state" : "translated",
             "value" : "Wind just off the bottom with light twitches"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥에서 조금 띄워 감다가 톡톡 저킹하세요"
+          }
         }
       }
     },
@@ -3855,6 +3951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crawl it very slowly on the bottom. Jerk it and it's gone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바닥을 아주 천천히 끄세요. 샤크리를 주면 달아나요"
           }
         }
       }
@@ -5478,6 +5580,12 @@
             "state" : "translated",
             "value" : "It was only pecking\nStrike when it pulls away after the taps"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예신이었어요\n톡톡 뒤에 쭉 가져가는 본신에 챔질하세요"
+          }
         }
       }
     },
@@ -5531,6 +5639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "None landed yet"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 꽝이에요"
           }
         }
       }
@@ -6415,6 +6529,12 @@
             "state" : "translated",
             "value" : "That was only a squid punch.\nHold still on a sharp tap. Strike when it turns heavy."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이카펀치였어요\n툭 칠 때는 참고, 묵직해지면 챔질하세요"
+          }
         }
       }
     },
@@ -6459,6 +6579,12 @@
             "state" : "translated",
             "value" : "Bite: the line suddenly goes light on the drop. Strike right then"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 가라앉다가 줄이 갑자기 가벼워져요. 그때 바로 챔질하세요"
+          }
         }
       }
     },
@@ -6469,6 +6595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bite: taps while you wind. Don't strike: keep winding at the same pace"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 감는 중에 톡톡 쳐요. 챔질 말고 같은 속도로 계속 감으세요"
           }
         }
       }
@@ -6481,6 +6613,12 @@
             "state" : "translated",
             "value" : "Bite: it climbs on and slowly grows heavy. Strike big, no hurry"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 올라타서 천천히 무거워져요. 느긋하게 크게 챔질하세요"
+          }
         }
       }
     },
@@ -6491,6 +6629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bite: one hard slam. Strike straight away"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 쾅 하고 한 번에 가져가요. 곧바로 챔질하세요"
           }
         }
       }
@@ -6503,6 +6647,12 @@
             "state" : "translated",
             "value" : "Bite: a short rattle. It spits fast, so strike at once"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 토도독 짧게 떨어요. 금방 뱉으니 바로 챔질하세요"
+          }
         }
       }
     },
@@ -6513,6 +6663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bite: pecks, then a steady pull. Wait through the pecks and strike on the pull"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 토독토독 쪼다가 쭉 가져가요. 쪼는 동안은 참고, 가져갈 때 챔질하세요"
           }
         }
       }
@@ -6525,6 +6681,12 @@
             "state" : "translated",
             "value" : "Bite: no knock, just weight coming on. Strike at once"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 톡 하는 느낌 없이 묵직해져요. 바로 챔질하세요"
+          }
         }
       }
     },
@@ -6535,6 +6697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bite: a knock, a pause, then it runs. Strike on the run"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질: 툭 건드리고 잠깐 뒤에 끌고 가요. 끌고 갈 때 챔질하세요"
           }
         }
       }
@@ -6547,6 +6715,12 @@
             "state" : "translated",
             "value" : "You missed the bite.\nWhen it feels heavy, lift your phone right away."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질을 놓쳤어요\n묵직해지면 바로 폰을 들어 챔질하세요"
+          }
         }
       }
     },
@@ -6557,6 +6731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missed the bite\nStrike the moment the line goes light"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입질을 놓쳤어요\n줄이 가벼워지면 바로 챔질하세요"
           }
         }
       }
@@ -7159,6 +7339,12 @@
             "state" : "translated",
             "value" : "The line went slack and it slipped off\nWhen your hand feels empty, wind at once"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄이 느슨해져 털렸어요\n손이 텅 비면 바로 감으세요"
+          }
         }
       }
     },
@@ -7224,6 +7410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In midwater, jerk it high and let it fall, over and over"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중간에서 크게 저킹하고 폴링시키기를 되풀이하세요"
           }
         }
       }
@@ -7432,6 +7624,12 @@
             "state" : "translated",
             "value" : "You pulled while it ran, and the line broke\nWhen it shakes hard in your hand, stop and wait"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차고 나갈 때 당겨 줄이 터졌어요\n손끝이 거칠게 떨리면 멈추고 기다리세요"
+          }
         }
       }
     },
@@ -7563,6 +7761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Struck off\nDon't strike a red bream: keep winding at the same pace"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "챔질해서 털렸어요\n참돔은 챔질 말고 같은 속도로 계속 감으세요"
           }
         }
       }
@@ -8691,6 +8895,686 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fit"
+          }
+        }
+      }
+    },
+    "로드 (낚싯대)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rod"
+          }
+        }
+      }
+    },
+    "원줄 (합사)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main Line (Braid)"
+          }
+        }
+      }
+    },
+    "쇼크리더 (목줄)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shock Leader"
+          }
+        }
+      }
+    },
+    "스냅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap"
+          }
+        }
+      }
+    },
+    "에기 (루어)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egi (Lure)"
+          }
+        }
+      }
+    },
+    "이름의 86M 은 길이 8.6피트에 힘이 M(미디엄)이라는 뜻이에요. UL · L 은 낭창해서 작은 입질이 잘 읽히고, MH · H 는 빳빳해서 큰 놈을 바닥에서 띄워요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The 86M in a name means 8.6 feet long and Medium power. UL and L are soft and show small bites; MH and H are stiff and lift big ones off the bottom."
+          }
+        }
+      }
+    },
+    "2500 · 3000 은 크기예요. S 는 가는 줄용 얕은 스풀, HG 는 한 바퀴에 많이 감기는 하이기어. 드랙은 줄이 터지기 전에 풀어 주는 안전장치라, 큰 놈이 차고 나가면 찌익 소리가 나요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2500 and 3000 are sizes. S is a shallow spool for thin line, HG a high gear that takes in more per turn. The drag lets line out before it breaks, so it screams when a big one runs."
+          }
+        }
+      }
+    },
+    "여러 가닥을 꼰 PE 줄이에요. 호수가 낮을수록 가늘어서 멀리 날고 감도가 좋지만 약해요. 에깅은 0.6호가 국민 세팅이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braided PE line. A lower number is thinner: it casts farther and feels more, but is weaker. PE 0.6 is the standard for eging."
+          }
+        }
+      }
+    },
+    "합사 끝에 묶는 투명한 줄이에요. 갯바위 쓸림에 강하고 고기 눈에 덜 띄어요. 이 게임에서는 줄을 사면 이미 묶여 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A clear line tied to the end of the braid. It stands up to rocks and is harder for fish to see. In this game it is already tied on when you buy a line."
+          }
+        }
+      }
+    },
+    "루어를 갈아 끼우는 작은 고리예요. 덕분에 매듭을 다시 묶지 않고 에기를 로테이션할 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small clip for changing lures, so you can rotate egis without retying."
+          }
+        }
+      }
+    },
+    "새우를 닮은 가짜 미끼예요. 3.5호가 기본이고, 섈로우는 천천히, 딥은 빨리 가라앉아요. 맑은 낮엔 내추럴, 흐리거나 탁하면 오렌지 · 핑크, 밤엔 야광이 정석이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lure shaped like a prawn. Size 3.5 is the standard; Shallow sinks slowly and Deep quickly. Natural for a clear day, orange or pink when it is dull or murky, glow at night."
+          }
+        }
+      }
+    },
+    "캐스팅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast"
+          }
+        }
+      }
+    },
+    "폰을 뒤로 젖혔다가 앞으로 휙. 바람을 등지면 더 멀리 날아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilt the phone back, then flick it forward. It flies farther with the wind behind you."
+          }
+        }
+      }
+    },
+    "폴링 · 바닥 찍기" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Fall · Touching Bottom"
+          }
+        }
+      }
+    },
+    "에기가 가라앉는 시간이에요. 줄이 툭 느슨해지면 바닥을 찍은 거예요. 입질은 대부분 폴링 중에 와요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The egi is sinking. When the line goes slack it has touched bottom. Most bites come on the fall."
+          }
+        }
+      }
+    },
+    "샤크리 (저킹)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Jerk"
+          }
+        }
+      }
+    },
+    "폰을 짧게 채 올려 에기를 튀게 해요. 죽어 가는 새우처럼 보여서 오징어가 달려들어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap the phone up to make the egi dart. It looks like a dying prawn, and squid rush it."
+          }
+        }
+      }
+    },
+    "입질 · 챔질" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bite · Strike"
+          }
+        }
+      }
+    },
+    "톡톡 건드리는 예신 다음에 쭉 가져가는 본신이 와요. 본신에 폰을 들어 챔질해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First come taps, then a steady pull. Lift the phone to strike on the pull."
+          }
+        }
+      }
+    },
+    "파이팅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Fight"
+          }
+        }
+      }
+    },
+    "차고 나갈 땐 감지 말고 버티고, 쉴 때 감아요. 억지로 당기면 털리거나 줄이 터져요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold while it runs and wind when it rests. Force it and the hook pulls or the line breaks."
+          }
+        }
+      }
+    },
+    "발앞까지 띄워 올리면 끝. 손맛 보셨네요!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring it up to your feet and it is yours. Now you know the feeling!"
+          }
+        }
+      }
+    },
+    "에깅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eging"
+          }
+        }
+      }
+    },
+    "방파제 · 갯바위" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakwater · Rocks"
+          }
+        }
+      }
+    },
+    "에기로 무늬오징어를 노리는 낚시예요. 채비가 단순하고 워킹으로 어디서든 할 수 있어 입문에 딱이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fishing for bigfin reef squid with an egi. The rig is simple and you can do it anywhere on foot: the perfect start."
+          }
+        }
+      }
+    },
+    "에기 3.5호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egi, size 3.5"
+          }
+        }
+      }
+    },
+    "주꾸미 · 갑오징어 선상" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webfoot Octopus · Cuttlefish Boat"
+          }
+        }
+      }
+    },
+    "가을 생활낚시의 대표예요. 바닥에 내려놓고 살살 끌다가 묵직해지면 챔질. 마릿수가 나와서 쿨러 채우는 재미가 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The classic autumn boat trip. Rest it on the bottom, drag gently, and strike when it goes heavy. They come in numbers, so the cooler fills."
+          }
+        }
+      }
+    },
+    "작은 에기 2~2.5호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small egi, size 2 to 2.5"
+          }
+        }
+      }
+    },
+    "볼락 루어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rockfish Light Game"
+          }
+        }
+      }
+    },
+    "방파제 · 갯바위 밤낚시" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakwater · Rocks at night"
+          }
+        }
+      }
+    },
+    "가는 줄과 작은 웜으로 하는 라이트 게임이에요. 해 지고 가로등 밑이 포인트. 작아도 토독 하는 손맛이 좋아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light game with thin line and small worms. After dark, under the lamps. Small fish, but a lively rattle in the hand."
+          }
+        }
+      }
+    },
+    "웜 · 작은 지그" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worms · small jigs"
+          }
+        }
+      }
+    },
+    "내항 · 방파제" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harbor · Breakwater"
+          }
+        }
+      }
+    },
+    "바닥에 붙은 놈을 힘으로 떼어 내는 낚시예요. 빳빳한 대와 굵은 줄이 필요하고, 떼는 순간의 묵직함이 일품이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prising one off the bottom by force. It takes a stiff rod and thick line, and the weight when it lets go is the reward."
+          }
+        }
+      }
+    },
+    "에기 3~3.5호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egi, size 3 to 3.5"
+          }
+        }
+      }
+    },
+    "농어 루어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea Bass"
+          }
+        }
+      }
+    },
+    "갯바위 · 방파제" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rocks · Breakwater"
+          }
+        }
+      }
+    },
+    "파도가 부서지는 곳에 미노우를 멀리 던져 감아요. 걸리면 수면에서 바늘털이를 해서 끝까지 조마조마해요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cast a minnow far into breaking surf and wind. Hooked, it shakes its head at the surface, so it is tense to the end."
+          }
+        }
+      }
+    },
+    "참돔을 노리는 선상 낚시예요. 바닥을 찍고 같은 속도로 감기만 하면 돼요. 챔질 없이 계속 감는 게 요령이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boat fishing for red sea bream. Touch bottom and wind at one steady speed. The trick is never to strike, only to keep winding."
+          }
+        }
+      }
+    },
+    "지깅" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jigging"
+          }
+        }
+      }
+    },
+    "지그를 내려 빠르게 감아올려 삼치 같은 회유어를 노려요. 쾅 하고 가져가는 입질과 질주가 압권이에요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop a jig and wind it up fast for fish like Spanish mackerel. The slamming bite and the run are the thrill."
+          }
+        }
+      }
+    },
+    "메탈 지그" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metal jig"
+          }
+        }
+      }
+    },
+    "채비는 이렇게 이어져요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How a Rig Goes Together"
+          }
+        }
+      }
+    },
+    "손에서 미끼까지, 줄이 지나가는 순서예요. 눌러서 하나씩 알아보세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From hand to lure, in the order the line runs. Tap each to learn about it."
+          }
+        }
+      }
+    },
+    "한 번 던져서 올리기까지" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One Cast, Start to Finish"
+          }
+        }
+      }
+    },
+    "낚시꾼들이 쓰는 말 그대로예요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the words anglers really use."
+          }
+        }
+      }
+    },
+    "이런 낚시도 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Kinds of Fishing"
+          }
+        }
+      }
+    },
+    "에깅 채비는 처음부터 가방에 있어요. 다른 낚시는 채비를 갖추면 시작할 수 있어요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The eging rig is in your bag from the start. The others open up once you have their rig."
+          }
+        }
+      }
+    },
+    "낚시 교실" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fishing Class"
+          }
+        }
+      }
+    },
+    "교실" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Class"
+          }
+        }
+      }
+    },
+    "지금 내 채비 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your rig now · %@"
+          }
+        }
+      }
+    },
+    " %.1f호" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " PE %.1f"
+          }
+        }
+      }
+    },
+    "채비 완료 · %d마리 잡았어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rig ready · %d landed"
+          }
+        }
+      }
+    },
+    "채비 완료 · 지금 바로 갈 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rig ready · you can go right now"
+          }
+        }
+      }
+    },
+    "%@ 모으면 시작할 수 있어요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save %@ to get started"
+          }
+        }
+      }
+    },
+    "곧은날개 3.5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Straightfin 3.5"
+          }
+        }
+      }
+    },
+    "빛줄기 3.5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidelight 3.5"
+          }
+        }
+      }
+    },
+    "따스미 3.0" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warmcoat 3.0"
+          }
+        }
+      }
+    },
+    "물비늘 3.5 슈퍼섈로우" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scale 3.5 Super Shallow"
+          }
+        }
+      }
+    },
+    "브라운 / 빨강테이프" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brown / Red Tape"
+          }
+        }
+      }
+    },
+    "블루 / 홀로그램" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue / Hologram"
+          }
+        }
+      }
+    },
+    "퍼플 / 마블테이프" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purple / Marble Tape"
+          }
+        }
+      }
+    },
+    "올리브 / 금테이프" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olive / Gold Tape"
+          }
+        }
+      }
+    },
+    "꼬리 날개가 폴링을 곧게 잡아 줍니다. 바람에도 멀리 날아갑니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tail fin keeps the fall straight. It flies far even in wind"
+          }
+        }
+      }
+    },
+    "옆줄이 번쩍여 맑은 낮에 멀리서도 보입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bright side line flashes from far off on a clear day"
+          }
+        }
+      }
+    },
+    "빛을 받으면 따뜻해지는 천. 흐린 날과 해질녘에 진하게 보입니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloth that warms in the light. Shows up strong on dull days and at dusk"
+          }
+        }
+      }
+    },
+    "아주 천천히 가라앉아 얕은 잘피밭 위를 오래 보여 줍니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinks very slowly, staying in view over shallow weed"
           }
         }
       }

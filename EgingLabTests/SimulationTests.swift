@@ -1647,6 +1647,24 @@ struct Pumper {
         store.removePersistentDomain(forName: "handles")
     }
 
+    @Test func theClassroomStartsEveryoneWithARigAndShowsWhatTheOthersTake() {
+        let sim = EgingSimulation()
+        // Every kind of fishing it teaches is of real tackle, and of a fish that can be met somewhere.
+        for game in Classroom.games {
+            #expect(game.rig(sim).count == 3, "\(game.id)")
+            #expect(!Notebook(game.species, in: []).haunts.isEmpty)
+        }
+        // The first is the one everybody is given: nothing to buy before the first throw.
+        #expect(Classroom.games[0].isReady(sim) && Classroom.games[0].missing(sim) == 0)
+        // The others say what is still to be bought, and are ready once it is.
+        let light = Classroom.games.first { $0.id == "light" }!
+        #expect(!light.isReady(sim) && light.missing(sim) > 0)
+        for piece in light.rig(sim) where !piece.owned { sim.bought.insert(piece.ware.id) }
+        #expect(light.isReady(sim) && light.missing(sim) == 0)
+        // The rig is taught in the order the line runs, from the hand to the lure.
+        #expect(Classroom.parts.map(\.id) == Array(0..<6) && Classroom.steps.count == 6)
+    }
+
     @Test func theChartCountsWhatCameUpWhere() throws {
         func entry(_ species: Species, _ kg: Double, _ place: Place?, _ spot: Trip? = nil) -> CatchLog.Entry {
             CatchLog.Entry(species: species, weightKg: kg, egiName: "", fightSeconds: 1, hour: "", place: place, spot: spot)

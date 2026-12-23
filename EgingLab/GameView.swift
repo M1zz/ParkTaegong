@@ -14,6 +14,8 @@ struct GameView: View {
     @State private var showGear = false
     @State private var showCollection = false
     @State private var showMap = false
+    @State private var showClass = false
+    @AppStorage("sawClass") private var sawClass = false
     @AppStorage("viewTilt") private var viewTilt = 0.0
     @State private var tiltAtTouch: Double?
     @State private var aimAtTouch: Double?
@@ -41,7 +43,7 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, covered: showGear || showCollection || showMap || showHapticLab || showSea || showMarket, onTrophy: { model.trophyPhoto = $0 })
+            FishingSceneView(sim: sim, blind: model.blindMode, handle: model.handle, dangle: model.dangle, tilt: viewTilt, covered: showGear || showCollection || showMap || showClass || showHapticLab || showSea || showMarket, onTrophy: { model.trophyPhoto = $0 })
                 .ignoresSafeArea()
                 // Drag the sea down to see more sky and the horizon, up to see more water.
                 .gesture(DragGesture(minimumDistance: 12)
@@ -166,6 +168,7 @@ struct GameView: View {
             CollectionSheet(log: model.log, contest: model.contest, opened: stagedPage, reading: stagedPage?.species ?? stagedBook)
         }
         .fullScreenCover(isPresented: $showMap) { MapSheet(log: model.log) }
+        .fullScreenCover(isPresented: $showClass) { ClassroomSheet(sim: sim, log: model.log) }
         .bragging($brag)
         .sheet(isPresented: $showHapticLab) {
             HapticLabView(model: model)
@@ -182,13 +185,16 @@ struct GameView: View {
             showGear = ["gear", "detail"].contains(scene ?? "")
             showCollection = ["log", "page", "book"].contains(scene ?? "")
             showMap = scene == "map"
+            // Someone who has never fished here is shown the classroom first, once.
+            showClass = scene == "class" || (scene == nil && !sawClass && model.log.entries.isEmpty)
+            sawClass = true
             #if DEBUG
             // `-rod wall-80h` puts that rod in the hand, to look at it.
             if let rod = UserDefaults.standard.string(forKey: "rod").flatMap({ id in GearCatalog.rods.first { $0.id == id } }) { sim.rod = rod }
             #endif
             #endif
         }
-        .onChange(of: showGear || showCollection || showMap || showHapticLab || showSea || showMarket) { _, covered in
+        .onChange(of: showGear || showCollection || showMap || showClass || showHapticLab || showSea || showMarket) { _, covered in
             model.mayCast = !covered
             if !covered { model.purse.remember(sim) }
         }
@@ -373,6 +379,8 @@ struct GameView: View {
     private var shelves: some View {
         Button { showMarket = true } label: { chip("어시장", systemImage: "storefront") }
             .accessibilityLabel("어시장")
+        Button { showClass = true } label: { chip("교실", systemImage: "graduationcap.fill") }
+            .accessibilityLabel("낚시 교실")
         Button { showMap = true } label: { chip("지도", systemImage: "map") }
             .accessibilityLabel("조과 지도")
         Button { showCollection = true } label: { chip("도감", systemImage: "book.closed") }
