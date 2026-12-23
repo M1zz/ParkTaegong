@@ -356,7 +356,7 @@ struct GameView: View {
         Button { showCollection = true } label: { chip("도감", systemImage: "book.closed") }
             .accessibilityLabel("도감")
         // Tackle box. Hold it for the hidden haptic tuning screen.
-        chip("장비", systemImage: "backpack")
+        chip("장비", systemImage: "latch.2.case.fill")
             .onTapGesture { showGear = true }
             .onLongPressGesture(minimumDuration: 1.5) { showHapticLab = true }
             .accessibilityLabel("장비")
