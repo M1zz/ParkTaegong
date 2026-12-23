@@ -182,6 +182,10 @@ struct GameView: View {
             showGear = ["gear", "detail"].contains(scene ?? "")
             showCollection = ["log", "page", "book"].contains(scene ?? "")
             showMap = scene == "map"
+            #if DEBUG
+            // `-rod wall-80h` puts that rod in the hand, to look at it.
+            if let rod = UserDefaults.standard.string(forKey: "rod").flatMap({ id in GearCatalog.rods.first { $0.id == id } }) { sim.rod = rod }
+            #endif
             #endif
         }
         .onChange(of: showGear || showCollection || showMap || showHapticLab || showSea || showMarket) { _, covered in

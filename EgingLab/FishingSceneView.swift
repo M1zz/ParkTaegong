@@ -97,6 +97,8 @@ final class FishingRenderer {
     private let sea = ModelEntity()
     private let farSea = ModelEntity(mesh: .generatePlane(width: 3000, depth: 3000), materials: [SimpleMaterial()])
     private let rod = ModelEntity()
+    private let rodBand = ModelEntity(), rodTipPaint = ModelEntity()     // its maker's band above the grip, and the paint on a tip made to be watched
+    private var dressedRod: String?
     private var guides: [(entity: Entity, along: Float, size: Float)] = []
     private let rodLine = ModelEntity()     // from the reel through the guides to the tip
     private let splash = ModelEntity(mesh: .generateSphere(radius: 1), materials: [UnlitMaterial()])
@@ -299,6 +301,10 @@ final class FishingRenderer {
         rod.model = ModelEntity(rodShape(load: 0).mesh, material: GameAssets.material(
             tint: UIColor(red: 0.08, green: 0.09, blue: 0.11, alpha: 1), roughness: 0.25, wet: true)).model
         anchor.addChild(rod)
+        for part in [rodBand, rodTipPaint] {
+            part.model = ModelEntity(rodShape(load: 0).mesh, material: GameAssets.material(roughness: 0.4)).model
+            anchor.addChild(part)
+        }
         anchor.addChild(handReel.root)
         for i in 0..<7 {
             // The biggest stands nearest the reel, gathering the loops that come off it.
@@ -533,11 +539,42 @@ final class FishingRenderer {
             let bend = SIMD3<Float>(0.5, -0.85, 0) * (along * along * load * 0.5) + trail * (along * along)
             return SIMD3<Double>(hand + (direction * along + bend) * Self.rodLength)
         }
-        let girth = [1.25, 1, 0.82][sim.rod.grade]      // high-modulus carbon is thin for its strength
-        let mesh = MeshGeometry.tube(points, sides: 6) { i in
+        let girth = GearModel.girth(of: sim.rod)
+        let mesh = MeshGeometry.tube(points, sides: 10) { i in
             (0.011 - 0.0085 * Double(i) / Double(count - 1)) * girth
         }
         return (mesh, points.map { SIMD3<Float>($0) })
+    }
+
+    /// A length of the rod drawn over it, a little thicker: its paint or its band, bending with it.
+    private func sleeve(_ points: [SIMD3<Float>], from: Float, to: Float, swell: Double) -> MeshGeometry {
+        let girth = GearModel.girth(of: sim.rod), steps = 6
+        let along = (0...steps).map { from + (to - from) * Float($0) / Float(steps) }
+        let path = along.map { share -> SIMD3<Double> in
+            let place = share * Float(points.count - 1), k = min(points.count - 2, Int(place))
+            return SIMD3<Double>(simd_mix(points[k], points[k + 1], SIMD3(repeating: place - Float(k))))
+        }
+        return MeshGeometry.tube(path, sides: 10) { i in (0.011 - 0.0085 * Double(along[i])) * girth * swell }
+    }
+
+    /// The rod in the hand is the one that was chosen: its colour, or bare carbon on the best; its band; the paint on its tip; its thread.
+    private func dressRod() {
+        let made = sim.rod
+        guard dressedRod != made.id else { return }
+        dressedRod = made.id
+        let bare = made.grade == 2
+        rod.model?.materials = [GameAssets.material(tint: bare ? UIColor(white: 0.07, alpha: 1) : made.finish.ui, roughness: bare ? 0.35 : 0.22,
+                                                    metallic: bare ? 0.3 : made.grade == 0 ? 0.1 : 0.55, wet: true)]
+        rodBand.model?.materials = [GameAssets.material(tint: GearModel.second(of: made), roughness: 0.3, metallic: 0.5)]
+        rodTipPaint.isEnabled = GearModel.tipPaint(of: made) != nil
+        rodTipPaint.model?.materials = [GameAssets.material(tint: GearModel.tipPaint(of: made) ?? .white, roughness: 0.5)]
+        for i in guides.indices {
+            let parent = guides[i].entity.parent
+            guides[i].entity.removeFromParent()
+            guides[i].entity = GearModel.guide(Double(guides[i].size), on: made)
+            parent?.addChild(guides[i].entity)
+        }
+        drawn.rod = []
     }
 
     /// The rod is held straight out in front, the reel in sight below the line of the eyes.
@@ -602,12 +639,15 @@ final class FishingRenderer {
             let carried = Float(min(1, max(0, 1 - (landingReal - Feel.Landing.grab) / 0.45)))
             load = heft * carried * (0.4 + 0.55 * Float(exp(-1.5 * landingClock) * abs(cos(3 * landingClock))))
         }
+        dressRod()
         let shape = rodShape(load: load)
         rodTip = shape.points.last ?? rodTip
         rigRod(shape.points)
         guard Self.moved(shape.points, from: drawn.rod) else { return }
         drawn.rod = shape.points
         rod.reshape(shape.mesh)
+        rodBand.reshape(sleeve(shape.points, from: 0.075, to: 0.105, swell: 1.12))
+        if rodTipPaint.isEnabled { rodTipPaint.reshape(sleeve(shape.points, from: sim.rod.make == .boat ? 0.7 : 0.8, to: 0.995, swell: 1.08)) }
     }
 
     private static func moved(_ points: [SIMD3<Float>], from last: [SIMD3<Float>]) -> Bool {

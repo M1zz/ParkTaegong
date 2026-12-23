@@ -441,10 +441,8 @@ enum GearModel {
         let girth = [1.3, 1, 0.8][grade] * [0.74, 0.84, 0.93, 1, 1.12, 1.26][rod.power], butt = 0.0055 * thick * girth
         let make = rod.make, cut = rod.cut
         // Its second colour, for the trim: the finish turned a third of the way round the wheel.
-        var hue: CGFloat = 0, depth: CGFloat = 0, light: CGFloat = 0
-        rod.finish.ui.getHue(&hue, saturation: &depth, brightness: &light, alpha: nil)
-        let second = paint(UIColor(hue: (hue + [0.33, 0.5, 0.08][cut % 3]).truncatingRemainder(dividingBy: 1), saturation: max(0.55, depth), brightness: max(0.75, light), alpha: 1), metallic: 0.5)
-        let bright = GameAssets.material(tint: make == .boat ? UIColor(red: 1, green: 0.45, blue: 0.1, alpha: 1) : UIColor(white: 0.95, alpha: 1), roughness: 0.5)
+        let second = paint(self.second(of: rod), metallic: 0.5)
+        let bright = GameAssets.material(tint: tipPaint(of: rod) ?? UIColor(white: 0.95, alpha: 1), roughness: 0.5)
         let tip = (rod.action == .fast ? 0.0008 : 0.0011) * thick * girth
         func shaft(_ z: Double) -> Double { butt + (tip - butt) * (max(0.5, z) - 0.5) / (length - 0.5) }
         func ring(_ z: Double, _ r: Double, _ material: any RealityKit.Material) { root.addChild(bar([0, 0, z - 0.004], [0, 0, z + 0.004], r, material)) }
@@ -773,9 +771,29 @@ enum GearModel {
         return parts
     }
 
+    /// A rod's second colour, for its trim: the finish turned part of the way round the wheel.
+    static func second(of rod: Rod) -> UIColor {
+        var hue: CGFloat = 0, depth: CGFloat = 0, light: CGFloat = 0
+        rod.finish.ui.getHue(&hue, saturation: &depth, brightness: &light, alpha: nil)
+        return UIColor(hue: (hue + [0.33, 0.5, 0.08][rod.cut % 3]).truncatingRemainder(dividingBy: 1), saturation: max(0.55, depth), brightness: max(0.75, light), alpha: 1)
+    }
+    /// The paint on a tip made to be watched: orange on a boat rod, white on a light one, none on the others.
+    static func tipPaint(of rod: Rod) -> UIColor? {
+        rod.make == .boat ? UIColor(red: 1, green: 0.45, blue: 0.1, alpha: 1) : rod.make == .lightGame ? UIColor(white: 0.95, alpha: 1) : nil
+    }
+    /// How thick a rod is for what it is: thinner the better its carbon, stouter the more it is made to lift.
+    static func girth(of rod: Rod) -> Double { [1.3, 1, 0.8][rod.grade] * [0.74, 0.84, 0.93, 1, 1.12, 1.26][rod.power] }
+
     /// One of the rings along a rod that the line runs through, hanging from a short leg. Its top is at the origin, down is -y.
-    static func guide(_ size: Double) -> Entity {
+    static func guide(_ size: Double, on rod: Rod? = nil) -> Entity {
         let root = Entity()
+        if let rod {
+            // Bound to the blank in thread of the rod's own colour, edged in gold on the best.
+            let thread = paint(rod.grade == 0 ? UIColor(white: 0.1, alpha: 1) : rod.grade == 2 ? rod.finish.ui : second(of: rod), metallic: 0.3)
+            let around = 0.0042 + size * 0.22
+            root.addChild(bar([0, around * 0.55, -size * 1.4], [0, around * 0.55, size * 1.4], around, thread))
+            if rod.grade == 2 { for z in [-size * 1.4, size * 1.4] { root.addChild(bar([0, around * 0.55, z - 0.0012], [0, around * 0.55, z + 0.0012], around * 1.06, gold)) } }
+        }
         let ring = (0...16).map { k -> SIMD3<Double> in
             let angle = Double(k) / 16 * 2 * .pi
             return SIMD3(size * sin(angle), -1.6 * size + size * cos(angle), 0)
