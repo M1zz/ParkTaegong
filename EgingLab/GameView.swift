@@ -18,6 +18,7 @@ struct GameView: View {
     @State private var tiltAtTouch: Double?
     @State private var aimAtTouch: Double?
     @State private var showRadio = false
+    @State private var showMenu = UserDefaults.standard.bool(forKey: "menu")
     @State private var showFinder = UserDefaults.standard.bool(forKey: "finder")      // `-finder YES` opens it, for its photograph
     @AppStorage("hour") private var light = Light.dusk
     @AppStorage("place") private var place = Place.breakwater
@@ -270,19 +271,29 @@ struct GameView: View {
 
     // MARK: Top bar
 
-    /// Between casts: where and when to fish, the collection and the tackle. With the lure out only the way to look
-    /// under the water is left, and with a squid in hand nothing.
-    /// Across the top, where to go: out to sea on the left, and the market, the book and the tackle box on the right.
-    /// Down the left edge under them, what is used while fishing: the finder, the look under water, the radio.
+
+    /// Little on the screen while fishing: on the left going out, and under it what is used with a line to throw,
+    /// the finder and the look under water. On the right one button, which drops everything else down when touched.
     private var topBar: some View {
         let idle = sim.phase == .ready
-        return VStack(alignment: .leading, spacing: 8) {
-            if idle { HStack(spacing: 6) { trip; Spacer(minLength: 0); shelves } }
-            timeAfloat
+        return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
+                if idle { trip }
+                timeAfloat
                 if idle { finder }
                 if idle || isLineOut { look }
-                if idle { radio }
+            }
+            Spacer(minLength: 0)
+            if idle {
+                VStack(spacing: 8) {
+                    Button { withAnimation(.snappy) { showMenu.toggle() } } label: { chip("메뉴", systemImage: showMenu ? "xmark" : "square.grid.2x2.fill") }
+                        .accessibilityLabel("메뉴")
+                    if showMenu {
+                        Group { shelves; radio }
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .simultaneousGesture(TapGesture().onEnded { withAnimation(.snappy) { showMenu = false } })
+                    }
+                }
             }
         }
         .transition(.opacity)

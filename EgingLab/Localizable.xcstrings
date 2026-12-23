@@ -46,12 +46,12 @@
         }
       }
     },
-    "%@ · %@ · %@%@" : {
+    "%@ · %@ · %@" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ · %2$@ · %3$@%4$@"
+            "value" : "%1$@ · %2$@ · %3$@"
           }
         }
       }
@@ -219,6 +219,17 @@
         }
       }
     },
+    "%@까지 %d마리" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$d more for %1$@"
+          }
+        }
+      }
+    },
     "%@에 사기" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -307,6 +318,17 @@
         }
       }
     },
+    "%d마리 · 가장 큰 놈 %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d landed · biggest %2$@"
+          }
+        }
+      }
+    },
     "%d마리 · 최대 %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -314,6 +336,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$d landed · best %2$@"
+          }
+        }
+      }
+    },
+    "%d마리 더 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d more · %2$@"
           }
         }
       }
@@ -336,6 +369,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell all %d"
+          }
+        }
+      }
+    },
+    "%d마리를 잡으면 적혀요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written once you land %d"
           }
         }
       }
@@ -369,6 +413,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "#%d"
+          }
+        }
+      }
+    },
+    "%d장을 더 적으면 박태공 88M 낚싯대를 받아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write %d more leaves for the Taegong 88M rod"
           }
         }
       }
@@ -604,6 +659,28 @@
         }
       }
     },
+    "가장 많이 잡은 곳 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most landed at · %@"
+          }
+        }
+      }
+    },
+    "가장 많이 잡은 때 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most landed at · %@ hours"
+          }
+        }
+      }
+    },
     "가장 매끄럽고 빠르게 감깁니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -611,6 +688,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The smoothest and fastest wind"
+          }
+        }
+      }
+    },
+    "가장 잘 먹힌 루어 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best lure · %@"
           }
         }
       }
@@ -1503,6 +1591,17 @@
         }
       }
     },
+    "꼬시는 법" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to Tempt It"
+          }
+        }
+      }
+    },
     "꽃게무늬" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1543,6 +1642,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resin body held by screws"
+          }
+        }
+      }
+    },
+    "나오는 때 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out at · %@"
+          }
+        }
+      }
+    },
+    "나의 비결" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Secret"
           }
         }
       }
@@ -1695,6 +1816,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows well day and dusk, and darts wide"
+          }
+        }
+      }
+    },
+    "낯익은 사이" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familiar"
           }
         }
       }
@@ -1923,6 +2055,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always with you"
+          }
+        }
+      }
+    },
+    "다 적었어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All written"
           }
         }
       }
@@ -2228,6 +2371,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn & Tune"
+          }
+        }
+      }
+    },
+    "동네 낚시꾼" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Angler"
           }
         }
       }
@@ -2645,6 +2799,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scoops it up before that last run"
+          }
+        }
+      }
+    },
+    "만남" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First Meeting"
           }
         }
       }
@@ -3386,17 +3551,6 @@
         }
       }
     },
-    "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
-          }
-        }
-      }
-    },
     "바늘이 빠졌어요\n입이 약해요. 천천히 감으세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3419,6 +3573,17 @@
         }
       }
     },
+    "바다 박사" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea Scholar"
+          }
+        }
+      }
+    },
     "바다 시계 %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3430,13 +3595,13 @@
         }
       }
     },
-    "바닥" : {
+    "바다의 박태공" : {
       "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the bottom"
+            "value" : "Master of the Sea"
           }
         }
       }
@@ -3448,28 +3613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Near the bottom"
-          }
-        }
-      }
-    },
-    "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep it off the bottom with quick, steady jerks"
-          }
-        }
-      }
-    },
-    "바닥 착지" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bottom touch"
           }
         }
       }
@@ -3496,17 +3639,6 @@
         }
       }
     },
-    "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
-          }
-        }
-      }
-    },
     "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3518,17 +3650,6 @@
         }
       }
     },
-    "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
-          }
-        }
-      }
-    },
     "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3536,6 +3657,105 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the bottom, don't jerk. Wind very slowly and crawl it"
+          }
+        }
+      }
+    },
+    "바람결 3000XG" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windgrain 3000XG"
+          }
+        }
+      }
+    },
+    "반짝임" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash"
+          }
+        }
+      }
+    },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        }
+      }
+    },
+    "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
+          }
+        }
+      }
+    },
+    "바닥" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the bottom"
+          }
+        }
+      }
+    },
+    "바닥 위로 띄워 쉬지 않고 빠르게 채 보세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it off the bottom with quick, steady jerks"
+          }
+        }
+      }
+    },
+    "바닥 착지" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom touch"
+          }
+        }
+      }
+    },
+    "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lay it on the bottom and crawl it very slowly. Jerk it and it's gone"
+          }
+        }
+      }
+    },
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
           }
         }
       }
@@ -3672,17 +3892,6 @@
         }
       }
     },
-    "바람결 3000XG" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Windgrain 3000XG"
-          }
-        }
-      }
-    },
     "바람결 4000" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3771,6 +3980,28 @@
         }
       }
     },
+    "박사" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expert"
+          }
+        }
+      }
+    },
+    "박사 뱃지 · %@ %d개" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expert badge · %2$d × %1$@"
+          }
+        }
+      }
+    },
     "박태공" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3778,6 +4009,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Park Taegong"
+          }
+        }
+      }
+    },
+    "박태공 88M" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taegong 88M"
+          }
+        }
+      }
+    },
+    "박태공 88M 낚싯대를 받았어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You received the Taegong 88M rod"
           }
         }
       }
@@ -3800,17 +4053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They rush a jig that flashes as it falls"
-          }
-        }
-      }
-    },
-    "반짝임" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flash"
           }
         }
       }
@@ -3844,17 +4086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fewer catches lost right at your feet"
-          }
-        }
-      }
-    },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
           }
         }
       }
@@ -4064,6 +4295,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Foot of the breakwater"
+          }
+        }
+      }
+    },
+    "방파제 터줏대감" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breakwater Regular"
           }
         }
       }
@@ -4550,6 +4792,17 @@
         }
       }
     },
+    "사는 곳 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lives at · %@"
+          }
+        }
+      }
+    },
     "살 오름" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4627,6 +4880,17 @@
         }
       }
     },
+    "상금 %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prize %@"
+          }
+        }
+      }
+    },
     "상사리" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4656,6 +4920,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buy a %@ at the shop"
+          }
+        }
+      }
+    },
+    "상점에서는 팔지 않아요. 도감의 수첩을 %d장 적으면 받아요." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sold in the shop. Given once %d leaves of your notebooks are written."
           }
         }
       }
@@ -4945,6 +5220,17 @@
         }
       }
     },
+    "손에 익음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Well Practised"
+          }
+        }
+      }
+    },
     "수박 줄무늬" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4962,6 +5248,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depth"
+          }
+        }
+      }
+    },
+    "수첩에 새로 적음 · %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New in your notebook · %@"
+          }
+        }
+      }
+    },
+    "수첩을 적어야 받아요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earned from your notebooks"
+          }
+        }
+      }
+    },
+    "수첩을 적은 낚시꾼에게만 주는 낚싯대입니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rod given only to anglers who fill their notebooks"
           }
         }
       }
@@ -5141,6 +5460,17 @@
         }
       }
     },
+    "아직 못 만남" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Met Yet"
+          }
+        }
+      }
+    },
     "아직 못 잡음" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5169,6 +5499,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing landed here yet."
+          }
+        }
+      }
+    },
+    "아직 한 마리도 못 잡았어요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None landed yet"
           }
         }
       }
@@ -6408,6 +6749,16 @@
         }
       }
     },
+    "잡을수록 수첩이 적히고, 한 장 적을 때마다 상금을 받아요. 한 어종을 다 적으면 박사 뱃지와 루어 3개를 받아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The more you land, the more gets written, with prize money for every leaf. Finish a kind for the Expert badge and 3 lures."
+          }
+        }
+      }
+    },
     "장비" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6604,7 +6955,6 @@
       }
     },
     "조과" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6615,6 +6965,7 @@
       }
     },
     "조과 지도" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6963,6 +7314,28 @@
         }
       }
     },
+    "지도" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map"
+          }
+        }
+      }
+    },
+    "지우기" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
     "진한 갈색" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7183,6 +7556,17 @@
         }
       }
     },
+    "처음 본 사이" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just Met"
+          }
+        }
+      }
+    },
     "천둥비" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7266,6 +7650,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The tip settles quickly. The line seldom wraps a guide"
+          }
+        }
+      }
+    },
+    "초보 낚시꾼" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginner"
           }
         }
       }
@@ -7387,6 +7782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Look closer"
+          }
+        }
+      }
+    },
+    "크기와 시간" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sizes and Hours"
           }
         }
       }
@@ -8168,372 +8573,12 @@
         }
       }
     },
-    "만남" : {
+    "메뉴" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "First Meeting"
-          }
-        }
-      }
-    },
-    "꼬시는 법" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How to Tempt It"
-          }
-        }
-      }
-    },
-    "나의 비결" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Secret"
-          }
-        }
-      }
-    },
-    "아직 못 만남" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not Met Yet"
-          }
-        }
-      }
-    },
-    "처음 본 사이" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Just Met"
-          }
-        }
-      }
-    },
-    "낯익은 사이" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Familiar"
-          }
-        }
-      }
-    },
-    "손에 익음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Well Practised"
-          }
-        }
-      }
-    },
-    "박사" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expert"
-          }
-        }
-      }
-    },
-    "바다의 박태공" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Master of the Sea"
-          }
-        }
-      }
-    },
-    "바다 박사" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sea Scholar"
-          }
-        }
-      }
-    },
-    "방파제 터줏대감" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Breakwater Regular"
-          }
-        }
-      }
-    },
-    "동네 낚시꾼" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local Angler"
-          }
-        }
-      }
-    },
-    "초보 낚시꾼" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beginner"
-          }
-        }
-      }
-    },
-    "다 적었어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All written"
-          }
-        }
-      }
-    },
-    "%@까지 %d마리" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$d more for %1$@"
-          }
-        }
-      }
-    },
-    "아직 한 마리도 못 잡았어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None landed yet"
-          }
-        }
-      }
-    },
-    "%d마리 · 가장 큰 놈 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$d landed · biggest %2$@"
-          }
-        }
-      }
-    },
-    "%d마리를 잡으면 적혀요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Written once you land %d"
-          }
-        }
-      }
-    },
-    "사는 곳 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lives at · %@"
-          }
-        }
-      }
-    },
-    "나오는 때 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Out at · %@"
-          }
-        }
-      }
-    },
-    "가장 많이 잡은 곳 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Most landed at · %@"
-          }
-        }
-      }
-    },
-    "가장 많이 잡은 때 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Most landed at · %@ hours"
-          }
-        }
-      }
-    },
-    "가장 잘 먹힌 루어 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Best lure · %@"
-          }
-        }
-      }
-    },
-    "크기와 시간" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sizes and Hours"
-          }
-        }
-      }
-    },
-    "지우기" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
-          }
-        }
-      }
-    },
-    "지도" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Map"
-          }
-        }
-      }
-    },
-    "수첩에 새로 적음 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New in your notebook · %@"
-          }
-        }
-      }
-    },
-    "잡을수록 수첩이 적히고, 한 장 적을 때마다 상금을 받아요. 한 어종을 다 적으면 박사 뱃지와 루어 3개를 받아요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The more you land, the more gets written, with prize money for every leaf. Finish a kind for the Expert badge and 3 lures."
-          }
-        }
-      }
-    },
-    "박태공 88M 낚싯대를 받았어요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You received the Taegong 88M rod"
-          }
-        }
-      }
-    },
-    "%d장을 더 적으면 박태공 88M 낚싯대를 받아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Write %d more leaves for the Taegong 88M rod"
-          }
-        }
-      }
-    },
-    "%d마리 더 · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$d more · %2$@"
-          }
-        }
-      }
-    },
-    "상금 %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prize %@"
-          }
-        }
-      }
-    },
-    "박사 뱃지 · %@ %d개" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expert badge · %2$d × %1$@"
-          }
-        }
-      }
-    },
-    "박태공 88M" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taegong 88M"
-          }
-        }
-      }
-    },
-    "상점에서는 팔지 않아요. 도감의 수첩을 %d장 적으면 받아요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not sold in the shop. Given once %d leaves of your notebooks are written."
-          }
-        }
-      }
-    },
-    "수첩을 적어야 받아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earned from your notebooks"
-          }
-        }
-      }
-    },
-    "수첩을 적은 낚시꾼에게만 주는 낚싯대입니다" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A rod given only to anglers who fill their notebooks"
+            "value" : "Menu"
           }
         }
       }
