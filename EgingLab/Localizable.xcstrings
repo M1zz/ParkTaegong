@@ -34,8 +34,12 @@
         }
       }
     },
-    "%@" : {},
-    "%@ " : {},
+    "%@" : {
+
+    },
+    "%@ " : {
+
+    },
     "%@ · %@" : {
       "localizations" : {
         "ko" : {
@@ -207,7 +211,9 @@
         }
       }
     },
-    "%@m" : {},
+    "%@m" : {
+
+    },
     "%@까지" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -428,7 +434,9 @@
         }
       }
     },
-    "×%@" : {},
+    "×%@" : {
+
+    },
     "1kg · 어제보다" : {
       "localizations" : {
         "en" : {
@@ -1635,6 +1643,49 @@
         }
       }
     },
+    "나의 비결" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Secret"
+          }
+        }
+      }
+    },
+    "낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While fishing, tap the screen to let line run and your lure sinks straight down"
+          }
+        }
+      }
+    },
+    "날씬함" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slim"
+          }
+        }
+      }
+    },
+    "낮" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        }
+      }
+    },
     "나사로 조인 수지 몸체" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1657,17 +1708,6 @@
         }
       }
     },
-    "나의 비결" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Secret"
-          }
-        }
-      }
-    },
     "낙찰!" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1675,16 +1715,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SOLD!"
-          }
-        }
-      }
-    },
-    "낚시 중에 화면을 톡 치면 줄이 풀려 채비가 곧장 가라앉아요" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While fishing, tap the screen to let line run and your lure sinks straight down"
           }
         }
       }
@@ -1772,28 +1802,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weather"
-          }
-        }
-      }
-    },
-    "날씬함" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slim"
-          }
-        }
-      }
-    },
-    "낮" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day"
           }
         }
       }
@@ -2694,6 +2702,16 @@
         }
       }
     },
+    "릴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reel"
+          }
+        }
+      }
+    },
     "리더 튜닝" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2701,16 +2719,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leader tuning"
-          }
-        }
-      }
-    },
-    "릴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reel"
           }
         }
       }
@@ -2997,6 +3005,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Small fry"
+          }
+        }
+      }
+    },
+    "메뉴" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
           }
         }
       }
@@ -3551,6 +3570,50 @@
         }
       }
     },
+    "발밑 3.5m에서 건져 올립니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 3.5 m out"
+          }
+        }
+      }
+    },
+    "발밑 5m에서 건져 올립니다" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lands your catch from 5 m out"
+          }
+        }
+      }
+    },
+    "밤" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Night"
+          }
+        }
+      }
+    },
+    "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
+          }
+        }
+      }
+    },
     "바늘이 빠졌어요\n입이 약해요. 천천히 감으세요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3606,105 +3669,6 @@
         }
       }
     },
-    "바닥 근처" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Near the bottom"
-          }
-        }
-      }
-    },
-    "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't go to the bottom. Jerk partway down"
-          }
-        }
-      }
-    },
-    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
-          }
-        }
-      }
-    },
-    "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Once it touches bottom, wind up slowly at one speed"
-          }
-        }
-      }
-    },
-    "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On the bottom, don't jerk. Wind very slowly and crawl it"
-          }
-        }
-      }
-    },
-    "바람결 3000XG" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Windgrain 3000XG"
-          }
-        }
-      }
-    },
-    "반짝임" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flash"
-          }
-        }
-      }
-    },
-    "밤" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Night"
-          }
-        }
-      }
-    },
-    "바늘이 빠졌어요\n너무 세게 당겼어요. 장비에서 드랙을 조금 풀어 보세요" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
-          }
-        }
-      }
-    },
     "바닥" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3712,6 +3676,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the bottom"
+          }
+        }
+      }
+    },
+    "바닥 근처" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near the bottom"
           }
         }
       }
@@ -3738,6 +3713,28 @@
         }
       }
     },
+    "바닥까지 내리지 말고, 가라앉는 중간에 채 보세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't go to the bottom. Jerk partway down"
+          }
+        }
+      }
+    },
+    "바닥까지 내린 뒤 채 올리고, 가라앉을 때 기다리세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let it reach the bottom, jerk it up, then wait as it falls"
+          }
+        }
+      }
+    },
     "바닥에 내려놓고 아주 천천히 끄세요. 채 올리면 달아나요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3749,6 +3746,17 @@
         }
       }
     },
+    "바닥에 닿으면 같은 속도로 천천히 감아올리세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once it touches bottom, wind up slowly at one speed"
+          }
+        }
+      }
+    },
     "바닥에 닿으면 같은 속도로 천천히 감아올리세요. 채거나 빨리 감으면 돌아서요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3756,6 +3764,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
+          }
+        }
+      }
+    },
+    "바닥에 닿으면 채지 말고 아주 천천히 감아 끄세요" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the bottom, don't jerk. Wind very slowly and crawl it"
           }
         }
       }
@@ -3888,6 +3907,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wind"
+          }
+        }
+      }
+    },
+    "바람결 3000XG" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windgrain 3000XG"
           }
         }
       }
@@ -4046,6 +4076,17 @@
         }
       }
     },
+    "반짝임" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash"
+          }
+        }
+      }
+    },
     "반짝이며 떨어지는 지그에 달려들어요" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4057,28 +4098,6 @@
         }
       }
     },
-    "발밑 3.5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 3.5 m out"
-          }
-        }
-      }
-    },
-    "발밑 5m에서 건져 올립니다" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lands your catch from 5 m out"
-          }
-        }
-      }
-    },
     "발앞에서 털려 놓치는 일이 줄어듭니다" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4086,6 +4105,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fewer catches lost right at your feet"
+          }
+        }
+      }
+    },
+    "밝을수록 물고기가 많아요. 금빛은 먹이 떼예요. 계속 움직이니 따라가며 던지세요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brighter means more fish. The gold glow is the bait. It keeps moving, so follow it with your casts."
           }
         }
       }
@@ -6813,6 +6842,17 @@
         }
       }
     },
+    "적음" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Few"
+          }
+        }
+      }
+    },
     "적중률" : {
       "localizations" : {
         "en" : {
@@ -8559,36 +8599,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strong and smooth, both at once"
-          }
-        }
-      }
-    },
-    "메뉴" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menu"
-          }
-        }
-      }
-    },
-    "밝을수록 물고기가 많아요. 금빛은 먹이 떼예요. 계속 움직이니 따라가며 던지세요." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brighter means more fish. The gold glow is the bait. It keeps moving, so follow it with your casts."
-          }
-        }
-      }
-    },
-    "적음" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Few"
           }
         }
       }

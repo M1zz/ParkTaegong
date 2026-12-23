@@ -6,6 +6,7 @@ import SwiftUI
 struct Finder: View {
     let sim: EgingSimulation
 
+    private static let margin = 58.0        // room kept inside the picture, at its right, for the distances written there
     private static let spread = 0.26        // radians of the picture given to each strip, wider than the truth so it can be read
 
     var body: some View {
@@ -22,7 +23,7 @@ struct Finder: View {
             Label(String(format: "%@ · 최대 %dm".localized, blowing.localized, Int(reach)), systemImage: "wind")
                 .font(.body.weight(.heavy).monospacedDigit()).foregroundStyle(.white)
             Canvas { context, size in
-                let foot = CGPoint(x: size.width / 2, y: size.height - 8), far = size.height - 26
+                let foot = CGPoint(x: (size.width - Self.margin) / 2, y: size.height - 8), far = min(size.height - 26, (size.width - Self.margin) / 2 / sin(2.5 * Self.spread) - 2)
                 func point(_ strip: Double, _ out: Double) -> CGPoint {
                     let turn = strip * Self.spread, r = out / EgingSimulation.maxDistance * far
                     return CGPoint(x: foot.x + r * sin(turn), y: foot.y - r * cos(turn))
@@ -89,12 +90,11 @@ struct Finder: View {
                 context.fill(Path(ellipseIn: CGRect(x: foot.x - 6, y: foot.y - 6, width: 12, height: 12)), with: .color(.white))
             }
             .frame(height: 250)
-            .padding(.trailing, 58)     // room for the distances written down its right edge
             .overlay {
                 GeometryReader { space in
                     // Which strip was touched, by the angle from where the angler stands.
                     Color.clear.contentShape(Rectangle()).gesture(SpatialTapGesture().onEnded { touch in
-                        let foot = CGPoint(x: (space.size.width - 58) / 2, y: space.size.height - 8)
+                        let foot = CGPoint(x: (space.size.width - Self.margin) / 2, y: space.size.height - 8)
                         let turn = atan2(touch.location.x - foot.x, foot.y - touch.location.y) / Self.spread
                         withAnimation(.snappy) { sim.face(max(-2, min(2, turn.rounded())) * EgingSimulation.fan / 2) }
                     })

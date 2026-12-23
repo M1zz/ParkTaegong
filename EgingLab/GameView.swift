@@ -272,13 +272,12 @@ struct GameView: View {
     // MARK: Top bar
 
 
-    /// Little on the screen while fishing: on the left going out, and under it what is used with a line to throw,
-    /// the finder and the look under water. On the right one button, which drops everything else down when touched.
+    /// Little on the screen while fishing: on the left what is used with a line to throw, the finder and the look
+    /// under water, both dark until they are switched on. On the right one button, which drops everything else down.
     private var topBar: some View {
         let idle = sim.phase == .ready
         return HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                if idle { trip }
                 timeAfloat
                 if idle { finder }
                 if idle || isLineOut { look }
@@ -289,7 +288,7 @@ struct GameView: View {
                     Button { withAnimation(.snappy) { showMenu.toggle() } } label: { chip("메뉴", systemImage: showMenu ? "xmark" : "square.grid.2x2.fill") }
                         .accessibilityLabel("메뉴")
                     if showMenu {
-                        Group { shelves; radio }
+                        Group { trip; shelves; radio }
                             .transition(.move(edge: .top).combined(with: .opacity))
                             .simultaneousGesture(TapGesture().onEnded { withAnimation(.snappy) { showMenu = false } })
                     }
@@ -305,7 +304,7 @@ struct GameView: View {
         Button {
             model.scout()
             withAnimation(.snappy) { showFinder.toggle() }
-        } label: { chip("어군", systemImage: "dot.radiowaves.left.and.right") }
+        } label: { chip("어군", systemImage: "dot.radiowaves.left.and.right", active: showFinder) }
             .accessibilityLabel("어군 보기")
     }
 
