@@ -401,7 +401,14 @@ enum GearModel {
         let colour = paint(rod.finish.ui, metallic: grade == 0 ? 0.1 : 0.6)
         let blank = grade == 2 ? GameAssets.material(tint: UIColor(white: 0.08, alpha: 1), roughness: 0.55, metallic: 0.3) : colour
         let trim = grade == 2 ? gold : metal
-        let girth = [1.3, 1, 0.8][grade], butt = 0.0055 * thick * girth
+        // A light rod is a thin one and a heavy rod a stout one, whatever it cost.
+        let girth = [1.3, 1, 0.8][grade] * [0.74, 0.84, 0.93, 1, 1.12, 1.26][rod.power], butt = 0.0055 * thick * girth
+        let make = rod.make, cut = rod.cut
+        // Its second colour, for the trim: the finish turned a third of the way round the wheel.
+        var hue: CGFloat = 0, depth: CGFloat = 0, light: CGFloat = 0
+        rod.finish.ui.getHue(&hue, saturation: &depth, brightness: &light, alpha: nil)
+        let second = paint(UIColor(hue: (hue + [0.33, 0.5, 0.08][cut % 3]).truncatingRemainder(dividingBy: 1), saturation: max(0.55, depth), brightness: max(0.75, light), alpha: 1), metallic: 0.5)
+        let bright = GameAssets.material(tint: make == .boat ? UIColor(red: 1, green: 0.45, blue: 0.1, alpha: 1) : UIColor(white: 0.95, alpha: 1), roughness: 0.5)
         let tip = (rod.action == .fast ? 0.0008 : 0.0011) * thick * girth
         func shaft(_ z: Double) -> Double { butt + (tip - butt) * (max(0.5, z) - 0.5) / (length - 0.5) }
         func ring(_ z: Double, _ r: Double, _ material: any RealityKit.Material) { root.addChild(bar([0, 0, z - 0.004], [0, 0, z + 0.004], r, material)) }
@@ -427,6 +434,48 @@ enum GearModel {
             ring(0.3, 0.0104 * thick, gold)
             ring(0.444, 0.0078 * thick, gold)
         }
+        // The butt says what it is for. A surf rod is thrown with both hands and has a long butt to pull on; a boat
+        // rod ends in a ball to sit against the belly; a light rod has no more than a knob.
+        let grip: any RealityKit.Material = grade == 0 ? foam : grade == 1 ? cork : carbon
+        switch make {
+        case .surf:
+            root.addChild(bar([0, 0, -0.16], [0, 0, 0], 0.0075 * thick, blank))
+            root.addChild(bar([0, 0, -0.24], [0, 0, -0.16], 0.0125 * thick, 0.0115 * thick, grip))
+            root.addChild(bar([0, 0, -0.252], [0, 0, -0.24], 0.0135 * thick, trim))
+        case .boat:
+            let ball = ModelEntity(mesh: .generateSphere(radius: Float(0.017 * thick)), materials: [dark])
+            ball.position = [0, 0, Float(-0.012 * thick)]
+            ball.scale = [1, 1, 0.8]
+            root.addChild(ball)
+            // And a trigger under the seat for the finger, since it is fished straight down and held all day.
+            root.addChild(bar([0, -0.011 * thick, 0.33], [0, -0.03 * thick, 0.315], 0.0045 * thick, 0.003 * thick, dark))
+        case .lightGame:
+            root.addChild(bar([0, 0, -0.01], [0, 0, 0], 0.0105 * thick, 0.013 * thick, trim))
+        case .shore:
+            if cut % 2 == 0 { root.addChild(bar([0, 0, -0.014], [0, 0, 0], 0.0145 * thick, 0.013 * thick, second)) }
+        }
+        // A stout rod has a long foregrip for the other hand to lift with.
+        if rod.power >= 4 { root.addChild(bar([0, 0, 0.47], [0, 0, 0.6], 0.0105 * thick, 0.0075 * thick, grip)) }
+        // Above the grip, its maker's band: every rod its own.
+        let from = rod.power >= 4 ? 0.62 : 0.52
+        switch cut % 4 {
+        case 0:
+            root.addChild(bar([0, 0, from], [0, 0, from + 0.07], shaft(from) * 1.12, second))
+            for z in [from, from + 0.07] { ring(z, shaft(from) * 1.22, trim) }
+        case 1:
+            for k in 0..<4 { ring(from + 0.018 * Double(k), shaft(from) * 1.18, k % 2 == 0 ? second : trim) }
+        case 2:
+            root.addChild(bar([0, 0, from], [0, 0, from + 0.03], shaft(from) * 1.12, second))
+            root.addChild(bar([0, 0, from + 0.03], [0, 0, from + 0.11], shaft(from) * 1.08, bright))
+            ring(from + 0.11, shaft(from) * 1.2, trim)
+        default:
+            // A spiral of thread up the butt.
+            let spiral = (0...48).map { k -> SIMD3<Double> in
+                let z = from + 0.12 * Double(k) / 48, angle = Double(k) / 48 * 7 * 2 * .pi, r = shaft(z) * 1.08
+                return SIMD3(r * cos(angle), r * sin(angle), z)
+            }
+            root.addChild(wire(spiral, 0.0016, second))
+        }
         // The seat the reel's foot slides into: its hoods, and the nut that screws down on them.
         root.addChild(bar([0, 0, 0.3], [0, 0, 0.42], (grade == 2 ? 0.0098 : 0.011) * thick, grade == 2 ? carbon : dark))
         root.addChild(bar([0, 0, 0.305], [0, 0, 0.325], 0.0118 * thick, dark))
@@ -445,6 +494,13 @@ enum GearModel {
                 root.addChild(wire(wrap, 0.0011, carbon))
             }
         }
+        // A tip made to be watched is painted to be seen: white on a light rod read by eye, orange on a boat rod
+        // that nods over the rail when something sits on the lure.
+        if make == .boat || make == .lightGame {
+            let z = length - (make == .boat ? 0.3 : 0.2) * (length - 0.5)
+            root.addChild(bar([0, 0, z], [0, 0, length - 0.02], shaft(z) * 1.06, tip * 1.06, bright))
+            ring(z, shaft(z) * 1.25, second)
+        }
         // Where its two halves join.
         let joint = 0.5 + (length - 0.5) * 0.5
         root.addChild(bar([0, 0, joint - 0.03], [0, 0, joint + 0.01], shaft(joint) * [1.6, 1.3, 1.18][grade], blank))
@@ -459,7 +515,7 @@ enum GearModel {
         }
 
         // The guides. Each is a ring held off the blank on a frame, its foot bound down in thread.
-        let guides = [6, 8, 10][grade], frame = [0.0036, 0.0022, 0.0015][grade]
+        let guides = [6, 8, 10][grade] + (make == .surf ? 1 : make == .boat ? -1 : 0), frame = [0.0036, 0.0022, 0.0015][grade]
         let steel = GameAssets.material(tint: UIColor(white: 0.55, alpha: 1), roughness: 0.6, metallic: 0.6)
         let titanium = paint(UIColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1), metallic: 0.95)
         let wireOf: any RealityKit.Material = grade == 0 ? steel : grade == 1 ? metal : titanium
@@ -467,7 +523,8 @@ enum GearModel {
         let thread: any RealityKit.Material = grade == 0 ? dark : colour
         for i in 0..<guides {
             let u = Double(i) / Double(guides - 1), z = 0.85 + (length - 0.9) * (1 - (1 - u) * (1 - u))
-            let size = (0.016 - 0.012 * u) * [2.0, 1.6, 1.2][grade], on = shaft(z)
+            // A rod for long throws has a wide first guide to choke the coils; a boat rod's are all small.
+            let size = (0.016 - 0.012 * u) * [2.0, 1.6, 1.2][grade] * (make == .surf ? 1.25 - 0.25 * u : make == .boat ? 0.7 : 1), on = shaft(z)
             // A guide near the reel stands high, to gather the coils coming off the spool.
             let off = size * (grade == 0 ? 0.25 : 0.7 - 0.4 * u), down = -on - off - size
             let circle = (0...20).map { k -> SIMD3<Double> in
@@ -514,8 +571,10 @@ enum GearModel {
         let accent = paint(reel.finish.ui, metallic: grade == 0 ? 0.15 : 0.6)
         let shell = grade == 0 ? GameAssets.material(tint: reel.shell.ui, roughness: 0.75, metallic: 0.05) : paint(reel.shell.ui, metallic: grade == 2 ? 0.95 : 0.8)
         let trim = grade == 2 ? gold : metal
+        // A big reel has a deep body for a big gear, and a small one hardly any.
+        let bulk = Float(reel.size >= 4000 ? 1.14 : reel.size <= 2000 ? 0.88 : 1), cut = reel.cut
         let body = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [shell])
-        body.scale = [0.42, 0.86, 1.02]
+        body.scale = [0.42, 0.86 * bulk, 1.02 * bulk]
         root.addChild(body)
         // The gear housing is a drum across the body, closed by a plate on each side; behind it the body tapers to a cap.
         root.addChild(bar([-0.015, 0, 0], [0.015, 0, 0], 0.0245, dark))
@@ -531,6 +590,17 @@ enum GearModel {
             root.addChild(bar([-0.0208, 0, 0], [-0.0245, 0, 0], 0.0065, 0.0048, trim))        // the cap over the handle's far end
         }
         root.addChild(bar([0.0185, 0, 0], [0.0215, 0, 0], 0.0095, accent))
+        // What its maker put on the side plate: a ring in its colour, spokes, or a flat disc.
+        switch cut % 3 {
+        case 0: studs(6, radius: 0.0125, at: [0.0188, 0, 0], around: 0, size: 0.0026, accent, on: root)
+        case 1: for k in 0..<3 {
+            let angle = Double(k) / 3 * 2 * .pi
+            root.addChild(bar([0.0186, 0.006 * cos(angle), 0.006 * sin(angle)], [0.0186, 0.017 * cos(angle), 0.017 * sin(angle)], 0.0018, accent))
+        }
+        default: root.addChild(bar([0.0184, 0, 0], [0.0192, 0, 0], 0.016, 0.0145, accent))
+        }
+        // A reel for salt and heavy work is sealed, and shows it: a thick collar behind the rotor.
+        if reel.maxDrag >= 6 { root.addChild(bar([0, 0, 0.018], [0, 0, 0.026], 0.0215, 0.0265, trim)) }
         root.addChild(bar([0, -0.001, -0.018], [0, -0.001, -0.037], 0.0165, 0.009, dark))
         if grade >= 1 { root.addChild(bar([0, -0.001, -0.0275], [0, -0.001, -0.0295], 0.0132, accent)) }
         // The stem up to the foot: stout on a first reel, slim on a good one, cut through on the best.
@@ -559,7 +629,11 @@ enum GearModel {
 
         // The spool. A shallow one, long in its stroke, lets thin braid off in easy coils; a hard lip lets it go.
         parts.spool.addChild(bar([0, 0, 0.056], [0, 0, 0.062], 0.027, accent))
-        parts.spool.addChild(bar([0, 0, 0.062], [0, 0, 0.084], grade == 0 ? 0.0235 : 0.0252, braid))
+        // A shallow spool, marked S, is nearly all arbor: little line, laid thin. A deep one is cut far down.
+        let shallow = reel.name.hasSuffix("S"), deep = reel.size >= 4000
+        parts.spool.addChild(bar([0, 0, 0.062], [0, 0, 0.084], (grade == 0 ? 0.0235 : 0.0252) * (deep ? 0.86 : 1), braid))
+        if shallow { parts.spool.addChild(bar([0, 0, 0.0615], [0, 0, 0.0665], 0.0262, 0.0252, trim)) }
+        if cut % 2 == 0 { for z in [0.0575, 0.0595] { parts.spool.addChild(bar([0, 0, z], [0, 0, z + 0.0008], 0.0274, trim)) } }
         parts.spool.addChild(bar([0, 0, 0.084], [0, 0, 0.0885], 0.0285, 0.027, accent))
         if grade >= 1 { parts.spool.addChild(bar([0, 0, 0.0838], [0, 0, 0.0848], 0.0292, trim)) }
         parts.spool.addChild(bar([0, 0, 0.0885], [0, 0, 0.09], 0.027, 0.019, accent))
@@ -598,19 +672,26 @@ enum GearModel {
         } else {
             parts.handle.addChild(bar([0.042, 0, 0], [0.0455, 0, 0], 0.0062, 0.0045, trim))
         }
-        parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, -0.058, 0], [0.007, 0.0052, 0.004][grade], [0.006, 0.003, 0.0026][grade], grade == 2 ? carbon : metal))
+        // A high gear takes a long arm to turn; a low one, made to winch, a short one.
+        let reach = reel.gearRatio >= 6 ? -0.068 : reel.gearRatio < 4.8 ? -0.05 : -0.058
+        parts.handle.addChild(bar([0.042, 0.007, 0], [0.042, reach, 0], [0.007, 0.0052, 0.004][grade], [0.006, 0.003, 0.0026][grade], grade == 2 ? carbon : metal))
         if reel.maxDrag >= 6 {      // made to be leaned on: a round knob that fills the palm
-            parts.handle.addChild(bar([0.044, -0.058, 0], [0.052, -0.058, 0], 0.0045, metal))
+            parts.handle.addChild(bar([0.044, reach, 0], [0.052, reach, 0], 0.0045, metal))
             let knob = ModelEntity(mesh: .generateSphere(radius: 0.0155), materials: [grade == 0 ? dark : accent])
-            knob.position = [0.062, -0.058, 0]
+            knob.position = [0.062, Float(reach), 0]
             parts.handle.addChild(knob)
-            if grade >= 1 { parts.handle.addChild(bar([0.0765, -0.058, 0], [0.0785, -0.058, 0], 0.005, trim)) }
+            if grade >= 1 { parts.handle.addChild(bar([0.0765, reach, 0], [0.0785, reach, 0], 0.005, trim)) }
+        } else if reel.gearRatio >= 6 {
+            // For winding fast: a bar across the fingers, gripped like a T.
+            parts.handle.addChild(bar([0.044, reach, 0], [0.058, reach, 0], 0.004, metal))
+            parts.handle.addChild(bar([0.06, reach, -0.019], [0.06, reach, 0.019], 0.0068, grade == 0 ? dark : foamKnob))
+            for z in [-0.019, 0.019] { parts.handle.addChild(bar([0.06, reach, z - 0.0012], [0.06, reach, z + 0.0012], 0.0072, grade == 0 ? dark : accent)) }
         } else if grade == 0 {
-            parts.handle.addChild(bar([0.044, -0.058, 0], [0.07, -0.058, 0], 0.0085, 0.0105, dark))
+            parts.handle.addChild(bar([0.044, reach, 0], [0.07, reach, 0], 0.0085, 0.0105, dark))
         } else {
             // A slim barrel for finger and thumb, capped in metal.
-            parts.handle.addChild(bar([0.044, -0.058, 0], [0.068, -0.058, 0], 0.0062, 0.0088, grade == 2 ? foamKnob : dark))
-            parts.handle.addChild(bar([0.068, -0.058, 0], [0.0705, -0.058, 0], 0.0082, 0.006, trim))
+            parts.handle.addChild(bar([0.044, reach, 0], [0.068, reach, 0], 0.0062, 0.0088, grade == 2 ? foamKnob : dark))
+            parts.handle.addChild(bar([0.068, reach, 0], [0.0705, reach, 0], 0.0082, 0.006, trim))
         }
         return parts
     }

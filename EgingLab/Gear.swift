@@ -150,6 +150,17 @@ struct Rod: Identifiable, Equatable {
     var tune = 0.0          // -1 a stouter tip ... 1 a finer one
     var price = 0
 
+    /// How stout it is, as its name ends: UL 0, L 1, ML 2, M 3, MH 4, H 5. A boat rod, marked B, is as stout as an MH.
+    var power: Int {
+        let mark = String(name.reversed().prefix { $0.isLetter }.reversed())
+        return ["UL": 0, "L": 1, "ML": 2, "M": 3, "MH": 4, "H": 5, "B": 4][mark] ?? 3
+    }
+    /// What it is made for, which shows in how it is built.
+    enum Make { case lightGame, shore, surf, boat }
+    var make: Make { lengthMeters < 2.1 ? .boat : lengthMeters >= 2.85 ? .surf : power <= 1 ? .lightGame : .shore }
+    /// A number of its own out of its name, the same every launch, to draw its trim by.
+    var cut: Int { id.unicodeScalars.reduce(7) { ($0 &* 31 &+ Int($1.value)) % 9973 } }
+
     /// Tip tuning: a finer tip carries more to the hand and moves the egi less; a stouter one the reverse.
     func tuned(_ tune: Double) -> Rod {
         var rod = self
@@ -199,6 +210,10 @@ struct Reel: Identifiable, Hashable {
     var shell = RGB(r: 0.8, g: 0.8, b: 0.8)
     var tune = 0.0              // -1 harder drag washers ... 1 softer
     var price = 0
+
+    /// Its size, as its name says: 1000 the smallest, 5000 the largest.
+    var size: Int { Int(name.split(separator: " ").last?.prefix { $0.isNumber } ?? "") ?? 2500 }
+    var cut: Int { id.unicodeScalars.reduce(7) { ($0 &* 31 &+ Int($1.value)) % 9973 } }
 
     /// Drag tuning: soft washers give line smoothly but hold less; hard ones hold more and grab.
     func tuned(_ tune: Double) -> Reel {
