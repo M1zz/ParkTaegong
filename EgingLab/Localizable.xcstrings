@@ -357,7 +357,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All %d to auction"
+            "value" : "Auction them all (%d)"
           }
         }
       }
@@ -368,7 +368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sell all %d"
+            "value" : "Sell all (%d)"
           }
         }
       }
@@ -390,7 +390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mended %d times. Each mending costs more than the last."
+            "value" : "Times repaired: %d. Each repair costs more than the last."
           }
         }
       }
@@ -401,7 +401,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mended %d times. Mending now costs more than a new one."
+            "value" : "Times repaired: %d. Repairing now costs more than a new one."
           }
         }
       }
@@ -423,7 +423,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write %d more leaves for the Taegong 88M rod"
+            "value" : "Pages left to earn the Taegong 88M rod: %d"
           }
         }
       }
@@ -600,7 +600,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jerk it on the way down, then wind fast"
+            "value" : "Jerk it on the way down, then reel fast"
           }
         }
       }
@@ -611,7 +611,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jerk it mid-water and wind fast. Wind slowly and it won't follow"
+            "value" : "Jerk it midwater and reel fast. Reel slowly and it won't follow"
           }
         },
         "ko" : {
@@ -694,7 +694,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Most landed at · %@ hours"
+            "value" : "Best time · %@"
           }
         }
       }
@@ -705,7 +705,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The smoothest and fastest wind"
+            "value" : "The smoothest and fastest retrieve"
           }
         }
       }
@@ -793,7 +793,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Just wind it, and the skirt charms red seabream"
+            "value" : "Just reel it, and the skirt charms red seabream"
           }
         }
       }
@@ -804,7 +804,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Just winding makes the skirt flutter, and they rush in"
+            "value" : "Just reeling makes the skirt flutter, and they rush in"
           }
         }
       }
@@ -815,7 +815,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "So quiet you don't feel it wind, leaving only the tremor at the end of the line. No power lost even on a big fish"
+            "value" : "So quiet you don't feel it turn, leaving only the tremor at the end of the line. No power lost even on a big fish"
           }
         }
       }
@@ -836,7 +836,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wear Apple Watch on your reeling hand and open Park Taegong on it to wind by circling your wrist"
+            "value" : "Wear Apple Watch on your reeling hand and open Park Taegong on it to reel by circling your wrist"
           }
         }
       }
@@ -901,7 +901,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You feel the gears grind as you wind. Under a big fish the body flexes and winding power leaks away"
+            "value" : "You feel the gears grind as you reel. Under a big fish the body flexes and cranking power leaks away"
           }
         }
       }
@@ -912,7 +912,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wind it and it swims like a small fish"
+            "value" : "Reel it and it swims like a small fish"
           }
         }
       }
@@ -1187,7 +1187,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broken down. It can't be used until it is mended"
+            "value" : "Broken down. It can't be used until it is repaired"
           }
         }
       }
@@ -1198,7 +1198,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mend it to use it"
+            "value" : "Repair it to use it"
           }
         }
       }
@@ -1494,7 +1494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lives near the bottom in deep water. Drop a tairaba all the way down, then wind it up at one steady speed."
+            "value" : "Lives near the bottom in deep water. Drop a tairaba all the way down, then reel it up at one steady speed."
           }
         }
       }
@@ -1505,7 +1505,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wind slowly up from a deep bottom. Big red sea bream rule here."
+            "value" : "Reel slowly up from a deep bottom. Big red seabream rule here."
           }
         }
       }
@@ -1560,7 +1560,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deep Trench 4.0"
+            "value" : "Deep Hollow 4.0"
           }
         }
       }
@@ -1778,7 +1778,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your rod is badly worn\nHave it mended at the shop"
+            "value" : "Your rod is badly worn\nHave it repaired at the shop"
           }
         }
       }
@@ -1789,7 +1789,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your rod broke\nSwitched to the basic rod. The shop can mend it"
+            "value" : "Your rod broke\nSwitched to the basic rod. The shop can repair it"
           }
         }
       }
@@ -2104,7 +2104,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The arms tore off\nCuttlefish arms are weak. Wind slowly"
+            "value" : "The arms tore off\nCuttlefish arms are weak. Reel slowly"
           }
         }
       }
@@ -2115,7 +2115,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The squid's arm tore off.\nYou pulled too hard. Try loosening the drag in your tackle."
+            "value" : "The arms tore off\nThat was too hard. Try loosening the drag a little in Tackle"
           }
         }
       }
@@ -2126,7 +2126,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The arms tore off\nSwordtip squid have weak arms. Wind slowly"
+            "value" : "The arms tore off\nSwordtip squid have weak arms. Reel slowly"
           }
         }
       }
@@ -2230,7 +2230,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You take %d kept rigs along. Aboard, you switch only among these."
+            "value" : "Kept rigs coming along: %d. Aboard, you switch only among these."
           }
         }
       }
@@ -2582,7 +2582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schools that rush anything fast. Jerk a small jig as you wind. Small, but it shakes with all its strength."
+            "value" : "Schools that rush anything fast. Jerk a small jig as you reel. Small, but it shakes with all its strength."
           }
         }
       }
@@ -2593,7 +2593,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travels in schools. Wind a small worm or jig off the bottom with light twitches. Its mouth is soft, so go gently."
+            "value" : "Travels in schools. Reel a small worm or jig off the bottom with light twitches. Its mouth is soft, so go gently."
           }
         }
       }
@@ -2626,7 +2626,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The squid took all of your line."
+            "value" : "All your line ran out"
           }
         }
       }
@@ -2785,7 +2785,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your reel broke down\nSwitched to the basic reel. The shop can mend it"
+            "value" : "Your reel broke down\nSwitched to the basic reel. The shop can repair it"
           }
         }
       }
@@ -2928,7 +2928,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broken · mend it at the shop"
+            "value" : "Broken · repair it at the shop"
           }
         }
       }
@@ -2939,7 +2939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winds smoothly. Flexes less under load"
+            "value" : "Reels smoothly. Flexes less under load"
           }
         }
       }
@@ -2994,7 +2994,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Far out, swordtip and flying squid gather under the lamps. It leaves at sundown."
+            "value" : "Far out, swordtip and flying squid gather under the lamps. The boat leaves only after sundown."
           }
         }
       }
@@ -3016,7 +3016,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cast far and keep winding. Too slow and it isn't prey"
+            "value" : "Cast far and keep reeling. Too slow and it isn't prey"
           }
         }
       }
@@ -3203,7 +3203,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bigfin reef squid"
+            "value" : "Bigfin Reef Squid"
           }
         }
       }
@@ -3258,7 +3258,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It's heavy. Raise the phone slowly to draw it in,\nthen wind as you lower it"
+            "value" : "It's heavy. Raise the phone slowly to draw it in,\nthen reel as you lower it"
           }
         }
       }
@@ -3412,7 +3412,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chases prey at full speed. Wind a jig or minnow as fast as you can."
+            "value" : "Chases prey at full speed. Reel a jig or minnow as fast as you can."
           }
         }
       }
@@ -3643,7 +3643,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Gear"
+            "value" : "The hook pulled out\nThat was too hard. Try loosening the drag a little in Tackle"
           }
         },
         "ko" : {
@@ -3660,7 +3660,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The hook pulled out\nIts mouth is soft. Wind slowly"
+            "value" : "The hook pulled out\nIts mouth is soft. Reel slowly"
           }
         },
         "ko" : {
@@ -3822,7 +3822,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once it touches bottom, wind up slowly at one speed"
+            "value" : "Once it touches bottom, reel up slowly at one speed"
           }
         }
       }
@@ -3833,7 +3833,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "From the bottom, wind up slowly at one steady pace. Jerk or speed up and it turns away"
+            "value" : "From the bottom, reel up slowly at one steady pace. Strike or speed up and it turns away"
           }
         },
         "ko" : {
@@ -3850,7 +3850,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the bottom, don't jerk. Wind very slowly and crawl it"
+            "value" : "On the bottom, don't jerk. Reel very slowly and crawl it"
           }
         },
         "ko" : {
@@ -3867,7 +3867,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lives on the bottom. Do not jerk: wind very slowly and crawl the egi along the sand."
+            "value" : "Lives on the bottom. Do not jerk: reel very slowly and crawl the egi along the sand."
           }
         }
       }
@@ -3922,7 +3922,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wind just off the bottom with light twitches"
+            "value" : "Reel just off the bottom with light twitches"
           }
         },
         "ko" : {
@@ -4274,7 +4274,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Silver hairtail rise in schools through the night sea. It leaves at sundown."
+            "value" : "Silver hairtail rise in schools through the night sea. The boat leaves only after sundown."
           }
         }
       }
@@ -4515,7 +4515,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can't make up a rig on a boat. Keep some in the tackle screen before you sail."
+            "value" : "You can't make up a rig on a boat. Keep some on the Tackle screen before you sail."
           }
         }
       }
@@ -4636,7 +4636,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Feels even the light tap of small fish"
+            "value" : "Feels even the light tap of rockfish and horse mackerel"
           }
         }
       }
@@ -4680,7 +4680,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Broken. It can't be used until it is mended"
+            "value" : "Broken. It can't be used until it is repaired"
           }
         }
       }
@@ -4702,7 +4702,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The light gathers bait. After sundown rockfish, scad and swordtip squid move in."
+            "value" : "The light gathers bait. After sundown rockfish, horse mackerel and swordtip squid move in."
           }
         }
       }
@@ -4867,7 +4867,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spanish mackerel and mackerel charge a metal jig wound fast."
+            "value" : "Spanish mackerel and mackerel charge a metal jig reeled fast."
           }
         }
       }
@@ -4954,7 +4954,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Japanese flying squid"
+            "value" : "Japanese Flying Squid"
           }
         }
       }
@@ -5053,7 +5053,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not sold in the shop. Given once %d leaves of your notebooks are written."
+            "value" : "Not sold in the shop. You get it once %d pages of your notebooks are written."
           }
         }
       }
@@ -5327,7 +5327,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mend · %@"
+            "value" : "Repair · %@"
           }
         }
       }
@@ -5338,7 +5338,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save %@ more to mend it"
+            "value" : "Save %@ more to repair it"
           }
         }
       }
@@ -5349,7 +5349,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Well Practised"
+            "value" : "Well Practiced"
           }
         }
       }
@@ -5545,7 +5545,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rub anywhere to wind the reel"
+            "value" : "Rub anywhere to turn the reel"
           }
         }
       }
@@ -5677,7 +5677,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aluminium body"
+            "value" : "Aluminum body"
           }
         }
       }
@@ -5688,7 +5688,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aluminium handle"
+            "value" : "Aluminum handle"
           }
         }
       }
@@ -6461,7 +6461,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For evening schools of mackerel"
+            "value" : "For early-evening schools of mackerel and horse mackerel"
           }
         }
       }
@@ -6594,7 +6594,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bite: taps while you wind. Don't strike: keep winding at the same pace"
+            "value" : "Bite: taps while you reel. Don't strike: keep reeling at the same pace"
           }
         },
         "ko" : {
@@ -6713,7 +6713,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You missed the bite.\nWhen it feels heavy, lift your phone right away."
+            "value" : "You missed the bite.\nWhen it feels heavy, lift your phone right away to strike."
           }
         },
         "ko" : {
@@ -6747,7 +6747,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Missed the bite\nKeep winding through the taps"
+            "value" : "Missed the bite\nKeep reeling through the taps"
           }
         }
       }
@@ -6955,7 +6955,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The more you land, the more gets written, with prize money for every leaf. Finish a kind for the Expert badge and 3 lures."
+            "value" : "The more you land, the more gets written, with prize money for every page. Complete a species for the Expert badge and 3 lures."
           }
         }
       }
@@ -7074,7 +7074,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scad back"
+            "value" : "Horse mackerel back"
           }
         }
       }
@@ -7337,7 +7337,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The line went slack and it slipped off\nWhen your hand feels empty, wind at once"
+            "value" : "The line went slack and it slipped off\nWhen your hand feels empty, reel at once"
           }
         },
         "ko" : {
@@ -7387,7 +7387,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop it to midwater, then wind as fast as you can"
+            "value" : "Drop it to midwater, then reel as fast as you can"
           }
         }
       }
@@ -7398,7 +7398,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop to mid-water, then wind as fast as you can. Slow, and it won't even look"
+            "value" : "Drop to midwater, then reel as fast as you can. Slow, and it won't even look"
           }
         }
       }
@@ -7426,7 +7426,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Let it sink halfway, then wind slowly. Wind fast and it won't follow"
+            "value" : "Let it sink halfway, then reel slowly. Reel fast and it won't follow"
           }
         }
       }
@@ -7589,7 +7589,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The lamps bring swordtip squid up from the deep. It leaves at sundown."
+            "value" : "The lamps bring swordtip squid up from the deep. The boat leaves only after sundown."
           }
         }
       }
@@ -7683,7 +7683,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Red sea bream tai rubber"
+            "value" : "Red Seabream Tairaba"
           }
         }
       }
@@ -7760,7 +7760,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Struck off\nDon't strike a red bream: keep winding at the same pace"
+            "value" : "You struck and the hook pulled out\nDon't strike a red seabream: keep reeling at the same pace"
           }
         },
         "ko" : {
@@ -7820,7 +7820,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winds slowly, easy to crawl the bottom"
+            "value" : "Reels slowly, easy to crawl the bottom"
           }
         }
       }
@@ -7831,7 +7831,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Winds slowly, good for crawling the bottom"
+            "value" : "Reels slowly, good for crawling the bottom"
           }
         }
       }
@@ -8257,7 +8257,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hunts small fish where the waves break. Cast a minnow far and keep winding."
+            "value" : "Hunts small fish where the waves break. Cast a minnow far and keep reeling."
           }
         }
       }
@@ -8279,7 +8279,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sheltered inside, where the waves die. Black bream and bigfin squid hide here."
+            "value" : "The sheltered inside, where the waves die. Black seabream and bigfin squid hide here."
           }
         }
       }
@@ -8354,7 +8354,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sold squid stay in your log and collection."
+            "value" : "Catches you sell stay in your log and collection."
           }
         }
       }
@@ -8541,7 +8541,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swordtip squid"
+            "value" : "Swordtip Squid"
           }
         }
       }
@@ -8574,7 +8574,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Small squid take it for a prawn"
+            "value" : "Swordtip and flying squid take it for a prawn"
           }
         }
       }
@@ -8607,7 +8607,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comes out from between the rocks after sunset. Wind a small worm slowly and it follows and bites."
+            "value" : "Comes out from between the tetrapods and rocks after sunset. Reel a small worm slowly and it follows and bites."
           }
         }
       }
@@ -9004,7 +9004,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A lure shaped like a prawn. Size 3.5 is the standard; Shallow sinks slowly and Deep quickly. Natural for a clear day, orange or pink when it is dull or murky, glow at night."
+            "value" : "A lure shaped like a prawn. Size 3.5 is the standard; Shallow sinks slowly and Deep quickly. Natural for a clear day, orange or pink when it is overcast or murky, glow at night."
           }
         }
       }
@@ -9104,7 +9104,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold while it runs and wind when it rests. Force it and the hook pulls or the line breaks."
+            "value" : "Hold while it runs and reel when it rests. Force it and the hook pulls or the line breaks."
           }
         }
       }
@@ -9244,7 +9244,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prising one off the bottom by force. It takes a stiff rod and thick line, and the weight when it lets go is the reward."
+            "value" : "Prying one off the bottom by force. It takes a stiff rod and thick line, and the weight when it lets go is the reward."
           }
         }
       }
@@ -9284,7 +9284,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cast a minnow far into breaking surf and wind. Hooked, it shakes its head at the surface, so it is tense to the end."
+            "value" : "Cast a minnow far into the breaking surf and reel it in. Hooked, it shakes its head at the surface, so it is tense to the end."
           }
         }
       }
@@ -9294,7 +9294,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Boat fishing for red sea bream. Touch bottom and wind at one steady speed. The trick is never to strike, only to keep winding."
+            "value" : "Boat fishing for red seabream. Touch bottom and reel at one steady speed. The trick is never to strike, only to keep reeling."
           }
         }
       }
@@ -9314,7 +9314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop a jig and wind it up fast for fish like Spanish mackerel. The slamming bite and the run are the thrill."
+            "value" : "Drop a jig and reel it up fast for fish like Spanish mackerel. The slamming bite and the run are the thrill."
           }
         }
       }
@@ -9494,7 +9494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scale 3.5 Super Shallow"
+            "value" : "Tideglass 3.5 Super Shallow"
           }
         }
       }
@@ -9504,7 +9504,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brown / Red Tape"
+            "value" : "Brown / red tape"
           }
         }
       }
@@ -9514,7 +9514,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blue / Hologram"
+            "value" : "Blue / hologram"
           }
         }
       }
@@ -9524,7 +9524,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Purple / Marble Tape"
+            "value" : "Purple / marble tape"
           }
         }
       }
@@ -9534,7 +9534,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Olive / Gold Tape"
+            "value" : "Olive / gold tape"
           }
         }
       }
@@ -9564,7 +9564,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cloth that warms in the light. Shows up strong on dull days and at dusk"
+            "value" : "Cloth that warms in the light. Shows up strong on overcast days and at dusk"
           }
         }
       }
