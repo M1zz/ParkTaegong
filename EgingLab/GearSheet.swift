@@ -19,6 +19,7 @@ struct GearSheet: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             List {
                 Section {
                     HStack(spacing: 0) {
@@ -95,6 +96,7 @@ struct GearSheet: View {
                         }
                     }
                     .toggleStyle(Lever())
+                    .id("settings")
                 }
                 .listRowBackground(Board.row)
                 Group {
@@ -106,6 +108,11 @@ struct GearSheet: View {
                     LeeoSupportSections<ParkTaegongSpec>()
                 }
                 .listRowBackground(Board.row)
+            }
+            #if DEBUG
+            // `-scene settings` opens the sheet at its last sections, for their photograph.
+            .onAppear { if UserDefaults.standard.string(forKey: "scene") == "settings" { reader.scrollTo("settings", anchor: .top) } }
+            #endif
             }
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0, purse: purse) }

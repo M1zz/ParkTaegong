@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import LeeoKit
 import StoreKit
@@ -139,15 +140,14 @@ final class Plans {
     typealias Tier = Plan.Tier
     /// ⚠️ 이번 실행에서 영수증을 실제로 읽기 전에는 칸을 적지 않는다. 불러오는 중의 빈 권한을 적으면 산 사람이 무료로 못박힌다.
     @ObservationIgnored private var checked = false
-    @ObservationIgnored private var watching: Task<Void, Never>?
+    @ObservationIgnored private var watching: AnyCancellable?
 
     private init() {
         guard let config = ParkTaegongSpec.paywall else { preconditionFailure("계약에 요금제가 없다") }
         store = LeeoStore(config: config)
-        watching = Task { [weak self] in
-            guard let changes = self?.store.objectWillChange.values else { return }
-            // objectWillChange 는 바뀌기 직전에 온다. 다음 차례로 미뤄 읽는다.
-            for await _ in changes { await Task.yield(); self?.pull() }
+        // objectWillChange 는 바뀌기 직전에 온다. 다음 차례로 미뤄 읽는다.
+        watching = store.objectWillChange.sink { [weak self] _ in
+            Task { @MainActor in self?.pull() }
         }
     }
 

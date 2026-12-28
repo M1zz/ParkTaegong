@@ -190,7 +190,7 @@ struct GameView: View {
             model.stage(scene)
             showSea = scene == "sea"
             showMarket = ["market", "shop"].contains(scene ?? "")
-            showGear = ["gear", "detail"].contains(scene ?? "")
+            showGear = ["gear", "detail", "settings"].contains(scene ?? "")
             showCollection = ["log", "page", "book"].contains(scene ?? "")
             showMap = scene == "map"
             // Someone who has never fished here is shown the classroom first, once.
