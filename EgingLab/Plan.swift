@@ -39,14 +39,15 @@ enum ParkTaegongSpec: LeeoAppSpec {
     static let analytics: any LeeoAnalytics = LeeoUsageAnalytics(spec: ParkTaegongSpec.self)
 
     static var dataPromise: LeeoDataPromise {
-        LeeoDataPromise(onDevice: [String(localized: "조과 기록 · 장비 · 게임 속 돈 · 설정")], worksOffline: true)
+        LeeoDataPromise(onDevice: [String(localized: "조과 기록 · 장비 · 게임 속 돈 · 설정")],
+                        inICloud: [String(localized: "조과 기록 · 장비 · 게임 속 돈 (Pro 동기화를 쓸 때)")], worksOffline: true)
     }
 
     /// 앞으로 만들 것. 설정 ▸ 앞으로 만들 기능이 이 목록을 보여 준다.
     static var roadmap: [LeeoRoadmapItem] {[
-        LeeoRoadmapItem(id: "sync", status: .building,
+        LeeoRoadmapItem(id: "sync", status: .shipped("2026.51.1"),
                         title: String(localized: "기기 사이 동기화"),
-                        detail: String(localized: "조과 기록과 장비를 아이폰을 바꿔도 그대로 이어 가요 (Pro)")),
+                        detail: String(localized: "조과 기록과 장비를 다른 기기에서 그대로 이어 가요 (Pro)")),
         LeeoRoadmapItem(id: "paint", status: .planned,
                         title: String(localized: "에기 직접 칠하기"),
                         detail: String(localized: "색과 무늬를 골라 나만의 에기를 만들어 써요 (Plus)")),
@@ -60,7 +61,7 @@ enum ParkTaegongSpec: LeeoAppSpec {
 ///
 ///  · 무료: 낚시 전부 — 열여섯 어종, 모든 출조지, 상점과 장비, 도감 · 수첩, 이달의 박태공, 채비 보관함 5칸
 ///  · Plus: 채비 보관함 15칸
-///  · Pro:  Plus 전부 + 채비 보관함 무제한
+///  · Pro:  Plus 전부 + 채비 보관함 무제한 + 기기 사이 동기화 (`CloudSave`)
 ///
 /// ⚠️ 이미 담아 둔 채비는 칸이 내려가도 그대로 쓰고 지울 수 있다. 한도는 **새로 담을 때만** 본다.
 enum Plan {

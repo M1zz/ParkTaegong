@@ -53,7 +53,7 @@ PRICE_CHANGES = {}
 
 PLACE = "Tackle (the bag button on the main screen) > scroll to the bottom > Plan & Support"
 REVIEW_NOTES = {
-    "subscription": ("Auto-renewable subscription. It gives a bigger rig box (15 rigs with Plus, unlimited with Pro); all the fishing is free. "
+    "subscription": ("Auto-renewable subscription. It gives a bigger rig box (15 rigs with Plus, unlimited with Pro) and, with Pro, sync across devices; all the fishing is free. "
                      f"Find it in the paywall that opens when keeping a sixth rig in the rig box, or in {PLACE} > See Plus & Pro."),
     "lifetime": f"One-time purchase that unlocks this tier for life. Find it in the paywall (Lifetime option) in {PLACE} > See Plus & Pro.",
     "tip": f"Optional tip that unlocks nothing. {PLACE} > the tip row.",

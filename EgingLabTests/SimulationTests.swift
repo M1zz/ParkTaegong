@@ -2342,3 +2342,70 @@ struct Pumper {
         #expect(blockers.isEmpty, "\(blockers)")
     }
 }
+
+/// 시험용 iCloud 선반. 두 기기가 한 선반을 같이 쓴다.
+final class FakeShelf: CloudShelf {
+    var held: [String: Any] = [:]
+    func data(forKey key: String) -> Data? { held[key] as? Data }
+    func set(_ value: Any?, forKey key: String) { held[key] = value }
+}
+
+@MainActor @Suite struct CloudSaveTests {
+    private func device() -> UserDefaults {
+        let name = "cloudsave." + UUID().uuidString
+        let store = UserDefaults(suiteName: name)!
+        store.removePersistentDomain(forName: name)
+        return store
+    }
+    private let day = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func 새_기기는_다른_기기의_기록을_그대로_받는다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        phone.set(12_000, forKey: "money")
+        phone.set(Data("조과".utf8), forKey: "catchLog")
+        phone.set(["egi-a": 3], forKey: "stock")
+        phone.set(0.7, forKey: "viewTilt")
+        #expect(!CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day))
+
+        let save = CloudSave(local: pad, cloud: shelf)
+        #expect(save.sync(isPro: true, now: day + 60) && save.generation == 1)
+        #expect(pad.integer(forKey: "money") == 12_000)
+        #expect(pad.data(forKey: "catchLog") == Data("조과".utf8))
+        #expect(pad.dictionary(forKey: "stock") as? [String: Int] == ["egi-a": 3])
+        #expect(pad.object(forKey: "viewTilt") == nil)       // 기기 설정은 따라가지 않는다
+        // 받은 그대로면 다시 맞춰도 아무 일도 없다.
+        #expect(!save.sync(isPro: true, now: day + 120) && save.generation == 1)
+    }
+
+    @Test func 나중에_낚시한_기기가_이긴다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        let onPhone = CloudSave(local: phone, cloud: shelf), onPad = CloudSave(local: pad, cloud: shelf)
+        phone.set(100, forKey: "money")
+        onPhone.sync(isPro: true, now: day)
+        onPad.sync(isPro: true, now: day + 10)
+        pad.set(250, forKey: "money")                         // 패드에서 더 낚았다
+        #expect(!onPad.sync(isPro: true, now: day + 20))      // 올리기만 한다
+        #expect(onPhone.sync(isPro: true, now: day + 30) && phone.integer(forKey: "money") == 250)
+    }
+
+    @Test func 받기_전에_지금_것을_떠_둔다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        pad.set(5, forKey: "money")
+        let onPad = CloudSave(local: pad, cloud: shelf)
+        onPad.sync(isPro: true, now: day)
+        phone.set(900, forKey: "money")
+        CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day + 10)
+        var kept = 0
+        onPad.beforeAdopting = { kept = pad.integer(forKey: "money") }
+        #expect(onPad.sync(isPro: true, now: day + 20) && kept == 5 && pad.integer(forKey: "money") == 900)
+    }
+
+    @Test func Pro가_아니면_올리지도_받지도_않는다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        phone.set(100, forKey: "money")
+        CloudSave(local: phone, cloud: shelf).sync(isPro: false, now: day)
+        #expect(shelf.held.isEmpty)
+        CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day)
+        #expect(!CloudSave(local: pad, cloud: shelf).sync(isPro: false, now: day + 10) && pad.object(forKey: "money") == nil)
+    }
+}

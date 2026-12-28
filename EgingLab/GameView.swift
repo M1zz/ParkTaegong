@@ -5,14 +5,27 @@ import SwiftUI
 struct EgingLabApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { LeeoKit.bootstrap(ParkTaegongSpec.self) }
+    init() {
+        LeeoKit.bootstrap(ParkTaegongSpec.self)
+        // 다른 기기에서 낚시한 것이 있으면 게임이 저장을 읽기 전에 받아 둔다 (Pro).
+        NSUbiquitousKeyValueStore.default.synchronize()
+        CloudSave.shared.beforeAdopting = { _ = try? LeeoVault.backupNow() }
+        CloudSave.shared.sync(isPro: Plans.shared.tier == .pro)
+    }
 
     var body: some Scene {
         WindowGroup {
             GameView()
+                .id(CloudSave.shared.generation)       // 다른 기기의 저장을 받아들이면 처음부터 다시 읽는다
                 .leeoCelebrations(appName: ParkTaegongSpec.displayName)
                 // 영수증은 켤 때와 앞으로 나올 때마다 다시 읽는다 — 다른 기기에서 산 것, 환불, 구독 만료.
-                .task(id: scenePhase) { if scenePhase == .active { await Plans.shared.refresh() } }
+                .task(id: scenePhase) {
+                    if scenePhase == .active { await Plans.shared.refresh() }
+                    if scenePhase != .inactive { CloudSave.shared.sync(isPro: Plans.shared.tier == .pro) }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
+                    CloudSave.shared.sync(isPro: Plans.shared.tier == .pro)
+                }
         }
     }
 }

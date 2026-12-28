@@ -162,6 +162,9 @@ extension Plan.Tier {
             LeeoShowcase(id: "rigs", title: String(localized: "채비 보관함 무제한"),
                          detail: String(localized: "만든 채비를 몇 개든 담아 두고 골라 써요"),
                          systemImage: "shippingbox.fill", tint: .teal),
+            LeeoShowcase(id: "sync", title: String(localized: "기기 사이 동기화"),
+                         detail: String(localized: "조과 기록과 장비를 다른 기기에서 그대로 이어 가요"),
+                         systemImage: "arrow.triangle.2.circlepath.icloud.fill", tint: .teal),
             LeeoShowcase(id: "future", title: String(localized: "앞으로의 Pro 기능"),
                          detail: String(localized: "새로 생기는 Pro 기능도 모두 포함돼요"), systemImage: "sparkles", tint: .teal),
         ]
@@ -172,6 +175,6 @@ extension Plan.Tier {
     @MainActor var card: LeeoPlan? {
         guard self > .free else { return nil }
         return LeeoPlan(id: self == .pro ? "pro" : "plus", name: name,
-                        features: pages.map { .init(icon: $0.id == "rigs" ? "shippingbox.fill" : "sparkles", title: $0.title, detail: $0.detail) })
+                        features: pages.map { .init(icon: ["rigs": "shippingbox.fill", "sync": "arrow.triangle.2.circlepath.icloud.fill"][$0.id] ?? "sparkles", title: $0.title, detail: $0.detail) })
     }
 }

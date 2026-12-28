@@ -9608,16 +9608,6 @@
         }
       }
     },
-    "조과 기록과 장비를 아이폰을 바꿔도 그대로 이어 가요 (Pro)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep your catch log and tackle when you switch iPhones (Pro)"
-          }
-        }
-      }
-    },
     "에기 직접 칠하기" : {
       "localizations" : {
         "en" : {
@@ -9894,6 +9884,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your five heaviest this month come to %@ kg."
+          }
+        }
+      }
+    },
+    "켜짐" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
+    "기록이 너무 커요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too much to sync"
+          }
+        }
+      }
+    },
+    "같은 Apple 계정의 다른 기기에서 그대로 이어 가요. 나중에 낚시한 기기의 기록이 남아요." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carry on from your other devices on the same Apple Account. The device you fished on last keeps its records."
+          }
+        }
+      }
+    },
+    "조과 기록과 장비를 다른 기기에서 그대로 이어 가요" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick up your catch log and tackle on your other devices"
+          }
+        }
+      }
+    },
+    "조과 기록과 장비를 다른 기기에서 그대로 이어 가요 (Pro)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick up your catch log and tackle on your other devices (Pro)"
+          }
+        }
+      }
+    },
+    "조과 기록 · 장비 · 게임 속 돈 (Pro 동기화를 쓸 때)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catch log, tackle and in-game money (when Pro sync is on)"
           }
         }
       }

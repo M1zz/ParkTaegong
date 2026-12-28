@@ -105,6 +105,18 @@ struct GearSheet: View {
                     } manage: {
                         if plans.subscription != nil { Button(LeeoLadderText.manageSubscription) { managing = true } }
                     }
+                    Section {
+                        Button { if plans.tier < .pro { selling = .sync } } label: {
+                            LabeledContent {
+                                Text(plans.tier < .pro ? "Pro" : CloudSave.shared.isFull ? "기록이 너무 커요" : "켜짐")
+                            } label: {
+                                Label("기기 사이 동기화", systemImage: "arrow.triangle.2.circlepath.icloud")
+                            }
+                        }
+                    } footer: {
+                        Text("같은 Apple 계정의 다른 기기에서 그대로 이어 가요. 나중에 낚시한 기기의 기록이 남아요.")
+                            .font(.body)
+                    }
                     LeeoSupportSections<ParkTaegongSpec>()
                 }
                 .listRowBackground(Board.row)
