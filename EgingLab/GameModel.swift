@@ -1,4 +1,5 @@
 import CoreMotion
+import LeeoKit
 import Foundation
 import Observation
 import QuartzCore
@@ -466,6 +467,8 @@ final class GameModel {
             if case .landed(let record) = sim.phase {
                 let before = SquidCollection(log.entries).filled, seen = log.entries.filter { $0.species == record.species }.flatMap(\.individual.traits)
                 log.add(record, sea: sim.sea, blind: !hasLooked)
+                // 깔 이유가 되는 행동 — 한 마리를 낚아 올렸다. 하루 한 번만 나간다.
+                if log.saves { LeeoAnalyticsCenter.track(.coreAction("land")) }
                 prize = log.saves ? purse.reward(record.species, in: log.entries, for: sim) : nil
                 MainActor.assumeIsolated { contest.refresh(log) }
                 isNewInCollection = SquidCollection(log.entries).filled > before

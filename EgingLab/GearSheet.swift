@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 /// Loadout picker. Every item maps to simulation parameters, so swapping gear changes how the game plays and feels.
@@ -12,9 +13,13 @@ struct GearSheet: View {
     @AppStorage("tapFreesLine") private var tapFreesLine = false
     @State private var naming = false       // putting the rig on the rod in the box, under a name
     @State private var rigName = ""
+    @State private var plans = Plans.shared
+    @State private var managing = false
+    @State private var selling: Plan.Feature?    // the plans, opened where the box ran out of room
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             List {
                 Section {
                     HStack(spacing: 0) {
@@ -91,21 +96,48 @@ struct GearSheet: View {
                         }
                     }
                     .toggleStyle(Lever())
+                    .id("settings")
                 }
                 .listRowBackground(Board.row)
-                Section { TipMenu() }
+                Group {
+                    LeeoPlanSection<ParkTaegongSpec>(tiers: ["Plus", "Pro"], plan: plans.tier.card, tipJar: plans.tipJar) {
+                        PlanView()
+                    } manage: {
+                        if plans.subscription != nil { Button(LeeoLadderText.manageSubscription) { managing = true } }
+                    }
+                    Section {
+                        Button { if plans.tier < .pro { selling = .sync } } label: {
+                            LabeledContent {
+                                Text(plans.tier < .pro ? "Pro" : CloudSave.shared.isFull ? "기록이 너무 커요" : "켜짐")
+                            } label: {
+                                Label("기기 사이 동기화", systemImage: "arrow.triangle.2.circlepath.icloud")
+                            }
+                        }
+                    } footer: {
+                        Text("같은 Apple 계정의 다른 기기에서 그대로 이어 가요. 나중에 낚시한 기기의 기록이 남아요.")
+                            .font(.body)
+                    }
+                    LeeoSupportSections<ParkTaegongSpec>()
+                }
                 .listRowBackground(Board.row)
+            }
+            #if DEBUG
+            // `-scene settings` opens the sheet at its last sections, for their photograph.
+            .onAppear { if UserDefaults.standard.string(forKey: "scene") == "settings" { reader.scrollTo("settings", anchor: .top) } }
+            #endif
             }
             .navigationDestination(item: $looking) { WareView(item: $0, sim: sim, purse: purse) }
             .navigationDestination(item: $opened) { GearDetailView(sim: sim, tally: tally, slot: $0, purse: purse) }
-            .task { await TipJar.shared.start() }
+            .task { await plans.refresh() }
+            .manageSubscriptionsSheet(isPresented: $managing)
+            .sheet(item: $selling) { PlanView(reason: $0) }
             .tint(.white)
             .background { GearDarkroom().frame(width: 180, height: 124) }
             .board("장비") { dismiss() }
             .alert("채비 담아 두기", isPresented: $naming) {
                 TextField("채비 이름", text: $rigName)
                 Button("담기") {
-                    sim.keepRig(named: rigName)
+                    sim.keepRig(named: rigName, room: Plan.rigRoom(plans.tier))
                     purse.keep(sim)
                 }
                 Button("취소", role: .cancel) {}
@@ -147,8 +179,10 @@ struct GearSheet: View {
                 purse.keep(sim)
             }
             .deleteDisabled(!sim.mayRig)
-            if sim.mayRig, sim.rigs.count < Rig.room {
+            if sim.mayRig {
                 Button {
+                    // 보관함이 찼으면 담는 대신 더 큰 보관함을 보여 준다. 이미 담은 채비는 그대로다.
+                    guard plans.hasRoom(forRigs: sim.rigs.count) else { selling = .rigs; return }
                     rigName = ""
                     naming = true
                 } label: {
@@ -159,7 +193,8 @@ struct GearSheet: View {
                 .listRowBackground(Color.clear)
             }
         } header: {
-            Text(String(format: "내 채비 · %d / %d".localized, sim.rigs.count, Rig.room))
+            Text(plans.tier == .pro ? String(format: "내 채비 · %d".localized, sim.rigs.count)
+                 : String(format: "내 채비 · %d / %d".localized, sim.rigs.count, Plan.rigRoom(plans.tier)))
         } footer: {
             Text(sim.mayRig ? "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다."
                  : "배 위에서는 담아 온 채비로만 바꿀 수 있어요.")

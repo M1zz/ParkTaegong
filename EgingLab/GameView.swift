@@ -1,10 +1,31 @@
+import LeeoKit
 import SwiftUI
 
 @main
 struct EgingLabApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        LeeoKit.bootstrap(ParkTaegongSpec.self)
+        // 다른 기기에서 낚시한 것이 있으면 게임이 저장을 읽기 전에 받아 둔다 (Pro).
+        NSUbiquitousKeyValueStore.default.synchronize()
+        CloudSave.shared.beforeAdopting = { _ = try? LeeoVault.backupNow() }
+        CloudSave.shared.sync(isPro: Plans.shared.tier == .pro)
+    }
+
     var body: some Scene {
         WindowGroup {
             GameView()
+                .id(CloudSave.shared.generation)       // 다른 기기의 저장을 받아들이면 처음부터 다시 읽는다
+                .leeoCelebrations(appName: ParkTaegongSpec.displayName)
+                // 영수증은 켤 때와 앞으로 나올 때마다 다시 읽는다 — 다른 기기에서 산 것, 환불, 구독 만료.
+                .task(id: scenePhase) {
+                    if scenePhase == .active { await Plans.shared.refresh() }
+                    if scenePhase != .inactive { CloudSave.shared.sync(isPro: Plans.shared.tier == .pro) }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in
+                    CloudSave.shared.sync(isPro: Plans.shared.tier == .pro)
+                }
         }
     }
 }
@@ -12,6 +33,9 @@ struct EgingLabApp: App {
 struct GameView: View {
     @State private var model = GameModel()
     @State private var showGear = false
+    #if DEBUG
+    @State private var showPlans = false    // `-scene plans` opens the plans, for the review photograph
+    #endif
     @State private var showCollection = false
     @State private var showMap = false
     @State private var showClass = false
@@ -141,6 +165,9 @@ struct GameView: View {
             default: mountResult = false; showResult = false
             }
         }
+        #if DEBUG
+        .sheet(isPresented: $showPlans) { PlanView() }
+        #endif
         .fullScreenCover(isPresented: $showGear) {
             #if DEBUG
             if scene == "detail" {
@@ -182,7 +209,8 @@ struct GameView: View {
             model.stage(scene)
             showSea = scene == "sea"
             showMarket = ["market", "shop"].contains(scene ?? "")
-            showGear = ["gear", "detail"].contains(scene ?? "")
+            showGear = ["gear", "detail", "settings"].contains(scene ?? "")
+            showPlans = scene == "plans"
             showCollection = ["log", "page", "book"].contains(scene ?? "")
             showMap = scene == "map"
             // Someone who has never fished here is shown the classroom first, once.

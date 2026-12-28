@@ -1,0 +1,58 @@
+{
+  "_": "App Store Connect 인앱 상품 이름·설명의 원본. scripts/asc_iap.py 가 이 표대로 맞춘다.",
+  "brand": {
+    "ko": "박태공",
+    "en": "Park Taegong",
+    "*": "Park Taegong"
+  },
+  "locales": {
+    "ko": "ko",
+    "en-US": "en"
+  },
+  "products": {
+    "com.leeo.EgingLab.plus.yearly": {
+      "name": "Plus ({year})",
+      "description": "d_plus",
+      "subscription": true
+    },
+    "com.leeo.EgingLab.pro.yearly": {
+      "name": "Pro ({year})",
+      "description": "d_pro",
+      "subscription": true
+    },
+    "com.leeo.EgingLab.plus.lifetime": {
+      "name": "Plus ({life})",
+      "description": "d_plus_life"
+    },
+    "com.leeo.EgingLab.pro.lifetime": {
+      "name": "Pro ({life})",
+      "description": "d_pro_life"
+    }
+  },
+  "fields": [
+    "year",
+    "life",
+    "d_plus",
+    "d_pro",
+    "d_plus_life",
+    "d_pro_life"
+  ],
+  "languages": {
+    "ko": [
+      "연간",
+      "평생",
+      "채비 보관함 15칸",
+      "보관함 무제한과 기기 사이 동기화",
+      "한 번 결제로 Plus를 평생 써요",
+      "한 번 결제로 Pro를 평생 써요"
+    ],
+    "en": [
+      "Yearly",
+      "Lifetime",
+      "A rig box that holds 15 rigs",
+      "Unlimited rig box and sync across devices",
+      "Plus for life with one payment",
+      "Pro for life with one payment"
+    ]
+  }
+}

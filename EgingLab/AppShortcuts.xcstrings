@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "ko",
+  "strings" : {
+    "${applicationName}에서 오늘 바다 어때" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How's the sea today in ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} 오늘 바다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} sea today"
+          }
+        }
+      }
+    },
+    "${applicationName} 이달의 조과" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} catch this month"
+          }
+        }
+      }
+    },
+    "${applicationName}에서 이번 달 얼마나 잡았어" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much did I catch this month in ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

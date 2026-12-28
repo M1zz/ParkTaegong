@@ -2310,3 +2310,102 @@ struct Pumper {
     #expect(at(0.3, 0.3) == at(0.7, 0.3) && at(0.3, 0.7) == at(0.7, 0.7))
     #expect(at(0.7, 0.3)[0] > 150 && at(0.7, 0.7)[2] > 150)      // red over blue, and not the other way up
 }
+
+// MARK: - 요금제
+
+/// 무료 · Plus · Pro 가 무엇을 여는가. 낚시는 전부 무료이고, 값을 받는 것은 더 큰 채비 보관함뿐이다.
+@MainActor @Suite struct PlanTests {
+    @Test func 칸이_오를수록_보관함이_커진다() {
+        #expect(Plan.rigRoom(.free) == Rig.room && Rig.room == 5)
+        #expect(Plan.rigRoom(.plus) == 15 && Plan.rigRoom(.pro) > 1000)
+    }
+
+    @Test func 한도는_새로_담을_때만_본다() {
+        let sim = EgingSimulation(residents: [])
+        for n in 0..<8 { sim.keepRig(named: "채비 \(n)", room: Plan.rigRoom(.plus)) }
+        #expect(sim.rigs.count == 8)
+        // 칸이 내려가도 담아 둔 채비는 그대로이고, 더 담는 것만 막힌다.
+        #expect(!sim.keepRig(named: "하나 더", room: Plan.rigRoom(.free)) && sim.rigs.count == 8)
+        #expect(sim.keepRig(named: "하나 더", room: Plan.rigRoom(.pro)) && sim.rigs.count == 9)
+    }
+
+    @Test func 가진_상품_가운데_가장_높은_칸() {
+        #expect(Plan.tier(owning: []) == .free)
+        #expect(Plan.tier(owning: [Plan.plusLifetime]) == .plus)
+        #expect(Plan.tier(owning: [Plan.plusYearly, Plan.proLifetime]) == .pro)
+        // 응원은 아무것도 열지 않는다.
+        #expect(Plan.tier(owning: Set(Plan.tips)) == .free && Set(Plan.tips).isDisjoint(with: Plan.productIDs))
+    }
+
+    @Test func 계약에_빈_곳이_없다() {
+        let blockers = ParkTaegongSpec.blockers
+        #expect(blockers.isEmpty, "\(blockers)")
+    }
+}
+
+/// 시험용 iCloud 선반. 두 기기가 한 선반을 같이 쓴다.
+final class FakeShelf: CloudShelf {
+    var held: [String: Any] = [:]
+    func data(forKey key: String) -> Data? { held[key] as? Data }
+    func set(_ value: Any?, forKey key: String) { held[key] = value }
+}
+
+@MainActor @Suite struct CloudSaveTests {
+    private func device() -> UserDefaults {
+        let name = "cloudsave." + UUID().uuidString
+        let store = UserDefaults(suiteName: name)!
+        store.removePersistentDomain(forName: name)
+        return store
+    }
+    private let day = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func 새_기기는_다른_기기의_기록을_그대로_받는다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        phone.set(12_000, forKey: "money")
+        phone.set(Data("조과".utf8), forKey: "catchLog")
+        phone.set(["egi-a": 3], forKey: "stock")
+        phone.set(0.7, forKey: "viewTilt")
+        #expect(!CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day))
+
+        let save = CloudSave(local: pad, cloud: shelf)
+        #expect(save.sync(isPro: true, now: day + 60) && save.generation == 1)
+        #expect(pad.integer(forKey: "money") == 12_000)
+        #expect(pad.data(forKey: "catchLog") == Data("조과".utf8))
+        #expect(pad.dictionary(forKey: "stock") as? [String: Int] == ["egi-a": 3])
+        #expect(pad.object(forKey: "viewTilt") == nil)       // 기기 설정은 따라가지 않는다
+        // 받은 그대로면 다시 맞춰도 아무 일도 없다.
+        #expect(!save.sync(isPro: true, now: day + 120) && save.generation == 1)
+    }
+
+    @Test func 나중에_낚시한_기기가_이긴다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        let onPhone = CloudSave(local: phone, cloud: shelf), onPad = CloudSave(local: pad, cloud: shelf)
+        phone.set(100, forKey: "money")
+        onPhone.sync(isPro: true, now: day)
+        onPad.sync(isPro: true, now: day + 10)
+        pad.set(250, forKey: "money")                         // 패드에서 더 낚았다
+        #expect(!onPad.sync(isPro: true, now: day + 20))      // 올리기만 한다
+        #expect(onPhone.sync(isPro: true, now: day + 30) && phone.integer(forKey: "money") == 250)
+    }
+
+    @Test func 받기_전에_지금_것을_떠_둔다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        pad.set(5, forKey: "money")
+        let onPad = CloudSave(local: pad, cloud: shelf)
+        onPad.sync(isPro: true, now: day)
+        phone.set(900, forKey: "money")
+        CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day + 10)
+        var kept = 0
+        onPad.beforeAdopting = { kept = pad.integer(forKey: "money") }
+        #expect(onPad.sync(isPro: true, now: day + 20) && kept == 5 && pad.integer(forKey: "money") == 900)
+    }
+
+    @Test func Pro가_아니면_올리지도_받지도_않는다() {
+        let shelf = FakeShelf(), phone = device(), pad = device()
+        phone.set(100, forKey: "money")
+        CloudSave(local: phone, cloud: shelf).sync(isPro: false, now: day)
+        #expect(shelf.held.isEmpty)
+        CloudSave(local: phone, cloud: shelf).sync(isPro: true, now: day)
+        #expect(!CloudSave(local: pad, cloud: shelf).sync(isPro: false, now: day + 10) && pad.object(forKey: "money") == nil)
+    }
+}

@@ -187,7 +187,9 @@ https://m1zz.github.io/ParkTaegong/en/
 
 ## 심사 메모
 
-No account or sign-in is needed to play. The only network use is Game Center (optional): the monthly leaderboard at the top of the collection, opened with the book button.
+No account or sign-in is needed to play, and all the fishing is free. Network use: Game Center (optional, the monthly leaderboard at the top of the collection, opened with the book button), in-app purchases, iCloud (backup, and sync for Pro), and anonymous usage records and feedback sent to the developer.
+
+In-app purchases: open Tackle (the backpack button) and scroll to the bottom, Plan & Support. Plus gives a rig box of 15 (free holds 5), Pro an unlimited rig box and sync across devices. Tips unlock nothing. The paywall also opens when keeping a sixth rig.
 
 How to play:
 1. Tip the phone back and flick it forward to cast (or double-tap the sea).
