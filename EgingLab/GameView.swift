@@ -20,6 +20,9 @@ struct EgingLabApp: App {
 struct GameView: View {
     @State private var model = GameModel()
     @State private var showGear = false
+    #if DEBUG
+    @State private var showPlans = false    // `-scene plans` opens the plans, for the review photograph
+    #endif
     @State private var showCollection = false
     @State private var showMap = false
     @State private var showClass = false
@@ -149,6 +152,9 @@ struct GameView: View {
             default: mountResult = false; showResult = false
             }
         }
+        #if DEBUG
+        .sheet(isPresented: $showPlans) { PlanView() }
+        #endif
         .fullScreenCover(isPresented: $showGear) {
             #if DEBUG
             if scene == "detail" {
@@ -191,6 +197,7 @@ struct GameView: View {
             showSea = scene == "sea"
             showMarket = ["market", "shop"].contains(scene ?? "")
             showGear = ["gear", "detail", "settings"].contains(scene ?? "")
+            showPlans = scene == "plans"
             showCollection = ["log", "page", "book"].contains(scene ?? "")
             showMap = scene == "map"
             // Someone who has never fished here is shown the classroom first, once.
