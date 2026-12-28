@@ -4,3 +4,4 @@ build/
 DerivedData/
 *.backup.zip
 docs/screenshots/raw/video/
+__pycache__/
