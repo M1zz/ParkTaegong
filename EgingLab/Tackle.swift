@@ -75,7 +75,7 @@ struct Rig: Codable, Identifiable, Equatable {
     var egi: String, rod: String, reel: String, line: String
     var drag: Double
 
-    /// How many the box holds.
+    /// How many the box holds without a plan. Plus and Pro hold more (`Plan.rigRoom`).
     static let room = 5
 
     /// The rig that is on the rod now.
@@ -100,10 +100,10 @@ struct Rig: Codable, Identifiable, Equatable {
 extension EgingSimulation {
     /// Whether tackle may be changed piece by piece: ashore, where the whole box is at hand.
     var mayRig: Bool { !sea.place.isAfloat }
-    /// Keeps the rig on the rod under a name, where there is room for one more.
-    @discardableResult func keepRig(named name: String) -> Bool {
+    /// Keeps the rig on the rod under a name, where there is room for one more. `room` is what the angler's plan holds.
+    @discardableResult func keepRig(named name: String, room: Int = Rig.room) -> Bool {
         let rig = Rig(name: name, from: self)
-        guard mayRig, rigs.count < Rig.room, !rig.name.isEmpty else { return false }
+        guard mayRig, rigs.count < room, !rig.name.isEmpty else { return false }
         rigs.append(rig)
         return true
     }

@@ -8,6 +8,10 @@ options:
   deploymentTarget:
     iOS: "18.0"
     watchOS: "11.0"
+packages:
+  LeeoKit:
+    url: https://github.com/M1zz/LeeoKit.git
+    from: 4.2.3
 configFiles:
   Debug: Config/Version.xcconfig
   Release: Config/Version.xcconfig
@@ -31,10 +35,11 @@ targets:
         type: syncedFolder
     dependencies:
       - target: EgingLabWatch
+      - package: LeeoKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.leeo.EgingLab
-        CODE_SIGN_ENTITLEMENTS: Config/EgingLab.entitlements     # Game Center
+        CODE_SIGN_ENTITLEMENTS: Config/EgingLab.entitlements     # Game Center, 피드백 허브(CloudKit)
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: 박태공

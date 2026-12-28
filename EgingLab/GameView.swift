@@ -1,10 +1,18 @@
+import LeeoKit
 import SwiftUI
 
 @main
 struct EgingLabApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+
+    init() { LeeoKit.bootstrap(ParkTaegongSpec.self) }
+
     var body: some Scene {
         WindowGroup {
             GameView()
+                .leeoCelebrations(appName: ParkTaegongSpec.displayName)
+                // 영수증은 켤 때와 앞으로 나올 때마다 다시 읽는다 — 다른 기기에서 산 것, 환불, 구독 만료.
+                .task(id: scenePhase) { if scenePhase == .active { await Plans.shared.refresh() } }
         }
     }
 }

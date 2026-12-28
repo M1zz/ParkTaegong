@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		237F4EB41FE0C2619962CF3B /* LeeoKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8D7993A746B6205D291E059B /* LeeoKit */; };
+		6A80B6A22A240D23EB217B7B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B44BB774C9C4363373A9BD4 /* Assets.xcassets */; };
 		8CEEECEA0EBD8B5ACF17D03F /* Assets in Resources */ = {isa = PBXBuildFile; fileRef = 1972CF9380F954838E714488 /* Assets */; };
 		A4795935B38D6BC79DB08505 /* EgingLabWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E812C4149E9F9766894310B9 /* EgingLabWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -46,6 +48,7 @@
 		1972CF9380F954838E714488 /* Assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Assets; sourceTree = SOURCE_ROOT; };
 		2BE2BA1164A5100CE550EF2D /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		35A2FF36CA9E98977517BCC6 /* EgingLabTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = EgingLabTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6B44BB774C9C4363373A9BD4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C7B9E43EBD032B4801E68F3A /* EgingLab.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = EgingLab.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E812C4149E9F9766894310B9 /* EgingLabWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EgingLabWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -78,15 +81,6 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
-		7750138344DD2A99F54B745F /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Shared;
-			sourceTree = "<group>";
-		};
 		85905A47CDC90D2AA30CFEBC /* EgingLabWatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			explicitFileTypes = {
@@ -97,6 +91,17 @@
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		44AA2CDB0F62FBD08C1B1AD7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				237F4EB41FE0C2619962CF3B /* LeeoKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		2E1BE679CB2F3D89DBAC57D9 /* Products */ = {
@@ -113,12 +118,12 @@
 			isa = PBXGroup;
 			children = (
 				1972CF9380F954838E714488 /* Assets */,
+				BB3970DD521D4F63ACBB6B9D /* Config */,
 				3D9F500320B9E2833DAE4DF7 /* EgingLab */,
 				2E012620CDF680EB79ED76DA /* EgingLabTests */,
+				D3C920415E26CF6BD441124E /* EgingLabWatch */,
 				85905A47CDC90D2AA30CFEBC /* EgingLabWatch */,
 				4248AE497CB92E6867CD69A9 /* Shared */,
-				7750138344DD2A99F54B745F /* Shared */,
-				BB3970DD521D4F63ACBB6B9D /* Config */,
 				2E1BE679CB2F3D89DBAC57D9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -131,6 +136,14 @@
 			path = Config;
 			sourceTree = "<group>";
 		};
+		D3C920415E26CF6BD441124E /* EgingLabWatch */ = {
+			isa = PBXGroup;
+			children = (
+				6B44BB774C9C4363373A9BD4 /* Assets.xcassets */,
+			);
+			path = EgingLabWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -139,6 +152,7 @@
 			buildConfigurationList = D3C421A0B02A1DF751863EE3 /* Build configuration list for PBXNativeTarget "EgingLabTests" */;
 			buildPhases = (
 				EF461CF4538895B1C217FCCE /* Sources */,
+				540351AA7F604A0C972419B3 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -161,6 +175,7 @@
 			buildPhases = (
 				2436D1D253A975DF86AB1B62 /* Sources */,
 				FD4D99472C604F3A8AEEE4E9 /* Resources */,
+				44AA2CDB0F62FBD08C1B1AD7 /* Frameworks */,
 				F3D63FC310C2B02A691790C6 /* Embed Watch Content */,
 			);
 			buildRules = (
@@ -170,10 +185,11 @@
 			);
 			fileSystemSynchronizedGroups = (
 				3D9F500320B9E2833DAE4DF7 /* EgingLab */,
-				7750138344DD2A99F54B745F /* Shared */,
+				4248AE497CB92E6867CD69A9 /* Shared */,
 			);
 			name = EgingLab;
 			packageProductDependencies = (
+				8D7993A746B6205D291E059B /* LeeoKit */,
 			);
 			productName = EgingLab;
 			productReference = C7B9E43EBD032B4801E68F3A /* EgingLab.app */;
@@ -184,7 +200,7 @@
 			buildConfigurationList = F1EEBDD1EE72B86F207D5279 /* Build configuration list for PBXNativeTarget "EgingLabWatch" */;
 			buildPhases = (
 				4E6206789094D97961A99FD9 /* Sources */,
-				7C1D5E90A2B34F6C8D9E0A1B /* Resources */,
+				E9F6D4067EC8AEBC86F94ADA /* Resources */,
 			);
 			buildRules = (
 			);
@@ -224,7 +240,6 @@
 				};
 			};
 			buildConfigurationList = 9F7A158B645B4196EC3F5695 /* Build configuration list for PBXProject "EgingLab" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -233,30 +248,42 @@
 			);
 			mainGroup = 8D1863CF1DF898B61CE973BE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				4E01D868CB90A8B5F97AC4D7 /* XCRemoteSwiftPackageReference "LeeoKit" */,
+			);
 			preferredProjectObjectVersion = 77;
+			productRefGroup = 2E1BE679CB2F3D89DBAC57D9 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				27BB0C53EC1CC03E025A11EF /* EgingLab */,
-				092A5526BB33865757F153F8 /* EgingLabTests */,
 				A0112BB0C433603A7701D52F /* EgingLabWatch */,
+				092A5526BB33865757F153F8 /* EgingLabTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		540351AA7F604A0C972419B3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9F6D4067EC8AEBC86F94ADA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6A80B6A22A240D23EB217B7B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		FD4D99472C604F3A8AEEE4E9 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				8CEEECEA0EBD8B5ACF17D03F /* Assets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		7C1D5E90A2B34F6C8D9E0A1B /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,8 +331,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = Config/EgingLab.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "박태공";
@@ -395,8 +422,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = Config/EgingLab.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "박태공";
@@ -585,6 +612,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		4E01D868CB90A8B5F97AC4D7 /* XCRemoteSwiftPackageReference "LeeoKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/M1zz/LeeoKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.2.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8D7993A746B6205D291E059B /* LeeoKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4E01D868CB90A8B5F97AC4D7 /* XCRemoteSwiftPackageReference "LeeoKit" */;
+			productName = LeeoKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 6DF541D1B2C0BBCA172D7E64 /* Project object */;
 }

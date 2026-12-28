@@ -1,3 +1,5 @@
+import LeeoKit
+import StoreKit
 import SwiftUI
 import UIKit
 
@@ -105,7 +107,7 @@ private struct Bragging: ViewModifier {
 
     /// Only after it really went, and never to someone who has already helped.
     private func ask() {
-        guard sent, gone, !TipJar.hasTipped else { return }
+        guard sent, gone, !Plans.shared.tipJar.hasTipped else { return }
         sent = false
         asks = true
     }
@@ -126,27 +128,30 @@ private struct ShareSheet: UIViewControllerRepresentable {
 
 /// Who made this and why, and how to help. It asks once for each catch shared, and opens nothing in the game.
 struct SupportSheet: View {
-    @ObservedObject private var tips = TipJar.shared
+    @ObservedObject private var tips = Plans.shared.tipJar
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.purchase) private var purchase
+    /// Thanked once a tip goes through while this is up.
+    private var thanked: Bool { tips.justTipped }
 
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: tips.thanked ? "heart.fill" : "heart")
+            Image(systemName: thanked ? "heart.fill" : "heart")
                 .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(.teal)
                 .padding(.top, 34)
-            Text(tips.thanked ? "응원 고맙습니다" : "아내의 낚시를 위해 만든 앱이에요")
+            Text(thanked ? "응원 고맙습니다" : "아내의 낚시를 위해 만든 앱이에요")
                 .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
-            Text(tips.thanked ? "보내 주신 마음으로 더 좋은 바다를 만들게요."
+            Text(thanked ? "보내 주신 마음으로 더 좋은 바다를 만들게요."
                  : "낚시를 좋아하는 아내를 위해, 혼자 박태공을 만들고 있습니다. 더 넓은 바다와 더 많은 어종을 담을 수 있도록 응원과 후원을 부탁드려요.")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            if !tips.thanked {
+            if !thanked {
                 ForEach(tips.products) { product in
-                    Button { Task { await tips.send(product) } } label: {
+                    Button { Task { await tips.purchase(product) { try await purchase($0) } } } label: {
                         HStack {
                             Text(product.displayName)
                             Spacer()
@@ -160,14 +165,14 @@ struct SupportSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            Button(tips.thanked ? "닫기" : "다음에 할게요") { dismiss() }
+            Button(thanked ? "닫기" : "다음에 할게요") { dismiss() }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 8)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 28)
-        .task { await tips.start() }
+        .task { await tips.loadProducts() }
         .presentationDetents([.fraction(0.72), .large])
         .presentationBackground(Color(white: 0.11))
         .preferredColorScheme(.dark)

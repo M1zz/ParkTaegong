@@ -2310,3 +2310,35 @@ struct Pumper {
     #expect(at(0.3, 0.3) == at(0.7, 0.3) && at(0.3, 0.7) == at(0.7, 0.7))
     #expect(at(0.7, 0.3)[0] > 150 && at(0.7, 0.7)[2] > 150)      // red over blue, and not the other way up
 }
+
+// MARK: - 요금제
+
+/// 무료 · Plus · Pro 가 무엇을 여는가. 낚시는 전부 무료이고, 값을 받는 것은 더 큰 채비 보관함뿐이다.
+@MainActor @Suite struct PlanTests {
+    @Test func 칸이_오를수록_보관함이_커진다() {
+        #expect(Plan.rigRoom(.free) == Rig.room && Rig.room == 5)
+        #expect(Plan.rigRoom(.plus) == 15 && Plan.rigRoom(.pro) > 1000)
+    }
+
+    @Test func 한도는_새로_담을_때만_본다() {
+        let sim = EgingSimulation(residents: [])
+        for n in 0..<8 { sim.keepRig(named: "채비 \(n)", room: Plan.rigRoom(.plus)) }
+        #expect(sim.rigs.count == 8)
+        // 칸이 내려가도 담아 둔 채비는 그대로이고, 더 담는 것만 막힌다.
+        #expect(!sim.keepRig(named: "하나 더", room: Plan.rigRoom(.free)) && sim.rigs.count == 8)
+        #expect(sim.keepRig(named: "하나 더", room: Plan.rigRoom(.pro)) && sim.rigs.count == 9)
+    }
+
+    @Test func 가진_상품_가운데_가장_높은_칸() {
+        #expect(Plan.tier(owning: []) == .free)
+        #expect(Plan.tier(owning: [Plan.plusLifetime]) == .plus)
+        #expect(Plan.tier(owning: [Plan.plusYearly, Plan.proLifetime]) == .pro)
+        // 응원은 아무것도 열지 않는다.
+        #expect(Plan.tier(owning: Set(Plan.tips)) == .free && Set(Plan.tips).isDisjoint(with: Plan.productIDs))
+    }
+
+    @Test func 계약에_빈_곳이_없다() {
+        let blockers = ParkTaegongSpec.blockers
+        #expect(blockers.isEmpty, "\(blockers)")
+    }
+}
