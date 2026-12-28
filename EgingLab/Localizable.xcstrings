@@ -207,7 +207,16 @@
         }
       }
     },
-    "%@m" : {},
+    "%@m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@m"
+          }
+        }
+      }
+    },
     "%@까지" : {
       "extractionState" : "manual",
       "localizations" : {
