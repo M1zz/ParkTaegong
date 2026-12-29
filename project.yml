@@ -4,7 +4,7 @@ name: EgingLab
 options:
   xcodeVersion: "27.2"
   bundleIdPrefix: com.leeo
-  developmentLanguage: ko
+  developmentLanguage: en
   deploymentTarget:
     iOS: "18.0"
     watchOS: "11.0"
