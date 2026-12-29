@@ -128,6 +128,22 @@ final class GameModel {
         motion.stopDeviceMotionUpdates()
     }
 
+    /// What another go at the one that got away would take: a charm from the box, or else the price of one.
+    /// Nothing when there is neither, or nothing got away.
+    var rematchOffer: (charms: Int, price: Int)? {
+        guard sim.escaped != nil, log.saves, let charm = GearCatalog.kits.first(where: { $0.id == GearCatalog.rematch }) else { return nil }
+        let charms = sim.stock[charm.id, default: 0], price = sim.cost(of: charm)
+        return charms > 0 || purse.money >= price ? (charms, price) : nil
+    }
+
+    /// Fights it again, buying the charm on the spot if the box has none.
+    func rematch() {
+        guard let offer = rematchOffer, let charm = GearCatalog.kits.first(where: { $0.id == GearCatalog.rematch }) else { return }
+        if offer.charms == 0 { purse.buy(charm, for: sim) }
+        sim.rematch()
+        purse.keep(sim)
+    }
+
     /// The sound of money at the market: spent, or come in.
     func ring(spent: Bool) { sound.till(spent: spent) }
     /// One call of the auctioneer, higher as the bids climb (0...1).

@@ -9947,6 +9947,66 @@
           }
         }
       }
+    },
+    "재도전 부적" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Second-Chance Charm"
+          }
+        }
+      }
+    },
+    "놓친 순간 같은 녀석과 한 번 더 겨룹니다" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets you fight the one that got away one more time"
+          }
+        }
+      }
+    },
+    "다 잡은 대물을 눈앞에서 놓쳤을 때" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For when a big one comes off right at your feet"
+          }
+        }
+      }
+    },
+    "다시 겨루기 · 부적 %d개" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fight Again · %d left"
+          }
+        }
+      }
+    },
+    "부적 사서 다시 겨루기 · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Charm & Fight Again · %@"
+          }
+        }
+      }
+    },
+    "다시 겨뤄보겠습니까?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take it on again?"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

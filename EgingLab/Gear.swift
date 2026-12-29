@@ -323,6 +323,8 @@ enum GearCatalog {
     static let endless = "tg35n-orange"
     /// The rod that is not sold: it is given for what the notebooks hold.
     static let prize = "taegong-88m"
+    /// The charm that puts the one that got away back on the line.
+    static let rematch = "rematch"
 
     static let kits: [Extra] = [
         Extra(id: "net-short", name: "작은 뜰채", effect: "발밑 3.5m에서 건져 올립니다", tint: RGB(r: 0.2, g: 0.6, b: 0.7), price: 35_000),
@@ -330,7 +332,8 @@ enum GearCatalog {
         Extra(id: "lamp", name: "집어등", effect: "밤에 먹이가 가까이 모이고, 어떤 색이든 보입니다", tint: RGB(r: 0.3, g: 0.95, b: 0.75), price: 78_000),
         Extra(id: "box-small", name: "아이스박스", effect: "싱싱해서 5% 더 받습니다", tint: RGB(r: 0.25, g: 0.5, b: 0.8), price: 42_000),
         Extra(id: "box-large", name: "큰 아이스박스", effect: "얼음이 넉넉해 12% 더 받습니다", tint: RGB(r: 0.92, g: 0.93, b: 0.95), price: 130_000),
-        Extra(id: "chum", name: "밑밥", effect: "뿌리면 먹이가 가까이 모이고 경계가 풀립니다", isUsedUp: true, tint: RGB(r: 0.62, g: 0.42, b: 0.28), price: 5_000)
+        Extra(id: "chum", name: "밑밥", effect: "뿌리면 먹이가 가까이 모이고 경계가 풀립니다", isUsedUp: true, tint: RGB(r: 0.62, g: 0.42, b: 0.28), price: 5_000),
+        Extra(id: rematch, name: "재도전 부적", effect: "놓친 순간 같은 녀석과 한 번 더 겨룹니다", isUsedUp: true, tint: RGB(r: 0.86, g: 0.2, b: 0.24), price: 15_000)
     ]
 
     static let egis: [Egi] = [
@@ -695,6 +698,7 @@ enum GearCatalog {
         "lamp": "밤바다에 나만의 불빛을 켭니다",
         "box-small": "얼음을 채워 싱싱하게 가져갑니다",
         "box-large": "하루 종일 잡아도 넉넉합니다",
-        "chum": "한 자리에서 오래 승부할 때"
+        "chum": "한 자리에서 오래 승부할 때",
+        "rematch": "다 잡은 대물을 눈앞에서 놓쳤을 때"
     ]
 }

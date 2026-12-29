@@ -82,6 +82,8 @@ final class EgingSimulation {
     private(set) var lostLure: Egi?
     /// Whether that lure was not lost to the sea but torn to rags.
     private(set) var isRagged = false
+    /// The one that has just got away, and how much fight it had left. Until the next cast a charm brings it back on.
+    private(set) var escaped: (squid: Squid, stamina: Double)?
     /// How many times each thing has been mended, by id.
     var mends: [String: Int] = [:]
     /// The rigs made up and kept in the box.
@@ -616,6 +618,7 @@ final class EgingSimulation {
         lineOut = 0
         lostLure = nil
         isRagged = false
+        escaped = nil
         tension = 0
         tipTarget = 0
         castPower = 0
@@ -1195,8 +1198,28 @@ final class EgingSimulation {
 
     // MARK: Helpers
 
+    /// Spends a charm on the one that has just got away: it is on again where it came off, as tired as it was,
+    /// and a lure that went with the line is back on it. What the first fight wore out stays worn.
+    func rematch() {
+        guard case .lost = phase, let escaped, let charms = stock[GearCatalog.rematch], charms > 0 else { return }
+        stock[GearCatalog.rematch] = charms - 1
+        squids.removeAll { $0.id == escaped.squid.id }
+        if let lure = lostLure, lure.id != GearCatalog.endless {
+            stock[lure.id] = left(lure) + 1
+            egi = lure
+        }
+        lostLure = nil
+        self.escaped = nil
+        // A spool that ran bare has its line back, as far out as it will go.
+        egiX = min(egiX, Self.maxDistance)
+        lineOut = min(lineOut, Self.maxDistance)
+        engage(escaped.squid)
+        stamina = escaped.stamina
+    }
+
     private func lose(_ reason: String) {
         if let squid = hooked {
+            escaped = (squid, stamina)
             wearFromFight(squid.weight)
             // A lost squid goes back into the water, spooked.
             var returned = squid

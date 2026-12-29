@@ -338,6 +338,16 @@ enum GearModel {
             root.addChild(box([0.05, 0.05, 0.012], at: [0, 0.075, 0.102], round: 0.004, dark))
             let w = Double(0.155 * size)
             root.addChild(wire([SIMD3(-w, 0.06, 0), SIMD3(-w, 0.2, 0), SIMD3(w, 0.2, 0), SIMD3(w, 0.06, 0)], 0.008, dark))
+        case GearCatalog.rematch:
+            // A charm in its cloth pouch: a pale slip down the front, drawn shut at the neck, on a looped cord.
+            root.addChild(box([0.15, 0.22, 0.03], at: .zero, round: 0.012, tint))
+            root.addChild(box([0.055, 0.13, 0.004], at: [0, -0.01, 0.015], round: 0.002, pale))
+            root.addChild(box([0.1, 0.022, 0.036], at: [0, 0.09, 0], round: 0.008, pale))
+            let cord: [SIMD3<Double>] = (0...16).map { i in
+                let angle = Double(i) / 16 * 2 * .pi
+                return SIMD3(0.035 * sin(angle), 0.165 - 0.055 * cos(angle), 0)
+            }
+            root.addChild(wire(cord, 0.004, pale))
         default:
             // A bucket of chum.
             root.addChild(bar([0, -0.08, 0], [0, 0.08, 0], 0.075, 0.1, pale))
