@@ -358,6 +358,7 @@ struct MarketSheet: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: 12)], spacing: 14) {
                 ForEach(wares) { card($0) }
             }
+            .leeoPan(Shelf.allCases.firstIndex(of: kind) ?? 0)      // 옆으로 돌리기: 고른 선반이 있는 쪽에서 들어온다
             .padding(.vertical, 14)
             .background { Pegboard().padding(.horizontal, -20) }
             .listRowInsets(EdgeInsets(top: 14, leading: 0, bottom: 0, trailing: 0))

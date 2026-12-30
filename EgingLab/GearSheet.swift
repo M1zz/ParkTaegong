@@ -121,6 +121,7 @@ struct GearSheet: View {
                 }
                 .listRowBackground(Board.row)
             }
+            .leeoDepth(selling != nil)      // 피사계 심도: 요금제가 뜬 동안 가방이 뒤로 물러난다
             #if DEBUG
             // `-scene settings` opens the sheet at its last sections, for their photograph.
             .onAppear { if UserDefaults.standard.string(forKey: "scene") == "settings" { reader.scrollTo("settings", anchor: .top) } }
