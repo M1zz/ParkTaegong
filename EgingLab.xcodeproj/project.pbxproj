@@ -240,7 +240,7 @@
 				};
 			};
 			buildConfigurationList = 9F7A158B645B4196EC3F5695 /* Build configuration list for PBXProject "EgingLab" */;
-			developmentRegion = ko;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
