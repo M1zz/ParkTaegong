@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 extension GearPicture.Item: Identifiable {
@@ -179,7 +180,7 @@ struct WareView: View {
                         .padding(12)
                         .background(Board.row, in: RoundedRectangle(cornerRadius: 12))
                     }
-                    if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()) }
+                    if let state = item.state(sim) { Text(state).font(.subheadline.weight(.semibold).monospacedDigit()).leeoRolling(state) }
                 }
                 if item.ware.id == GearCatalog.prize {
                     VStack(alignment: .leading, spacing: 4) {

@@ -195,6 +195,7 @@ struct GearSheet: View {
         } header: {
             Text(plans.tier == .pro ? String(format: "내 채비 · %d".localized, sim.rigs.count)
                  : String(format: "내 채비 · %d / %d".localized, sim.rigs.count, Plan.rigRoom(plans.tier)))
+                .leeoRolling(sim.rigs.count)
         } footer: {
             Text(sim.mayRig ? "배에는 상점도 장비 가방도 없어요. 배를 타면 여기 담아 둔 채비와 타고 갈 때 달려 있던 채비만 쓸 수 있어요. 밀어서 지웁니다."
                  : "배 위에서는 담아 온 채비로만 바꿀 수 있어요.")

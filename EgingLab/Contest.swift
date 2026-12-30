@@ -1,4 +1,5 @@
 import GameKit
+import LeeoKit
 import Observation
 import SwiftUI
 
@@ -172,7 +173,7 @@ struct ContestSection: View {
             Image(systemName: symbol).foregroundStyle(color).frame(width: 30)
             Text(name).font(.subheadline.weight(.semibold)).lineLimit(1)
             Spacer(minLength: 8)
-            Text(value).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).fixedSize()
+            Text(value).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(.secondary).fixedSize().leeoRolling(value)
         }
         .accessibilityElement(children: .combine)
     }

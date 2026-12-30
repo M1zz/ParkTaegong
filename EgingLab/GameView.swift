@@ -590,7 +590,7 @@ struct ResultCard: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.55).ignoresSafeArea()
+            LeeoScrim(dim: 0.45)
             VStack(spacing: 14) {
                 if let record {
                     SquidModelView(species: record.species, weightKg: record.weightKg)

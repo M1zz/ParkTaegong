@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 /// The fish market: today's prices, the catch to sell at them, and the shop to spend it in.
@@ -211,9 +212,9 @@ struct MarketSheet: View {
                 Button { bid(for: fresh) } label: {
                     HStack {
                         Image(systemName: "bell.fill")
-                        Text(String(format: "%d마리 모두 경매에".localized, fresh.count))
+                        Text(String(format: "%d마리 모두 경매에".localized, fresh.count)).leeoRolling(fresh.count)
                         Spacer()
-                        Text(sum.won).monospacedDigit()
+                        Text(sum.won).leeoRolling(sum)
                     }
                     .font(.headline)
                     .foregroundStyle(.black)
@@ -290,7 +291,7 @@ struct MarketSheet: View {
 
     private func hammer(_ auction: (lots: [CatchLog.Entry], bid: Int, sold: Bool)) -> some View {
         ZStack {
-            Color.black.opacity(0.72).ignoresSafeArea()
+            LeeoScrim(dim: 0.6)
             VStack(spacing: 14) {
                 Text((auction.sold ? "낙찰!" : "경매 중").localized)
                     .font(.system(size: auction.sold ? 44 : 20, weight: .black))
@@ -501,7 +502,7 @@ struct MarketSheet: View {
                         }
                         .frame(height: 19)
                     }
-                    if runsOut, let state = item.state(sim) { Text(state).font(.caption.monospacedDigit()).foregroundStyle(.teal) }
+                    if runsOut, let state = item.state(sim) { Text(state).font(.caption.monospacedDigit()).foregroundStyle(.teal).leeoRolling(state) }
                     if given {
                         Text((worn ? "쓰는 중" : "팔지 않아요").localized).font(.body.weight(.bold)).foregroundStyle(.secondary)
                     } else if price != nil, mending == nil {
