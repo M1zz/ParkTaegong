@@ -1,5 +1,19 @@
 # 릴리즈 노트
 
+## 2026.53.1
+
+### 앱스토어 (한국어)
+
+놓친 녀석과 다시 겨루는 재도전 부적이 생겼어요
+줄이 끊어져 잃은 에기도 함께 돌아옵니다
+지원하지 않는 언어에서는 영어로 보여요
+
+### App Store (English)
+
+New Second-Chance Charm: fight it again
+A lure lost to a snapped line comes back
+Unsupported languages now show English
+
 ## 2026.51.1
 
 ### 앱스토어 (한국어)
