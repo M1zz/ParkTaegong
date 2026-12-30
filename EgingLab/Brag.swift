@@ -163,6 +163,7 @@ struct SupportSheet: View {
                         .background(Color.teal.opacity(0.35), in: RoundedRectangle(cornerRadius: 16))
                     }
                     .buttonStyle(.plain)
+                    .transition(.leeoBlur)
                 }
             }
             Button(thanked ? "닫기" : "다음에 할게요") { dismiss() }
@@ -172,6 +173,8 @@ struct SupportSheet: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 28)
+        .animation(.easeOut(duration: 0.35), value: tips.products.isEmpty)
+        .leeoBurst(trigger: thanked ? 1 : 0, color: .teal)
         .task { await tips.loadProducts() }
         .presentationDetents([.fraction(0.72), .large])
         .presentationBackground(Color(white: 0.11))
