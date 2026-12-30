@@ -1909,11 +1909,45 @@ struct Pumper {
         #expect(sim.owns(sim.egi) && sim.egi.id == GearCatalog.endless)
     }
 
+    @Test func aCharmPutsTheOneThatGotAwayBackOn() {
+        let sim = EgingSimulation(rng: SeededRNG(seed: 4), residents: [])
+        let squid = Squid(x: 30, depth: 3, weight: 2, wariness: 0.4)
+        sim.egi = sardine
+        sim.stock[sardine.id] = 2
+        /// Winds flat out against it until the line parts and takes the lure.
+        func breakOff() {
+            for _ in 0..<20 where sim.lostLure == nil {
+                sim.nextCast()
+                sim.drag = sim.reel.maxDrag
+                sim.startFight(with: squid, at: 30)
+                for _ in 0..<20_000 where sim.phase == .fight { sim.reeling = true; sim.handleTurnsPerSecond = 3; sim.step(Angler.dt) }
+            }
+        }
+        breakOff()
+        #expect(sim.left(sardine) == 1 && sim.escaped?.squid.id == squid.id)
+        // Without a charm there is nothing to be done about it.
+        sim.rematch()
+        #expect(sim.phase != .fight && sim.left(sardine) == 1)
+        // With one, the same squid is on again where it came off, and the lure is back on the line.
+        sim.stock[GearCatalog.rematch] = 2
+        sim.rematch()
+        #expect(sim.phase == .fight && sim.hooked?.id == squid.id && sim.reach > 5)
+        #expect(sim.left(sardine) == 2 && sim.egi.id == sardine.id && sim.lostLure == nil)
+        #expect(sim.stock[GearCatalog.rematch] == 1 && sim.escaped == nil)
+        #expect(!sim.squids.contains { $0.id == squid.id })
+        // Once the next cast is made it is gone for good, and the charm is kept.
+        breakOff()
+        sim.nextCast()
+        sim.rematch()
+        #expect(sim.phase == .ready && sim.stock[GearCatalog.rematch] == 1)
+    }
+
     @Test func luresAreBoughtOneByOneAndKept() {
         let kept = UserDefaults(suiteName: "stock-\(UUID())")!, purse = Purse(store: kept), sim = EgingSimulation(residents: [])
+        let chum = GearCatalog.kits.first { $0.id == "chum" }!
         purse.earn(100_000)
         purse.buy(sardine, for: sim)
-        purse.buy(GearCatalog.kits.last!, for: sim)
+        purse.buy(chum, for: sim)
         #expect(sim.left(sardine) == 4 && sim.stock["chum"] == 1)
         sim.go(to: Sea(place: .breakwater, light: .dusk))
         sim.scatter()
@@ -1923,7 +1957,7 @@ struct Pumper {
         let again = EgingSimulation(residents: [])
         Purse(store: kept).dress(again)
         #expect(again.left(sardine) == 4 && again.stock["chum"] == 0)
-        #expect(Purse(store: kept).money == 100_000 - sim.cost(of: sardine) - sim.cost(of: GearCatalog.kits.last!))
+        #expect(Purse(store: kept).money == 100_000 - sim.cost(of: sardine) - sim.cost(of: chum))
     }
 
     @Test func theNetAndTheIceBoxHelp() {

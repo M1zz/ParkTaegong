@@ -494,7 +494,11 @@ struct GameView: View {
                        blind: model.log.entries.first?.blind, egi: egiLine, freshness: sim.freshness,
                        share: { brag = model.log.entries.first.map { Brag(entry: $0, photo: model.trophyPhoto) } }) { sim.nextCast() }
         case .lost(let reason):
-            ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine, lost: lostLine) { sim.nextCast() }
+            ResultCard(record: nil, reason: reason, tint: .red, egi: egiLine, lost: lostLine,
+                       rematch: model.rematchOffer.map { offer in
+                           (offer.charms > 0 ? String(format: "다시 겨루기 · 부적 %d개".localized, offer.charms)
+                            : String(format: "부적 사서 다시 겨루기 · %@".localized, offer.price.won), { model.rematch() })
+                       }) { sim.nextCast() }
         default:
             EmptyView()
         }
@@ -580,6 +584,7 @@ struct ResultCard: View {
     let egi: String
     var freshness = 1.0
     var lost: String?       // what went with the line
+    var rematch: (title: String, go: () -> Void)?       // a charm would put the one that got away back on
     var share: (() -> Void)?
     let action: () -> Void
 
@@ -669,6 +674,19 @@ struct ResultCard: View {
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(Chunky(color: Color(red: 0.2, green: 0.26, blue: 0.34)))
+                }
+                if let rematch {
+                    Text("다시 겨뤄보겠습니까?")
+                        .font(.title2.weight(.heavy))
+                        .foregroundStyle(Board.gold)
+                        .padding(.top, 6)
+                    Button(action: rematch.go) {
+                        Label(rematch.title, systemImage: "arrow.counterclockwise")
+                            .font(.title3.weight(.heavy).monospacedDigit())
+                            .foregroundStyle(.black)
+                            .frame(maxWidth: .infinity, minHeight: 54)
+                    }
+                    .buttonStyle(Chunky(color: Board.gold))
                 }
                 Button(action: action) {
                     Label("다시 던지기", systemImage: "figure.fishing")
