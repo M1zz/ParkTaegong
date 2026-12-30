@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 /// The classroom: what a rig is made of and why, how one throw goes from cast to landing, and the other kinds of
@@ -143,6 +144,7 @@ struct ClassroomSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Board.row, in: RoundedRectangle(cornerRadius: 16))
                 .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Board.gold.opacity(0.5), lineWidth: 1.5))
+                .leeoPan(part.id)       // 옆으로 돌리기: 줄을 따라 옆 부품으로 넘어간다
             }
         }
     }

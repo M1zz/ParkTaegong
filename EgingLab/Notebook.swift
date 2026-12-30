@@ -1,3 +1,4 @@
+import LeeoKit
 import SwiftUI
 
 /// The angler's notebook on one kind: what they have found out about it, a leaf at a time, by landing it.
@@ -211,6 +212,7 @@ struct NotebookPage: View {
             }
             catches
         }
+        .leeoWarmth(book.next == nil)       // 조명 변화: 다 적은 수첩에는 따뜻한 빛이 든다
         .page(species.name.localized)
     }
 
