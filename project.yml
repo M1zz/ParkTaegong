@@ -11,7 +11,7 @@ options:
 packages:
   LeeoKit:
     url: https://github.com/M1zz/LeeoKit.git
-    from: 4.6.0
+    from: 4.9.0
 configFiles:
   Debug: Config/Version.xcconfig
   Release: Config/Version.xcconfig

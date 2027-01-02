@@ -18,6 +18,8 @@ struct EgingLabApp: App {
             GameView()
                 .id(CloudSave.shared.generation)       // 다른 기기의 저장을 받아들이면 처음부터 다시 읽는다
                 .leeoCelebrations(appName: ParkTaegongSpec.displayName)
+                // 보낸 의견에 답장이 오면 앱을 열 때 알려 준다
+                .leeoFeedbackReplyNotice(ParkTaegongSpec.self)
                 // 영수증은 켤 때와 앞으로 나올 때마다 다시 읽는다 — 다른 기기에서 산 것, 환불, 구독 만료.
                 .task(id: scenePhase) {
                     if scenePhase == .active { await Plans.shared.refresh() }
